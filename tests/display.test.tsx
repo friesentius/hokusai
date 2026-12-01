@@ -28,7 +28,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
-import { appliedFor, styleFor } from "./support/applied.ts"
+import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
 import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
 describe("Card", () => {
@@ -131,7 +131,13 @@ describe("Card", () => {
     expect(link).toHaveAttribute("data-variant", "interactive")
     expect(style(link).cursor).toBe("pointer")
     expect(style(link, ":focus-visible").outline).toBe("var(--focus-width) solid var(--ring)")
-    expect(link).toHaveClass("motion-press")
+    const pressed = await pressedFor(["registry/hokusai/ui/card.tsx"])
+    expect(pressed(link)).toEqual([])
+    link.setAttribute("data-active", "")
+    expect(Object.fromEntries(pressed(link))).toEqual({
+      scale: "var(--motion-press-scale)",
+      translate: "var(--motion-press-offset) var(--motion-press-offset)",
+    })
     await userEvent.tab()
     expect(link).toHaveFocus()
     await userEvent.keyboard("{Enter}")

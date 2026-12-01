@@ -2,7 +2,6 @@ import { useState } from "react"
 import { DirectionProvider } from "@base-ui/react/direction-provider"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { Rule } from "postcss"
 import { describe, expect, it } from "vitest"
 
 import { Button } from "@/components/ui/button"
@@ -45,35 +44,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem, type ToggleGroupProps } from "@/components/ui/toggle-group"
 import { presets } from "../tokens/presets/index.ts"
 
-import { appliedFor, matches, styleFor } from "./support/applied.ts"
-import {
-  compileFor,
-  contextOf,
-  flatten,
-  parseCss,
-  utilityDeclarations,
-} from "./support/tailwind.ts"
-
-/**
- * The declarations the given sources' classes emit for an element only while
- * something is pressed. jsdom has no :active, so the compiled selectors' :active
- * is read as [data-pressed], which the test sets on the pressed element.
- */
-async function pressedFor(sources: readonly string[]) {
-  const css = flatten(await compileFor(sources))
-  return (element: Element) =>
-    utilityDeclarations(css)
-      .filter((decl) => {
-        const rule = decl.parent
-        if (rule?.type !== "rule") return false
-        return (rule as Rule).selectors.some(
-          (selector) =>
-            /(?<!\\):active/.test(selector) &&
-            matches(element, selector.replace(/(?<!\\):active/g, "[data-pressed]")),
-        )
-      })
-      .map((decl) => [decl.prop, decl.value])
-}
+import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
+import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
 /** The second top-level argument of a function value such as translate(x, y). */
 function secondArgument(value: string | undefined): string | undefined {
@@ -702,7 +674,7 @@ describe("Switch", () => {
         const pressed = await pressedFor(["registry/hokusai/ui/switch.tsx"])
         render(<Switch aria-label="Weekly press report" />)
         const toggle = screen.getByRole("switch", { name: "Weekly press report" })
-        toggle.setAttribute("data-pressed", "")
+        toggle.setAttribute("data-active", "")
         const motion = pressMotion(
           pressed(toggle),
           pressed(thumbOf("Weekly press report")),
@@ -734,8 +706,8 @@ describe("Switch", () => {
         )
         const toggle = screen.getByRole("switch", { name: "Weekly press report" })
         const locked = screen.getByRole("switch", { name: "Auto-approve reprints" })
-        toggle.setAttribute("data-pressed", "")
-        locked.setAttribute("data-pressed", "")
+        toggle.setAttribute("data-active", "")
+        locked.setAttribute("data-active", "")
         const still = { scale: 1, sink: 0 }
         expect(
           pressMotion(pressed(toggle), pressed(thumbOf("Weekly press report")), tokens("reduced")),
@@ -1382,7 +1354,7 @@ describe("Slider", () => {
           </Slider>,
         )
         const thumb = thumbAround(slider("Zoom"))
-        thumb.setAttribute("data-pressed", "")
+        thumb.setAttribute("data-active", "")
         const declarations = pressed(thumb)
         const full = pressMotion(declarations, declarations, {
           "motion-press-scale": preset.shared["motion-press-scale"],
@@ -1441,8 +1413,9 @@ function toggleNamed(name: string) {
 }
 
 describe("ToggleGroup", () => {
-  it("is a named group of buttons that show whether they are pressed", async () => {
-    const style = await styleFor(["registry/hokusai/ui/toggle-group.tsx"])
+  it("is a named group of buttons that show whether they are pressed, and squash when pressed", async () => {
+    const sources = ["registry/hokusai/ui/toggle-group.tsx"]
+    const style = await styleFor(sources)
     render(<Finishes defaultValue={["uncoated"]} />)
     const group = screen.getByRole("group", { name: "Finish" })
     expect(group).toHaveAttribute("data-slot", "toggle-group")
@@ -1460,9 +1433,19 @@ describe("ToggleGroup", () => {
       height: "calc(var(--spacing) * 7)",
     })
     expect(style(uncoated, ":focus-visible").outline).toBe("var(--focus-width) solid var(--ring)")
-    expect(uncoated).toHaveClass("motion-press")
+    expect(style(uncoated)["transition-property"]).toEqual(
+      expect.stringMatching(/\bscale\b.*\btranslate\b/),
+    )
     expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "false")
     expect(style(toggleNamed("Coated"))["background-color"]).toBeUndefined()
+    const pressed = await pressedFor(sources)
+    const coated = toggleNamed("Coated")
+    expect(pressed(coated)).toEqual([])
+    coated.setAttribute("data-active", "")
+    expect(Object.fromEntries(pressed(coated))).toEqual({
+      scale: "var(--motion-press-scale)",
+      translate: "var(--motion-press-offset) var(--motion-press-offset)",
+    })
   })
 
   it("keeps one pressed at a time, and lets the pressed one be released", async () => {

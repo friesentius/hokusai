@@ -42,3 +42,24 @@ export async function styleFor(sources: readonly string[]) {
   return (element: Element, state = ""): Record<string, string | undefined> =>
     Object.fromEntries(applied(element, state))
 }
+
+/**
+ * The declarations the given sources' classes emit for an element only while
+ * something is pressed. jsdom has no :active, so the compiled selectors' :active
+ * is read as [data-active], which the test sets on the element it presses.
+ */
+export async function pressedFor(sources: readonly string[]) {
+  const css = flatten(await compileFor(sources))
+  return (element: Element) =>
+    utilityDeclarations(css)
+      .filter((decl) => {
+        const rule = decl.parent
+        if (rule?.type !== "rule") return false
+        return (rule as Rule).selectors.some(
+          (selector) =>
+            /(?<!\\):active/.test(selector) &&
+            matches(element, selector.replace(/(?<!\\):active/g, "[data-active]")),
+        )
+      })
+      .map((decl) => [decl.prop, decl.value])
+}

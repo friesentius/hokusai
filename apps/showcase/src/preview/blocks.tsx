@@ -2217,7 +2217,7 @@ export function ComboboxBlock() {
         <Field>
           <FieldLabel>Cover stock, grouped by finish</FieldLabel>
           <Combobox items={paperGroups}>
-            <ComboboxInput placeholder="Search by name or weight" />
+            <ComboboxInput placeholder="Name or weight" />
             <PreviewComboboxContent>
               <ComboboxEmpty>No stock matches.</ComboboxEmpty>
               <ComboboxList>

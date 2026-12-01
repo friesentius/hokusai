@@ -209,6 +209,7 @@ export const catalogue: readonly Entry[] = [
     summary: "How far a task that takes a while has got.",
     group: "Display",
     batch: 4,
+    wide: true,
     Demo: ProgressBlock,
   },
   {
@@ -217,6 +218,7 @@ export const catalogue: readonly Entry[] = [
     summary: "Placeholders in the shape of content on its way.",
     group: "Display",
     batch: 4,
+    wide: true,
     Demo: SkeletonBlock,
   },
   {

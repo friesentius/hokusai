@@ -88,6 +88,7 @@ export const componentTokens = [
   "card-radius",
   "card-shadow",
   "badge-radius",
+  "avatar-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -489,6 +490,15 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description: "Corner radius of badges: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "avatar-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
   },
 ]

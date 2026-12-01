@@ -88,6 +88,7 @@ const usage: Partial<Record<string, string>> = {
   "card-radius": "`rounded-card`",
   "card-shadow": "`shadow-card`",
   "badge-radius": "`rounded-badge`",
+  "avatar-radius": "`rounded-avatar`",
 }
 
 function usageOf(token: TokenDefinition): string {

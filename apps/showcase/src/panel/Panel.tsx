@@ -354,6 +354,7 @@ export function Panel({ builder }: { builder: Builder }) {
             "card-radius",
             "card-shadow",
             "badge-radius",
+            "avatar-radius",
           ])}
         >
           <div className="flex flex-col gap-4">
@@ -457,6 +458,15 @@ export function Panel({ builder }: { builder: Builder }) {
             unset="pill"
             radius="calc(var(--radius) * 0.6)"
             note="Status labels, counts and tags. Pill follows the radius above: square when it is zero."
+          />
+          <Corners
+            builder={builder}
+            token="avatar-radius"
+            title="Avatars"
+            unset="pill"
+            radius="calc(var(--radius) * 0.8)"
+            labels={{ pill: "Circle" }}
+            note="Pictures, initials and group counts. Circle follows the radius above: square when it is zero."
           />
         </Section>
 

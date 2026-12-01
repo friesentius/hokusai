@@ -208,6 +208,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/badge.css",
   },
   {
+    name: "avatar",
+    type: "registry:ui",
+    title: "Avatar",
+    description:
+      "Base UI avatar: an image that fades in, initials while it loads or fails, and overlapping groups with a count.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/avatar.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/avatar.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

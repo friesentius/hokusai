@@ -10,6 +10,7 @@ import {
   PlusIcon,
 } from "lucide-react"
 
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -256,12 +257,9 @@ function TeamCard() {
             key={member.email}
             className="flex items-center gap-3 border-b py-3 ps-6 pe-4 last:border-b-0"
           >
-            <span
-              aria-hidden
-              className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-secondary text-[0.8125rem] font-medium text-secondary-foreground"
-            >
-              {initials(member.name)}
-            </span>
+            <Avatar aria-hidden>
+              <AvatarFallback>{initials(member.name)}</AvatarFallback>
+            </Avatar>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium">{member.name}</span>
               <span className="truncate text-[0.8125rem] text-muted-foreground">

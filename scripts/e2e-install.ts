@@ -160,10 +160,12 @@ const components = [
   "toast",
   "card",
   "badge",
+  "avatar",
 ]
 
 const APP_TSX = `import { useState } from "react"
 
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -211,6 +213,12 @@ export default function App() {
           <CardTitle render={<h1 />}>Hokusai install check</CardTitle>
           <CardDescription>Installed with the shadcn CLI from the Hokusai registry.</CardDescription>
           <CardAction>
+            <AvatarGroup size="sm">
+              <Avatar>
+                <AvatarFallback>AL</AvatarFallback>
+              </Avatar>
+              <AvatarGroupCount>+2</AvatarGroupCount>
+            </AvatarGroup>
             <Badge variant="success">Installed</Badge>
           </CardAction>
         </CardHeader>

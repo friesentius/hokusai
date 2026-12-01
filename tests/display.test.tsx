@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -203,5 +210,125 @@ describe("Badge", () => {
     const badge = screen.getByText("Offset")
     expect(badge).toHaveClass("rounded-sm")
     expect(badge).not.toHaveClass("rounded-badge")
+  })
+})
+
+/** Makes every image the browser loads report that it loaded, as a cached one does. */
+function imagesLoad() {
+  vi.stubGlobal(
+    "Image",
+    class {
+      complete = true
+      naturalWidth = 96
+      src = ""
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+    },
+  )
+}
+
+describe("Avatar", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("shows the initials while the image cannot load", () => {
+    render(
+      <Avatar>
+        <AvatarImage src="/ren.png" alt="Ren Okada" />
+        <AvatarFallback>RO</AvatarFallback>
+      </Avatar>,
+    )
+    const fallback = screen.getByText("RO")
+    expect(fallback).toHaveAttribute("data-slot", "avatar-fallback")
+    expect(fallback).toHaveClass("bg-secondary", "text-secondary-foreground")
+    expect(screen.queryByRole("img")).toBeNull()
+    const avatar = fallback.parentElement
+    expect(avatar).toHaveAttribute("data-slot", "avatar")
+    expect(avatar).toHaveAttribute("data-size", "default")
+    expect(avatar).toHaveClass("rounded-avatar", "size-9")
+  })
+
+  it("shows the image once it loads, fading in, in place of the initials", async () => {
+    imagesLoad()
+    render(
+      <Avatar size="lg">
+        <AvatarImage src="/avatars/hokuto-offset.svg" alt="Hokuto Offset" />
+        <AvatarFallback>HO</AvatarFallback>
+      </Avatar>,
+    )
+    const image = await screen.findByRole("img", { name: "Hokuto Offset" })
+    expect(image).toHaveAttribute("data-slot", "avatar-image")
+    expect(image).toHaveClass("motion-fade", "object-cover")
+    expect(screen.queryByText("HO")).toBeNull()
+    expect(image.parentElement).toHaveAttribute("data-size", "lg")
+  })
+
+  it("groups avatars at one size, named as a group, ending with a count", () => {
+    render(
+      <AvatarGroup size="sm" aria-label="Mika Tanaka, Ren Okada and 3 others">
+        <Avatar aria-hidden>
+          <AvatarFallback>MT</AvatarFallback>
+        </Avatar>
+        <Avatar aria-hidden>
+          <AvatarFallback>RO</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount aria-hidden>+3</AvatarGroupCount>
+      </AvatarGroup>,
+    )
+    const group = screen.getByRole("group", { name: "Mika Tanaka, Ren Okada and 3 others" })
+    expect(group).toHaveAttribute("data-slot", "avatar-group")
+    for (const avatar of group.querySelectorAll("[data-slot=avatar]")) {
+      expect(avatar).toHaveAttribute("data-size", "sm")
+      expect(avatar).toHaveClass("size-7")
+    }
+    const count = screen.getByText("+3")
+    expect(count).toHaveAttribute("data-slot", "avatar-group-count")
+    expect(count).toHaveClass("size-7", "rounded-avatar", "bg-muted")
+  })
+
+  it("cuts each avatar out of the one before in the colour of the surface it sits on", async () => {
+    const applied = await appliedFor([
+      "registry/hokusai/ui/avatar.tsx",
+      "registry/hokusai/ui/card.tsx",
+    ])
+    render(
+      <>
+        <AvatarGroup aria-label="On the page">
+          <Avatar>
+            <AvatarFallback>MT</AvatarFallback>
+          </Avatar>
+        </AvatarGroup>
+        <Card>
+          <AvatarGroup aria-label="On a card">
+            <Avatar>
+              <AvatarFallback>RO</AvatarFallback>
+            </Avatar>
+          </AvatarGroup>
+        </Card>
+      </>,
+    )
+    const surface = (name: string) =>
+      applied(screen.getByRole("group", { name }))
+        .filter(([prop]) => prop === "--avatar-surface")
+        .map(([, value]) => value)
+        .at(-1)
+    expect(surface("On the page")).toBe("var(--background)")
+    expect(surface("On a card")).toBe("var(--card)")
+    const ring = applied(screen.getByText("RO").parentElement!).filter(
+      ([prop]) => prop === "--tw-ring-color",
+    )
+    expect(ring.map(([, value]) => value)).toEqual(["var(--avatar-surface)"])
+  })
+
+  it("lets a className override the token default", () => {
+    render(
+      <Avatar className="rounded-lg">
+        <AvatarFallback>SB</AvatarFallback>
+      </Avatar>,
+    )
+    const avatar = screen.getByText("SB").parentElement
+    expect(avatar).toHaveClass("rounded-lg")
+    expect(avatar).not.toHaveClass("rounded-avatar")
   })
 })

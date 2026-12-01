@@ -25,6 +25,13 @@ import {
   ZoomOutIcon,
 } from "lucide-react"
 
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -1171,10 +1178,60 @@ function OpenBlock({
 }
 
 const projects = [
-  { name: "Spring lookbook", detail: "48 pages, 1,500 copies", status: "Shipped" },
-  { name: "Autumn catalogue", detail: "96 pages, 2,400 copies", status: "On press" },
-  { name: "Coastal atlas", detail: "212 pages, 800 copies", status: "Proofing" },
-]
+  {
+    name: "Spring lookbook",
+    detail: "48 pages, 1,500 copies",
+    status: "Shipped",
+    tone: "success",
+    people: ["Mika Tanaka", "Sol Bianchi"],
+  },
+  {
+    name: "Autumn catalogue",
+    detail: "96 pages, 2,400 copies",
+    status: "On press",
+    tone: "secondary",
+    people: ["Mika Tanaka", "Ren Okada", "Ana Ferreira", "Sol Bianchi", "Kai Mori"],
+  },
+  {
+    name: "Coastal atlas",
+    detail: "212 pages, 800 copies",
+    status: "Proofing",
+    tone: "warning",
+    people: ["Ana Ferreira", "Ren Okada", "Kai Mori"],
+  },
+] as const
+
+function initialsOf(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+}
+
+const listFormat = new Intl.ListFormat("en", { type: "conjunction" })
+
+/** Up to four avatars, or three and a count of the rest. */
+function People({ names, size }: { names: readonly string[]; size?: "sm" | "default" | "lg" }) {
+  const shown = names.length > 4 ? names.slice(0, 3) : names
+  const rest = names.length - shown.length
+  return (
+    <AvatarGroup
+      size={size}
+      aria-label={
+        names.length > 0
+          ? listFormat.format(rest > 0 ? [...shown, `${rest} others`] : shown)
+          : undefined
+      }
+    >
+      {shown.map((name) => (
+        <Avatar key={name} aria-hidden>
+          <AvatarFallback>{initialsOf(name)}</AvatarFallback>
+        </Avatar>
+      ))}
+      {rest > 0 ? <AvatarGroupCount aria-hidden>+{rest}</AvatarGroupCount> : null}
+    </AvatarGroup>
+  )
+}
 
 function CardBlock() {
   return (
@@ -1242,9 +1299,9 @@ function CardBlock() {
               <CardTitle>{project.name}</CardTitle>
               <CardDescription>{project.detail}</CardDescription>
             </CardHeader>
-            <CardFooter className="justify-between text-[0.8125rem] text-muted-foreground">
-              {project.status}
-              <ArrowRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+            <CardFooter className="justify-between">
+              <People names={project.people} size="sm" />
+              <Badge variant={project.tone}>{project.status}</Badge>
             </CardFooter>
           </Card>
         ))}
@@ -1340,6 +1397,87 @@ function BadgeBlock() {
   )
 }
 
+const printShops = [
+  { name: "Hokuto Offset", src: "avatars/hokuto-offset.svg", note: "Offset litho, Kamakura" },
+  { name: "Kanagawa Freight", src: "avatars/kanagawa-freight.svg", note: "Pallets and parcels" },
+  { name: "Kamakura Bindery", src: "avatars/kamakura-bindery.svg", note: "Sewn and perfect bound" },
+  {
+    name: "Enoshima Letterpress",
+    src: "avatars/enoshima-letterpress.svg",
+    note: "No logo on file",
+  },
+]
+
+function AvatarBlock() {
+  return (
+    <Block
+      id="component-avatar"
+      title="Avatar"
+      note="A picture that fades in once loaded, with initials while it loads or if it fails. Groups overlap along the reading direction."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Sizes: sm, default and lg">
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <Avatar key={size} size={size}>
+              <AvatarFallback>MT</AvatarFallback>
+            </Avatar>
+          ))}
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <Avatar key={size} size={size}>
+              <AvatarImage src={printShops[0]?.src} alt="Hokuto Offset" />
+              <AvatarFallback>HO</AvatarFallback>
+            </Avatar>
+          ))}
+        </Example>
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">
+            Images, and the initials when the last one fails to load
+          </span>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {printShops.map((shop) => (
+              <li key={shop.name} className="flex items-center gap-3">
+                <Avatar>
+                  <AvatarImage src={shop.src} alt="" />
+                  <AvatarFallback>{initialsOf(shop.name)}</AvatarFallback>
+                </Avatar>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-medium">{shop.name}</span>
+                  <span className="truncate text-[0.8125rem] text-muted-foreground">
+                    {shop.note}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Example label="Groups, with a count of the rest">
+          <People names={projects[1].people} size="sm" />
+          <People names={projects[2].people} />
+          <People names={projects[1].people} size="lg" />
+        </Example>
+        <Example label="On a muted well, and right to left">
+          <div className="rounded-lg bg-muted p-3">
+            <AvatarGroup
+              className="[--avatar-surface:var(--muted)]"
+              aria-label="Ren Okada and Ana Ferreira"
+            >
+              <Avatar aria-hidden>
+                <AvatarFallback>RO</AvatarFallback>
+              </Avatar>
+              <Avatar aria-hidden>
+                <AvatarFallback>AF</AvatarFallback>
+              </Avatar>
+            </AvatarGroup>
+          </div>
+          <RightToLeft>
+            <People names={projects[1].people} />
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1385,6 +1523,7 @@ export function ComponentsSection() {
           <CardBlock />
         </div>
         <BadgeBlock />
+        <AvatarBlock />
         <InputsBlock />
         <FieldBlock />
         <TextareaBlock />

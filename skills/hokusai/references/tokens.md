@@ -128,6 +128,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. |
 | `--card-shadow` | `shadow-card` | `var(--elevation-raised)` | Resting shadow of cards. An interactive card takes the overlay shadow on hover. |
 | `--badge-radius` | `rounded-badge` | `calc(var(--radius) * 9999)` | Corner radius of badges: round in rounded presets, square in square ones. |
+| `--avatar-radius` | `rounded-avatar` | `calc(var(--radius) * 9999)` | Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones. |
 
 ## Presets
 

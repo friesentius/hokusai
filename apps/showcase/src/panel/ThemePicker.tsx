@@ -102,6 +102,10 @@ export function ThemePicker({
           />
         </label>
       </div>
+      <p className="text-xs/relaxed text-muted-foreground">
+        Recolours this preset's primary, focus ring and accent in light and dark. The last swatch
+        picks any colour.
+      </p>
     </div>
   )
 }

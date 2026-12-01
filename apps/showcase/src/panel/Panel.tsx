@@ -8,7 +8,7 @@ import { tokenByName, type ColorToken, type TokenName } from "../../../../tokens
 import type { Builder } from "../builder.ts"
 import { headingFonts, monoFonts, sansFonts } from "../fonts.ts"
 import { Logo } from "../Logo.tsx"
-import { ColorRow, Section, Segmented, Select, Slider, TextRow } from "./controls.tsx"
+import { ColorRow, Label, Section, Segmented, Select, Slider, TextRow } from "./controls.tsx"
 import { ExportDialog } from "./ExportDialog.tsx"
 import { PresetPicker } from "./PresetPicker.tsx"
 import { ThemePicker } from "./ThemePicker.tsx"
@@ -186,7 +186,7 @@ export function Panel({ builder }: { builder: Builder }) {
           })}
         </Section>
 
-        <Section title="Motion" count={edited(groupTokens("motion"))}>
+        <Section title="Motion" count={edited([...groupTokens("motion"), "switch-press-thumb"])}>
           {slider("motion-fast", "Fast", { min: 0, max: 400, step: 10, unit: "ms" })}
           {slider("motion-base", "Base", { min: 0, max: 600, step: 10, unit: "ms" })}
           {slider("motion-slow", "Slow", { min: 0, max: 900, step: 10, unit: "ms" })}
@@ -215,6 +215,32 @@ export function Panel({ builder }: { builder: Builder }) {
           })}
           {slider("motion-press-scale", "Press scale", { min: 0.9, max: 1, step: 0.01, unit: "" })}
           {slider("motion-press-offset", "Press offset", { min: 0, max: 4, step: 1, unit: "px" })}
+          <div className="flex flex-col gap-2">
+            <Label changed={changed.has("switch-press-thumb")}>Switch press</Label>
+            <Segmented
+              label="Switch press"
+              value={Number(valueOf("switch-press-thumb") || 0) >= 0.5 ? "thumb" : "track"}
+              onChange={(value) =>
+                setToken(
+                  "switch-press-thumb",
+                  value === "thumb"
+                    ? "1"
+                    : // Unset is the outline already, so a preset without the token stays unedited.
+                      builder.base.components["switch-press-thumb"] === undefined
+                      ? ""
+                      : "0",
+                )
+              }
+              options={[
+                { value: "track", label: "Outline" },
+                { value: "thumb", label: "Inner circle" },
+              ]}
+            />
+            <p className="text-xs/relaxed text-muted-foreground">
+              Which part of a switch squashes and sinks when pressed, by the press scale and offset
+              above.
+            </p>
+          </div>
           <Segmented
             label="Motion preference"
             value={builder.reducedMotion ? "reduced" : "full"}

@@ -116,7 +116,8 @@ npx shadcn@latest add @hokusai/preset-ember
 
 - **One primary action per region.** Pair it with `outline` or `secondary`. Use `ghost` or `link` for tertiary actions.
 - **Dialog footers:** cancel first, the confirm action last, and the confirm button says what it does ("Send invite", "Cancel run", never "OK" or "Submit"). Destructive confirmations use `variant="destructive"`.
-- **Forms:** every control sits in a `Field`: `FieldLabel` above it, an optional `FieldDescription` hint below, and a `FieldError` that takes the hint's place while it shows. Field wires the label, `aria-describedby` and `aria-invalid`, so never hand-wire ids. Group related fields, or the options of a radio or checkbox group, in a `Fieldset` with a `FieldsetLegend`.
+- **Forms:** every control sits in a `Field`: a label above it (`FieldLabel`, or `SelectLabel` for a Select), an optional `FieldDescription` hint below, and a `FieldError` that takes the hint's place while it shows. Field wires the label, `aria-describedby` and `aria-invalid`, so never hand-wire ids. Group related fields, or the options of a radio or checkbox group, in a `Fieldset` with a `FieldsetLegend`.
+- **Right to left:** Hokusai lays out with logical sides (`ps-`, `pe-`, `start`, `end`), so `dir="rtl"` on the page mirrors it. Also wrap the app in Base UI's `<DirectionProvider direction="rtl">` (`@base-ui/react/direction-provider`) so arrow keys in radio groups and lists follow the reading direction.
 - **Icons:** lucide-react. Buttons size them automatically. Mark decorative icons `aria-hidden`; give icon-only buttons an `aria-label`.
 - **Alignment:** keep one left edge per surface. Rows inside a card share its horizontal padding (`px-6`).
 - **Content:** realistic names, numbers and dates. No lorem ipsum, "Test", "Item 1" or emoji as decoration.
@@ -167,6 +168,8 @@ Hokusai is growing one component at a time. When you need one it does not have y
 - [ ] Every surface has a role (`background`, `card`, `popover`) and its foreground.
 - [ ] Each region has one primary action and buttons that say what they do.
 - [ ] Every custom interactive element has `focus-ring` and a visible label.
+- [ ] Every form control sits in a `Field`, and errors show through `FieldError`.
+- [ ] Sides are logical (`ps-`, `me-`, `start-`, `end-`), so the screen mirrors under `dir="rtl"`.
 - [ ] Everything that appears or disappears uses a motion pattern.
 - [ ] Spacing follows the rhythm above, with no pixel values.
 - [ ] Check the screen in light and dark, and ideally in a second preset. If it only looks right in one, a value is hard-coded somewhere.

@@ -72,6 +72,13 @@ const rules: Array<[string, Rule]> = [
       ),
   ],
   [
+    "physical sides (use logical ps-, pe-, ms-, me-, start-, end- so RTL mirrors)",
+    ({ prop }) =>
+      /^(?:padding|margin)-(?:left|right)$|^(?:left|right)$|^border-(?:left|right)-width$/.test(
+        prop,
+      ),
+  ],
+  [
     "keyframe animations (use transitions on data-starting-style)",
     ({ prop }) => prop.startsWith("animation"),
   ],

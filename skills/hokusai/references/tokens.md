@@ -117,8 +117,11 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--radio-radius` | `rounded-radio` | `9999px` | Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox. |
 | `--switch-radius` | `rounded-switch` | `calc(var(--radius) * 9999)` | Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones. |
 | `--switch-press-thumb` | `Switch` press | `0` | Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put. |
-| `--select-radius` | `rounded-select` `rounded-select-item` | `var(--radius)` | Corner radius of the select list. Its items sit one spacing unit inside, with corners that much tighter. |
-| `--select-shadow` | `shadow-select` | `var(--elevation-overlay)` | Shadow of the select list. |
+| `--popover-radius` | `rounded-popover` `rounded-popover-item` `rounded-tooltip` `rounded-toast-mark` | `var(--radius)` | Corner radius of floating surfaces: popovers, menus, tooltips, toasts and the select list. Items inside sit one spacing unit in, with corners that much tighter. |
+| `--popover-shadow` | `shadow-popover` | `var(--elevation-overlay)` | Shadow of floating surfaces: popovers, menus, tooltips, toasts and the select list. |
+| `--select-radius` | `rounded-select` `rounded-select-item` | `var(--popover-radius, var(--radius))` | Corner radius of the select list alone. Its items sit one spacing unit inside, with corners that much tighter. |
+| `--select-shadow` | `shadow-select` | `var(--popover-shadow, var(--elevation-overlay))` | Shadow of the select list alone. |
+| `--tabs-radius` | `rounded-tabs` `rounded-tabs-item` | `var(--radius)` | Corner radius of the segmented tab list. Its tabs and the sliding indicator sit one spacing unit inside, with corners that much tighter. |
 | `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
 | `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |
 | `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |

@@ -1,0 +1,34 @@
+import type { Rule } from "postcss"
+
+import { compileFor, flatten, utilityDeclarations } from "./tailwind.ts"
+
+/** Element.matches, treating a selector jsdom cannot parse (such as :dir()) as no match. */
+export function matches(element: Element, selector: string) {
+  try {
+    return element.matches(selector)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The declarations the given sources' classes emit for an element, as
+ * [property, value] pairs, optionally only those for a state such as
+ * ":focus-visible". Checks what the shipped CSS does, not which classes are set.
+ */
+export async function appliedFor(sources: readonly string[]) {
+  const css = flatten(await compileFor(sources))
+  return (element: Element, state = "") =>
+    utilityDeclarations(css)
+      .filter((decl) => {
+        const rule = decl.parent
+        if (rule?.type !== "rule") return false
+        return (rule as Rule).selectors.some(
+          (selector) =>
+            selector.endsWith(state) &&
+            !selector.includes("::") &&
+            matches(element, selector.slice(0, selector.length - state.length)),
+        )
+      })
+      .map((decl) => [decl.prop, decl.value])
+}

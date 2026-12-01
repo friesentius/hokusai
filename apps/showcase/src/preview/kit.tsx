@@ -1,7 +1,10 @@
 import type { ComponentProps, ReactNode } from "react"
 
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
+import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
+import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
+import { TooltipContent, type TooltipContentProps } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 import { usePortalContainer } from "./portal.ts"
@@ -16,6 +19,30 @@ export function PreviewDialogContent(props: DialogContentProps) {
 export function PreviewSelectContent(props: SelectContentProps) {
   const container = usePortalContainer()
   return <SelectContent container={container} {...props} />
+}
+
+/** PopoverContent portalled into the preview, so the popover wears the draft preset. */
+export function PreviewPopoverContent(props: PopoverContentProps) {
+  const container = usePortalContainer()
+  return <PopoverContent container={container} {...props} />
+}
+
+/** TooltipContent portalled into the preview, so the label wears the draft preset. */
+export function PreviewTooltipContent(props: TooltipContentProps) {
+  const container = usePortalContainer()
+  return <TooltipContent container={container} {...props} />
+}
+
+/** MenuContent portalled into the preview, so the menu wears the draft preset. */
+export function PreviewMenuContent(props: MenuContentProps) {
+  const container = usePortalContainer()
+  return <MenuContent container={container} {...props} />
+}
+
+/** MenuSubContent portalled into the preview, so a submenu wears the draft preset too. */
+export function PreviewMenuSubContent(props: MenuContentProps) {
+  const container = usePortalContainer()
+  return <MenuSubContent container={container} {...props} />
 }
 
 /** A raised surface built from tokens only: what a Card component will standardise. */

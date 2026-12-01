@@ -1,0 +1,9 @@
+/*
+ * Popover component tokens. Popovers, menus, tooltips, toasts and the select
+ * list are one family of floating surfaces, so they share these two tokens:
+ * one change restyles all of them. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-popover: var(--popover-radius, var(--radius));
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

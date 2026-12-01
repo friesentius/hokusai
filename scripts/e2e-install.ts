@@ -153,6 +153,11 @@ const components = [
   "select",
   "field",
   "dialog",
+  "popover",
+  "tooltip",
+  "menu",
+  "tabs",
+  "toast",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -171,6 +176,8 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegend } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu"
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -181,7 +188,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Toaster, toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 const languages = [
   { value: "en", label: "English" },
@@ -205,6 +215,14 @@ export default function App() {
             <FieldLabel>Bio</FieldLabel>
             <Textarea defaultValue="Mathematician and writer." />
           </Field>
+          <Tabs defaultValue="profile">
+            <TabsList aria-label="Account">
+              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="billing">Billing</TabsTrigger>
+            </TabsList>
+            <TabsContent value="profile">Your public profile.</TabsContent>
+            <TabsContent value="billing">Paid yearly.</TabsContent>
+          </Tabs>
           <Field orientation="horizontal">
             <Checkbox defaultChecked />
             <FieldLabel>Show my name on proofs</FieldLabel>
@@ -255,7 +273,33 @@ export default function App() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" onClick={() => toast.add({ title: "Changes discarded" })}>
+              Cancel
+            </Button>
+            <Toaster />
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" aria-label="Help" />}>?</TooltipTrigger>
+                <TooltipContent>Help</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <Menu>
+              <MenuTrigger render={<Button variant="ghost" />}>More</MenuTrigger>
+              <MenuContent>
+                <MenuItem>Copy profile link</MenuItem>
+                <MenuSeparator />
+                <MenuItem variant="destructive">Delete profile</MenuItem>
+              </MenuContent>
+            </Menu>
+            <Popover>
+              <PopoverTrigger render={<Button variant="ghost" />}>About</PopoverTrigger>
+              <PopoverContent>
+                <PopoverHeader>
+                  <PopoverTitle>Display name</PopoverTitle>
+                  <PopoverDescription>Shown on every proof you approve.</PopoverDescription>
+                </PopoverHeader>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
       </div>
@@ -304,6 +348,7 @@ try {
   for (const needle of [
     "--radius-button: var(--button-radius",
     "--container-dialog: var(--dialog-width",
+    "--radius-popover: var(--popover-radius",
     "@utility motion-pop",
     "@media (prefers-reduced-motion: reduce)",
     '@import "@fontsource-variable/geist"',

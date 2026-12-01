@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "Base UI tooltip on the shared floating surface: a short label on hover and focus, grouped so neighbours open at once.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/tooltip.tsx",
+      "type": "registry:ui",
+      "content": "import { Tooltip as TooltipPrimitive } from \"@base-ui/react/tooltip\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\n/**\n * Groups tooltips: once one shows, the next one opens at once while the\n * pointer moves along a toolbar. Wrap the app (or a toolbar) in it.\n */\nfunction TooltipProvider({ delay = 500, ...props }: TooltipPrimitive.Provider.Props) {\n  return <TooltipPrimitive.Provider delay={delay} {...props} />\n}\n\n/**\n * A Base UI tooltip: a short visual label for a control, shown on hover and\n * on keyboard focus. It does not reach touch or screen-reader users, so the\n * trigger keeps its own accessible name.\n */\nfunction Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {\n  return <TooltipPrimitive.Root {...props} />\n}\n\nfunction TooltipTrigger<Payload>(props: TooltipPrimitive.Trigger.Props<Payload>) {\n  return <TooltipPrimitive.Trigger data-slot=\"tooltip-trigger\" {...props} />\n}\n\ntype TooltipContentProps = WithClassName<TooltipPrimitive.Popup.Props> &\n  Pick<TooltipPrimitive.Positioner.Props, \"align\" | \"alignOffset\" | \"side\" | \"sideOffset\"> & {\n    /** Element the tooltip is portalled into. Defaults to document.body. */\n    container?: TooltipPrimitive.Portal.Props[\"container\"]\n  }\n\n/**\n * The label. It grows from the trigger with motion-pop like every floating\n * surface, and switches at once between neighbours in a TooltipProvider.\n */\nfunction TooltipContent({\n  className,\n  container,\n  side = \"top\",\n  sideOffset = 6,\n  align = \"center\",\n  alignOffset = 0,\n  ...props\n}: TooltipContentProps) {\n  return (\n    <TooltipPrimitive.Portal container={container}>\n      <TooltipPrimitive.Positioner\n        side={side}\n        sideOffset={sideOffset}\n        align={align}\n        alignOffset={alignOffset}\n        className=\"z-50\"\n      >\n        <TooltipPrimitive.Popup\n          data-slot=\"tooltip-content\"\n          className={cn(\n            \"w-fit max-w-64 motion-pop rounded-tooltip border bg-popover px-2 py-1 text-xs/5 text-balance text-popover-foreground shadow-popover\",\n            \"data-instant:transition-none\",\n            className,\n          )}\n          {...props}\n        />\n      </TooltipPrimitive.Positioner>\n    </TooltipPrimitive.Portal>\n  )\n}\n\nexport { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type TooltipContentProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-tooltip": "calc(var(--popover-radius, var(--radius)) * 0.75)",
+      "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+    }
+  }
+}

@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -69,7 +69,7 @@ npx shadcn@latest add @hokusai/preset-ember
 **Surfaces and elevation**
 
 - Page: `bg-background`. Grouped content: a card, `rounded-xl border bg-card text-card-foreground shadow-raised`.
-- Choose a shadow by role: `shadow-raised` for cards, `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`.
+- Choose a shadow by role: `shadow-raised` for cards, `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`, and Hokusai's floating components carry `shadow-popover`, which is `shadow-overlay` unless `--popover-shadow` says otherwise.
 - Every surface has a 1px border (`border` uses `--border` by default). Elevation is border plus shadow, never glow.
 - Do not nest cards. Inside a card, divide with `border-t` or `border-b` and keep the card's padding.
 
@@ -103,15 +103,15 @@ npx shadcn@latest add @hokusai/preset-ember
 - **Durations:** `duration-fast` for hover, press, colour changes and every exit; `duration-base` for popups and dialogs entering; `duration-slow` for large surfaces such as sheets. Never `duration-200`.
 - **Curves:** `ease-standard` for state changes on screen, `ease-enter` for arrivals, `ease-exit` for departures. Never `ease-in-out` or a hand-written `cubic-bezier()`.
 - **Patterns:**
-  - `motion-pop`: popovers, menus, dialogs. It grows from `--transform-origin`, which Base UI sets for anchored popups.
-  - `motion-rise`: toasts and inline reveals.
-  - `motion-fade`: backdrops and tooltips.
+  - `motion-pop`: popovers, menus, tooltips, dialogs. It grows from `--transform-origin`, which Base UI sets for anchored popups. Add `data-instant:transition-none` where Base UI asks for an instant change (a tooltip handing over to its neighbour).
+  - `motion-rise`: inline reveals. Toasts rise four times its distance, through the Toast component.
+  - `motion-fade`: backdrops.
   - `motion-press`: pressable surfaces that are not a Button.
 - The patterns key off Base UI's `data-starting-style` and `data-ending-style`, so use them on Base UI parts. On your own element, set `data-starting-style` on mount and remove it on the next frame.
 - Use transitions, not keyframes. A transition reverses from wherever it is when interrupted; a keyframe animation jumps.
-- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left`.
+- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left` of anything in the flow of the page; only an absolutely positioned part that nothing else wraps around, such as the tab indicator, may change size as it moves.
 - No motion on page load, no loops and no attention-seeking effects in product UI.
-- Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion, add `motion-reduce:` variants.
+- Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion that travels, add `motion-reduce:` variants and the same with `in-data-[motion=reduced]:`, so a subtree marked `data-motion="reduced"` follows too.
 
 ## Composition rules
 
@@ -126,12 +126,12 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Customising without forking
 
-| Scope              | How                                                                                                                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                            |
-| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to `DialogContent` and `SelectContent` so portalled popups inherit it. |
-| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                  |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.   |
+| Scope              | How                                                                                                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                                                                                                |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`, `Toaster`) so the popups inherit it. |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                                                                                      |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                                                                       |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
 
@@ -159,6 +159,32 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 - **Switch** (`@/components/ui/switch`): `checked`, `defaultChecked`, `onCheckedChange`; `size` is `default | sm`. Use it for a setting that takes effect at once (notifications, a preference); a form that waits for submit takes a Checkbox.
   - Settings row: `<Field orientation="horizontal"><FieldContent><FieldLabel>Proof reminders</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>`, with the switch at the end of the row.
   - The thumb slides toward the end of the reading direction, so it flips under `dir="rtl"`. It keeps that short slide under reduced motion, because the position is the state.
+- **Popover** (`@/components/ui/popover`): `Popover`, `PopoverTrigger`, `PopoverContent` (`side`, `align`, `sideOffset`, `container`), `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`. Use it for interactive content anchored to a button: a share link, a quick filter, a short form. Content the user must act on before going on takes a Dialog.
+  - `<Popover><PopoverTrigger render={<Button variant="outline" />}>Share proof</PopoverTrigger><PopoverContent align="start"><PopoverHeader><PopoverTitle>…</PopoverTitle><PopoverDescription>…</PopoverDescription></PopoverHeader>…</PopoverContent></Popover>`. Width is `w-72`; pass `className="w-80"` for more.
+  - Focus moves to the first field when it opens and back to the trigger when it closes; Esc and a click outside close it. A ghost or outline trigger stays highlighted while it is open.
+  - An infotip (an info icon whose content matters) is a popover that also opens on hover: `<PopoverTrigger openOnHover delay={150} render={<Button variant="ghost" size="icon-sm" aria-label="Price breaks" />}>`. Unlike a tooltip, it reaches touch and screen-reader users.
+  - It is the shared floating surface (`bg-popover`, `rounded-popover`, `shadow-popover`, `motion-pop` from the trigger). `--popover-radius` and `--popover-shadow` restyle popovers, menus, tooltips, toasts and the select list together.
+- **Tooltip** (`@/components/ui/tooltip`): `TooltipProvider` (`delay`, 500 ms), `Tooltip`, `TooltipTrigger`, `TooltipContent` (`side`, `align`, `container`). Use it for a short label on an icon-only button or a truncated value. Wrap the app in one `TooltipProvider`, so once a tooltip shows, its neighbours open at once.
+  - `<Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon" aria-label="Download proof" />}><DownloadIcon aria-hidden /></TooltipTrigger><TooltipContent>Download proof</TooltipContent></Tooltip>`. The trigger keeps its own `aria-label`: a tooltip is visual only and never reaches touch or screen-reader users.
+  - Keep it to a few words. Anything longer, interactive or essential takes a Popover (an infotip) or text on the page.
+  - It shows on hover and keyboard focus, closes on Esc, and sits `side="top"` by default; `inline-start` and `inline-end` mirror under `dir="rtl"`.
+- **Menu** (`@/components/ui/menu`): `Menu`, `MenuTrigger`, `MenuContent` (`side`, `align`, `container`), `MenuItem` (`variant`: `default | destructive`), `MenuLinkItem`, `MenuGroup`, `MenuGroupLabel`, `MenuSeparator`, `MenuShortcut`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuSub`, `MenuSubTrigger`, `MenuSubContent`. Use it for a list of actions behind one button: row actions, an overflow "more" button, view options. A value the user picks for a form takes a Select.
+  - `<Menu><MenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Actions for Ren Okada" />}><MoreHorizontalIcon aria-hidden /></MenuTrigger><MenuContent align="end">…</MenuContent></Menu>`.
+  - Group related items under a `MenuGroupLabel`, separate groups with `MenuSeparator`, and put the destructive action last, alone, with `variant="destructive"`. Disable an item that does not apply rather than hiding it.
+  - Leading icons go first in the item (`<MenuItem><DownloadIcon aria-hidden />Download PDF<MenuShortcut>⌘D</MenuShortcut></MenuItem>`). `MenuShortcut` only shows the keys; bind them yourself.
+  - `MenuCheckboxItem` (`checked`, `onCheckedChange`) and `MenuRadioItem` inside a `MenuRadioGroup` (`value`, `onValueChange`) stay open when chosen and mark the choice at the end, like the Select.
+  - A submenu: `<MenuSub><MenuSubTrigger>Change role</MenuSubTrigger><MenuSubContent>…</MenuSubContent></MenuSub>`. It opens at the inline end, so it flips under `dir="rtl"`.
+  - To give an icon trigger a tooltip too: `<Tooltip><TooltipTrigger render={<MenuTrigger render={<Button … />} />}>…</TooltipTrigger><TooltipContent>Member actions</TooltipContent></Tooltip>` inside the `Menu`.
+- **Tabs** (`@/components/ui/tabs`): `Tabs` (`defaultValue`, `value`, `onValueChange`, `orientation`), `TabsList` (`variant`: `default | line`), `TabsTrigger` (`value`, `disabled`), `TabsContent` (`value`). Use tabs to switch between views of one thing in place: a run's overview, proofs and shipping; alert channels. Steps of a process take separate screens or a form, and two to five short options that set a value take a RadioGroup.
+  - `<Tabs defaultValue="overview"><TabsList aria-label="Autumn catalogue"><TabsTrigger value="overview">Overview</TabsTrigger>…</TabsList><TabsContent value="overview">…</TabsContent>…</Tabs>`. Name the list with `aria-label` when no heading names it.
+  - `default` is a segmented control on a muted track, for a compact switch inside a card or toolbar; `line` sits over a rule, for page or card sections. Stretch a segmented list across a card with `className="w-full *:flex-1"`.
+  - The indicator slides to the open tab (it jumps under reduced motion) and the panel fades in. Arrow keys move, Enter or Space opens, Tab moves into the panel. Under `dir="rtl"` with a `DirectionProvider`, the tabs, the arrow keys and the indicator mirror.
+  - `--tabs-radius` sets the track's corners; tabs and the indicator sit one spacing unit inside. Ember sets it to a pill, like its buttons.
+- **Toast** (`@/components/ui/toast`): `Toaster` (`limit`, 3; `timeout`, 5000 ms; `container`), `toast` (the app's manager: `add`, `update`, `close`, `promise`), `useToast()`. Use a toast to confirm something that happened in the background or away from the pointer (a saved draft, a sent order), with an Undo where it can be undone. Errors the user must fix stay next to the field; anything that needs a decision takes a Dialog.
+  - Render `<Toaster />` once near the root (wrap the app in it if components should call `useToast()`), then from anywhere: `toast.add({ type: "success", title: "Proof ordered", description: "Ren Okada gets proof 4 by Thursday.", actionProps: { children: "Undo", onClick: undo } })`.
+  - `type` is `success`, `error` or `warning` for a status mark in that colour, or leave it out. Titles say what happened in a few words; the description adds the one detail that matters.
+  - `toast.promise(save(), { loading: { title: "Sending to press" }, success: { type: "success", title: "Sent to press" }, error: { type: "error", title: "Could not send" } })` turns one toast through the states.
+  - The stack sits at the bottom end, three at a time; it fans out on hover or F6 and pauses while open. Swipe down or toward the edge to dismiss. Enter, exit, stacking and swipe come from the motion tokens; reduced motion keeps only the fades.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

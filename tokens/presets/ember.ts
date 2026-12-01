@@ -96,6 +96,7 @@ export const ember = definePreset({
   },
   components: {
     "button-radius": "9999px",
+    "tabs-radius": "9999px",
     "switch-press-thumb": "1",
   },
 })

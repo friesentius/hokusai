@@ -1,6 +1,14 @@
 import { useState, type ReactElement } from "react"
 import { Progress } from "@base-ui/react/progress"
-import { CalendarIcon, FileTextIcon, MailIcon, PlusIcon } from "lucide-react"
+import {
+  CalendarIcon,
+  DownloadIcon,
+  FileTextIcon,
+  InfoIcon,
+  MailIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -23,15 +31,41 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "@/components/ui/menu"
+import {
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import {
   Pill,
   PreviewDialogContent,
+  PreviewMenuContent,
+  PreviewMenuSubContent,
+  PreviewPopoverContent,
   PreviewSelectContent,
+  PreviewTooltipContent,
   SectionHeading,
   Surface,
 } from "./kit.tsx"
@@ -132,7 +166,70 @@ export function InviteDialog({
   )
 }
 
+const roles = ["Owner", "Editor", "Viewer"]
+
+function MemberMenu({
+  member,
+  role,
+  onRoleChange,
+}: {
+  member: (typeof team)[number]
+  role: string
+  onRoleChange: (role: string) => void
+}) {
+  const owner = role === "Owner"
+  return (
+    <Menu>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <MenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Actions for ${member.name}`}
+                  className="text-muted-foreground"
+                />
+              }
+            />
+          }
+        >
+          <MoreHorizontalIcon aria-hidden />
+        </TooltipTrigger>
+        <PreviewTooltipContent>Member actions</PreviewTooltipContent>
+      </Tooltip>
+      <PreviewMenuContent align="end">
+        <MenuGroup>
+          <MenuGroupLabel>{member.name}</MenuGroupLabel>
+          <MenuSub>
+            <MenuSubTrigger disabled={owner}>Change role</MenuSubTrigger>
+            <PreviewMenuSubContent>
+              <MenuRadioGroup value={role} onValueChange={(value) => onRoleChange(value as string)}>
+                {roles.slice(1).map((each) => (
+                  <MenuRadioItem key={each} value={each}>
+                    {each}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </PreviewMenuSubContent>
+          </MenuSub>
+          <MenuItem>Copy email address</MenuItem>
+          <MenuItem>View activity</MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuItem variant="destructive" disabled={owner}>
+          Remove from studio
+        </MenuItem>
+      </PreviewMenuContent>
+    </Menu>
+  )
+}
+
 function TeamCard() {
+  const [memberRoles, setMemberRoles] = useState<Record<string, string>>(() =>
+    Object.fromEntries(team.map((member) => [member.email, member.role])),
+  )
   return (
     <Surface className="flex flex-col">
       <div className="flex flex-col gap-1.5 p-6 pb-4">
@@ -143,7 +240,7 @@ function TeamCard() {
         {team.map((member) => (
           <li
             key={member.email}
-            className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+            className="flex items-center gap-3 border-b py-3 ps-6 pe-4 last:border-b-0"
           >
             <span
               aria-hidden
@@ -157,7 +254,16 @@ function TeamCard() {
                 {member.email}
               </span>
             </span>
-            <span className="text-[0.8125rem] text-muted-foreground">{member.role}</span>
+            <span className="text-[0.8125rem] text-muted-foreground">
+              {memberRoles[member.email]}
+            </span>
+            <MemberMenu
+              member={member}
+              role={memberRoles[member.email] ?? member.role}
+              onRoleChange={(role) =>
+                setMemberRoles((current) => ({ ...current, [member.email]: role }))
+              }
+            />
           </li>
         ))}
       </ul>
@@ -235,6 +341,21 @@ function PrintRunCard() {
       <div className="mt-auto flex gap-2 border-t pt-5">
         <Button variant="secondary">View proof</Button>
         <CancelRunDialog />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Download proof 3"
+                className="ms-auto text-muted-foreground"
+              />
+            }
+          >
+            <DownloadIcon aria-hidden />
+          </TooltipTrigger>
+          <PreviewTooltipContent>Download proof 3</PreviewTooltipContent>
+        </Tooltip>
       </div>
     </Surface>
   )
@@ -252,6 +373,54 @@ const runs = [
   { value: "atlas", label: "Coastal atlas" },
 ]
 
+function PriceBreaks() {
+  return (
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={150}
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Price breaks"
+            className="-my-2 size-6 text-muted-foreground"
+          />
+        }
+      >
+        <InfoIcon aria-hidden />
+      </PopoverTrigger>
+      <PreviewPopoverContent side="top" className="w-64">
+        <PopoverHeader>
+          <PopoverTitle>Price breaks</PopoverTitle>
+          <PopoverDescription>
+            Each copy costs less at 500, 1,000 and 2,500 copies. At 1,200 copies this run is $2.14 a
+            copy.
+          </PopoverDescription>
+        </PopoverHeader>
+      </PreviewPopoverContent>
+    </Popover>
+  )
+}
+
+function orderProof() {
+  const id = toast.add({
+    type: "success",
+    title: "Proof ordered",
+    description: "Ren Okada gets proof 4 of the Autumn catalogue by Thursday.",
+    actionProps: {
+      children: "Undo",
+      onClick: () => {
+        toast.close(id)
+        toast.add({
+          title: "Proof order cancelled",
+          description: "Nothing was sent to Hokuto Offset.",
+        })
+      },
+    },
+  })
+}
+
 function ReprintCard() {
   return (
     <Surface id="context-reprint" className="flex scroll-mt-6 flex-col lg:col-span-2">
@@ -263,7 +432,10 @@ function ReprintCard() {
       </div>
       <form
         className="grid grid-cols-1 gap-x-8 gap-y-5 p-6 sm:grid-cols-2"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={(event) => {
+          event.preventDefault()
+          orderProof()
+        }}
       >
         <div className="flex flex-col gap-5">
           <Field>
@@ -298,7 +470,10 @@ function ReprintCard() {
               </Select>
             </Field>
             <Field>
-              <FieldLabel>Copies</FieldLabel>
+              <div className="flex items-center gap-1">
+                <FieldLabel>Copies</FieldLabel>
+                <PriceBreaks />
+              </div>
               <Input defaultValue="1,200" inputMode="numeric" autoComplete="off" />
             </Field>
           </div>
@@ -350,33 +525,52 @@ function ReprintCard() {
   )
 }
 
+const alerts: Record<string, Array<[string, string, boolean]>> = {
+  email: [
+    ["Proof uploaded", "When a printer sends a new proof.", true],
+    ["Comment mentions", "When someone mentions you on a proof.", true],
+    ["Run delayed", "When a press slot moves.", false],
+    ["Weekly digest", "Every Monday at 9:00.", false],
+  ],
+  app: [
+    ["Proof uploaded", "A badge on the run until you open it.", true],
+    ["Comment mentions", "A notice in the corner of the studio.", true],
+    ["Run delayed", "A banner on the production card.", true],
+  ],
+}
+
 function NotificationsCard() {
   return (
     <Surface id="context-alerts" className="flex scroll-mt-6 flex-col">
-      <div className="flex flex-col gap-1.5 p-6 pb-4">
-        <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
-        <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>
-      </div>
-      <div className="flex flex-col border-t">
-        {[
-          ["Proof uploaded", "When a printer sends a new proof.", true],
-          ["Comment mentions", "When someone mentions you on a proof.", true],
-          ["Run delayed", "When a press slot moves.", false],
-          ["Weekly digest", "Every Monday at 9:00.", false],
-        ].map(([label, description, on]) => (
-          <Field
-            key={label as string}
-            orientation="horizontal"
-            className="justify-between gap-6 border-b px-6 py-4 last:border-b-0"
-          >
-            <FieldContent>
-              <FieldLabel>{label}</FieldLabel>
-              <FieldDescription>{description}</FieldDescription>
-            </FieldContent>
-            <Switch defaultChecked={on as boolean} />
-          </Field>
+      <Tabs defaultValue="email" className="gap-0">
+        <div className="flex flex-col gap-4 p-6 pb-4">
+          <div className="flex flex-col gap-1.5">
+            <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
+            <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>
+          </div>
+          <TabsList aria-label="Where alerts go" className="w-full *:flex-1">
+            <TabsTrigger value="email">Email</TabsTrigger>
+            <TabsTrigger value="app">In the studio</TabsTrigger>
+          </TabsList>
+        </div>
+        {Object.entries(alerts).map(([channel, rows]) => (
+          <TabsContent key={channel} value={channel} className="flex flex-col border-t">
+            {rows.map(([label, description, on]) => (
+              <Field
+                key={label}
+                orientation="horizontal"
+                className="justify-between gap-6 border-b px-6 py-4 last:border-b-0"
+              >
+                <FieldContent>
+                  <FieldLabel>{label}</FieldLabel>
+                  <FieldDescription>{description}</FieldDescription>
+                </FieldContent>
+                <Switch defaultChecked={on} />
+              </Field>
+            ))}
+          </TabsContent>
         ))}
-      </div>
+      </Tabs>
     </Surface>
   )
 }
@@ -386,8 +580,8 @@ export function InContextSection() {
     <section aria-labelledby="in-context">
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
         A sign-in form, a team list, a production card, a reprint order and alert settings, built
-        only from tokens and Hokusai components. Open the invite or the cancel action to see the
-        dialog.
+        only from tokens and Hokusai components. Open a member's actions, the price breaks or the
+        cancel action, switch the alert tabs, and order a proof to see the toast.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />

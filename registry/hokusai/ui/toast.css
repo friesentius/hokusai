@@ -1,0 +1,11 @@
+/*
+ * Toast component tokens. A toast is a floating surface, so it reads the
+ * popover tokens every floating surface shares. Its status mark is round in
+ * rounded presets and square in square ones. Unset tokens fall back to the
+ * global ones.
+ */
+@theme inline {
+  --radius-popover: var(--popover-radius, var(--radius));
+  --radius-toast-mark: calc(var(--popover-radius, var(--radius)) * 9999);
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

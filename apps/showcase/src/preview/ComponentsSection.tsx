@@ -1,5 +1,25 @@
 import { useState, type ReactNode } from "react"
-import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import { DirectionProvider } from "@base-ui/react/direction-provider"
+import {
+  ArchiveIcon,
+  ArrowRightIcon,
+  ChevronDownIcon,
+  CopyIcon,
+  DownloadIcon,
+  EyeIcon,
+  SendIcon,
+  SlidersHorizontalIcon,
+  InfoIcon,
+  ListFilterIcon,
+  Maximize2Icon,
+  PlusIcon,
+  RotateCwIcon,
+  SearchIcon,
+  Share2Icon,
+  Trash2Icon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
@@ -14,6 +34,28 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "@/components/ui/menu"
+import {
+  Popover,
+  PopoverClose,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -26,10 +68,22 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
-import { PreviewSelectContent, SectionHeading, Surface } from "./kit.tsx"
+import {
+  PreviewMenuContent,
+  PreviewMenuSubContent,
+  PreviewPopoverContent,
+  PreviewSelectContent,
+  PreviewTooltipContent,
+  SectionHeading,
+  Surface,
+} from "./kit.tsx"
+import { PortalContext } from "./portal.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
@@ -590,6 +644,491 @@ function SelectBlock() {
   )
 }
 
+const proofStatuses = [
+  { value: "waiting", label: "Waiting for approval" },
+  { value: "approved", label: "Approved" },
+  { value: "changes", label: "Changes requested" },
+]
+
+function PopoverBlock() {
+  const [statuses, setStatuses] = useState(["waiting", "changes"])
+  return (
+    <Block
+      id="component-popover"
+      title="Popover"
+      note="Grows from its trigger. Focus moves in and returns on close; Esc or a click outside closes it."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A small form">
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" />}>
+              <Share2Icon aria-hidden />
+              Share proof
+            </PopoverTrigger>
+            <PreviewPopoverContent align="start" className="w-80">
+              <PopoverHeader>
+                <PopoverTitle>Share proof 3</PopoverTitle>
+                <PopoverDescription>
+                  Anyone with the link can view and comment until December 14.
+                </PopoverDescription>
+              </PopoverHeader>
+              <div className="flex gap-2">
+                <Input
+                  aria-label="Proof link"
+                  readOnly
+                  defaultValue="tidewater.press/p/3"
+                  className="font-mono text-xs md:text-xs"
+                />
+                <Button variant="secondary">Copy</Button>
+              </div>
+              <Field orientation="horizontal" className="justify-between border-t pt-3">
+                <FieldLabel>Allow comments</FieldLabel>
+                <Switch defaultChecked />
+              </Field>
+            </PreviewPopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger render={<Button variant="ghost" />}>
+              <ListFilterIcon aria-hidden />
+              Filter
+            </PopoverTrigger>
+            <PreviewPopoverContent align="start" className="w-64">
+              <Field>
+                <Fieldset render={<CheckboxGroup value={statuses} onValueChange={setStatuses} />}>
+                  <FieldsetLegend>Show proofs that are</FieldsetLegend>
+                  {proofStatuses.map((status) => (
+                    <FieldItem key={status.value}>
+                      <Checkbox value={status.value} />
+                      <FieldLabel>{status.label}</FieldLabel>
+                    </FieldItem>
+                  ))}
+                </Fieldset>
+              </Field>
+              <div className="flex justify-end gap-2 border-t pt-3">
+                <Button variant="ghost" size="sm" onClick={() => setStatuses([])}>
+                  Clear
+                </Button>
+                <PopoverClose render={<Button size="sm" />}>Show proofs</PopoverClose>
+              </div>
+            </PreviewPopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger disabled render={<Button variant="outline" disabled />}>
+              Archive
+            </PopoverTrigger>
+          </Popover>
+        </Example>
+        <Example label="An infotip, on hover or focus">
+          <div className="flex items-center gap-1.5 text-sm">
+            <span>Bleed: 3 mm on every edge</span>
+            <Popover>
+              <PopoverTrigger
+                openOnHover
+                delay={150}
+                render={<Button variant="ghost" size="icon-sm" aria-label="About bleed" />}
+              >
+                <InfoIcon aria-hidden />
+              </PopoverTrigger>
+              <PreviewPopoverContent side="top" className="w-64">
+                <PopoverDescription>
+                  Artwork runs 3 mm past the trim, so no white edge shows once the sheets are cut.
+                </PopoverDescription>
+              </PreviewPopoverContent>
+            </Popover>
+          </div>
+        </Example>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
+          {[
+            ["Surface", "bg-popover, rounded-popover, shadow-popover"],
+            ["Shared by", "popover, menu, tooltip, toast, select list"],
+            ["Enter", "motion-pop from the trigger, duration-base"],
+            ["Exit", "duration-fast, ease-exit, reversible"],
+          ].map(([term, value]) => (
+            <div key={term} className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="font-mono text-xs">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Block>
+  )
+}
+
+const proofTools = [
+  { label: "Zoom out", icon: ZoomOutIcon },
+  { label: "Zoom in", icon: ZoomInIcon },
+  { label: "Fit to page", icon: Maximize2Icon },
+  { label: "Rotate page", icon: RotateCwIcon },
+  { label: "Download proof", icon: DownloadIcon },
+]
+
+const tooltipSides: Array<{ side: TooltipContentProps["side"]; label: string; tip: string }> = [
+  { side: "top", label: "Top", tip: "Opens above" },
+  { side: "bottom", label: "Bottom", tip: "Opens below" },
+  { side: "inline-start", label: "Start", tip: "Opens at the start" },
+  { side: "inline-end", label: "End", tip: "Opens at the end" },
+]
+
+function TooltipBlock() {
+  return (
+    <Block
+      id="component-tooltip"
+      title="Tooltip"
+      note="A short label for an icon button, on hover or keyboard focus. Move along the toolbar: once one shows, its neighbours open at once."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A proof toolbar">
+          <div className="flex items-center gap-1 rounded-lg border bg-card p-1 shadow-control">
+            {proofTools.map(({ label, icon: Icon }) => (
+              <Tooltip key={label}>
+                <TooltipTrigger
+                  render={<Button variant="ghost" size="icon-sm" aria-label={label} />}
+                >
+                  <Icon aria-hidden />
+                </TooltipTrigger>
+                <PreviewTooltipContent>{label}</PreviewTooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+        </Example>
+        <Example label="On any side, mirrored in right to left">
+          {tooltipSides.map(({ side, label, tip }) => (
+            <Tooltip key={label}>
+              <TooltipTrigger render={<Button variant="outline" size="sm" />}>
+                {label}
+              </TooltipTrigger>
+              <PreviewTooltipContent side={side}>{tip}</PreviewTooltipContent>
+            </Tooltip>
+          ))}
+        </Example>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
+          {[
+            ["Surface", "bg-popover, rounded-tooltip, shadow-popover"],
+            ["Delay", "500 ms, then at once between neighbours"],
+            ["Enter", "motion-pop from the trigger, duration-base"],
+            ["Exit", "duration-fast, ease-exit, reversible"],
+          ].map(([term, value]) => (
+            <div key={term} className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="font-mono text-xs">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Block>
+  )
+}
+
+/**
+ * A right-to-left island in the preview: Base UI reads the direction for
+ * arrow keys and logical sides, and popups portal into an element that is
+ * right to left too, as they would on a right-to-left page.
+ */
+function RightToLeft({ children }: { children: ReactNode }) {
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
+  return (
+    <DirectionProvider direction="rtl">
+      <div dir="rtl" className="w-full">
+        <PortalContext value={container}>{children}</PortalContext>
+        <div ref={setContainer} />
+      </div>
+    </DirectionProvider>
+  )
+}
+
+const recipients = ["Ren Okada", "Ana Ferreira", "Hokuto Offset"]
+
+function ProofActions({ label = "Proof 3" }: { label?: string }) {
+  return (
+    <Menu>
+      <MenuTrigger render={<Button variant="outline" />}>
+        {label}
+        <ChevronDownIcon aria-hidden />
+      </MenuTrigger>
+      <PreviewMenuContent>
+        <MenuGroup>
+          <MenuGroupLabel>Proof 3, Autumn catalogue</MenuGroupLabel>
+          <MenuItem>
+            <EyeIcon aria-hidden />
+            Open proof
+            <MenuShortcut>⌘O</MenuShortcut>
+          </MenuItem>
+          <MenuItem>
+            <DownloadIcon aria-hidden />
+            Download PDF
+            <MenuShortcut>⌘D</MenuShortcut>
+          </MenuItem>
+          <MenuItem>
+            <CopyIcon aria-hidden />
+            Copy link
+            <MenuShortcut>⌘L</MenuShortcut>
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuSub>
+          <MenuSubTrigger>
+            <SendIcon aria-hidden />
+            Send for approval
+          </MenuSubTrigger>
+          <PreviewMenuSubContent>
+            {recipients.map((name) => (
+              <MenuItem key={name}>{name}</MenuItem>
+            ))}
+          </PreviewMenuSubContent>
+        </MenuSub>
+        <MenuItem disabled>
+          <ArchiveIcon aria-hidden />
+          Archive
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem variant="destructive">
+          <Trash2Icon aria-hidden />
+          Delete proof
+        </MenuItem>
+      </PreviewMenuContent>
+    </Menu>
+  )
+}
+
+function MenuBlock() {
+  const [marks, setMarks] = useState({ crop: true, bleed: true, comments: false })
+  const [pages, setPages] = useState("spreads")
+  return (
+    <Block
+      id="component-menu"
+      title="Menu"
+      note="Actions in a popup. Arrows move, typing jumps, Enter chooses, the arrow toward a submenu opens it, Esc closes and focus returns."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Actions, a submenu and a destructive item">
+          <ProofActions />
+        </Example>
+        <Example label="Checkbox and radio items">
+          <Menu>
+            <MenuTrigger render={<Button variant="ghost" />}>
+              <SlidersHorizontalIcon aria-hidden />
+              View
+            </MenuTrigger>
+            <PreviewMenuContent>
+              <MenuGroup>
+                <MenuGroupLabel>Show on the proof</MenuGroupLabel>
+                {(
+                  [
+                    ["crop", "Crop marks"],
+                    ["bleed", "Bleed area"],
+                    ["comments", "Comments"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <MenuCheckboxItem
+                    key={key}
+                    checked={marks[key]}
+                    onCheckedChange={(checked) =>
+                      setMarks((current) => ({ ...current, [key]: checked }))
+                    }
+                  >
+                    {label}
+                  </MenuCheckboxItem>
+                ))}
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuRadioGroup value={pages} onValueChange={(value) => setPages(value as string)}>
+                <MenuGroupLabel>Pages</MenuGroupLabel>
+                <MenuRadioItem value="single">Single pages</MenuRadioItem>
+                <MenuRadioItem value="spreads">Spreads</MenuRadioItem>
+              </MenuRadioGroup>
+            </PreviewMenuContent>
+          </Menu>
+        </Example>
+        <Example label="Right to left: the menu and its submenu mirror">
+          <RightToLeft>
+            <ProofActions label="Proof 3, right to left" />
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const runTabs = [
+  {
+    value: "overview",
+    label: "Overview",
+    body: "2,400 copies of the Autumn catalogue, 96 pages on Munken Pure, on press until December 9.",
+  },
+  {
+    value: "proofs",
+    label: "Proofs",
+    body: "Proof 3 was approved by Ren Okada on November 28. Proofs 1 and 2 are kept for reference.",
+  },
+  {
+    value: "shipping",
+    label: "Shipping",
+    body: "Ships December 14 to the Tidewater studio in two pallets, tracked by Kanagawa Freight.",
+  },
+  { value: "invoices", label: "Invoices", body: "", disabled: true },
+]
+
+function RunTabs({ variant }: { variant?: "default" | "line" }) {
+  return (
+    <Tabs defaultValue="overview" className="w-full">
+      <TabsList variant={variant} aria-label="Autumn catalogue">
+        {runTabs.map((tab) => (
+          <TabsTrigger key={tab.value} value={tab.value} disabled={tab.disabled}>
+            {tab.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {runTabs.map((tab) => (
+        <TabsContent key={tab.value} value={tab.value} className="text-muted-foreground">
+          {tab.body}
+        </TabsContent>
+      ))}
+    </Tabs>
+  )
+}
+
+const settingsTabs = [
+  { value: "studio", label: "Studio", body: "Tidewater Press, Kamakura. Four members." },
+  { value: "billing", label: "Billing", body: "Billed yearly on the studio card ending 4242." },
+  { value: "presses", label: "Print shops", body: "Hokuto Offset, and Kanagawa Letterpress." },
+]
+
+function TabsBlock() {
+  return (
+    <Block
+      id="component-tabs"
+      title="Tabs"
+      note="The indicator slides to the open tab, and the panel fades in. Arrow keys move along the tabs, Enter opens one, and Tab moves into the panel."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Segmented, with a disabled tab">
+          <RunTabs />
+        </Example>
+        <Example label="Over a rule">
+          <RunTabs variant="line" />
+        </Example>
+        <Example label="Vertical">
+          <Tabs defaultValue="studio" orientation="vertical" className="w-full">
+            <TabsList variant="line" aria-label="Settings">
+              {settingsTabs.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {settingsTabs.map((tab) => (
+              <TabsContent key={tab.value} value={tab.value} className="text-muted-foreground">
+                {tab.body}
+              </TabsContent>
+            ))}
+          </Tabs>
+        </Example>
+        <Example label="Right to left">
+          <RightToLeft>
+            <Tabs defaultValue="email">
+              <TabsList aria-label="Where alerts go">
+                <TabsTrigger value="email">Email</TabsTrigger>
+                <TabsTrigger value="app">In the studio</TabsTrigger>
+                <TabsTrigger value="sms">Text message</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const toastExamples: Array<{ label: string; variant: "outline" | "secondary"; show: () => void }> =
+  [
+    {
+      label: "Save draft",
+      variant: "outline",
+      show: () =>
+        toast.add({ title: "Draft saved", description: "Autumn catalogue reprint, 1,200 copies." }),
+    },
+    {
+      label: "Approve proof",
+      variant: "outline",
+      show: () =>
+        toast.add({
+          type: "success",
+          title: "Proof 3 approved",
+          description: "Hokuto Offset can start the run on December 2.",
+          actionProps: { children: "View" },
+        }),
+    },
+    {
+      label: "Upload a large file",
+      variant: "outline",
+      show: () =>
+        toast.add({
+          type: "error",
+          title: "Upload failed",
+          description: "proof-4.pdf is over the 200 MB limit. Export it with compressed images.",
+          actionProps: { children: "Retry" },
+        }),
+    },
+    {
+      label: "Check paper stock",
+      variant: "outline",
+      show: () =>
+        toast.add({
+          type: "warning",
+          title: "Munken Pure is running low",
+          description: "Enough for about 3,000 more copies.",
+        }),
+    },
+    {
+      label: "Send to press",
+      variant: "secondary",
+      show: () =>
+        void toast.promise(new Promise((resolve) => setTimeout(resolve, 1800)), {
+          loading: { title: "Sending to Hokuto Offset", description: "Uploading 96 pages." },
+          success: {
+            type: "success",
+            title: "Sent to press",
+            description: "Hokuto Offset confirmed the files.",
+          },
+          error: { type: "error", title: "Could not reach Hokuto Offset" },
+        }),
+    },
+  ]
+
+function ToastBlock() {
+  return (
+    <Block
+      id="component-toast"
+      title="Toast"
+      note="Rises in at the bottom end and stacks. Hover or press F6 to fan the stack out; swipe one down or toward the edge to dismiss it."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Plain, success with an action, error, warning, and a promise">
+          {toastExamples.map((example) => (
+            <Button key={example.label} variant={example.variant} onClick={example.show}>
+              {example.label}
+            </Button>
+          ))}
+        </Example>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
+          {[
+            ["Surface", "bg-popover, rounded-popover, shadow-popover"],
+            ["Stack", "three at once, each behind a peek smaller"],
+            ["Enter", "rises four motion-distances, duration-base"],
+            ["Exit", "drops back or follows the swipe, duration-fast"],
+          ].map(([term, value]) => (
+            <div key={term} className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="font-mono text-xs">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -639,6 +1178,11 @@ export function ComponentsSection() {
         <SwitchBlock />
         <SelectBlock />
         <DialogBlock />
+        <PopoverBlock />
+        <TooltipBlock />
+        <MenuBlock />
+        <TabsBlock />
+        <ToastBlock />
       </div>
     </section>
   )

@@ -1,0 +1,10 @@
+/*
+ * Tabs component tokens. The segmented list has its own corners, and the tabs
+ * and the sliding indicator sit one spacing unit inside it, so their corners
+ * are that much tighter and stay concentric. Unset tokens fall back to the
+ * global ones.
+ */
+@theme inline {
+  --radius-tabs: var(--tabs-radius, var(--radius));
+  --radius-tabs-item: max(0px, calc(var(--tabs-radius, var(--radius)) - var(--spacing)));
+}

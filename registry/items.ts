@@ -131,6 +131,61 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/dialog.css",
   },
   {
+    name: "popover",
+    type: "registry:ui",
+    title: "Popover",
+    description:
+      "Base UI popover on Hokusai's shared floating surface: anchored, focus-managed, and grown from its trigger.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/popover.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/popover.css",
+  },
+  {
+    name: "tooltip",
+    type: "registry:ui",
+    title: "Tooltip",
+    description:
+      "Base UI tooltip on the shared floating surface: a short label on hover and focus, grouped so neighbours open at once.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/tooltip.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/tooltip.css",
+  },
+  {
+    name: "menu",
+    type: "registry:ui",
+    title: "Menu",
+    description:
+      "Base UI dropdown menu on the shared floating surface: items, groups, checkbox and radio items, submenus and shortcuts.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/menu.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/menu.css",
+  },
+  {
+    name: "tabs",
+    type: "registry:ui",
+    title: "Tabs",
+    description:
+      "Base UI tabs, segmented or over a rule, with an indicator that slides to the open tab and panels that fade in.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/tabs.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/tabs.css",
+  },
+  {
+    name: "toast",
+    type: "registry:ui",
+    title: "Toast",
+    description:
+      "Base UI toasts on the shared floating surface: a stack that fans out on hover, with token-driven enter, exit and swipe.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/toast.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/toast.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

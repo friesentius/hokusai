@@ -185,7 +185,8 @@
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
           "--toggle-group-radius": "initial",
-          "--table-row-height": "initial"
+          "--table-row-height": "initial",
+          "--progress-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -482,7 +483,8 @@
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
           "--toggle-group-radius": "initial",
-          "--table-row-height": "initial"
+          "--table-row-height": "initial",
+          "--progress-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -782,7 +784,8 @@
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
           "--toggle-group-radius": "initial",
-          "--table-row-height": "calc(var(--spacing) * 9)"
+          "--table-row-height": "calc(var(--spacing) * 9)",
+          "--progress-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1017,7 +1020,8 @@
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
           "--toggle-group-radius": "initial",
-          "--table-row-height": "initial"
+          "--table-row-height": "initial",
+          "--progress-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1151,7 +1155,8 @@
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
           "--toggle-group-radius": "initial",
-          "--table-row-height": "initial"
+          "--table-row-height": "initial",
+          "--progress-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1288,7 +1293,8 @@
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
           "--toggle-group-radius": "initial",
-          "--table-row-height": "calc(var(--spacing) * 9)"
+          "--table-row-height": "calc(var(--spacing) * 9)",
+          "--progress-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1957,6 +1963,46 @@
           "spacing-table-head": "max(calc(var(--spacing) * 8), calc(var(--table-row-height, calc(var(--spacing) * 12)) - var(--spacing) * 2))",
           "radius-button": "var(--button-radius, calc(var(--radius) * 0.8))",
           "radius-card": "var(--card-radius, calc(var(--radius) * 1.4))"
+        }
+      }
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "A progress bar for a task that takes a while, with a label and a value: determinate, or a sweeping indeterminate bar that fades in place under reduced motion.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-progress": "var(--progress-radius, calc(var(--radius) * 9999))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      },
+      "css": {
+        "@keyframes hokusai-progress-sweep": {
+          "from": {
+            "inset-inline-start": "-35%"
+          },
+          "to": {
+            "inset-inline-start": "100%"
+          }
+        },
+        "@keyframes hokusai-progress-fade": {
+          "50%": {
+            "opacity": "0.35"
+          }
         }
       }
     },

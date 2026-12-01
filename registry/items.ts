@@ -296,6 +296,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/table.css",
   },
   {
+    name: "progress",
+    type: "registry:ui",
+    title: "Progress",
+    description:
+      "A progress bar for a task that takes a while, with a label and a value: determinate, or a sweeping indeterminate bar that fades in place under reduced motion.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/progress.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/progress.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

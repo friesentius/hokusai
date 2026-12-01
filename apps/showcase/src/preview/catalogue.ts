@@ -17,6 +17,7 @@ import {
   InputsBlock,
   MenuBlock,
   PopoverBlock,
+  ProgressBlock,
   RadioBlock,
   SelectBlock,
   SheetBlock,
@@ -200,6 +201,14 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 2,
     Demo: ToastBlock,
+  },
+  {
+    slug: "progress",
+    title: "Progress",
+    summary: "How far a task that takes a while has got.",
+    group: "Display",
+    batch: 4,
+    Demo: ProgressBlock,
   },
   {
     slug: "card",

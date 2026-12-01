@@ -168,6 +168,7 @@ const components = [
   "slider",
   "toggle-group",
   "table",
+  "progress",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -211,6 +212,7 @@ import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegen
 import { Input } from "@/components/ui/input"
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu"
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -291,6 +293,11 @@ export default function App() {
               <SliderValue />
             </Slider>
           </Field>
+          <Progress value={68}>
+            <ProgressLabel>Sheets printed</ProgressLabel>
+            <ProgressValue />
+          </Progress>
+          <Progress value={null} aria-label="Preparing proof" />
           <Table aria-label="Proofs" density="dense">
             <TableHeader>
               <TableRow>
@@ -499,6 +506,7 @@ try {
     "--radius-popover: var(--popover-radius",
     "@utility motion-pop",
     "@media (prefers-reduced-motion: reduce)",
+    "@keyframes hokusai-progress-sweep",
     '@import "@fontsource-variable/geist"',
   ]) {
     assert(css.includes(needle), `src/index.css contains ${needle}`)

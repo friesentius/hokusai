@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ArchiveIcon,
@@ -117,6 +117,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -2506,5 +2507,85 @@ export function TableBlock() {
         </Example>
       </div>
     </OpenBlock>
+  )
+}
+
+/** A pretend export: from 0 it climbs in uneven steps to 100 while running. */
+function useExport() {
+  const [value, setValue] = useState(40)
+  const [running, setRunning] = useState(false)
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => {
+      setValue((current) => {
+        const next = Math.min(100, current + 7 + Math.round(Math.random() * 14))
+        if (next === 100) setRunning(false)
+        return next
+      })
+    }, 700)
+    return () => clearInterval(timer)
+  }, [running])
+  const start = () => {
+    setValue(0)
+    setRunning(true)
+  }
+  return { value, running, start }
+}
+
+export function ProgressBlock() {
+  const pdf = useExport()
+  return (
+    <Block
+      id="component-progress"
+      title="Progress"
+      note="Press Export to watch the bar grow at the slow duration. With no value it is indeterminate and sweeps; with reduced motion it fades in place instead."
+    >
+      <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <Progress value={pdf.value}>
+            <ProgressLabel>Proof 4 as PDF</ProgressLabel>
+            <ProgressValue>
+              {(formatted, value) => (value === 100 ? "Ready" : formatted)}
+            </ProgressValue>
+          </Progress>
+          <Button
+            variant="outline"
+            size="sm"
+            className="self-start"
+            disabled={pdf.running}
+            onClick={pdf.start}
+          >
+            <DownloadIcon aria-hidden />
+            {pdf.running ? "Exporting" : "Export"}
+          </Button>
+        </div>
+        <Progress value={1632} max={2400}>
+          <ProgressLabel>Sheets printed</ProgressLabel>
+          <ProgressValue>
+            {(_, value) => `${countFormat.format(value ?? 0)} of 2,400`}
+          </ProgressValue>
+        </Progress>
+        <Progress value={null}>
+          <ProgressLabel>Preparing proof 5</ProgressLabel>
+          <ProgressValue>{() => "Waiting for Hokuto Offset"}</ProgressValue>
+        </Progress>
+        <Example label="No label row: named with aria-label">
+          <Progress value={25} aria-label="Uploading photographs" />
+        </Example>
+        <div className="sm:col-span-2">
+          <RightToLeft>
+            <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-2">
+              <Progress value={68}>
+                <ProgressLabel>Right to left</ProgressLabel>
+                <ProgressValue />
+              </Progress>
+              <Progress value={null}>
+                <ProgressLabel>Indeterminate</ProgressLabel>
+              </Progress>
+            </div>
+          </RightToLeft>
+        </div>
+      </div>
+    </Block>
   )
 }

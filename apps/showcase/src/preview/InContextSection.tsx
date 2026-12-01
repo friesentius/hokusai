@@ -1,5 +1,4 @@
 import { useState, type ReactElement } from "react"
-import { Progress } from "@base-ui/react/progress"
 import {
   CalendarIcon,
   DownloadIcon,
@@ -89,6 +88,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
@@ -537,13 +537,10 @@ function PrintRunCard() {
             <dd className="text-2xl leading-none font-medium">Munken</dd>
           </div>
         </dl>
-        <Progress.Root value={progress} className="grid grid-cols-2 gap-y-2">
-          <Progress.Label className="text-[0.8125rem] font-medium">Sheets printed</Progress.Label>
-          <Progress.Value className="text-right text-[0.8125rem] text-muted-foreground tabular-nums" />
-          <Progress.Track className="col-span-2 h-2 overflow-hidden rounded-pill bg-muted">
-            <Progress.Indicator className="rounded-pill bg-primary transition-[width] duration-slow ease-standard" />
-          </Progress.Track>
-        </Progress.Root>
+        <Progress value={progress}>
+          <ProgressLabel className="text-[0.8125rem]">Sheets printed</ProgressLabel>
+          <ProgressValue className="text-[0.8125rem]" />
+        </Progress>
         <ul className="flex flex-col gap-2.5 text-sm">
           <li className="flex items-center gap-2.5 text-muted-foreground">
             <CalendarIcon aria-hidden className="size-4" />

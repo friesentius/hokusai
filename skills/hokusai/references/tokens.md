@@ -136,6 +136,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--slider-radius` | `rounded-slider` | `calc(var(--radius) * 9999)` | Corner radius of slider rails, ranges and thumbs: round in rounded presets, square in square ones. |
 | `--toggle-group-radius` | `rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column` | `var(--tabs-radius, var(--radius))` | Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter. |
 | `--table-row-height` | `h-table-row` `h-table-head`, `Table` `density` | `calc(var(--spacing) * 12)` | Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter. A table's `density` sets it for one table. |
+| `--progress-radius` | `rounded-progress` | `calc(var(--radius) * 9999)` | Corner radius of progress tracks and bars: round in rounded presets, square in square ones. |
 
 ## Presets
 

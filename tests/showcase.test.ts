@@ -32,6 +32,7 @@ describe("showcase pages", () => {
       "alert-dialog",
       "sheet",
       "table",
+      "progress",
     ])
   })
 })

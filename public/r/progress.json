@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "type": "registry:ui",
+  "title": "Progress",
+  "description": "A progress bar for a task that takes a while, with a label and a value: determinate, or a sweeping indeterminate bar that fades in place under reduced motion.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/progress.tsx",
+      "type": "registry:ui",
+      "content": "import { Progress as ProgressPrimitive } from \"@base-ui/react/progress\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\ntype ProgressProps = WithClassName<ProgressPrimitive.Root.Props>\n\n/*\n * The bar grows to a new value at the slow duration; reduced motion sets it\n * at once. Without a value it is indeterminate: a third-long bar sweeps\n * across the track on a loop, or, with reduced motion, the whole track fades\n * in and out where it stands.\n */\nconst indicatorClassName = [\n  \"absolute inset-y-0 start-0 rounded-progress bg-primary ring-1 ring-control ring-inset\",\n  \"transition-[width] duration-slow ease-standard motion-reduce:transition-none in-data-[motion=reduced]:transition-none\",\n  \"data-indeterminate:w-[35%] data-indeterminate:animate-[hokusai-progress-sweep_calc(var(--motion-slow)*5)_var(--motion-ease-standard)_infinite]\",\n  \"motion-reduce:data-indeterminate:w-full motion-reduce:data-indeterminate:animate-[hokusai-progress-fade_calc(var(--motion-slow)*6)_var(--motion-ease-standard)_infinite]\",\n  \"in-data-[motion=reduced]:data-indeterminate:w-full in-data-[motion=reduced]:data-indeterminate:animate-[hokusai-progress-fade_calc(var(--motion-slow)*6)_var(--motion-ease-standard)_infinite]\",\n]\n\n/**\n * A Base UI progress bar for a task that takes a while: printing, an upload,\n * an export. Pass `value` (0 to 100 unless `max` says otherwise), or `null`\n * while the amount is unknown. Put a ProgressLabel and a ProgressValue\n * inside, and they sit on one row above the track.\n */\nfunction Progress({ className, children, ...props }: ProgressProps) {\n  return (\n    <ProgressPrimitive.Root\n      data-slot=\"progress\"\n      className={cn(\n        \"group/progress grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2\",\n        className,\n      )}\n      {...props}\n    >\n      {children}\n      <ProgressPrimitive.Track\n        data-slot=\"progress-track\"\n        className=\"relative col-span-full h-2 overflow-hidden rounded-progress bg-muted ring-1 ring-control ring-inset\"\n      >\n        <ProgressPrimitive.Indicator\n          data-slot=\"progress-indicator\"\n          className={cn(indicatorClassName)}\n        />\n      </ProgressPrimitive.Track>\n    </ProgressPrimitive.Root>\n  )\n}\n\n/** The task's visible name. It sits at the inline start of the row above the track. */\nfunction ProgressLabel({ className, ...props }: WithClassName<ProgressPrimitive.Label.Props>) {\n  return (\n    <ProgressPrimitive.Label\n      data-slot=\"progress-label\"\n      className={cn(\"text-sm leading-snug font-medium text-foreground\", className)}\n      {...props}\n    />\n  )\n}\n\n/**\n * The value as text at the inline end of the row: a percentage, or `format`\n * on the Progress. Pass children to say it your way:\n * `{(formatted, value) => `${value} of 2,400 sheets`}`.\n */\nfunction ProgressValue({ className, ...props }: WithClassName<ProgressPrimitive.Value.Props>) {\n  return (\n    <ProgressPrimitive.Value\n      data-slot=\"progress-value\"\n      className={cn(\n        \"col-start-2 justify-self-end text-sm text-muted-foreground tabular-nums\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Progress, ProgressLabel, ProgressValue, type ProgressProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-progress": "var(--progress-radius, calc(var(--radius) * 9999))",
+      "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+    }
+  },
+  "css": {
+    "@keyframes hokusai-progress-sweep": {
+      "from": {
+        "inset-inline-start": "-35%"
+      },
+      "to": {
+        "inset-inline-start": "100%"
+      }
+    },
+    "@keyframes hokusai-progress-fade": {
+      "50%": {
+        "opacity": "0.35"
+      }
+    }
+  }
+}

@@ -399,6 +399,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "sheet-radius",
               "sheet-inset",
               "table-row-height",
+              "progress-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -622,6 +623,15 @@ export function Panel({ builder }: { builder: Builder }) {
               radius="calc(var(--radius) * 0.4)"
               labels={{ pill: "Round" }}
               note="The rail, the filled range and the thumb. Round follows the radius above: square when it is zero."
+            />
+            <Corners
+              builder={builder}
+              token="progress-radius"
+              title="Progress bars"
+              unset="pill"
+              radius="calc(var(--radius) * 0.4)"
+              labels={{ pill: "Round" }}
+              note="The track and the bar. Round follows the radius above: square when it is zero."
             />
           </Section>
 

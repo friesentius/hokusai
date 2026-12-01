@@ -123,7 +123,8 @@
       "--accordion-radius": "initial",
       "--slider-radius": "initial",
       "--toggle-group-radius": "initial",
-      "--table-row-height": "initial"
+      "--table-row-height": "initial",
+      "--progress-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",

@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -108,9 +108,9 @@ npx shadcn@latest add @hokusai/preset-ember
   - `motion-fade`: backdrops.
   - `motion-press`: pressable surfaces that are not a Button.
 - The patterns key off Base UI's `data-starting-style` and `data-ending-style`, so use them on Base UI parts. On your own element, set `data-starting-style` on mount and remove it on the next frame.
-- Use transitions, not keyframes. A transition reverses from wherever it is when interrupted; a keyframe animation jumps.
+- Use transitions, not keyframes. A transition reverses from wherever it is when interrupted; a keyframe animation jumps. The one exception is waiting with no end state to transition to, built into the components: an indeterminate Progress. It loops on the component's own `@keyframes hokusai-*`, timed from `--motion-slow`, and under reduced motion only fades.
 - Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left` of anything in the flow of the page; only an absolutely positioned part that nothing else wraps around, such as the tab indicator, may change size as it moves. The one exception is a disclosure whose height is its state, the Accordion panel: it opens to Base UI's measured `--accordion-panel-height`, and reduced motion makes it jump while its text still fades.
-- No motion on page load, no loops and no attention-seeking effects in product UI.
+- No motion on page load, no loops of your own and no attention-seeking effects in product UI.
 - Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion that travels, add `motion-reduce:` variants and the same with `in-data-[motion=reduced]:`, so a subtree marked `data-motion="reduced"` follows too.
 
 ## Composition rules
@@ -232,6 +232,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - Selection: a first column of Checkboxes with `aria-label="Select Autumn catalogue"`, and `selected` on the row so it stays tinted. The heading's Checkbox selects all, `indeterminate` while only some are; the column shrinks to the box by itself.
   - Rows are `--table-row-height` tall, in spacing units (comfortable `calc(var(--spacing) * 12)`, dense `calc(var(--spacing) * 9)`), so the preset's spacing scales them. `density` sets it for one table.
   - Cells do not wrap. A table wider than its container scrolls sideways inside it, and while it scrolls, Tab reaches it so the arrow keys can scroll it; it is then a region named as the table is. `whitespace-normal` on a cell lets long text wrap.
+- **Progress** (`@/components/ui/progress`): `Progress` (`value`, `max`, `min`, `format`, `locale`, `getAriaValueText`), `ProgressLabel`, `ProgressValue`. Use it for a task that takes more than a second or two and reports how far it has got: printing, an upload, an export. A wait you cannot measure takes `value={null}`; a short wait for content to arrive takes Skeletons where the content will be.
+  - `<Progress value={68}><ProgressLabel>Sheets printed</ProgressLabel><ProgressValue /></Progress>`. The label sits at the inline start of a row above the track and the value, a percentage, at its end. Without a label row, name it: `<Progress value={25} aria-label="Uploading photographs" />`.
+  - Say it your way with children on `ProgressValue`: `{(formatted, value) => `${value} of 2,400 sheets`}` with `max={2400}`.
+  - The bar grows to a new value at `duration-slow`; reduced motion sets it at once. With `value={null}` a bar a third of the track long sweeps from the inline start on a loop, and under reduced motion the whole track fades in place instead.
+  - The track and bar are outlined in `control`, so the bar stays readable on any primary, and `--progress-radius` rounds them: round in rounded presets, square in square ones.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 - **Alert dialog** (`@/components/ui/alert-dialog`): `AlertDialog` (`open`, `onOpenChange`), `AlertDialogTrigger`, `AlertDialogContent` (`container`), `AlertDialogHeader`, `AlertDialogMedia` (`variant`: `default | destructive`), `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogCancel`, `AlertDialogAction` (both take Button's `variant` and `size`). Use it for a question that must be answered before anything else happens: cancelling a run, deleting a proof, leaving with unsaved changes. A task with fields takes a Dialog; an undoable action needs no question at all, only a toast with Undo.
   - `<AlertDialog><AlertDialogTrigger render={<Button variant="destructive" />}>Cancel run</AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogMedia variant="destructive"><TriangleAlertIcon /></AlertDialogMedia><AlertDialogTitle>Cancel the Autumn catalogue run?</AlertDialogTitle><AlertDialogDescription>…</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep run</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={cancelRun}>Cancel run</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>`.

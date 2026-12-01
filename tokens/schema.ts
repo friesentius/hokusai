@@ -96,6 +96,7 @@ export const componentTokens = [
   "slider-radius",
   "toggle-group-radius",
   "table-row-height",
+  "progress-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -573,6 +574,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter. A table's `density` sets it for one table.",
     fallback: "calc(var(--spacing) * 12)",
+  },
+  {
+    name: "progress-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of progress tracks and bars: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
   },
 ]
 

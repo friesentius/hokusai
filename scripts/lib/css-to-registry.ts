@@ -26,8 +26,14 @@ export function cssToRegistry(source: string, from: string): RegistryCss {
       }
       for (const child of node.nodes ?? []) {
         if (child.type === "comment") continue
+        // Keyframes in the theme are emitted only where an animation uses them; the
+        // shadcn CLI puts css keyframes back inside @theme inline when it installs them.
+        if (child.type === "atrule" && child.name === "keyframes") {
+          assign(css, keyOf(child, from), valueOf(child, from), from)
+          continue
+        }
         if (child.type !== "decl" || !child.prop.startsWith("--")) {
-          throw new Error(`${from}: @theme inline may only hold custom properties`)
+          throw new Error(`${from}: @theme inline may only hold custom properties and keyframes`)
         }
         theme[child.prop.slice(2)] = child.value
       }

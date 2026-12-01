@@ -145,10 +145,14 @@ function sourceItem(
   if (item.registryDependencies) out.registryDependencies = item.registryDependencies.map(url)
   if (item.css) {
     const { theme, css } = cssToRegistry(read(item.css), item.css)
-    if (Object.keys(css).length > 0) {
-      throw new Error(`${item.css}: component CSS may only hold @theme inline tokens`)
+    // Besides tokens, a component may ship the keyframes of its loop, named hokusai-*, in its theme.
+    if (Object.keys(css).some((key) => !key.startsWith("@keyframes hokusai-"))) {
+      throw new Error(
+        `${item.css}: component CSS may only hold @theme inline tokens and @keyframes hokusai-* in it`,
+      )
     }
     out.cssVars = { theme }
+    if (Object.keys(css).length > 0) out.css = css
   }
   if (item.docs) out.docs = item.docs
   return out

@@ -11,6 +11,7 @@ import { Logo } from "../Logo.tsx"
 import { ColorRow, Section, Segmented, Select, Slider, TextRow } from "./controls.tsx"
 import { ExportDialog } from "./ExportDialog.tsx"
 import { PresetPicker } from "./PresetPicker.tsx"
+import { ThemePicker } from "./ThemePicker.tsx"
 
 const colorGroups: Array<{ title: string; tokens: ColorToken[] }> = [
   {
@@ -118,6 +119,12 @@ export function Panel({ builder }: { builder: Builder }) {
               { value: "light", label: "Light", icon: <SunIcon aria-hidden /> },
               { value: "dark", label: "Dark", icon: <MoonIcon aria-hidden /> },
             ]}
+          />
+          <ThemePicker
+            preset={builder.base}
+            mode={mode}
+            theme={builder.theme}
+            onChange={builder.setTheme}
           />
         </Section>
 

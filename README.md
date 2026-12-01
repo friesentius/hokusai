@@ -41,7 +41,7 @@ npx shadcn@latest add @hokusai/preset-ember
 
 Switching replaces every token value, component tokens included, so no value from the old preset lingers. Font packages and imports the new preset does not use stay installed; remove them if you like.
 
-To make your own preset, open the showcase's preset builder, change any token while the whole showcase restyles live, and export it. The export is a registry item you install with `npx shadcn@latest add ./preset-<name>.json`, or plain CSS for the `:root` and `.dark` blocks of your stylesheet, plus the font packages to install and their `@import` lines, which go at the top of the stylesheet right after `@import "tailwindcss"`.
+To make your own preset, open the showcase's preset builder, change any token while the whole showcase restyles live, and export it. To try a preset in another colour, pick a colour theme (or any colour) under the preset: it recolours the brand roles (primary, ring, accent and their foregrounds) in light and dark, keeps text and controls at WCAG AA, and the export carries the result. The export is a registry item you install with `npx shadcn@latest add ./preset-<name>.json`, or plain CSS for the `:root` and `.dark` blocks of your stylesheet, plus the font packages to install and their `@import` lines, which go at the top of the stylesheet right after `@import "tailwindcss"`.
 
 ## Customising
 

@@ -16,7 +16,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -749,13 +749,55 @@ function PaperFinderCard() {
   )
 }
 
+const signOff = [
+  { name: "Ren Okada", role: "Editor", status: ["success", "Approved"] },
+  { name: "Hokuto Offset", role: "Print shop", status: ["warning", "Changes asked"], logo: true },
+  { name: "Ana Ferreira", role: "Editor", status: ["secondary", "Waiting"] },
+  { name: "Mika Tanaka", role: "Owner", status: ["secondary", "Waiting"] },
+] as const
+
+function SignOffCard() {
+  return (
+    <Card id="context-sign-off" className="scroll-mt-6 gap-4">
+      <CardHeader>
+        <CardTitle>Sign-off, proof 4</CardTitle>
+        <CardDescription>Everyone approves before it goes to press.</CardDescription>
+      </CardHeader>
+      <ul aria-label="Approvers" className="flex flex-col border-y">
+        {signOff.map((person) => (
+          <li
+            key={person.name}
+            className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+          >
+            <Avatar aria-hidden>
+              {"logo" in person ? <AvatarImage src="avatars/hokuto-offset.svg" alt="" /> : null}
+              <AvatarFallback>{initials(person.name)}</AvatarFallback>
+            </Avatar>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-sm font-medium">{person.name}</span>
+              <span className="truncate text-[0.8125rem] text-muted-foreground">{person.role}</span>
+            </span>
+            <Badge variant={person.status[0]}>{person.status[1]}</Badge>
+          </li>
+        ))}
+      </ul>
+      <CardFooter className="justify-between gap-3">
+        <p className="text-[0.8125rem] text-muted-foreground tabular-nums">1 of 4 signed off</p>
+        <Button variant="outline" size="sm">
+          Send a reminder
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
+
 export function InContextSection() {
   return (
     <section aria-labelledby="in-context">
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
-        A sign-in form, a team list, a production card, a reprint order and alert settings, built
-        only from tokens and Hokusai components. Open a member's actions, the price breaks or the
-        cancel action, switch the alert tabs, and order a proof to see the toast.
+        A studio's screens, built only from tokens and Hokusai components. Open a member's actions,
+        the price breaks or the cancel action, switch the alert tabs, read the preflight checks,
+        narrow the papers, and order a proof to see the toast.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />
@@ -765,6 +807,7 @@ export function InContextSection() {
         <NotificationsCard />
         <PreflightCard />
         <PaperFinderCard />
+        <SignOffCard />
       </div>
     </section>
   )

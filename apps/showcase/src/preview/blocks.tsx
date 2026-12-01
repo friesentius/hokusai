@@ -118,13 +118,17 @@ import {
   PreviewPopoverContent,
   PreviewSelectContent,
   PreviewTooltipContent,
-  SectionHeading,
 } from "./kit.tsx"
+import { useBlockTitles } from "./page.ts"
 import { PortalContext } from "./portal.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
 
+/**
+ * One component's examples in a card. On the component's own page, the page
+ * heading names it, so the card keeps only the note on how to try it.
+ */
 function Block({
   id,
   title,
@@ -136,10 +140,11 @@ function Block({
   note: string
   children: ReactNode
 }) {
+  const titled = useBlockTitles()
   return (
     <Card id={id} className="scroll-mt-6 gap-0 py-0">
       <CardHeader className="gap-1 border-b py-4">
-        <CardTitle className="text-base">{title}</CardTitle>
+        {titled ? <CardTitle className="text-base">{title}</CardTitle> : null}
         <CardDescription className="text-[0.8125rem]">{note}</CardDescription>
       </CardHeader>
       <CardContent className="py-6">{children}</CardContent>
@@ -156,7 +161,7 @@ function Example({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function ButtonsBlock() {
+export function ButtonsBlock() {
   return (
     <Block
       id="component-button"
@@ -227,7 +232,7 @@ function ButtonsBlock() {
   )
 }
 
-function InputsBlock() {
+export function InputsBlock() {
   return (
     <Block
       id="component-input"
@@ -259,7 +264,7 @@ function InputsBlock() {
   )
 }
 
-function FieldBlock() {
+export function FieldBlock() {
   return (
     <Block
       id="component-field"
@@ -294,7 +299,7 @@ function FieldBlock() {
   )
 }
 
-function TextareaBlock() {
+export function TextareaBlock() {
   return (
     <Block
       id="component-textarea"
@@ -331,7 +336,7 @@ const finishes = [
   { value: "shrink-wrap", label: "Shrink-wrap each copy" },
 ]
 
-function CheckboxBlock() {
+export function CheckboxBlock() {
   const [chosen, setChosen] = useState(["spot-uv"])
   return (
     <Block
@@ -397,7 +402,7 @@ const stocks = [
   { value: "gmund", label: "Gmund Bier 150 gsm", note: "Out of stock until January." },
 ]
 
-function RadioBlock() {
+export function RadioBlock() {
   return (
     <Block
       id="component-radio-group"
@@ -476,7 +481,7 @@ function SwitchRow({
   )
 }
 
-function SwitchBlock() {
+export function SwitchBlock() {
   return (
     <Block
       id="component-switch"
@@ -587,7 +592,7 @@ const destinations = [
   "United States",
 ].map((name) => ({ value: name.toLowerCase().replaceAll(" ", "-"), label: name }))
 
-function SelectBlock() {
+export function SelectBlock() {
   return (
     <Block
       id="component-select"
@@ -687,7 +692,7 @@ const proofStatuses = [
   { value: "changes", label: "Changes requested" },
 ]
 
-function PopoverBlock() {
+export function PopoverBlock() {
   const [statuses, setStatuses] = useState(["waiting", "changes"])
   return (
     <Block
@@ -807,7 +812,7 @@ const tooltipSides: Array<{ side: TooltipContentProps["side"]; label: string; ti
   { side: "inline-end", label: "End", tip: "Opens at the end" },
 ]
 
-function TooltipBlock() {
+export function TooltipBlock() {
   return (
     <Block
       id="component-tooltip"
@@ -928,7 +933,7 @@ function ProofActions({ label = "Proof 3" }: { label?: string }) {
   )
 }
 
-function MenuBlock() {
+export function MenuBlock() {
   const [marks, setMarks] = useState({ crop: true, bleed: true, comments: false })
   const [pages, setPages] = useState("spreads")
   return (
@@ -1031,7 +1036,7 @@ const settingsTabs = [
   { value: "presses", label: "Print shops", body: "Hokuto Offset, and Kanagawa Letterpress." },
 ]
 
-function TabsBlock() {
+export function TabsBlock() {
   return (
     <Block
       id="component-tabs"
@@ -1133,7 +1138,7 @@ const toastExamples: Array<{ label: string; variant: "outline" | "secondary"; sh
     },
   ]
 
-function ToastBlock() {
+export function ToastBlock() {
   return (
     <Block
       id="component-toast"
@@ -1181,12 +1186,20 @@ function OpenBlock({
   note: string
   children: ReactNode
 }) {
+  const titled = useBlockTitles()
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-4">
+    <section
+      id={id}
+      aria-label={titled ? undefined : title}
+      aria-labelledby={titled ? `${id}-title` : undefined}
+      className="flex scroll-mt-6 flex-col gap-4"
+    >
       <div className="flex flex-col gap-1">
-        <h3 id={`${id}-title`} className="type-heading text-base leading-tight">
-          {title}
-        </h3>
+        {titled ? (
+          <h3 id={`${id}-title`} className="type-heading text-base leading-tight">
+            {title}
+          </h3>
+        ) : null}
         <p className="text-[0.8125rem] text-muted-foreground">{note}</p>
       </div>
       {children}
@@ -1250,7 +1263,7 @@ function People({ names, size }: { names: readonly string[]; size?: "sm" | "defa
   )
 }
 
-function CardBlock() {
+export function CardBlock() {
   return (
     <OpenBlock
       id="component-card"
@@ -1353,7 +1366,7 @@ const badgeVariants = [
 
 const paperTags = ["Munken Pure", "Arena Natural", "Gmund Bier"]
 
-function BadgeBlock() {
+export function BadgeBlock() {
   return (
     <Block
       id="component-badge"
@@ -1425,7 +1438,7 @@ const printShops = [
   },
 ]
 
-function AvatarBlock() {
+export function AvatarBlock() {
   return (
     <Block
       id="component-avatar"
@@ -1526,7 +1539,7 @@ const rightToLeftSections = [
   { value: "changes", question: "Changes after approval", answer: "Until the plates are made" },
 ]
 
-function AccordionBlock() {
+export function AccordionBlock() {
   return (
     <Block
       id="component-accordion"
@@ -1586,7 +1599,7 @@ function AccordionBlock() {
   )
 }
 
-function SliderBlock() {
+export function SliderBlock() {
   return (
     <Block
       id="component-slider"
@@ -1662,7 +1675,7 @@ const alignments = [
   { value: "end", label: "Align to the end", icon: TextAlignEndIcon },
 ]
 
-function ToggleGroupBlock() {
+export function ToggleGroupBlock() {
   const [view, setView] = useState(["list"])
   return (
     <Block
@@ -1695,14 +1708,14 @@ function ToggleGroupBlock() {
           <ToggleGroup
             multiple
             variant="outline"
-            defaultValue={["uncoated", "recycled"]}
-            aria-label="Finish"
+            defaultValue={["matt", "silk"]}
+            aria-label="Cover finish"
           >
-            <ToggleGroupItem value="uncoated">Uncoated</ToggleGroupItem>
-            <ToggleGroupItem value="coated">Coated</ToggleGroupItem>
-            <ToggleGroupItem value="recycled">Recycled</ToggleGroupItem>
-            <ToggleGroupItem value="metallic" disabled>
-              Metallic
+            <ToggleGroupItem value="matt">Matt</ToggleGroupItem>
+            <ToggleGroupItem value="silk">Silk</ToggleGroupItem>
+            <ToggleGroupItem value="gloss">Gloss</ToggleGroupItem>
+            <ToggleGroupItem value="foil" disabled>
+              Foil
             </ToggleGroupItem>
           </ToggleGroup>
         </Example>
@@ -1764,7 +1777,7 @@ function ToggleGroupBlock() {
   )
 }
 
-function DialogBlock() {
+export function DialogBlock() {
   return (
     <Block
       id="component-dialog"
@@ -1791,42 +1804,5 @@ function DialogBlock() {
         </dl>
       </div>
     </Block>
-  )
-}
-
-export function ComponentsSection() {
-  return (
-    <section aria-labelledby="components">
-      <SectionHeading id="components" eyebrow="Components" title="Built Hokusai's way">
-        Base UI handles behaviour and accessibility. Every colour, radius, shadow, duration and
-        curve comes from a token, so the preset changes how they look and how they move.
-      </SectionHeading>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <div className="xl:col-span-2">
-          <ButtonsBlock />
-        </div>
-        <div className="xl:col-span-2">
-          <CardBlock />
-        </div>
-        <BadgeBlock />
-        <AvatarBlock />
-        <AccordionBlock />
-        <SliderBlock />
-        <ToggleGroupBlock />
-        <InputsBlock />
-        <FieldBlock />
-        <TextareaBlock />
-        <CheckboxBlock />
-        <RadioBlock />
-        <SwitchBlock />
-        <SelectBlock />
-        <DialogBlock />
-        <PopoverBlock />
-        <TooltipBlock />
-        <MenuBlock />
-        <TabsBlock />
-        <ToastBlock />
-      </div>
-    </section>
   )
 }

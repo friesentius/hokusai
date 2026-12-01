@@ -73,7 +73,7 @@ npm install
 npm run dev        # http://localhost:4320
 ```
 
-Open `?preset=ember&mode=dark` to start from a given preset and mode, and add `&motion=reduced` or `&motion=full` to override the reduced-motion setting of your system.
+Its pages are an overview of real screens, a page per component (`#/components/slider`), the components new in the latest batch (`#/new`) and the foundations (`#/foundations`); the panel stays beside every one. Open `?preset=ember&mode=dark` to start from a given preset and mode, and add `&motion=reduced` or `&motion=full` to override the reduced-motion setting of your system. Both survive a reload: `?preset=ledger&mode=dark#/new`.
 
 ## Repository layout
 

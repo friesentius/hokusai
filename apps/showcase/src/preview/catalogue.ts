@@ -1,0 +1,255 @@
+import type { ComponentType } from "react"
+
+import { sourceItems } from "../../../../registry/items.ts"
+import type { Route } from "../routes.ts"
+
+import {
+  AccordionBlock,
+  AvatarBlock,
+  BadgeBlock,
+  ButtonsBlock,
+  CardBlock,
+  CheckboxBlock,
+  DialogBlock,
+  FieldBlock,
+  InputsBlock,
+  MenuBlock,
+  PopoverBlock,
+  RadioBlock,
+  SelectBlock,
+  SliderBlock,
+  SwitchBlock,
+  TabsBlock,
+  TextareaBlock,
+  ToastBlock,
+  ToggleGroupBlock,
+  TooltipBlock,
+} from "./blocks.tsx"
+
+export const groups = ["Actions", "Forms", "Overlays", "Display"] as const
+
+export type Group = (typeof groups)[number]
+
+/** The batch each component shipped in. A new batch only tags its own entries. */
+export const batches: Record<number, string> = {
+  0: "Foundation",
+  1: "Batch 1",
+  2: "Batch 2",
+  3: "Batch 3",
+}
+
+export interface Entry {
+  slug: string
+  title: string
+  /** One line on what it is for. */
+  summary: string
+  group: Group
+  batch: number
+  /** Whether its examples need the full width of the page. */
+  wide?: boolean
+  Demo: ComponentType
+}
+
+export const catalogue: readonly Entry[] = [
+  {
+    slug: "button",
+    title: "Button",
+    summary: "Six variants and six sizes, with the preset's press and focus.",
+    group: "Actions",
+    batch: 0,
+    wide: true,
+    Demo: ButtonsBlock,
+  },
+  {
+    slug: "toggle-group",
+    title: "Toggle group",
+    summary: "Buttons that stay pressed: a view switch, combined filters, a toolbar.",
+    group: "Actions",
+    batch: 3,
+    Demo: ToggleGroupBlock,
+  },
+  {
+    slug: "field",
+    title: "Field",
+    summary: "A label, a hint and an error wired to any control, with validation.",
+    group: "Forms",
+    batch: 1,
+    Demo: FieldBlock,
+  },
+  {
+    slug: "input",
+    title: "Input",
+    summary: "One line of text.",
+    group: "Forms",
+    batch: 0,
+    Demo: InputsBlock,
+  },
+  {
+    slug: "textarea",
+    title: "Textarea",
+    summary: "Several lines of text that grow with what is typed.",
+    group: "Forms",
+    batch: 1,
+    Demo: TextareaBlock,
+  },
+  {
+    slug: "checkbox",
+    title: "Checkbox",
+    summary: "An independent yes or no, alone or in a group with select all.",
+    group: "Forms",
+    batch: 1,
+    Demo: CheckboxBlock,
+  },
+  {
+    slug: "radio-group",
+    title: "Radio group",
+    summary: "One choice from a few options shown side by side.",
+    group: "Forms",
+    batch: 1,
+    Demo: RadioBlock,
+  },
+  {
+    slug: "switch",
+    title: "Switch",
+    summary: "A setting that takes effect at once.",
+    group: "Forms",
+    batch: 1,
+    Demo: SwitchBlock,
+  },
+  {
+    slug: "select",
+    title: "Select",
+    summary: "One choice from a list too long for radios.",
+    group: "Forms",
+    batch: 1,
+    Demo: SelectBlock,
+  },
+  {
+    slug: "slider",
+    title: "Slider",
+    summary: "A value or a range where the rough position matters most.",
+    group: "Forms",
+    batch: 3,
+    Demo: SliderBlock,
+  },
+  {
+    slug: "dialog",
+    title: "Dialog",
+    summary: "A modal surface for a decision or a short task.",
+    group: "Overlays",
+    batch: 0,
+    Demo: DialogBlock,
+  },
+  {
+    slug: "popover",
+    title: "Popover",
+    summary: "Interactive content anchored to a button.",
+    group: "Overlays",
+    batch: 2,
+    Demo: PopoverBlock,
+  },
+  {
+    slug: "tooltip",
+    title: "Tooltip",
+    summary: "A short label on hover and keyboard focus.",
+    group: "Overlays",
+    batch: 2,
+    Demo: TooltipBlock,
+  },
+  {
+    slug: "menu",
+    title: "Menu",
+    summary: "A list of actions behind one button.",
+    group: "Overlays",
+    batch: 2,
+    Demo: MenuBlock,
+  },
+  {
+    slug: "toast",
+    title: "Toast",
+    summary: "A brief confirmation of something that happened.",
+    group: "Overlays",
+    batch: 2,
+    Demo: ToastBlock,
+  },
+  {
+    slug: "card",
+    title: "Card",
+    summary: "The raised surface every group of content sits on.",
+    group: "Display",
+    batch: 3,
+    wide: true,
+    Demo: CardBlock,
+  },
+  {
+    slug: "badge",
+    title: "Badge",
+    summary: "A short status, count or category.",
+    group: "Display",
+    batch: 3,
+    Demo: BadgeBlock,
+  },
+  {
+    slug: "avatar",
+    title: "Avatar",
+    summary: "A person or an organisation, alone or in a group.",
+    group: "Display",
+    batch: 3,
+    Demo: AvatarBlock,
+  },
+  {
+    slug: "accordion",
+    title: "Accordion",
+    summary: "Sections a reader opens one at a time.",
+    group: "Display",
+    batch: 3,
+    Demo: AccordionBlock,
+  },
+  {
+    slug: "tabs",
+    title: "Tabs",
+    summary: "Views of one thing, switched in place.",
+    group: "Display",
+    batch: 2,
+    Demo: TabsBlock,
+  },
+]
+
+/** The most recent batch: the one the "New" page and badges show. */
+export const latestBatch = Math.max(...catalogue.map((entry) => entry.batch))
+
+export const latestName = batches[latestBatch] ?? `Batch ${latestBatch}`
+
+/** The newest batch's components, in the order the registry lists them. */
+export const latest = catalogue
+  .filter((entry) => entry.batch === latestBatch)
+  .toSorted(
+    (a, b) =>
+      sourceItems.findIndex((item) => item.name === a.slug) -
+      sourceItems.findIndex((item) => item.name === b.slug),
+  )
+
+/** Where a component came from, for its page's eyebrow. */
+export function provenance(entry: Entry): string {
+  return entry.batch === 0
+    ? `${entry.group}, from the foundation`
+    : `${entry.group}, added in ${(batches[entry.batch] ?? `batch ${entry.batch}`).toLowerCase()}`
+}
+
+export function entryNamed(slug: string): Entry | undefined {
+  return catalogue.find((entry) => entry.slug === slug)
+}
+
+/** The pages along the top of the preview, in order. */
+export const pages: Array<{ route: Route; label: string }> = [
+  { route: { page: "overview" }, label: "Overview" },
+  { route: { page: "components" }, label: "Components" },
+  { route: { page: "new" }, label: `New in ${latestName.toLowerCase()}` },
+  { route: { page: "foundations" }, label: "Foundations" },
+]
+
+/** Whether a page link is the current page, or holds it. */
+export function isCurrent(link: Route, route: Route): boolean {
+  if (link.page === "components") return route.page === "components" || route.page === "component"
+  return link.page === route.page
+}

@@ -81,6 +81,16 @@ import {
 } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -96,6 +106,7 @@ import {
   PreviewMenuSubContent,
   PreviewPopoverContent,
   PreviewSelectContent,
+  PreviewSheetContent,
   PreviewTooltipContent,
   SectionHeading,
 } from "./kit.tsx"
@@ -372,6 +383,86 @@ export function CancelRunDialog({
   )
 }
 
+const proofDetails = [
+  ["Pages", "96, in six signatures"],
+  ["Paper", "Munken Pure 120 gsm"],
+  ["Inks", "CMYK and Pantone 7621 C"],
+  ["Binding", "Section sewn"],
+] as const
+
+const proofComments = [
+  {
+    name: "Ren Okada",
+    when: "Nov 28, 16:02",
+    text: "The cover red finally matches the swatch. Approved.",
+  },
+  {
+    name: "Ana Ferreira",
+    when: "Nov 28, 11:40",
+    text: "Pages 40 to 47 look right after the re-rip.",
+  },
+  {
+    name: "Hokuto Offset",
+    when: "Nov 27, 18:15",
+    text: "Proof 3 uploaded with the corrected spot colour.",
+  },
+]
+
+function ProofSheet() {
+  return (
+    <Sheet>
+      <SheetTrigger render={<Button variant="secondary" />}>View proof</SheetTrigger>
+      <PreviewSheetContent>
+        <SheetHeader>
+          <SheetTitle>Proof 3, Autumn catalogue</SheetTitle>
+          <SheetDescription>Approved by Ren Okada on November 28.</SheetDescription>
+        </SheetHeader>
+        <SheetBody className="gap-6 pb-6">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-sm">
+            {proofDetails.map(([term, value]) => (
+              <div key={term} className="contents">
+                <dt className="text-muted-foreground">{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <section aria-labelledby="proof-comments" className="flex flex-col gap-3 border-t pt-5">
+            <h3 id="proof-comments" className="text-sm font-medium">
+              Comments
+            </h3>
+            <ul className="flex flex-col gap-4">
+              {proofComments.map((comment) => (
+                <li key={comment.when} className="flex gap-3">
+                  <Avatar size="sm" aria-hidden>
+                    {comment.name === "Hokuto Offset" ? (
+                      <AvatarImage src="avatars/hokuto-offset.svg" alt="" />
+                    ) : null}
+                    <AvatarFallback>{initials(comment.name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="text-[0.8125rem]">
+                      <span className="font-medium">{comment.name}</span>{" "}
+                      <span className="text-muted-foreground">{comment.when}</span>
+                    </p>
+                    <p className="text-sm text-pretty text-muted-foreground">{comment.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </SheetBody>
+        <SheetFooter>
+          <SheetClose render={<Button variant="outline" />}>Close</SheetClose>
+          <Button>
+            <DownloadIcon aria-hidden />
+            Download PDF
+          </Button>
+        </SheetFooter>
+      </PreviewSheetContent>
+    </Sheet>
+  )
+}
+
 function PrintRunCard() {
   const progress = 68
   return (
@@ -413,7 +504,7 @@ function PrintRunCard() {
         </ul>
       </CardContent>
       <CardFooter className="border-t">
-        <Button variant="secondary">View proof</Button>
+        <ProofSheet />
         <CancelRunDialog />
         <Tooltip>
           <TooltipTrigger
@@ -848,8 +939,8 @@ export function InContextSection() {
     <section aria-labelledby="in-context">
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
         A studio's screens, built only from tokens and Hokusai components. Open a member's actions,
-        the price breaks or the cancel action, switch the alert tabs, read the preflight checks,
-        narrow the papers, and order a proof to see the toast.
+        the proof, the price breaks or the cancel action, switch the alert tabs, read the preflight
+        checks, narrow the papers, and order a proof to see the toast.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />

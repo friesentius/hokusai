@@ -1,0 +1,16 @@
+/*
+ * Sheet component tokens. A sheet is a Dialog that comes in from an edge of
+ * the screen, so its shadow and, unless --sheet-radius is set, its corners
+ * follow the Dialog's. Flush against the edge (--sheet-inset 0), only the
+ * corners facing the page are rounded; with an inset it floats and every
+ * corner is. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --container-sheet: var(--sheet-width, 24rem);
+  --spacing-sheet-inset: var(--sheet-inset, 0px);
+  --radius-sheet: var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)));
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-sheet-edge: min(var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))), calc(var(--sheet-inset, 0px) * 9999));
+  --shadow-dialog: var(--dialog-shadow, var(--elevation-modal));
+}

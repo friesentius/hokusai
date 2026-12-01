@@ -85,6 +85,9 @@ export const componentTokens = [
   "dialog-radius",
   "dialog-shadow",
   "dialog-width",
+  "sheet-width",
+  "sheet-radius",
+  "sheet-inset",
   "card-radius",
   "card-shadow",
   "badge-radius",
@@ -471,6 +474,33 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description: "Maximum width of the default dialog and of alert dialogs.",
     fallback: "28rem",
+  },
+  {
+    name: "sheet-width",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Width of sheets at the inline start or end. On a narrow screen they leave three spacing units of the page showing.",
+    fallback: "24rem",
+  },
+  {
+    name: "sheet-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of sheets on the side facing the page. Unset, it follows the dialogs.",
+    fallback: "var(--dialog-radius, calc(var(--radius) * 1.4))",
+  },
+  {
+    name: "sheet-inset",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Gap between a sheet and the edge of the screen. 0 sits flush, rounded only on the side facing the page; a gap floats the sheet with every corner rounded.",
+    fallback: "0px",
   },
   {
     name: "card-radius",

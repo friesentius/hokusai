@@ -5,6 +5,7 @@ import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
+import { SheetContent, type SheetContentProps } from "@/components/ui/sheet"
 import { TooltipContent, type TooltipContentProps } from "@/components/ui/tooltip"
 
 import { usePortalContainer } from "./portal.ts"
@@ -19,6 +20,12 @@ export function PreviewDialogContent(props: DialogContentProps) {
 export function PreviewAlertDialogContent(props: AlertDialogContentProps) {
   const container = usePortalContainer()
   return <AlertDialogContent container={container} {...props} />
+}
+
+/** SheetContent portalled into the preview, so the sheet wears the draft preset. */
+export function PreviewSheetContent(props: SheetContentProps) {
+  const container = usePortalContainer()
+  return <SheetContent container={container} {...props} />
 }
 
 /** SelectContent portalled into the preview, so the list wears the draft preset. */

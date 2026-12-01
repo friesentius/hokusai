@@ -175,6 +175,9 @@
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
+          "--sheet-width": "initial",
+          "--sheet-radius": "initial",
+          "--sheet-inset": "initial",
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
@@ -468,6 +471,9 @@
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
+          "--sheet-width": "initial",
+          "--sheet-radius": "initial",
+          "--sheet-inset": "initial",
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
@@ -764,6 +770,9 @@
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
+          "--sheet-width": "initial",
+          "--sheet-radius": "initial",
+          "--sheet-inset": "initial",
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
@@ -995,6 +1004,9 @@
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
+          "--sheet-width": "initial",
+          "--sheet-radius": "initial",
+          "--sheet-inset": "initial",
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
@@ -1125,6 +1137,9 @@
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
+          "--sheet-width": "initial",
+          "--sheet-radius": "initial",
+          "--sheet-inset": "initial",
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
@@ -1258,6 +1273,9 @@
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
+          "--sheet-width": "initial",
+          "--sheet-radius": "initial",
+          "--sheet-inset": "initial",
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
@@ -1558,6 +1576,37 @@
           "radius-alert-dialog-media": "calc(var(--dialog-radius, calc(var(--radius) * 1.4)) * 9999)",
           "shadow-dialog": "var(--dialog-shadow, var(--elevation-modal))",
           "container-dialog": "var(--dialog-width, 28rem)"
+        }
+      }
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Base UI dialog that slides in from any edge, with header, scrolling body and footer, flush or floating.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "container-sheet": "var(--sheet-width, 24rem)",
+          "spacing-sheet-inset": "var(--sheet-inset, 0px)",
+          "radius-sheet": "var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))",
+          "radius-sheet-edge": "min(var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))), calc(var(--sheet-inset, 0px) * 9999))",
+          "shadow-dialog": "var(--dialog-shadow, var(--elevation-modal))"
         }
       }
     },

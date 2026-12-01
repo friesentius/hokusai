@@ -26,6 +26,8 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "tabs-item",
         "dialog",
         "alert-dialog-media",
+        "sheet",
+        "sheet-edge",
         "card",
         "badge",
         "avatar",
@@ -36,7 +38,8 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "toggle-group-item",
         "toggle-group-column",
       ],
-      container: ["dialog"],
+      container: ["dialog", "sheet"],
+      spacing: ["sheet-inset"],
       shadow: [
         "control",
         "raised",

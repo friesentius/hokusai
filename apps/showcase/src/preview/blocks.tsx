@@ -114,6 +114,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -129,6 +139,7 @@ import {
   PreviewMenuSubContent,
   PreviewPopoverContent,
   PreviewSelectContent,
+  PreviewSheetContent,
   PreviewTooltipContent,
 } from "./kit.tsx"
 import { useBlockTitles } from "./page.ts"
@@ -1905,6 +1916,174 @@ export function AlertDialogBlock() {
         <Example label="Right to left">
           <RightToLeft>
             <DeleteProofDialog rightToLeft />
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const pressSlots = [
+  ["Mon 2 Dec", "Autumn catalogue", "Heidelberg XL 106"],
+  ["Wed 4 Dec", "Coastal atlas", "Heidelberg XL 106"],
+  ["Fri 6 Dec", "Winter postcards", "Ryobi 524"],
+] as const
+
+const studioLinks = ["Runs", "Proofs", "Papers", "Print shops", "Team", "Billing"]
+
+/** In a right-to-left block, English text drops its end punctuation, which would show at its start. */
+function JobTicketSheet({
+  rightToLeft = false,
+  floating = false,
+}: {
+  rightToLeft?: boolean
+  floating?: boolean
+}) {
+  return (
+    <Sheet>
+      <SheetTrigger render={<Button variant={floating ? "secondary" : "outline"} />}>
+        {rightToLeft ? "Job ticket, right to left" : floating ? "Floating" : "From the end"}
+      </SheetTrigger>
+      <PreviewSheetContent className={floating ? "[--sheet-inset:calc(var(--spacing)*3)]" : ""}>
+        <SheetHeader>
+          <SheetTitle>Job ticket, Autumn catalogue</SheetTitle>
+          <SheetDescription>
+            {rightToLeft
+              ? "Hokuto Offset prints from this ticket"
+              : "Hokuto Offset prints from this ticket. Changes reach the press room at once."}
+          </SheetDescription>
+        </SheetHeader>
+        <SheetBody
+          render={
+            <form id={rightToLeft ? "ticket-rtl" : floating ? "ticket-floating" : "ticket"} />
+          }
+        >
+          <Field>
+            <FieldLabel>Copies</FieldLabel>
+            <Input defaultValue="2,400" inputMode="numeric" autoComplete="off" />
+          </Field>
+          <Field>
+            <FieldLabel>Note to the press room</FieldLabel>
+            <Textarea
+              defaultValue={`Run the cover last, after the spot colour is approved on press${rightToLeft ? "" : "."}`}
+            />
+          </Field>
+          <Field orientation="horizontal" className="justify-between">
+            <FieldContent>
+              <FieldLabel>Rush</FieldLabel>
+              <FieldDescription>
+                Ships in 4 working days, 30% surcharge{rightToLeft ? "" : "."}
+              </FieldDescription>
+            </FieldContent>
+            <Switch />
+          </Field>
+        </SheetBody>
+        <SheetFooter>
+          <SheetClose render={<Button variant="outline" />}>Cancel</SheetClose>
+          <SheetClose
+            render={<Button />}
+            onClick={() => toast.add({ type: "success", title: "Job ticket saved" })}
+          >
+            Save ticket
+          </SheetClose>
+        </SheetFooter>
+      </PreviewSheetContent>
+    </Sheet>
+  )
+}
+
+export function SheetBlock() {
+  return (
+    <Block
+      id="component-sheet"
+      title="Sheet"
+      note="A dialog that slides in from an edge. Focus moves in and stays; Esc or the backdrop closes it, and it turns back if closed while it opens."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="From each edge">
+          <JobTicketSheet />
+          <Sheet>
+            <SheetTrigger render={<Button variant="outline" />}>From the start</SheetTrigger>
+            <PreviewSheetContent side="inline-start" className="max-w-xs">
+              <SheetHeader>
+                <SheetTitle>Tidewater Press</SheetTitle>
+                <SheetDescription>Studio, 4 members</SheetDescription>
+              </SheetHeader>
+              <SheetBody render={<nav aria-label="Studio" />} className="gap-1 px-3">
+                {studioLinks.map((link) => (
+                  <SheetClose
+                    key={link}
+                    nativeButton={false}
+                    render={
+                      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- SheetClose supplies the text.
+                      <a
+                        href={`#studio-${link.toLowerCase().replace(/ /g, "-")}`}
+                        onClick={(event) => event.preventDefault()}
+                      />
+                    }
+                    className="rounded-md px-3 py-2 text-sm font-medium focus-ring transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-accent hover:text-accent-foreground"
+                  >
+                    {link}
+                  </SheetClose>
+                ))}
+              </SheetBody>
+            </PreviewSheetContent>
+          </Sheet>
+          <Sheet>
+            <SheetTrigger render={<Button variant="outline" />}>From the top</SheetTrigger>
+            <PreviewSheetContent side="top">
+              <SheetHeader>
+                <SheetTitle>Press slots this week</SheetTitle>
+                <SheetDescription>Booked with Hokuto Offset.</SheetDescription>
+              </SheetHeader>
+              <SheetBody className="pb-6">
+                <ul className="flex flex-col divide-y rounded-lg border">
+                  {pressSlots.map(([day, run, press]) => (
+                    <li key={day} className="flex items-center gap-4 px-4 py-2.5">
+                      <span className="w-24 text-[0.8125rem] text-muted-foreground tabular-nums">
+                        {day}
+                      </span>
+                      <span className="flex-1 font-medium">{run}</span>
+                      <span className="text-[0.8125rem] text-muted-foreground">{press}</span>
+                    </li>
+                  ))}
+                </ul>
+              </SheetBody>
+            </PreviewSheetContent>
+          </Sheet>
+          <Sheet>
+            <SheetTrigger render={<Button variant="outline" />}>From the bottom</SheetTrigger>
+            <PreviewSheetContent side="bottom">
+              <SheetHeader>
+                <SheetTitle>Share proof 3</SheetTitle>
+                <SheetDescription>Anyone with the link can view and comment.</SheetDescription>
+              </SheetHeader>
+              <SheetBody className="pb-6">
+                <div className="flex gap-2">
+                  <Input
+                    aria-label="Proof link"
+                    readOnly
+                    defaultValue="tidewater.press/p/autumn-3"
+                    className="max-w-sm"
+                  />
+                  <SheetClose
+                    render={<Button />}
+                    onClick={() => toast.add({ title: "Link copied" })}
+                  >
+                    <CopyIcon aria-hidden />
+                    Copy link
+                  </SheetClose>
+                </div>
+              </SheetBody>
+            </PreviewSheetContent>
+          </Sheet>
+        </Example>
+        <Example label="Floating, with --sheet-inset">
+          <JobTicketSheet floating />
+        </Example>
+        <Example label="Right to left: the end is on the left">
+          <RightToLeft>
+            <JobTicketSheet rightToLeft />
           </RightToLeft>
         </Example>
       </div>

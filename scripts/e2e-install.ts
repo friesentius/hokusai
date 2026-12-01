@@ -154,6 +154,7 @@ const components = [
   "field",
   "dialog",
   "alert-dialog",
+  "sheet",
   "popover",
   "tooltip",
   "menu",
@@ -209,6 +210,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -324,6 +336,19 @@ export default function App() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+            <Sheet>
+              <SheetTrigger render={<Button variant="ghost" />}>Details</SheetTrigger>
+              <SheetContent side="inline-start">
+                <SheetHeader>
+                  <SheetTitle>Profile details</SheetTitle>
+                  <SheetDescription>Shown to everyone in the studio.</SheetDescription>
+                </SheetHeader>
+                <SheetBody>{name}</SheetBody>
+                <SheetFooter>
+                  <SheetClose render={<Button />}>Done</SheetClose>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
             <AlertDialog>
               <AlertDialogTrigger render={<Button variant="outline" />}>Discard</AlertDialogTrigger>
               <AlertDialogContent>

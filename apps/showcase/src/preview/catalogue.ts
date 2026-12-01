@@ -18,6 +18,7 @@ import {
   PopoverBlock,
   RadioBlock,
   SelectBlock,
+  SheetBlock,
   SliderBlock,
   SwitchBlock,
   TabsBlock,
@@ -149,6 +150,14 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 4,
     Demo: AlertDialogBlock,
+  },
+  {
+    slug: "sheet",
+    title: "Sheet",
+    summary: "A panel that slides in from an edge for detail or a short task.",
+    group: "Overlays",
+    batch: 4,
+    Demo: SheetBlock,
   },
   {
     slug: "popover",

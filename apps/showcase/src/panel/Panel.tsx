@@ -98,6 +98,15 @@ const popupShadowOptions = [
   { label: "None", value: "none" },
 ]
 
+/** The inset of a floating sheet: three spacing units off every edge. */
+const floatingInset = "calc(var(--spacing) * 3)"
+
+/** Whether a sheet-inset value holds the sheet off the edge. */
+function sheetFloats(value: string): boolean {
+  const trimmed = value.trim()
+  return trimmed !== "" && !/^0(?:px|rem)?$/.test(trimmed)
+}
+
 /** The tab corner setting a tabs-radius value reads as. */
 function tabCorners(value: string): "radius" | "pill" | "square" {
   if (/^9{3,}px$/.test(value.trim())) return "pill"
@@ -378,6 +387,9 @@ export function Panel({ builder }: { builder: Builder }) {
               "avatar-radius",
               "accordion-radius",
               "slider-radius",
+              "sheet-width",
+              "sheet-radius",
+              "sheet-inset",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -508,6 +520,60 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 The box of a contained accordion and the focus ring of its headings. Unset, 1.4
                 times the radius above, like a card.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Sheets</h3>
+              <Slider
+                label="Width"
+                value={valueOf("sheet-width") || "24rem"}
+                changed={changed.has("sheet-width")}
+                onChange={(value) => setToken("sheet-width", value)}
+                min={16}
+                max={40}
+                step={1}
+                unit="rem"
+              />
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("sheet-radius") ||
+                  valueOf("dialog-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("sheet-radius")}
+                onChange={(value) => setToken("sheet-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("sheet-inset")}>Edge</Label>
+                <Segmented
+                  label="Sheet edge"
+                  value={sheetFloats(valueOf("sheet-inset")) ? "floating" : "flush"}
+                  onChange={(value) =>
+                    setToken(
+                      "sheet-inset",
+                      value === "floating"
+                        ? floatingInset
+                        : // Unset is flush already, so a preset without the token stays unedited.
+                          builder.base.components["sheet-inset"] === undefined
+                          ? ""
+                          : "0px",
+                    )
+                  }
+                  options={[
+                    { value: "flush", label: "Flush" },
+                    { value: "floating", label: "Floating" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Panels that slide in from an edge. Flush sits against the edge, rounded on the side
+                facing the page; floating holds it off the edges with every corner rounded. Unset,
+                the corners follow the dialogs.
               </p>
             </div>
             <Corners

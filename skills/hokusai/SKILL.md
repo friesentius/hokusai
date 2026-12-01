@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -100,7 +100,7 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Motion rules
 
-- **Durations:** `duration-fast` for hover, press, colour changes and every exit; `duration-base` for popups and dialogs entering; `duration-slow` for large surfaces such as sheets. Never `duration-200`.
+- **Durations:** `duration-fast` for hover, press, colour changes and every exit; `duration-base` for popups and dialogs entering; `duration-slow` for large surfaces such as sheets, which leave one step faster at `duration-base`. Never `duration-200`.
 - **Curves:** `ease-standard` for state changes on screen, `ease-enter` for arrivals, `ease-exit` for departures. Never `ease-in-out` or a hand-written `cubic-bezier()`.
 - **Patterns:**
   - `motion-pop`: popovers, menus, tooltips, dialogs. It grows from `--transform-origin`, which Base UI sets for anchored popups. Add `data-instant:transition-none` where Base UI asks for an instant change (a tooltip handing over to its neighbour).
@@ -126,12 +126,12 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Customising without forking
 
-| Scope              | How                                                                                                                                                                                                                                                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                                                                                                                      |
-| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `AlertDialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`, `Toaster`) so the popups inherit it. |
-| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                                                                                                            |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                                                                                             |
+| Scope              | How                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                                                                                                                                      |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `AlertDialogContent`, `SheetContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`, `Toaster`) so the popups inherit it. |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                                                                                                                            |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                                                                                                             |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
 
@@ -225,6 +225,12 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - The title is the question; the description says what happens and what is kept. The cancel says what stays ("Keep run"), the action what it does ("Cancel run"), never "OK".
   - It is a Dialog in every look (`--dialog-radius`, `--dialog-shadow`, `--dialog-width`, the same pop and backdrop) with no close button in the corner. A click outside does nothing; Esc and the cancel answer no, and focus starts on the cancel, so a stray Enter never confirms.
   - Both buttons close it. For an action that takes a moment, control `open` and use a plain Button that closes it when the work is done. From a menu item, control `open` and set it in the item's `onClick`.
+- **Sheet** (`@/components/ui/sheet`): `Sheet` (`open`, `onOpenChange`), `SheetTrigger`, `SheetContent` (`side`: `inline-end | inline-start | top | bottom`; `showCloseButton`, `container`), `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetBody` (`render`), `SheetFooter`, `SheetClose`. Use it for detail or a short task beside the page: a proof's details and comments, a job ticket to edit, filters, navigation on a small screen. A decision takes an AlertDialog; a short task that needs the whole attention takes a Dialog.
+  - `<Sheet><SheetTrigger render={<Button variant="secondary" />}>View proof</SheetTrigger><SheetContent><SheetHeader><SheetTitle>Proof 3</SheetTitle><SheetDescription>…</SheetDescription></SheetHeader><SheetBody>…</SheetBody><SheetFooter><SheetClose render={<Button variant="outline" />}>Close</SheetClose><Button>Download PDF</Button></SheetFooter></SheetContent></Sheet>`.
+  - `SheetBody` scrolls between the header and the footer and keeps the sheet's `px-6`; `render={<form />}` makes it the form. The footer sits over a rule at the foot, cancel first.
+  - `inline-end` (the default) and `inline-start` follow the reading direction, so they swap under `dir="rtl"`. Side sheets are `--sheet-width` wide (24rem) and leave three spacing units of the page showing on a phone.
+  - It is a Dialog from an edge: focus moves in and stays, Esc and the backdrop close it, focus returns to the trigger. It travels in at `duration-slow` and leaves at `duration-base`, turning back if closed while it opens; reduced motion fades it in place.
+  - `--sheet-radius` rounds the side facing the page (unset, it follows `--dialog-radius`), and `--sheet-inset` holds the sheet off the edges so it floats with every corner rounded.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.
 

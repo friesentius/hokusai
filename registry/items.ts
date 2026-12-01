@@ -142,6 +142,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/alert-dialog.css",
   },
   {
+    name: "sheet",
+    type: "registry:ui",
+    title: "Sheet",
+    description:
+      "Base UI dialog that slides in from any edge, with header, scrolling body and footer, flush or floating.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/sheet.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/sheet.css",
+  },
+  {
     name: "popover",
     type: "registry:ui",
     title: "Popover",

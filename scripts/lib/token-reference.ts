@@ -80,6 +80,7 @@ const usage: Partial<Record<string, string>> = {
   "popover-shadow": "`shadow-popover`",
   "select-radius": "`rounded-select` `rounded-select-item`",
   "select-shadow": "`shadow-select`",
+  "tabs-radius": "`rounded-tabs` `rounded-tabs-item`",
   "dialog-radius": "`rounded-dialog`",
   "dialog-shadow": "`shadow-dialog`",
   "dialog-width": "`max-w-dialog`",

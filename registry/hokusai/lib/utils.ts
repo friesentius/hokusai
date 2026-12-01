@@ -21,6 +21,8 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "tooltip",
         "select",
         "select-item",
+        "tabs",
+        "tabs-item",
         "dialog",
       ],
       container: ["dialog"],

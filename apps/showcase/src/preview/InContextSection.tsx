@@ -53,6 +53,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -502,33 +503,52 @@ function ReprintCard() {
   )
 }
 
+const alerts: Record<string, Array<[string, string, boolean]>> = {
+  email: [
+    ["Proof uploaded", "When a printer sends a new proof.", true],
+    ["Comment mentions", "When someone mentions you on a proof.", true],
+    ["Run delayed", "When a press slot moves.", false],
+    ["Weekly digest", "Every Monday at 9:00.", false],
+  ],
+  app: [
+    ["Proof uploaded", "A badge on the run until you open it.", true],
+    ["Comment mentions", "A notice in the corner of the studio.", true],
+    ["Run delayed", "A banner on the production card.", true],
+  ],
+}
+
 function NotificationsCard() {
   return (
     <Surface id="context-alerts" className="flex scroll-mt-6 flex-col">
-      <div className="flex flex-col gap-1.5 p-6 pb-4">
-        <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
-        <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>
-      </div>
-      <div className="flex flex-col border-t">
-        {[
-          ["Proof uploaded", "When a printer sends a new proof.", true],
-          ["Comment mentions", "When someone mentions you on a proof.", true],
-          ["Run delayed", "When a press slot moves.", false],
-          ["Weekly digest", "Every Monday at 9:00.", false],
-        ].map(([label, description, on]) => (
-          <Field
-            key={label as string}
-            orientation="horizontal"
-            className="justify-between gap-6 border-b px-6 py-4 last:border-b-0"
-          >
-            <FieldContent>
-              <FieldLabel>{label}</FieldLabel>
-              <FieldDescription>{description}</FieldDescription>
-            </FieldContent>
-            <Switch defaultChecked={on as boolean} />
-          </Field>
+      <Tabs defaultValue="email" className="gap-0">
+        <div className="flex flex-col gap-4 p-6 pb-4">
+          <div className="flex flex-col gap-1.5">
+            <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
+            <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>
+          </div>
+          <TabsList aria-label="Where alerts go" className="w-full *:flex-1">
+            <TabsTrigger value="email">Email</TabsTrigger>
+            <TabsTrigger value="app">In the studio</TabsTrigger>
+          </TabsList>
+        </div>
+        {Object.entries(alerts).map(([channel, rows]) => (
+          <TabsContent key={channel} value={channel} className="flex flex-col border-t">
+            {rows.map(([label, description, on]) => (
+              <Field
+                key={label}
+                orientation="horizontal"
+                className="justify-between gap-6 border-b px-6 py-4 last:border-b-0"
+              >
+                <FieldContent>
+                  <FieldLabel>{label}</FieldLabel>
+                  <FieldDescription>{description}</FieldDescription>
+                </FieldContent>
+                <Switch defaultChecked={on} />
+              </Field>
+            ))}
+          </TabsContent>
         ))}
-      </div>
+      </Tabs>
     </Surface>
   )
 }

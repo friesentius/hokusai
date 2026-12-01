@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -109,9 +109,9 @@ npx shadcn@latest add @hokusai/preset-ember
   - `motion-press`: pressable surfaces that are not a Button.
 - The patterns key off Base UI's `data-starting-style` and `data-ending-style`, so use them on Base UI parts. On your own element, set `data-starting-style` on mount and remove it on the next frame.
 - Use transitions, not keyframes. A transition reverses from wherever it is when interrupted; a keyframe animation jumps.
-- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left`.
+- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left` of anything in the flow of the page; only an absolutely positioned part that nothing else wraps around, such as the tab indicator, may change size as it moves.
 - No motion on page load, no loops and no attention-seeking effects in product UI.
-- Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion, add `motion-reduce:` variants.
+- Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion that travels, add `motion-reduce:` variants and the same with `in-data-[motion=reduced]:`, so a subtree marked `data-motion="reduced"` follows too.
 
 ## Composition rules
 
@@ -175,6 +175,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `MenuCheckboxItem` (`checked`, `onCheckedChange`) and `MenuRadioItem` inside a `MenuRadioGroup` (`value`, `onValueChange`) stay open when chosen and mark the choice at the end, like the Select.
   - A submenu: `<MenuSub><MenuSubTrigger>Change role</MenuSubTrigger><MenuSubContent>…</MenuSubContent></MenuSub>`. It opens at the inline end, so it flips under `dir="rtl"`.
   - To give an icon trigger a tooltip too: `<Tooltip><TooltipTrigger render={<MenuTrigger render={<Button … />} />}>…</TooltipTrigger><TooltipContent>Member actions</TooltipContent></Tooltip>` inside the `Menu`.
+- **Tabs** (`@/components/ui/tabs`): `Tabs` (`defaultValue`, `value`, `onValueChange`, `orientation`), `TabsList` (`variant`: `default | line`), `TabsTrigger` (`value`, `disabled`), `TabsContent` (`value`). Use tabs to switch between views of one thing in place: a run's overview, proofs and shipping; alert channels. Steps of a process take separate screens or a form, and two to five short options that set a value take a RadioGroup.
+  - `<Tabs defaultValue="overview"><TabsList aria-label="Autumn catalogue"><TabsTrigger value="overview">Overview</TabsTrigger>…</TabsList><TabsContent value="overview">…</TabsContent>…</Tabs>`. Name the list with `aria-label` when no heading names it.
+  - `default` is a segmented control on a muted track, for a compact switch inside a card or toolbar; `line` sits over a rule, for page or card sections. Stretch a segmented list across a card with `className="w-full *:flex-1"`.
+  - The indicator slides to the open tab (it jumps under reduced motion) and the panel fades in. Arrow keys move, Enter or Space opens, Tab moves into the panel. Under `dir="rtl"` with a `DirectionProvider`, the tabs, the arrow keys and the indicator mirror.
+  - `--tabs-radius` sets the track's corners; tabs and the indicator sit one spacing unit inside. Ember sets it to a pill, like its buttons.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

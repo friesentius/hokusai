@@ -171,6 +171,7 @@
           "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
+          "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -456,6 +457,7 @@
           "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
+          "--tabs-radius": "9999px",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -744,6 +746,7 @@
           "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
+          "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -967,6 +970,7 @@
           "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
+          "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1089,6 +1093,7 @@
           "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
+          "--tabs-radius": "9999px",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1214,6 +1219,7 @@
           "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
+          "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1558,6 +1564,32 @@
           "radius-popover": "var(--popover-radius, var(--radius))",
           "radius-popover-item": "max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)))",
           "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Base UI tabs, segmented or over a rule, with an indicator that slides to the open tab and panels that fade in.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-tabs": "var(--tabs-radius, var(--radius))",
+          "radius-tabs-item": "max(0px, calc(var(--tabs-radius, var(--radius)) - var(--spacing)))"
         }
       }
     },

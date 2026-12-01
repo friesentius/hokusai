@@ -70,6 +70,13 @@ const popupShadowOptions = [
   { label: "None", value: "none" },
 ]
 
+/** The tab corner setting a tabs-radius value reads as. */
+function tabCorners(value: string): "radius" | "pill" | "square" {
+  if (/^9{3,}px$/.test(value.trim())) return "pill"
+  if (/^0(?:px|rem)?$/.test(value.trim())) return "square"
+  return "radius"
+}
+
 function groupTokens(group: string): TokenName[] {
   return [...tokenByName.values()]
     .filter((token) => token.group === group)
@@ -261,7 +268,10 @@ export function Panel({ builder }: { builder: Builder }) {
           />
         </Section>
 
-        <Section title="Components" count={edited(["popover-radius", "popover-shadow"])}>
+        <Section
+          title="Components"
+          count={edited(["popover-radius", "popover-shadow", "tabs-radius"])}
+        >
           <div className="flex flex-col gap-4">
             <h3 className="text-xs font-medium text-muted-foreground">
               Popovers, menus, tooltips and toasts
@@ -294,6 +304,35 @@ export function Panel({ builder }: { builder: Builder }) {
             <p className="text-xs/relaxed text-muted-foreground">
               One floating surface: the select list follows it too. Unset, the corners follow the
               radius above.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-xs font-medium text-muted-foreground">Tabs</h3>
+            <Label changed={changed.has("tabs-radius")}>Corners</Label>
+            <Segmented
+              label="Tab corners"
+              value={tabCorners(valueOf("tabs-radius"))}
+              onChange={(value) =>
+                setToken(
+                  "tabs-radius",
+                  // Unset follows the radius already, so a preset without the token stays unedited.
+                  value === "radius"
+                    ? builder.base.components["tabs-radius"] === undefined
+                      ? ""
+                      : "var(--radius)"
+                    : value === "pill"
+                      ? "9999px"
+                      : "0px",
+                )
+              }
+              options={[
+                { value: "radius", label: "Radius" },
+                { value: "pill", label: "Pill" },
+                { value: "square", label: "Square" },
+              ]}
+            />
+            <p className="text-xs/relaxed text-muted-foreground">
+              The segmented track, its tabs and the sliding indicator.
             </p>
           </div>
         </Section>

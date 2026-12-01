@@ -68,6 +68,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -827,7 +828,7 @@ function RightToLeft({ children }: { children: ReactNode }) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   return (
     <DirectionProvider direction="rtl">
-      <div dir="rtl">
+      <div dir="rtl" className="w-full">
         <PortalContext value={container}>{children}</PortalContext>
         <div ref={setContainer} />
       </div>
@@ -948,6 +949,96 @@ function MenuBlock() {
   )
 }
 
+const runTabs = [
+  {
+    value: "overview",
+    label: "Overview",
+    body: "2,400 copies of the Autumn catalogue, 96 pages on Munken Pure, on press until December 9.",
+  },
+  {
+    value: "proofs",
+    label: "Proofs",
+    body: "Proof 3 was approved by Ren Okada on November 28. Proofs 1 and 2 are kept for reference.",
+  },
+  {
+    value: "shipping",
+    label: "Shipping",
+    body: "Ships December 14 to the Tidewater studio in two pallets, tracked by Kanagawa Freight.",
+  },
+  { value: "invoices", label: "Invoices", body: "", disabled: true },
+]
+
+function RunTabs({ variant }: { variant?: "default" | "line" }) {
+  return (
+    <Tabs defaultValue="overview" className="w-full">
+      <TabsList variant={variant} aria-label="Autumn catalogue">
+        {runTabs.map((tab) => (
+          <TabsTrigger key={tab.value} value={tab.value} disabled={tab.disabled}>
+            {tab.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {runTabs.map((tab) => (
+        <TabsContent key={tab.value} value={tab.value} className="text-muted-foreground">
+          {tab.body}
+        </TabsContent>
+      ))}
+    </Tabs>
+  )
+}
+
+const settingsTabs = [
+  { value: "studio", label: "Studio", body: "Tidewater Press, Kamakura. Four members." },
+  { value: "billing", label: "Billing", body: "Billed yearly on the studio card ending 4242." },
+  { value: "presses", label: "Print shops", body: "Hokuto Offset, and Kanagawa Letterpress." },
+]
+
+function TabsBlock() {
+  return (
+    <Block
+      id="component-tabs"
+      title="Tabs"
+      note="The indicator slides to the open tab, and the panel fades in. Arrow keys move along the tabs, Enter opens one, and Tab moves into the panel."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Segmented, with a disabled tab">
+          <RunTabs />
+        </Example>
+        <Example label="Over a rule">
+          <RunTabs variant="line" />
+        </Example>
+        <Example label="Vertical">
+          <Tabs defaultValue="studio" orientation="vertical" className="w-full">
+            <TabsList variant="line" aria-label="Settings">
+              {settingsTabs.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {settingsTabs.map((tab) => (
+              <TabsContent key={tab.value} value={tab.value} className="text-muted-foreground">
+                {tab.body}
+              </TabsContent>
+            ))}
+          </Tabs>
+        </Example>
+        <Example label="Right to left">
+          <RightToLeft>
+            <Tabs defaultValue="email">
+              <TabsList aria-label="Where alerts go">
+                <TabsTrigger value="email">Email</TabsTrigger>
+                <TabsTrigger value="app">In the studio</TabsTrigger>
+                <TabsTrigger value="sms">Text message</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1000,6 +1091,7 @@ export function ComponentsSection() {
         <PopoverBlock />
         <TooltipBlock />
         <MenuBlock />
+        <TabsBlock />
       </div>
     </section>
   )

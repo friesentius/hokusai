@@ -107,6 +107,7 @@
       "--popover-shadow": "initial",
       "--select-radius": "initial",
       "--select-shadow": "initial",
+      "--tabs-radius": "initial",
       "--dialog-radius": "initial",
       "--dialog-shadow": "initial",
       "--dialog-width": "initial"

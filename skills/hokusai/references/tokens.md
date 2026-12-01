@@ -121,6 +121,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--popover-shadow` | `shadow-popover` | `var(--elevation-overlay)` | Shadow of floating surfaces: popovers, menus, tooltips, toasts and the select list. |
 | `--select-radius` | `rounded-select` `rounded-select-item` | `var(--popover-radius, var(--radius))` | Corner radius of the select list alone. Its items sit one spacing unit inside, with corners that much tighter. |
 | `--select-shadow` | `shadow-select` | `var(--popover-shadow, var(--elevation-overlay))` | Shadow of the select list alone. |
+| `--tabs-radius` | `rounded-tabs` `rounded-tabs-item` | `var(--radius)` | Corner radius of the segmented tab list. Its tabs and the sliding indicator sit one spacing unit inside, with corners that much tighter. |
 | `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
 | `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |
 | `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |

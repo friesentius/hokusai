@@ -38,11 +38,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { presets } from "../tokens/presets/index.ts"
 
 import { appliedFor, matches } from "./support/applied.ts"
-import { compileFor, flatten, utilityDeclarations } from "./support/tailwind.ts"
+import {
+  compileFor,
+  contextOf,
+  flatten,
+  parseCss,
+  utilityDeclarations,
+} from "./support/tailwind.ts"
 
 /**
  * The declarations the given sources' classes emit for an element only while
@@ -1057,5 +1064,134 @@ describe("Select", () => {
     expect(trigger).toHaveAttribute("data-size", "sm")
     expect(trigger).toHaveClass("w-44", "rounded-none", "h-8")
     expect(trigger).not.toHaveClass("w-full", "rounded-input")
+  })
+})
+
+function RunTabs({
+  variant,
+  onValueChange,
+}: {
+  variant?: "default" | "line"
+  onValueChange?: (value: string) => void
+}) {
+  return (
+    <Tabs defaultValue="overview" onValueChange={(value) => onValueChange?.(value as string)}>
+      <TabsList variant={variant} aria-label="Autumn catalogue">
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="proofs">Proofs</TabsTrigger>
+        <TabsTrigger value="invoices" disabled>
+          Invoices
+        </TabsTrigger>
+        <TabsTrigger value="shipping">Shipping</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview">2,400 copies on Munken Pure.</TabsContent>
+      <TabsContent value="proofs">Proof 3 approved by Ren Okada.</TabsContent>
+      <TabsContent value="shipping">Ships December 14.</TabsContent>
+    </Tabs>
+  )
+}
+
+describe("Tabs", () => {
+  it("is a named tab list whose open tab labels its panel", () => {
+    render(<RunTabs />)
+    const list = screen.getByRole("tablist", { name: "Autumn catalogue" })
+    expect(list).toHaveAttribute("data-slot", "tabs-list")
+    expect(list).toHaveClass("rounded-tabs", "bg-muted")
+    const overview = screen.getByRole("tab", { name: "Overview" })
+    expect(overview).toHaveAttribute("aria-selected", "true")
+    expect(overview).toHaveClass("rounded-tabs-item", "focus-ring")
+    expect(screen.getByRole("tabpanel", { name: "Overview" })).toHaveTextContent(
+      "2,400 copies on Munken Pure.",
+    )
+    const indicator = list.querySelector("[data-slot=tabs-indicator]")
+    expect(indicator).toHaveClass("rounded-tabs-item", "bg-card", "shadow-control")
+  })
+
+  it("opens a tab on click and swaps the panel", async () => {
+    const opened: string[] = []
+    render(<RunTabs onValueChange={(value) => opened.push(value)} />)
+    await userEvent.click(screen.getByRole("tab", { name: "Proofs" }))
+    expect(screen.getByRole("tab", { name: "Proofs" })).toHaveAttribute("aria-selected", "true")
+    expect(screen.getByRole("tabpanel", { name: "Proofs" })).toHaveTextContent(
+      "Proof 3 approved by Ren Okada.",
+    )
+    expect(opened).toEqual(["proofs"])
+  })
+
+  it("moves with the arrow keys, opens with Enter but not a disabled tab, then tabs into the panel", async () => {
+    render(<RunTabs />)
+    await userEvent.tab()
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveFocus()
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}")
+    // A disabled tab still takes focus, so it can be found, but does not open.
+    const invoices = screen.getByRole("tab", { name: "Invoices" })
+    expect(invoices).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    expect(invoices).toHaveAttribute("aria-selected", "false")
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true")
+    await userEvent.keyboard("{ArrowRight}")
+    const shipping = screen.getByRole("tab", { name: "Shipping" })
+    expect(shipping).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    expect(shipping).toHaveAttribute("aria-selected", "true")
+    await userEvent.tab()
+    expect(screen.getByRole("tabpanel", { name: "Shipping" })).toHaveFocus()
+  })
+
+  it("draws a line under the open tab in the line variant", () => {
+    render(<RunTabs variant="line" />)
+    const list = screen.getByRole("tablist")
+    expect(list).toHaveAttribute("data-variant", "line")
+    expect(list).toHaveClass("border-b")
+    expect(list).not.toHaveClass("bg-muted")
+    expect(list.querySelector("[data-slot=tabs-indicator]")).toHaveClass("bg-foreground")
+  })
+
+  it("places the indicator from the right under dir=rtl", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/tabs.tsx"])
+    const offset = (indicator: Element | null) =>
+      indicator
+        ? applied(indicator)
+            .filter(([prop]) => prop === "--tw-translate-x")
+            .map(([, value]) => value)
+            .at(-1)
+        : undefined
+    render(
+      <>
+        <RunTabs />
+        <div dir="rtl">
+          <RunTabs />
+        </div>
+      </>,
+    )
+    const [ltr, rtl] = screen
+      .getAllByRole("tablist")
+      .map((list) => list.querySelector("[data-slot=tabs-indicator]"))
+    expect(offset(ltr ?? null)).toBe("var(--active-tab-left)")
+    expect(offset(rtl ?? null)).toBe("calc(var(--active-tab-right) * -1)")
+  })
+
+  it("stops the indicator sliding under reduced motion, from the system or data-motion", async () => {
+    const css = parseCss(await compileFor(["registry/hokusai/ui/tabs.tsx"]))
+    const stops = utilityDeclarations(css)
+      .filter((decl) => decl.prop === "transition-property" && decl.value === "none")
+      .map((decl) => contextOf(decl).join(" "))
+    expect(stops.some((context) => context.includes("prefers-reduced-motion: reduce"))).toBe(true)
+    expect(stops.some((context) => context.includes('data-motion="reduced"'))).toBe(true)
+  })
+
+  it("lets a className override the token default", () => {
+    render(
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Views" className="rounded-none">
+          <TabsTrigger value="a" className="rounded-none">
+            Grid
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+    expect(screen.getByRole("tablist")).toHaveClass("rounded-none")
+    expect(screen.getByRole("tablist")).not.toHaveClass("rounded-tabs")
+    expect(screen.getByRole("tab")).not.toHaveClass("rounded-tabs-item")
   })
 })

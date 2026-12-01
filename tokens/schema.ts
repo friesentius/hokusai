@@ -81,6 +81,7 @@ export const componentTokens = [
   "popover-shadow",
   "select-radius",
   "select-shadow",
+  "tabs-radius",
   "dialog-radius",
   "dialog-shadow",
   "dialog-width",
@@ -429,6 +430,15 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description: "Shadow of the select list alone.",
     fallback: "var(--popover-shadow, var(--elevation-overlay))",
+  },
+  {
+    name: "tabs-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of the segmented tab list. Its tabs and the sliding indicator sit one spacing unit inside, with corners that much tighter.",
+    fallback: "var(--radius)",
   },
   {
     name: "dialog-radius",

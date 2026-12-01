@@ -164,6 +164,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/menu.css",
   },
   {
+    name: "tabs",
+    type: "registry:ui",
+    title: "Tabs",
+    description:
+      "Base UI tabs, segmented or over a rule, with an indicator that slides to the open tab and panels that fade in.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/tabs.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/tabs.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -156,6 +156,7 @@ const components = [
   "popover",
   "tooltip",
   "menu",
+  "tabs",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -186,6 +187,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -211,6 +213,14 @@ export default function App() {
             <FieldLabel>Bio</FieldLabel>
             <Textarea defaultValue="Mathematician and writer." />
           </Field>
+          <Tabs defaultValue="profile">
+            <TabsList aria-label="Account">
+              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="billing">Billing</TabsTrigger>
+            </TabsList>
+            <TabsContent value="profile">Your public profile.</TabsContent>
+            <TabsContent value="billing">Paid yearly.</TabsContent>
+          </Tabs>
           <Field orientation="horizontal">
             <Checkbox defaultChecked />
             <FieldLabel>Show my name on proofs</FieldLabel>

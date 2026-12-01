@@ -18,6 +18,8 @@ describe("cn", () => {
     ["shadow-popover", "shadow-raised", "shadow-raised"],
     ["rounded-tooltip", "rounded-md", "rounded-md"],
     ["rounded-popover-item", "rounded-none", "rounded-none"],
+    ["rounded-tabs", "rounded-pill", "rounded-pill"],
+    ["rounded-tabs-item", "rounded-sm", "rounded-sm"],
     ["shadow-button", "shadow-none", "shadow-none"],
     ["shadow-raised", "shadow-modal", "shadow-modal"],
     ["duration-fast", "duration-300", "duration-300"],

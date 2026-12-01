@@ -142,6 +142,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/popover.css",
   },
   {
+    name: "tooltip",
+    type: "registry:ui",
+    title: "Tooltip",
+    description:
+      "Base UI tooltip on the shared floating surface: a short label on hover and focus, grouped so neighbours open at once.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/tooltip.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/tooltip.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -154,6 +154,7 @@ const components = [
   "field",
   "dialog",
   "popover",
+  "tooltip",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -184,6 +185,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 const languages = [
   { value: "en", label: "English" },
@@ -258,6 +260,12 @@ export default function App() {
               </DialogContent>
             </Dialog>
             <Button variant="outline">Cancel</Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" aria-label="Help" />}>?</TooltipTrigger>
+                <TooltipContent>Help</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <Popover>
               <PopoverTrigger render={<Button variant="ghost" />}>About</PopoverTrigger>
               <PopoverContent>

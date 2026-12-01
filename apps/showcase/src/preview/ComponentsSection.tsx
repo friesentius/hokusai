@@ -4,10 +4,14 @@ import {
   DownloadIcon,
   InfoIcon,
   ListFilterIcon,
+  Maximize2Icon,
   PlusIcon,
+  RotateCwIcon,
   SearchIcon,
   Share2Icon,
   Trash2Icon,
+  ZoomInIcon,
+  ZoomOutIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -44,9 +48,16 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
-import { PreviewPopoverContent, PreviewSelectContent, SectionHeading, Surface } from "./kit.tsx"
+import {
+  PreviewPopoverContent,
+  PreviewSelectContent,
+  PreviewTooltipContent,
+  SectionHeading,
+  Surface,
+} from "./kit.tsx"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
@@ -718,6 +729,71 @@ function PopoverBlock() {
   )
 }
 
+const proofTools = [
+  { label: "Zoom out", icon: ZoomOutIcon },
+  { label: "Zoom in", icon: ZoomInIcon },
+  { label: "Fit to page", icon: Maximize2Icon },
+  { label: "Rotate page", icon: RotateCwIcon },
+  { label: "Download proof", icon: DownloadIcon },
+]
+
+const tooltipSides: Array<{ side: TooltipContentProps["side"]; label: string; tip: string }> = [
+  { side: "top", label: "Top", tip: "Opens above" },
+  { side: "bottom", label: "Bottom", tip: "Opens below" },
+  { side: "inline-start", label: "Start", tip: "Opens at the start" },
+  { side: "inline-end", label: "End", tip: "Opens at the end" },
+]
+
+function TooltipBlock() {
+  return (
+    <Block
+      id="component-tooltip"
+      title="Tooltip"
+      note="A short label for an icon button, on hover or keyboard focus. Move along the toolbar: once one shows, its neighbours open at once."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A proof toolbar">
+          <div className="flex items-center gap-1 rounded-lg border bg-card p-1 shadow-control">
+            {proofTools.map(({ label, icon: Icon }) => (
+              <Tooltip key={label}>
+                <TooltipTrigger
+                  render={<Button variant="ghost" size="icon-sm" aria-label={label} />}
+                >
+                  <Icon aria-hidden />
+                </TooltipTrigger>
+                <PreviewTooltipContent>{label}</PreviewTooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+        </Example>
+        <Example label="On any side, mirrored in right to left">
+          {tooltipSides.map(({ side, label, tip }) => (
+            <Tooltip key={label}>
+              <TooltipTrigger render={<Button variant="outline" size="sm" />}>
+                {label}
+              </TooltipTrigger>
+              <PreviewTooltipContent side={side}>{tip}</PreviewTooltipContent>
+            </Tooltip>
+          ))}
+        </Example>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
+          {[
+            ["Surface", "bg-popover, rounded-tooltip, shadow-popover"],
+            ["Delay", "500 ms, then at once between neighbours"],
+            ["Enter", "motion-pop from the trigger, duration-base"],
+            ["Exit", "duration-fast, ease-exit, reversible"],
+          ].map(([term, value]) => (
+            <div key={term} className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="font-mono text-xs">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -768,6 +844,7 @@ export function ComponentsSection() {
         <SelectBlock />
         <DialogBlock />
         <PopoverBlock />
+        <TooltipBlock />
       </div>
     </section>
   )

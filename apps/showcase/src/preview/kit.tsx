@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
+import { TooltipContent, type TooltipContentProps } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 import { usePortalContainer } from "./portal.ts"
@@ -23,6 +24,12 @@ export function PreviewSelectContent(props: SelectContentProps) {
 export function PreviewPopoverContent(props: PopoverContentProps) {
   const container = usePortalContainer()
   return <PopoverContent container={container} {...props} />
+}
+
+/** TooltipContent portalled into the preview, so the label wears the draft preset. */
+export function PreviewTooltipContent(props: TooltipContentProps) {
+  const container = usePortalContainer()
+  return <TooltipContent container={container} {...props} />
 }
 
 /** A raised surface built from tokens only: what a Card component will standardise. */

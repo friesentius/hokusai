@@ -1,6 +1,13 @@
 import { useState, type ReactElement } from "react"
 import { Progress } from "@base-ui/react/progress"
-import { CalendarIcon, FileTextIcon, InfoIcon, MailIcon, PlusIcon } from "lucide-react"
+import {
+  CalendarIcon,
+  DownloadIcon,
+  FileTextIcon,
+  InfoIcon,
+  MailIcon,
+  PlusIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -34,12 +41,14 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import {
   Pill,
   PreviewDialogContent,
   PreviewPopoverContent,
   PreviewSelectContent,
+  PreviewTooltipContent,
   SectionHeading,
   Surface,
 } from "./kit.tsx"
@@ -243,6 +252,21 @@ function PrintRunCard() {
       <div className="mt-auto flex gap-2 border-t pt-5">
         <Button variant="secondary">View proof</Button>
         <CancelRunDialog />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Download proof 3"
+                className="ms-auto text-muted-foreground"
+              />
+            }
+          >
+            <DownloadIcon aria-hidden />
+          </TooltipTrigger>
+          <PreviewTooltipContent>Download proof 3</PreviewTooltipContent>
+        </Tooltip>
       </div>
     </Surface>
   )

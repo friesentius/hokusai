@@ -16,6 +16,7 @@ describe("cn", () => {
     ["shadow-select", "shadow-modal", "shadow-modal"],
     ["rounded-popover", "rounded-none", "rounded-none"],
     ["shadow-popover", "shadow-raised", "shadow-raised"],
+    ["rounded-tooltip", "rounded-md", "rounded-md"],
     ["shadow-button", "shadow-none", "shadow-none"],
     ["shadow-raised", "shadow-modal", "shadow-modal"],
     ["duration-fast", "duration-300", "duration-300"],

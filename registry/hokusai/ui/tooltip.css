@@ -1,0 +1,9 @@
+/*
+ * Tooltip component tokens. A tooltip is the smallest floating surface, so it
+ * reads the popover tokens every floating surface shares, with corners a step
+ * tighter for its size. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-tooltip: calc(var(--popover-radius, var(--radius)) * 0.75);
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

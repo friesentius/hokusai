@@ -20,7 +20,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 That one command adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and registers the `@hokusai` namespace in `components.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip
 ```
 
 Use the `@hokusai/` prefix: a bare `npx shadcn add button` installs shadcn/ui's button instead.
@@ -45,12 +45,12 @@ To make your own preset, open the showcase's preset builder, change any token wh
 
 ## Customising
 
-| Scope              | How                                                                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                                                                                    |
-| One subtree        | Set custom properties on a wrapper element. Pass it as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`) so the popups follow. |
-| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                                                                          |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                                                                         |
+| Scope              | How                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                                                                                                      |
+| One subtree        | Set custom properties on a wrapper element. Pass it as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`) so the popups follow. |
+| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                                                                                            |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                                                                                           |
 
 The full list of tokens, the utilities that read them and the component token fallbacks is in [skills/hokusai/references/tokens.md](skills/hokusai/references/tokens.md).
 

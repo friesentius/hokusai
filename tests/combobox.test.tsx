@@ -201,6 +201,14 @@ describe("Combobox", () => {
     }
   })
 
+  it("ends a chosen value too long for the field in an ellipsis", async () => {
+    const style = await styleFor(sources)
+    render(<PaperCombobox defaultValue={papers[4]} />)
+    const input = screen.getByRole("combobox", { name: "Paper stock" })
+    expect(style(input)["text-overflow"]).toBe("ellipsis")
+    expect(style(input)["min-width"]).toBe("0")
+  })
+
   it("does not open when its field is disabled", async () => {
     render(<PaperCombobox disabled />)
     const input = screen.getByRole("combobox", { name: "Paper stock" })

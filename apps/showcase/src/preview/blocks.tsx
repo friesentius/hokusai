@@ -2249,13 +2249,14 @@ export function ComboboxBlock() {
           <FieldError>300 gsm is too heavy to fold for a 96-page book.</FieldError>
         </Field>
         <Field disabled>
-          <FieldLabel>Endpaper stock (set by the print shop)</FieldLabel>
+          <FieldLabel>Endpaper stock</FieldLabel>
           <Combobox items={paperStocks} defaultValue={paperStocks[4]} disabled>
             <ComboboxInput />
             <PreviewComboboxContent>
               <PaperItems />
             </PreviewComboboxContent>
           </Combobox>
+          <FieldDescription>Set by the print shop.</FieldDescription>
         </Field>
         <RightToLeft>
           <Field>

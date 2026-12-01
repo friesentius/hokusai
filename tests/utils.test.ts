@@ -28,6 +28,8 @@ describe("cn", () => {
     ["rounded-accordion", "rounded-none", "rounded-none"],
     ["rounded-accordion-trigger", "rounded-sm", "rounded-sm"],
     ["rounded-slider", "rounded-none", "rounded-none"],
+    ["rounded-toggle-group", "rounded-pill", "rounded-pill"],
+    ["rounded-toggle-group-item", "rounded-none", "rounded-none"],
     ["shadow-raised", "shadow-modal", "shadow-modal"],
     ["duration-fast", "duration-300", "duration-300"],
     ["duration-200", "duration-slow", "duration-slow"],

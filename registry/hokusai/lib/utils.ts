@@ -31,6 +31,9 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "accordion",
         "accordion-trigger",
         "slider",
+        "toggle-group",
+        "toggle-group-item",
+        "toggle-group-column",
       ],
       container: ["dialog"],
       shadow: [

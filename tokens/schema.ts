@@ -91,6 +91,7 @@ export const componentTokens = [
   "avatar-radius",
   "accordion-radius",
   "slider-radius",
+  "toggle-group-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -520,6 +521,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of slider rails, ranges and thumbs: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "toggle-group-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter.",
+    fallback: "var(--tabs-radius, var(--radius))",
   },
 ]
 

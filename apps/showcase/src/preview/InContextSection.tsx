@@ -71,6 +71,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
@@ -672,8 +673,11 @@ const stocks = [
 
 function PaperFinderCard() {
   const [weights, setWeights] = useState<readonly number[]>([90, 170])
+  const [finishes, setFinishes] = useState(["Uncoated", "Recycled"])
   const [low = 0, high = 0] = weights
-  const matches = stocks.filter((stock) => stock.weight >= low && stock.weight <= high)
+  const matches = stocks.filter(
+    (stock) => stock.weight >= low && stock.weight <= high && finishes.includes(stock.finish),
+  )
   return (
     <Card id="context-papers" className="scroll-mt-6 gap-4 pb-0">
       <CardHeader>
@@ -686,6 +690,26 @@ function PaperFinderCard() {
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-5 pt-2">
+        <div className="flex flex-col gap-2">
+          <span id="paper-finish" className="text-sm leading-snug font-medium">
+            Finish
+          </span>
+          <ToggleGroup
+            multiple
+            variant="outline"
+            size="sm"
+            value={finishes}
+            onValueChange={setFinishes}
+            aria-labelledby="paper-finish"
+            className="w-full *:flex-1"
+          >
+            {["Uncoated", "Coated", "Recycled"].map((finish) => (
+              <ToggleGroupItem key={finish} value={finish}>
+                {finish}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
         <Slider
           value={weights}
           onValueChange={(value) => setWeights(value as number[])}
@@ -717,7 +741,7 @@ function PaperFinderCard() {
         ))}
         {matches.length === 0 ? (
           <li className="px-6 py-4 text-sm text-muted-foreground">
-            No stock in that range. Hokuto Offset can order one in.
+            No stock matches. Hokuto Offset can order one in.
           </li>
         ) : null}
       </ul>

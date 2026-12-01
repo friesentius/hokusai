@@ -163,6 +163,7 @@ const components = [
   "avatar",
   "accordion",
   "slider",
+  "toggle-group",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -201,6 +202,7 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Toaster, toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 const languages = [
@@ -242,6 +244,10 @@ export default function App() {
               <SliderValue />
             </Slider>
           </Field>
+          <ToggleGroup defaultValue={["list"]} aria-label="View">
+            <ToggleGroupItem value="list">List</ToggleGroupItem>
+            <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+          </ToggleGroup>
           <Accordion>
             <AccordionItem value="privacy">
               <AccordionTrigger>Who sees my name?</AccordionTrigger>

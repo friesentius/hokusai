@@ -131,6 +131,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--avatar-radius` | `rounded-avatar` | `calc(var(--radius) * 9999)` | Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones. |
 | `--accordion-radius` | `rounded-accordion` `rounded-accordion-trigger` | `calc(var(--radius) * 1.4)` | Corner radius of a contained accordion. Each heading's focus ring sits two spacing units inside, with corners that much tighter. |
 | `--slider-radius` | `rounded-slider` | `calc(var(--radius) * 9999)` | Corner radius of slider rails, ranges and thumbs: round in rounded presets, square in square ones. |
+| `--toggle-group-radius` | `rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column` | `var(--tabs-radius, var(--radius))` | Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter. |
 
 ## Presets
 

@@ -3,6 +3,8 @@ import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ArchiveIcon,
   ArrowRightIcon,
+  BoldIcon,
+  CalendarDaysIcon,
   CheckIcon,
   ClockIcon,
   ChevronDownIcon,
@@ -12,14 +14,21 @@ import {
   SendIcon,
   SlidersHorizontalIcon,
   InfoIcon,
+  ItalicIcon,
+  LayoutGridIcon,
+  ListIcon,
   ListFilterIcon,
   Maximize2Icon,
   PlusIcon,
   RotateCwIcon,
   SearchIcon,
   Share2Icon,
+  TextAlignCenterIcon,
+  TextAlignEndIcon,
+  TextAlignStartIcon,
   Trash2Icon,
   TriangleAlertIcon,
+  UnderlineIcon,
   XIcon,
   ZoomInIcon,
   ZoomOutIcon,
@@ -99,6 +108,7 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
@@ -1640,6 +1650,120 @@ function SliderBlock() {
   )
 }
 
+const formatting = [
+  { value: "bold", label: "Bold", icon: BoldIcon },
+  { value: "italic", label: "Italic", icon: ItalicIcon },
+  { value: "underline", label: "Underline", icon: UnderlineIcon },
+]
+
+const alignments = [
+  { value: "start", label: "Align to the start", icon: TextAlignStartIcon },
+  { value: "center", label: "Centre", icon: TextAlignCenterIcon },
+  { value: "end", label: "Align to the end", icon: TextAlignEndIcon },
+]
+
+function ToggleGroupBlock() {
+  const [view, setView] = useState(["list"])
+  return (
+    <Block
+      id="component-toggle-group"
+      title="Toggle group"
+      note="Buttons that stay pressed, one at a time or several. Arrow keys move between them; Space or Enter presses one."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="One at a time, segmented, always one on">
+          <ToggleGroup
+            value={view}
+            onValueChange={(next) => next.length > 0 && setView(next)}
+            aria-label="View"
+          >
+            <ToggleGroupItem value="list">
+              <ListIcon aria-hidden />
+              List
+            </ToggleGroupItem>
+            <ToggleGroupItem value="grid">
+              <LayoutGridIcon aria-hidden />
+              Grid
+            </ToggleGroupItem>
+            <ToggleGroupItem value="calendar">
+              <CalendarDaysIcon aria-hidden />
+              Calendar
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </Example>
+        <Example label="Several, outlined, with a disabled toggle">
+          <ToggleGroup
+            multiple
+            variant="outline"
+            defaultValue={["uncoated", "recycled"]}
+            aria-label="Finish"
+          >
+            <ToggleGroupItem value="uncoated">Uncoated</ToggleGroupItem>
+            <ToggleGroupItem value="coated">Coated</ToggleGroupItem>
+            <ToggleGroupItem value="recycled">Recycled</ToggleGroupItem>
+            <ToggleGroupItem value="metallic" disabled>
+              Metallic
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </Example>
+        <Example label="Icons, in a toolbar, with tooltips">
+          <ToggleGroup multiple size="sm" defaultValue={["bold"]} aria-label="Text style">
+            {formatting.map((item) => (
+              <Tooltip key={item.value}>
+                <TooltipTrigger
+                  render={<ToggleGroupItem value={item.value} aria-label={item.label} />}
+                >
+                  <item.icon aria-hidden />
+                </TooltipTrigger>
+                <PreviewTooltipContent>{item.label}</PreviewTooltipContent>
+              </Tooltip>
+            ))}
+          </ToggleGroup>
+          <ToggleGroup variant="outline" size="sm" defaultValue={["start"]} aria-label="Alignment">
+            {alignments.map((item) => (
+              <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label}>
+                <item.icon aria-hidden />
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </Example>
+        <Example label="Sizes: sm, default and lg">
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <ToggleGroup
+              key={size}
+              size={size}
+              defaultValue={["a4"]}
+              aria-label={`Page size, ${size}`}
+            >
+              <ToggleGroupItem value="a4">A4</ToggleGroupItem>
+              <ToggleGroupItem value="a5">A5</ToggleGroupItem>
+            </ToggleGroup>
+          ))}
+        </Example>
+        <Example label="Vertical, and right to left">
+          <ToggleGroup
+            orientation="vertical"
+            variant="outline"
+            defaultValue={["proof"]}
+            aria-label="Stage"
+          >
+            <ToggleGroupItem value="proof">Proof</ToggleGroupItem>
+            <ToggleGroupItem value="press">On press</ToggleGroupItem>
+            <ToggleGroupItem value="shipped">Shipped</ToggleGroupItem>
+          </ToggleGroup>
+          <RightToLeft>
+            <ToggleGroup variant="outline" defaultValue={["email"]} aria-label="Send proofs by">
+              <ToggleGroupItem value="email">Email</ToggleGroupItem>
+              <ToggleGroupItem value="post">Post</ToggleGroupItem>
+              <ToggleGroupItem value="courier">Courier</ToggleGroupItem>
+            </ToggleGroup>
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1688,6 +1812,7 @@ export function ComponentsSection() {
         <AvatarBlock />
         <AccordionBlock />
         <SliderBlock />
+        <ToggleGroupBlock />
         <InputsBlock />
         <FieldBlock />
         <TextareaBlock />

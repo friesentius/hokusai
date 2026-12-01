@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -213,6 +213,12 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - Label it with `SliderLabel` inside the Slider, not `FieldLabel`; the Field still adds the description, the error and the invalid state.
   - Arrow keys step, Page Up and Page Down take `largeStep`, Home and End jump to the ends; under a right-to-left `DirectionProvider` the rail fills from the right. A click or key glides the thumb there; dragging follows the pointer exactly. The thumb presses like a switch thumb.
   - The rail is outlined in `control`, the range fills with primary, and `--slider-radius` rounds the rail, range and thumb: round in rounded presets, square in square ones.
+- **Toggle group** (`@/components/ui/toggle-group`): `ToggleGroup` (`defaultValue`, `value`, `onValueChange`, `multiple`, `orientation`, `disabled`; `variant`: `default | outline`; `size`: `sm | default | lg`) and `ToggleGroupItem` (`value`, `disabled`). Use it for buttons that stay pressed: a view switch (list or grid), filters that combine, text formatting in a toolbar. A value a form submits takes a RadioGroup or Checkboxes, and switching panels of content takes Tabs.
+  - One at a time: `<ToggleGroup defaultValue={["list"]} aria-label="View"><ToggleGroupItem value="list"><ListIcon aria-hidden />List</ToggleGroupItem><ToggleGroupItem value="grid">…</ToggleGroupItem></ToggleGroup>`. The value is always an array. Pressing the pressed one clears it; control the value and ignore an empty change to keep one always on.
+  - Several: `multiple`, for filters such as finishes or formatting.
+  - Icon only: the toggle is square; give it an `aria-label`, and a Tooltip when the icon is not obvious. Name the group with `aria-label`.
+  - `default` is a segmented control on a muted track, the same as the segmented TabsList, for a compact switch inside a card or toolbar. `outline` joins outlined buttons and fills a pressed one with primary, as a ticked checkbox fills, for filters where the pressed state must stand out.
+  - Arrow keys move between toggles (they follow the reading direction under a `DirectionProvider`), Space or Enter presses one, and each toggle presses like a button. `--toggle-group-radius` sets the corners; unset, it follows `--tabs-radius`.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

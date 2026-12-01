@@ -241,6 +241,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/slider.css",
   },
   {
+    name: "toggle-group",
+    type: "registry:ui",
+    title: "Toggle group",
+    description:
+      "Base UI toggle group, single or multiple, segmented like the tabs or as joined outlined buttons, for text and icons.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/toggle-group.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/toggle-group.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

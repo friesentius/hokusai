@@ -42,6 +42,7 @@ import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem, type ToggleGroupProps } from "@/components/ui/toggle-group"
 import { presets } from "../tokens/presets/index.ts"
 
 import { appliedFor, matches } from "./support/applied.ts"
@@ -1412,5 +1413,139 @@ describe("Slider", () => {
     const root = slider("Zoom").closest("[data-slot=slider]")
     expect(root).toHaveClass("gap-y-4")
     expect(root).not.toHaveClass("gap-y-2.5")
+  })
+})
+
+function Finishes(props: ToggleGroupProps) {
+  return (
+    <ToggleGroup aria-label="Finish" {...props}>
+      <ToggleGroupItem value="uncoated">Uncoated</ToggleGroupItem>
+      <ToggleGroupItem value="coated">Coated</ToggleGroupItem>
+      <ToggleGroupItem value="metallic" disabled>
+        Metallic
+      </ToggleGroupItem>
+      <ToggleGroupItem value="recycled">Recycled</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}
+
+/** The toggle with the given name. */
+function toggleNamed(name: string) {
+  return screen.getByRole("button", { name })
+}
+
+describe("ToggleGroup", () => {
+  it("is a named group of buttons that show whether they are pressed", () => {
+    render(<Finishes defaultValue={["uncoated"]} />)
+    const group = screen.getByRole("group", { name: "Finish" })
+    expect(group).toHaveAttribute("data-slot", "toggle-group")
+    expect(group).toHaveAttribute("data-variant", "default")
+    expect(group).toHaveClass("rounded-toggle-group", "bg-muted")
+    const uncoated = toggleNamed("Uncoated")
+    expect(uncoated).toHaveAttribute("aria-pressed", "true")
+    expect(uncoated).toHaveAttribute("data-slot", "toggle-group-item")
+    expect(uncoated).toHaveClass(
+      "rounded-toggle-group-item",
+      "focus-ring",
+      "motion-press",
+      "data-pressed:bg-card",
+      "h-7",
+    )
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "false")
+  })
+
+  it("keeps one pressed at a time, and lets the pressed one be released", async () => {
+    const changes: string[][] = []
+    render(<Finishes defaultValue={["uncoated"]} onValueChange={(value) => changes.push(value)} />)
+    await userEvent.click(toggleNamed("Coated"))
+    expect(toggleNamed("Uncoated")).toHaveAttribute("aria-pressed", "false")
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(toggleNamed("Coated"))
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "false")
+    expect(changes).toEqual([["coated"], []])
+  })
+
+  it("keeps several pressed when multiple, but never a disabled one", async () => {
+    render(<Finishes multiple defaultValue={["uncoated"]} />)
+    await userEvent.click(toggleNamed("Recycled"))
+    expect(toggleNamed("Uncoated")).toHaveAttribute("aria-pressed", "true")
+    expect(toggleNamed("Recycled")).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(toggleNamed("Metallic"))
+    expect(toggleNamed("Metallic")).toHaveAttribute("aria-pressed", "false")
+    expect(toggleNamed("Metallic")).toBeDisabled()
+  })
+
+  it("moves with the arrow keys, skipping a disabled toggle, and presses with Space or Enter", async () => {
+    render(<Finishes multiple />)
+    await userEvent.tab()
+    expect(toggleNamed("Uncoated")).toHaveFocus()
+    await userEvent.keyboard("{ArrowRight}")
+    expect(toggleNamed("Coated")).toHaveFocus()
+    await userEvent.keyboard(" ")
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "true")
+    await userEvent.keyboard("{ArrowRight}")
+    expect(toggleNamed("Recycled")).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    expect(toggleNamed("Recycled")).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("follows the reading direction under a right-to-left DirectionProvider", async () => {
+    render(
+      <DirectionProvider direction="rtl">
+        <div dir="rtl">
+          <Finishes />
+        </div>
+      </DirectionProvider>,
+    )
+    toggleNamed("Uncoated").focus()
+    await userEvent.keyboard("{ArrowLeft}")
+    expect(toggleNamed("Coated")).toHaveFocus()
+  })
+
+  it("joins outlined toggles and fills a pressed one with primary", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/toggle-group.tsx"])
+    render(<Finishes variant="outline" size="sm" defaultValue={["coated"]} />)
+    const group = screen.getByRole("group", { name: "Finish" })
+    expect(group).toHaveAttribute("data-variant", "outline")
+    expect(group).not.toHaveClass("bg-muted")
+    const fill = (name: string) =>
+      applied(toggleNamed(name))
+        .filter(([prop]) => prop === "background-color")
+        .map(([, value]) => value)
+        .at(-1)
+    expect(fill("Coated")).toBe("var(--primary)")
+    expect(fill("Uncoated")).toBe("var(--card)")
+    const start = (name: string) =>
+      applied(toggleNamed(name))
+        .filter(([prop]) => prop === "margin-inline-start")
+        .map(([, value]) => value)
+        .at(-1)
+    expect(start("Uncoated")).toBe("0")
+    expect(start("Coated")).toBe("-1px")
+    expect(toggleNamed("Coated")).toHaveClass("h-8")
+  })
+
+  it("squares an icon-only toggle", () => {
+    render(
+      <ToggleGroup aria-label="Text style">
+        <ToggleGroupItem value="bold" aria-label="Bold">
+          <svg aria-hidden />
+        </ToggleGroupItem>
+      </ToggleGroup>,
+    )
+    expect(toggleNamed("Bold")).toHaveClass("min-w-7", "[&[aria-label]:has(>svg)]:px-0")
+  })
+
+  it("lets a className override the token default", () => {
+    render(
+      <ToggleGroup aria-label="View" className="rounded-none">
+        <ToggleGroupItem value="list" className="rounded-none">
+          List
+        </ToggleGroupItem>
+      </ToggleGroup>,
+    )
+    expect(screen.getByRole("group", { name: "View" })).toHaveClass("rounded-none")
+    expect(screen.getByRole("group", { name: "View" })).not.toHaveClass("rounded-toggle-group")
+    expect(toggleNamed("List")).not.toHaveClass("rounded-toggle-group-item")
   })
 })

@@ -91,6 +91,8 @@ const usage: Partial<Record<string, string>> = {
   "avatar-radius": "`rounded-avatar`",
   "accordion-radius": "`rounded-accordion` `rounded-accordion-trigger`",
   "slider-radius": "`rounded-slider`",
+  "toggle-group-radius":
+    "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",
 }
 
 function usageOf(token: TokenDefinition): string {

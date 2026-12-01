@@ -447,7 +447,7 @@ export function Panel({ builder }: { builder: Builder }) {
               </p>
             </div>
             <div className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium text-muted-foreground">Tabs</h3>
+              <h3 className="text-xs font-medium text-muted-foreground">Tabs and toggle groups</h3>
               <Label changed={changed.has("tabs-radius")}>Corners</Label>
               <Segmented
                 label="Tab corners"
@@ -472,7 +472,8 @@ export function Panel({ builder }: { builder: Builder }) {
                 ]}
               />
               <p className="text-xs/relaxed text-muted-foreground">
-                The segmented track, its tabs and the sliding indicator.
+                The segmented track, its tabs and the sliding indicator, and every toggle group,
+                which is the same control.
               </p>
             </div>
             <Corners

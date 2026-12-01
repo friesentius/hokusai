@@ -66,6 +66,10 @@ export function Section({
   )
 }
 
+/**
+ * A control's caption. Without `htmlFor` it is a plain caption above a group
+ * that names itself, since a label element needs a field to point at.
+ */
 export function Label({
   htmlFor,
   changed,
@@ -75,13 +79,21 @@ export function Label({
   changed?: boolean
   children: ReactNode
 }) {
-  return (
-    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-[0.8125rem] text-foreground">
+  const content = (
+    <>
       {children}
       {changed ? (
         <span aria-label="edited" className="size-1.5 rounded-full bg-ring" title="Edited" />
       ) : null}
+    </>
+  )
+  const className = "flex items-center gap-1.5 text-[0.8125rem] text-foreground"
+  return htmlFor ? (
+    <label htmlFor={htmlFor} className={className}>
+      {content}
     </label>
+  ) : (
+    <span className={className}>{content}</span>
   )
 }
 

@@ -2,6 +2,7 @@
 @import "../../../registry/hokusai/styles/hokusai.css";
 @import "../../../registry/hokusai/ui/button.css";
 @import "../../../registry/hokusai/ui/input.css";
+@import "../../../registry/hokusai/ui/textarea.css";
 @import "../../../registry/hokusai/ui/dialog.css";
 
 @source "../../../registry";

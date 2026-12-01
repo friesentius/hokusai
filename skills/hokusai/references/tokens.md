@@ -109,9 +109,9 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--button-radius` | `rounded-button` | `calc(var(--radius) * 0.8)` | Corner radius of buttons. |
 | `--button-shadow` | `shadow-button` | `var(--elevation-control)` | Resting shadow of filled and outline buttons. |
 | `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive). |
-| `--input-radius` | `rounded-input` | `calc(var(--radius) * 0.8)` | Corner radius of text fields. |
-| `--input-background` | `bg-input-background` | `transparent` | Fill of text fields. |
-| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of text fields. |
+| `--input-radius` | `rounded-input` | `calc(var(--radius) * 0.8)` | Corner radius of text fields: inputs and textareas. |
+| `--input-background` | `bg-input-background` | `transparent` | Fill of text fields: inputs and textareas. |
+| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of text fields: inputs and textareas. |
 | `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
 | `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |
 | `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |

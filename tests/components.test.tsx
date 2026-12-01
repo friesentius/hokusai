@@ -23,6 +23,7 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 
 import { compileFor, flatten, utilityDeclarations } from "./support/tailwind.ts"
 
@@ -335,5 +336,88 @@ describe("Field", () => {
     const group = screen.getByRole("group", { name: "Billing contact" })
     expect(group).toHaveAttribute("data-slot", "fieldset")
     expect(screen.getByRole("textbox", { name: "First name" })).toBeInTheDocument()
+  })
+})
+
+describe("Textarea", () => {
+  it("renders a multi-line text field with its slot and the input's tokens", () => {
+    render(<Textarea aria-label="Note to the printer" rows={4} />)
+    const textarea = screen.getByRole("textbox", { name: "Note to the printer" })
+    expect(textarea.tagName).toBe("TEXTAREA")
+    expect(textarea).toHaveAttribute("data-slot", "textarea")
+    expect(textarea).toHaveAttribute("rows", "4")
+    expect(textarea).toHaveClass(
+      "rounded-input",
+      "bg-input-background",
+      "shadow-input",
+      "focus-ring",
+      "field-sizing-content",
+    )
+  })
+
+  it("is labelled, described and marked invalid by its Field", () => {
+    render(
+      <Field invalid>
+        <FieldLabel>Back cover blurb</FieldLabel>
+        <Textarea defaultValue="Forty years of woodblock prints" />
+        <FieldDescription>Shown on the back cover.</FieldDescription>
+        <FieldError>Keep the blurb under 120 characters.</FieldError>
+      </Field>,
+    )
+    const textarea = screen.getByRole("textbox", { name: "Back cover blurb" })
+    expect(textarea).toHaveAttribute("aria-invalid", "true")
+    expect(textarea).toHaveAccessibleDescription(
+      expect.stringContaining("Keep the blurb under 120 characters."),
+    )
+  })
+
+  it("reports typed text and keeps line breaks", async () => {
+    const values: string[] = []
+    render(<Textarea aria-label="Colophon" onValueChange={(value) => values.push(value)} />)
+    const textarea = screen.getByRole("textbox", { name: "Colophon" })
+    await userEvent.type(textarea, "Set in Geist{Enter}Printed in Kanagawa")
+    expect(textarea).toHaveValue("Set in Geist\nPrinted in Kanagawa")
+    expect(values.at(-1)).toBe("Set in Geist\nPrinted in Kanagawa")
+  })
+
+  it("feeds its text to the Field's own validation", async () => {
+    render(
+      <Field
+        validationMode="onChange"
+        validate={(value) =>
+          String(value).length > 24 ? "Keep the spine text under 24 characters." : null
+        }
+      >
+        <FieldLabel>Spine text</FieldLabel>
+        <Textarea />
+        <FieldError />
+      </Field>,
+    )
+    const textarea = screen.getByRole("textbox", { name: "Spine text" })
+    await userEvent.type(textarea, "Hokusai: prints")
+    expect(textarea).not.toHaveAttribute("aria-invalid")
+    await userEvent.type(textarea, " from the archive")
+    expect(await screen.findByText("Keep the spine text under 24 characters.")).toBeInTheDocument()
+    expect(textarea).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("does not take input when disabled", async () => {
+    render(
+      <Field disabled>
+        <FieldLabel>Approval note</FieldLabel>
+        <Textarea defaultValue="Approved" />
+      </Field>,
+    )
+    const textarea = screen.getByRole("textbox", { name: "Approval note" })
+    expect(textarea).toBeDisabled()
+    await userEvent.type(textarea, " twice")
+    expect(textarea).toHaveValue("Approved")
+  })
+
+  it("lets a className override the token default", () => {
+    render(<Textarea aria-label="Colophon" className="min-h-40 rounded-none" />)
+    const textarea = screen.getByRole("textbox", { name: "Colophon" })
+    expect(textarea).toHaveClass("min-h-40", "rounded-none")
+    expect(textarea).not.toHaveClass("min-h-20", "rounded-input")
   })
 })

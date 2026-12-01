@@ -325,7 +325,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of text fields.",
+    description: "Corner radius of text fields: inputs and textareas.",
     fallback: "calc(var(--radius) * 0.8)",
   },
   {
@@ -333,7 +333,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "color",
     perMode: false,
-    description: "Fill of text fields.",
+    description: "Fill of text fields: inputs and textareas.",
     fallback: "transparent",
   },
   {
@@ -341,7 +341,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "shadow",
     perMode: false,
-    description: "Resting shadow of text fields.",
+    description: "Resting shadow of text fields: inputs and textareas.",
     fallback: "var(--elevation-control)",
   },
   {

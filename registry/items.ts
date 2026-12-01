@@ -55,6 +55,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/input.css",
   },
   {
+    name: "textarea",
+    type: "registry:ui",
+    title: "Textarea",
+    description:
+      "Multi-line Base UI field control that grows with its content and shares the Input's tokens.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/textarea.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/textarea.css",
+  },
+  {
     name: "field",
     type: "registry:ui",
     title: "Field",

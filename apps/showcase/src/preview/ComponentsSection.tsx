@@ -11,6 +11,7 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import { SectionHeading, Surface } from "./kit.tsx"
@@ -187,6 +188,37 @@ function FieldBlock() {
   )
 }
 
+function TextareaBlock() {
+  return (
+    <Block
+      id="component-textarea"
+      title="Textarea"
+      note="Grows with its text and shares the Input's tokens. Type into the first one to watch it grow."
+    >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>Note to the printer</FieldLabel>
+          <Textarea placeholder="Anything the press team should know" />
+          <FieldDescription>Printed on the job ticket.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel>Colophon</FieldLabel>
+          <Textarea defaultValue="Printed by Hokuto Offset on Munken Pure 120 gsm. First edition of 2,400 copies, numbered by hand." />
+        </Field>
+        <Field disabled>
+          <FieldLabel>Approval note</FieldLabel>
+          <Textarea defaultValue="Approved by Ren Okada on proof 3." />
+        </Field>
+        <Field invalid>
+          <FieldLabel>Back cover blurb</FieldLabel>
+          <Textarea defaultValue="Forty years of woodblock prints, gathered from the archive of a small Kanagawa press, reproduced at full size with notes from the printers who cut them." />
+          <FieldError>Keep the blurb under 120 characters.</FieldError>
+        </Field>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -230,6 +262,7 @@ export function ComponentsSection() {
         </div>
         <InputsBlock />
         <FieldBlock />
+        <TextareaBlock />
         <DialogBlock />
       </div>
     </section>

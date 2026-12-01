@@ -143,7 +143,7 @@ function tokenValues(css: string): Record<string, string> {
 }
 
 /** Every component, added in one command as a user would. */
-const components = ["button", "input", "field", "dialog"]
+const components = ["button", "input", "textarea", "field", "dialog"]
 
 const APP_TSX = `import { useState } from "react"
 
@@ -160,6 +160,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 
 export default function App() {
   const [name, setName] = useState("Ada Lovelace")
@@ -173,6 +174,10 @@ export default function App() {
             <FieldLabel>Display name</FieldLabel>
             <Input value={name} onChange={(event) => setName(event.target.value)} />
             <FieldDescription>Shown on proofs and invoices.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Bio</FieldLabel>
+            <Textarea defaultValue="Mathematician and writer." />
           </Field>
           <div className="flex gap-2">
             <Dialog>

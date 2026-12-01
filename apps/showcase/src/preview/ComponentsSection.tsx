@@ -69,6 +69,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -1039,6 +1040,95 @@ function TabsBlock() {
   )
 }
 
+const toastExamples: Array<{ label: string; variant: "outline" | "secondary"; show: () => void }> =
+  [
+    {
+      label: "Save draft",
+      variant: "outline",
+      show: () =>
+        toast.add({ title: "Draft saved", description: "Autumn catalogue reprint, 1,200 copies." }),
+    },
+    {
+      label: "Approve proof",
+      variant: "outline",
+      show: () =>
+        toast.add({
+          type: "success",
+          title: "Proof 3 approved",
+          description: "Hokuto Offset can start the run on December 2.",
+          actionProps: { children: "View" },
+        }),
+    },
+    {
+      label: "Upload a large file",
+      variant: "outline",
+      show: () =>
+        toast.add({
+          type: "error",
+          title: "Upload failed",
+          description: "proof-4.pdf is over the 200 MB limit. Export it with compressed images.",
+          actionProps: { children: "Retry" },
+        }),
+    },
+    {
+      label: "Check paper stock",
+      variant: "outline",
+      show: () =>
+        toast.add({
+          type: "warning",
+          title: "Munken Pure is running low",
+          description: "Enough for about 3,000 more copies.",
+        }),
+    },
+    {
+      label: "Send to press",
+      variant: "secondary",
+      show: () =>
+        void toast.promise(new Promise((resolve) => setTimeout(resolve, 1800)), {
+          loading: { title: "Sending to Hokuto Offset", description: "Uploading 96 pages." },
+          success: {
+            type: "success",
+            title: "Sent to press",
+            description: "Hokuto Offset confirmed the files.",
+          },
+          error: { type: "error", title: "Could not reach Hokuto Offset" },
+        }),
+    },
+  ]
+
+function ToastBlock() {
+  return (
+    <Block
+      id="component-toast"
+      title="Toast"
+      note="Rises in at the bottom end and stacks. Hover or press F6 to fan the stack out; swipe one down or toward the edge to dismiss it."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Plain, success with an action, error, warning, and a promise">
+          {toastExamples.map((example) => (
+            <Button key={example.label} variant={example.variant} onClick={example.show}>
+              {example.label}
+            </Button>
+          ))}
+        </Example>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
+          {[
+            ["Surface", "bg-popover, rounded-popover, shadow-popover"],
+            ["Stack", "three at once, each behind a peek smaller"],
+            ["Enter", "rises four motion-distances, duration-base"],
+            ["Exit", "drops back or follows the swipe, duration-fast"],
+          ].map(([term, value]) => (
+            <div key={term} className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="font-mono text-xs">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1092,6 +1182,7 @@ export function ComponentsSection() {
         <TooltipBlock />
         <MenuBlock />
         <TabsBlock />
+        <ToastBlock />
       </div>
     </section>
   )

@@ -175,6 +175,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/tabs.css",
   },
   {
+    name: "toast",
+    type: "registry:ui",
+    title: "Toast",
+    description:
+      "Base UI toasts on the shared floating surface: a stack that fans out on hover, with token-driven enter, exit and swipe.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/toast.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/toast.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

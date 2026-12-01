@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -30,7 +31,10 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Toaster, useToast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+
+import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
 /**
  * The floating surfaces: popover, tooltip, menu and toast. Base UI supplies
@@ -383,5 +387,119 @@ describe("Menu", () => {
     expect(menu).toHaveClass("rounded-none")
     expect(menu).not.toHaveClass("rounded-popover")
     expect(screen.getByRole("menuitem")).not.toHaveClass("rounded-popover-item")
+  })
+})
+
+/** A button that adds a toast through the nearest Toaster. */
+function OrderButton() {
+  const toasts = useToast()
+  return <Button onClick={() => toasts.add({ title: "Proof ordered" })}>Order proof</Button>
+}
+
+/** A Toaster on its own manager, so each test starts with no toasts. */
+function renderToaster(props: { container?: HTMLElement; className?: string } = {}) {
+  const manager = ToastPrimitive.createToastManager()
+  render(<Toaster toastManager={manager} timeout={0} {...props} />)
+  return manager
+}
+
+describe("Toast", () => {
+  it("shows an added toast on the shared floating surface, with its status mark", async () => {
+    const manager = renderToaster()
+    act(() => {
+      manager.add({
+        type: "success",
+        title: "Proof ordered",
+        description: "Ren Okada gets proof 4 by Thursday.",
+      })
+    })
+    const toast = await screen.findByRole("dialog", { name: "Proof ordered" })
+    expect(toast).toHaveAccessibleDescription("Ren Okada gets proof 4 by Thursday.")
+    expect(toast).toHaveAttribute("data-slot", "toast")
+    expect(toast).toHaveClass("rounded-popover", "shadow-popover", "bg-popover", "focus-ring")
+    expect(toast.querySelector("[data-slot=toast-mark]")).toHaveClass(
+      "bg-success",
+      "text-success-foreground",
+      "rounded-toast-mark",
+    )
+    expect(screen.getByRole("region")).toContainElement(toast)
+  })
+
+  it("runs its action and closes from its close button", async () => {
+    const manager = renderToaster()
+    const undone: string[] = []
+    act(() => {
+      manager.add({
+        title: "Proof ordered",
+        actionProps: { children: "Undo", onClick: () => undone.push("undo") },
+      })
+    })
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }))
+    expect(undone).toEqual(["undo"])
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }))
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Proof ordered" })).not.toBeInTheDocument(),
+    )
+  })
+
+  it("keeps three toasts in the stack and marks older ones as limited", async () => {
+    const manager = renderToaster()
+    act(() => {
+      for (const title of ["Draft saved", "Proof 3 approved", "Upload failed", "Sent to press"]) {
+        manager.add({ title })
+      }
+    })
+    await screen.findByRole("dialog", { name: "Sent to press" })
+    const limited = document.querySelectorAll("[data-slot=toast][data-limited]")
+    expect([...limited].map((toast) => toast.textContent)).toEqual(["Draft saved"])
+  })
+
+  it("lets components inside the Toaster add toasts with useToast", async () => {
+    render(
+      <Toaster toastManager={ToastPrimitive.createToastManager()} timeout={0}>
+        <OrderButton />
+      </Toaster>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Order proof" }))
+    expect(await screen.findByRole("dialog", { name: "Proof ordered" })).toBeInTheDocument()
+  })
+
+  it("portals into a given container, so a themed subtree reaches the toasts", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const manager = renderToaster({ container })
+    act(() => {
+      manager.add({ title: "Draft saved" })
+    })
+    expect(container.contains(await screen.findByRole("dialog", { name: "Draft saved" }))).toBe(
+      true,
+    )
+    container.remove()
+  })
+
+  it("keeps only its fades under reduced motion, from the system or data-motion", async () => {
+    const css = parseCss(await compileFor(["registry/hokusai/ui/toast.tsx"]))
+    const fadesOnly = utilityDeclarations(css)
+      .filter((decl) => decl.prop === "transition-property" && decl.value === "opacity")
+      .map((decl) => contextOf(decl).join(" "))
+    expect(fadesOnly.some((context) => context.includes("prefers-reduced-motion: reduce"))).toBe(
+      true,
+    )
+    expect(fadesOnly.some((context) => context.includes('data-motion="reduced"'))).toBe(true)
+    // The travel itself is four rise distances, which reduced motion sets to zero.
+    const travel = utilityDeclarations(css).filter((decl) => decl.prop === "--toast-travel")
+    expect(travel.map((decl) => decl.value)).toEqual(["calc(var(--motion-distance) * 4)"])
+  })
+
+  it("lets a className override the viewport's default", async () => {
+    const manager = renderToaster({ className: "end-auto start-4" })
+    act(() => {
+      manager.add({ title: "Draft saved" })
+    })
+    const viewport = (await screen.findByRole("dialog", { name: "Draft saved" })).closest(
+      "[data-slot=toast-viewport]",
+    )
+    expect(viewport).toHaveClass("start-4", "end-auto")
+    expect(viewport).not.toHaveClass("end-4")
   })
 })

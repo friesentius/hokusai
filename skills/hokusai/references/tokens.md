@@ -117,7 +117,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--radio-radius` | `rounded-radio` | `9999px` | Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox. |
 | `--switch-radius` | `rounded-switch` | `calc(var(--radius) * 9999)` | Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones. |
 | `--switch-press-thumb` | `Switch` press | `0` | Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put. |
-| `--popover-radius` | `rounded-popover` `rounded-popover-item` `rounded-tooltip` | `var(--radius)` | Corner radius of floating surfaces: popovers, menus, tooltips, toasts and the select list. Items inside sit one spacing unit in, with corners that much tighter. |
+| `--popover-radius` | `rounded-popover` `rounded-popover-item` `rounded-tooltip` `rounded-toast-mark` | `var(--radius)` | Corner radius of floating surfaces: popovers, menus, tooltips, toasts and the select list. Items inside sit one spacing unit in, with corners that much tighter. |
 | `--popover-shadow` | `shadow-popover` | `var(--elevation-overlay)` | Shadow of floating surfaces: popovers, menus, tooltips, toasts and the select list. |
 | `--select-radius` | `rounded-select` `rounded-select-item` | `var(--popover-radius, var(--radius))` | Corner radius of the select list alone. Its items sit one spacing unit inside, with corners that much tighter. |
 | `--select-shadow` | `shadow-select` | `var(--popover-shadow, var(--elevation-overlay))` | Shadow of the select list alone. |

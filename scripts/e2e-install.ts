@@ -157,6 +157,7 @@ const components = [
   "tooltip",
   "menu",
   "tabs",
+  "toast",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -188,6 +189,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Toaster, toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -271,7 +273,10 @@ export default function App() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" onClick={() => toast.add({ title: "Changes discarded" })}>
+              Cancel
+            </Button>
+            <Toaster />
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger render={<Button variant="ghost" aria-label="Help" />}>?</TooltipTrigger>

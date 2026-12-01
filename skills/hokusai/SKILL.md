@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -104,7 +104,7 @@ npx shadcn@latest add @hokusai/preset-ember
 - **Curves:** `ease-standard` for state changes on screen, `ease-enter` for arrivals, `ease-exit` for departures. Never `ease-in-out` or a hand-written `cubic-bezier()`.
 - **Patterns:**
   - `motion-pop`: popovers, menus, tooltips, dialogs. It grows from `--transform-origin`, which Base UI sets for anchored popups. Add `data-instant:transition-none` where Base UI asks for an instant change (a tooltip handing over to its neighbour).
-  - `motion-rise`: toasts and inline reveals.
+  - `motion-rise`: inline reveals. Toasts rise four times its distance, through the Toast component.
   - `motion-fade`: backdrops.
   - `motion-press`: pressable surfaces that are not a Button.
 - The patterns key off Base UI's `data-starting-style` and `data-ending-style`, so use them on Base UI parts. On your own element, set `data-starting-style` on mount and remove it on the next frame.
@@ -126,12 +126,12 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Customising without forking
 
-| Scope              | How                                                                                                                                                                                                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                                                                                     |
-| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`) so the popups inherit it. |
-| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                                                                           |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                                                            |
+| Scope              | How                                                                                                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                                                                                                |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`, `Toaster`) so the popups inherit it. |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                                                                                      |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                                                                       |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
 
@@ -180,6 +180,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `default` is a segmented control on a muted track, for a compact switch inside a card or toolbar; `line` sits over a rule, for page or card sections. Stretch a segmented list across a card with `className="w-full *:flex-1"`.
   - The indicator slides to the open tab (it jumps under reduced motion) and the panel fades in. Arrow keys move, Enter or Space opens, Tab moves into the panel. Under `dir="rtl"` with a `DirectionProvider`, the tabs, the arrow keys and the indicator mirror.
   - `--tabs-radius` sets the track's corners; tabs and the indicator sit one spacing unit inside. Ember sets it to a pill, like its buttons.
+- **Toast** (`@/components/ui/toast`): `Toaster` (`limit`, 3; `timeout`, 5000 ms; `container`), `toast` (the app's manager: `add`, `update`, `close`, `promise`), `useToast()`. Use a toast to confirm something that happened in the background or away from the pointer (a saved draft, a sent order), with an Undo where it can be undone. Errors the user must fix stay next to the field; anything that needs a decision takes a Dialog.
+  - Render `<Toaster />` once near the root (wrap the app in it if components should call `useToast()`), then from anywhere: `toast.add({ type: "success", title: "Proof ordered", description: "Ren Okada gets proof 4 by Thursday.", actionProps: { children: "Undo", onClick: undo } })`.
+  - `type` is `success`, `error` or `warning` for a status mark in that colour, or leave it out. Titles say what happened in a few words; the description adds the one detail that matters.
+  - `toast.promise(save(), { loading: { title: "Sending to press" }, success: { type: "success", title: "Sent to press" }, error: { type: "error", title: "Could not send" } })` turns one toast through the states.
+  - The stack sits at the bottom end, three at a time; it fans out on hover or F6 and pauses while open. Swipe down or toward the edge to dismiss. Enter, exit, stacking and swipe come from the motion tokens; reduced motion keeps only the fades.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 import type { Builder } from "../builder.ts"
@@ -57,6 +58,7 @@ export function Preview({ builder }: { builder: Builder }) {
               <FoundationsSection builder={builder} />
             </div>
           </TooltipProvider>
+          <Toaster container={container} />
         </PortalContext>
       </div>
     </main>

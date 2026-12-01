@@ -19,6 +19,7 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "popover",
         "popover-item",
         "tooltip",
+        "toast-mark",
         "select",
         "select-item",
         "tabs",

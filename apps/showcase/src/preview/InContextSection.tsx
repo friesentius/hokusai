@@ -54,6 +54,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -402,6 +403,24 @@ function PriceBreaks() {
   )
 }
 
+function orderProof() {
+  const id = toast.add({
+    type: "success",
+    title: "Proof ordered",
+    description: "Ren Okada gets proof 4 of the Autumn catalogue by Thursday.",
+    actionProps: {
+      children: "Undo",
+      onClick: () => {
+        toast.close(id)
+        toast.add({
+          title: "Proof order cancelled",
+          description: "Nothing was sent to Hokuto Offset.",
+        })
+      },
+    },
+  })
+}
+
 function ReprintCard() {
   return (
     <Surface id="context-reprint" className="flex scroll-mt-6 flex-col lg:col-span-2">
@@ -413,7 +432,10 @@ function ReprintCard() {
       </div>
       <form
         className="grid grid-cols-1 gap-x-8 gap-y-5 p-6 sm:grid-cols-2"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={(event) => {
+          event.preventDefault()
+          orderProof()
+        }}
       >
         <div className="flex flex-col gap-5">
           <Field>
@@ -558,8 +580,8 @@ export function InContextSection() {
     <section aria-labelledby="in-context">
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
         A sign-in form, a team list, a production card, a reprint order and alert settings, built
-        only from tokens and Hokusai components. Open the invite or the cancel action to see the
-        dialog.
+        only from tokens and Hokusai components. Open a member's actions, the price breaks or the
+        cancel action, switch the alert tabs, and order a proof to see the toast.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />

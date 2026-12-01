@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react"
 
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
+import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
 import { TooltipContent, type TooltipContentProps } from "@/components/ui/tooltip"
@@ -30,6 +31,18 @@ export function PreviewPopoverContent(props: PopoverContentProps) {
 export function PreviewTooltipContent(props: TooltipContentProps) {
   const container = usePortalContainer()
   return <TooltipContent container={container} {...props} />
+}
+
+/** MenuContent portalled into the preview, so the menu wears the draft preset. */
+export function PreviewMenuContent(props: MenuContentProps) {
+  const container = usePortalContainer()
+  return <MenuContent container={container} {...props} />
+}
+
+/** MenuSubContent portalled into the preview, so a submenu wears the draft preset too. */
+export function PreviewMenuSubContent(props: MenuContentProps) {
+  const container = usePortalContainer()
+  return <MenuSubContent container={container} {...props} />
 }
 
 /** A raised surface built from tokens only: what a Card component will standardise. */

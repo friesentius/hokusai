@@ -153,6 +153,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/tooltip.css",
   },
   {
+    name: "menu",
+    type: "registry:ui",
+    title: "Menu",
+    description:
+      "Base UI dropdown menu on the shared floating surface: items, groups, checkbox and radio items, submenus and shortcuts.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/menu.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/menu.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

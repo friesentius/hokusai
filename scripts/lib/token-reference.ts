@@ -76,7 +76,7 @@ const usage: Partial<Record<string, string>> = {
   "radio-radius": "`rounded-radio`",
   "switch-radius": "`rounded-switch`",
   "switch-press-thumb": "`Switch` press",
-  "popover-radius": "`rounded-popover` `rounded-tooltip`",
+  "popover-radius": "`rounded-popover` `rounded-popover-item` `rounded-tooltip`",
   "popover-shadow": "`shadow-popover`",
   "select-radius": "`rounded-select` `rounded-select-item`",
   "select-shadow": "`shadow-select`",

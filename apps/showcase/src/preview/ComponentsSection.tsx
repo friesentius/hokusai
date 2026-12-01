@@ -1,7 +1,14 @@
 import { useState, type ReactNode } from "react"
+import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
+  ArchiveIcon,
   ArrowRightIcon,
+  ChevronDownIcon,
+  CopyIcon,
   DownloadIcon,
+  EyeIcon,
+  SendIcon,
+  SlidersHorizontalIcon,
   InfoIcon,
   ListFilterIcon,
   Maximize2Icon,
@@ -28,6 +35,20 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "@/components/ui/menu"
+import {
   Popover,
   PopoverClose,
   PopoverDescription,
@@ -52,12 +73,15 @@ import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
+  PreviewMenuContent,
+  PreviewMenuSubContent,
   PreviewPopoverContent,
   PreviewSelectContent,
   PreviewTooltipContent,
   SectionHeading,
   Surface,
 } from "./kit.tsx"
+import { PortalContext } from "./portal.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
@@ -794,6 +818,136 @@ function TooltipBlock() {
   )
 }
 
+/**
+ * A right-to-left island in the preview: Base UI reads the direction for
+ * arrow keys and logical sides, and popups portal into an element that is
+ * right to left too, as they would on a right-to-left page.
+ */
+function RightToLeft({ children }: { children: ReactNode }) {
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
+  return (
+    <DirectionProvider direction="rtl">
+      <div dir="rtl">
+        <PortalContext value={container}>{children}</PortalContext>
+        <div ref={setContainer} />
+      </div>
+    </DirectionProvider>
+  )
+}
+
+const recipients = ["Ren Okada", "Ana Ferreira", "Hokuto Offset"]
+
+function ProofActions({ label = "Proof 3" }: { label?: string }) {
+  return (
+    <Menu>
+      <MenuTrigger render={<Button variant="outline" />}>
+        {label}
+        <ChevronDownIcon aria-hidden />
+      </MenuTrigger>
+      <PreviewMenuContent>
+        <MenuGroup>
+          <MenuGroupLabel>Proof 3, Autumn catalogue</MenuGroupLabel>
+          <MenuItem>
+            <EyeIcon aria-hidden />
+            Open proof
+            <MenuShortcut>⌘O</MenuShortcut>
+          </MenuItem>
+          <MenuItem>
+            <DownloadIcon aria-hidden />
+            Download PDF
+            <MenuShortcut>⌘D</MenuShortcut>
+          </MenuItem>
+          <MenuItem>
+            <CopyIcon aria-hidden />
+            Copy link
+            <MenuShortcut>⌘L</MenuShortcut>
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuSub>
+          <MenuSubTrigger>
+            <SendIcon aria-hidden />
+            Send for approval
+          </MenuSubTrigger>
+          <PreviewMenuSubContent>
+            {recipients.map((name) => (
+              <MenuItem key={name}>{name}</MenuItem>
+            ))}
+          </PreviewMenuSubContent>
+        </MenuSub>
+        <MenuItem disabled>
+          <ArchiveIcon aria-hidden />
+          Archive
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem variant="destructive">
+          <Trash2Icon aria-hidden />
+          Delete proof
+        </MenuItem>
+      </PreviewMenuContent>
+    </Menu>
+  )
+}
+
+function MenuBlock() {
+  const [marks, setMarks] = useState({ crop: true, bleed: true, comments: false })
+  const [pages, setPages] = useState("spreads")
+  return (
+    <Block
+      id="component-menu"
+      title="Menu"
+      note="Actions in a popup. Arrows move, typing jumps, Enter chooses, the arrow toward a submenu opens it, Esc closes and focus returns."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Actions, a submenu and a destructive item">
+          <ProofActions />
+        </Example>
+        <Example label="Checkbox and radio items">
+          <Menu>
+            <MenuTrigger render={<Button variant="ghost" />}>
+              <SlidersHorizontalIcon aria-hidden />
+              View
+            </MenuTrigger>
+            <PreviewMenuContent>
+              <MenuGroup>
+                <MenuGroupLabel>Show on the proof</MenuGroupLabel>
+                {(
+                  [
+                    ["crop", "Crop marks"],
+                    ["bleed", "Bleed area"],
+                    ["comments", "Comments"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <MenuCheckboxItem
+                    key={key}
+                    checked={marks[key]}
+                    onCheckedChange={(checked) =>
+                      setMarks((current) => ({ ...current, [key]: checked }))
+                    }
+                  >
+                    {label}
+                  </MenuCheckboxItem>
+                ))}
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuRadioGroup value={pages} onValueChange={(value) => setPages(value as string)}>
+                <MenuGroupLabel>Pages</MenuGroupLabel>
+                <MenuRadioItem value="single">Single pages</MenuRadioItem>
+                <MenuRadioItem value="spreads">Spreads</MenuRadioItem>
+              </MenuRadioGroup>
+            </PreviewMenuContent>
+          </Menu>
+        </Example>
+        <Example label="Right to left: the menu and its submenu mirror">
+          <RightToLeft>
+            <ProofActions label="Proof 3, right to left" />
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -845,6 +999,7 @@ export function ComponentsSection() {
         <DialogBlock />
         <PopoverBlock />
         <TooltipBlock />
+        <MenuBlock />
       </div>
     </section>
   )

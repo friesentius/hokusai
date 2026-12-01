@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -126,12 +126,12 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Customising without forking
 
-| Scope              | How                                                                                                                                                                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                                                 |
-| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`) so the popups inherit it. |
-| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                                       |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                        |
+| Scope              | How                                                                                                                                                                                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                                                                                     |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`) so the popups inherit it. |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                                                                           |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                                                            |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
 
@@ -168,6 +168,13 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `<Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon" aria-label="Download proof" />}><DownloadIcon aria-hidden /></TooltipTrigger><TooltipContent>Download proof</TooltipContent></Tooltip>`. The trigger keeps its own `aria-label`: a tooltip is visual only and never reaches touch or screen-reader users.
   - Keep it to a few words. Anything longer, interactive or essential takes a Popover (an infotip) or text on the page.
   - It shows on hover and keyboard focus, closes on Esc, and sits `side="top"` by default; `inline-start` and `inline-end` mirror under `dir="rtl"`.
+- **Menu** (`@/components/ui/menu`): `Menu`, `MenuTrigger`, `MenuContent` (`side`, `align`, `container`), `MenuItem` (`variant`: `default | destructive`), `MenuLinkItem`, `MenuGroup`, `MenuGroupLabel`, `MenuSeparator`, `MenuShortcut`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuSub`, `MenuSubTrigger`, `MenuSubContent`. Use it for a list of actions behind one button: row actions, an overflow "more" button, view options. A value the user picks for a form takes a Select.
+  - `<Menu><MenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Actions for Ren Okada" />}><MoreHorizontalIcon aria-hidden /></MenuTrigger><MenuContent align="end">…</MenuContent></Menu>`.
+  - Group related items under a `MenuGroupLabel`, separate groups with `MenuSeparator`, and put the destructive action last, alone, with `variant="destructive"`. Disable an item that does not apply rather than hiding it.
+  - Leading icons go first in the item (`<MenuItem><DownloadIcon aria-hidden />Download PDF<MenuShortcut>⌘D</MenuShortcut></MenuItem>`). `MenuShortcut` only shows the keys; bind them yourself.
+  - `MenuCheckboxItem` (`checked`, `onCheckedChange`) and `MenuRadioItem` inside a `MenuRadioGroup` (`value`, `onValueChange`) stay open when chosen and mark the choice at the end, like the Select.
+  - A submenu: `<MenuSub><MenuSubTrigger>Change role</MenuSubTrigger><MenuSubContent>…</MenuSubContent></MenuSub>`. It opens at the inline end, so it flips under `dir="rtl"`.
+  - To give an icon trigger a tooltip too: `<Tooltip><TooltipTrigger render={<MenuTrigger render={<Button … />} />}>…</TooltipTrigger><TooltipContent>Member actions</TooltipContent></Tooltip>` inside the `Menu`.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

@@ -6,6 +6,7 @@ import {
   FileTextIcon,
   InfoIcon,
   MailIcon,
+  MoreHorizontalIcon,
   PlusIcon,
 } from "lucide-react"
 
@@ -31,6 +32,18 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "@/components/ui/menu"
+import {
   Popover,
   PopoverDescription,
   PopoverHeader,
@@ -46,6 +59,8 @@ import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import {
   Pill,
   PreviewDialogContent,
+  PreviewMenuContent,
+  PreviewMenuSubContent,
   PreviewPopoverContent,
   PreviewSelectContent,
   PreviewTooltipContent,
@@ -149,7 +164,70 @@ export function InviteDialog({
   )
 }
 
+const roles = ["Owner", "Editor", "Viewer"]
+
+function MemberMenu({
+  member,
+  role,
+  onRoleChange,
+}: {
+  member: (typeof team)[number]
+  role: string
+  onRoleChange: (role: string) => void
+}) {
+  const owner = role === "Owner"
+  return (
+    <Menu>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <MenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Actions for ${member.name}`}
+                  className="text-muted-foreground"
+                />
+              }
+            />
+          }
+        >
+          <MoreHorizontalIcon aria-hidden />
+        </TooltipTrigger>
+        <PreviewTooltipContent>Member actions</PreviewTooltipContent>
+      </Tooltip>
+      <PreviewMenuContent align="end">
+        <MenuGroup>
+          <MenuGroupLabel>{member.name}</MenuGroupLabel>
+          <MenuSub>
+            <MenuSubTrigger disabled={owner}>Change role</MenuSubTrigger>
+            <PreviewMenuSubContent>
+              <MenuRadioGroup value={role} onValueChange={(value) => onRoleChange(value as string)}>
+                {roles.slice(1).map((each) => (
+                  <MenuRadioItem key={each} value={each}>
+                    {each}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </PreviewMenuSubContent>
+          </MenuSub>
+          <MenuItem>Copy email address</MenuItem>
+          <MenuItem>View activity</MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuItem variant="destructive" disabled={owner}>
+          Remove from studio
+        </MenuItem>
+      </PreviewMenuContent>
+    </Menu>
+  )
+}
+
 function TeamCard() {
+  const [memberRoles, setMemberRoles] = useState<Record<string, string>>(() =>
+    Object.fromEntries(team.map((member) => [member.email, member.role])),
+  )
   return (
     <Surface className="flex flex-col">
       <div className="flex flex-col gap-1.5 p-6 pb-4">
@@ -160,7 +238,7 @@ function TeamCard() {
         {team.map((member) => (
           <li
             key={member.email}
-            className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+            className="flex items-center gap-3 border-b py-3 ps-6 pe-4 last:border-b-0"
           >
             <span
               aria-hidden
@@ -174,7 +252,16 @@ function TeamCard() {
                 {member.email}
               </span>
             </span>
-            <span className="text-[0.8125rem] text-muted-foreground">{member.role}</span>
+            <span className="text-[0.8125rem] text-muted-foreground">
+              {memberRoles[member.email]}
+            </span>
+            <MemberMenu
+              member={member}
+              role={memberRoles[member.email] ?? member.role}
+              onRoleChange={(role) =>
+                setMemberRoles((current) => ({ ...current, [member.email]: role }))
+              }
+            />
           </li>
         ))}
       </ul>

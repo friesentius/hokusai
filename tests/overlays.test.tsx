@@ -1,9 +1,26 @@
+import { useState } from "react"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "@/components/ui/menu"
 import {
   Popover,
   PopoverClose,
@@ -205,5 +222,166 @@ describe("Tooltip", () => {
     await waitFor(() => expect(tooltip()).toHaveTextContent("Rotate page"))
     expect(tooltip()).toHaveClass("max-w-96", "rounded-none")
     expect(tooltip()).not.toHaveClass("max-w-64", "rounded-tooltip")
+  })
+})
+
+function ProofMenu({
+  container,
+  onAction = () => {},
+}: {
+  container?: HTMLElement
+  onAction?: (action: string) => void
+}) {
+  const [marks, setMarks] = useState(true)
+  const [pages, setPages] = useState("spreads")
+  return (
+    <Menu>
+      <MenuTrigger render={<Button variant="outline" />}>Proof 3</MenuTrigger>
+      <MenuContent container={container}>
+        <MenuGroup>
+          <MenuGroupLabel>Proof 3</MenuGroupLabel>
+          <MenuItem onClick={() => onAction("open")}>
+            Open proof
+            <MenuShortcut>⌘O</MenuShortcut>
+          </MenuItem>
+          <MenuItem disabled onClick={() => onAction("archive")}>
+            Archive
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuCheckboxItem checked={marks} onCheckedChange={setMarks}>
+          Crop marks
+        </MenuCheckboxItem>
+        <MenuRadioGroup value={pages} onValueChange={(value) => setPages(value as string)}>
+          <MenuRadioItem value="single">Single pages</MenuRadioItem>
+          <MenuRadioItem value="spreads">Spreads</MenuRadioItem>
+        </MenuRadioGroup>
+        <MenuSub>
+          <MenuSubTrigger>Send for approval</MenuSubTrigger>
+          <MenuSubContent container={container}>
+            <MenuItem onClick={() => onAction("send to Ren")}>Ren Okada</MenuItem>
+          </MenuSubContent>
+        </MenuSub>
+        <MenuItem variant="destructive" onClick={() => onAction("delete")}>
+          Delete proof
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  )
+}
+
+describe("Menu", () => {
+  it("opens a token-styled menu, runs an item on click, closes and returns focus", async () => {
+    const actions: string[] = []
+    render(<ProofMenu onAction={(action) => actions.push(action)} />)
+    const trigger = screen.getByRole("button", { name: "Proof 3" })
+    await userEvent.click(trigger)
+    const menu = await screen.findByRole("menu")
+    expect(menu).toHaveAttribute("data-slot", "menu-content")
+    expect(menu).toHaveClass("motion-pop", "rounded-popover", "shadow-popover", "bg-popover")
+    expect(screen.getByRole("menuitem", { name: /Open proof/ })).toHaveClass("rounded-popover-item")
+    expect(screen.getByRole("group", { name: "Proof 3" })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("menuitem", { name: /Open proof/ }))
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
+    expect(actions).toEqual(["open"])
+    expect(trigger).toHaveFocus()
+  })
+
+  it("works from the keyboard and ignores a disabled item", async () => {
+    const actions: string[] = []
+    render(<ProofMenu onAction={(action) => actions.push(action)} />)
+    await userEvent.tab()
+    await userEvent.keyboard("{ArrowDown}")
+    await screen.findByRole("menu")
+    await waitFor(() =>
+      expect(screen.getByRole("menuitem", { name: /Open proof/ })).toHaveAttribute(
+        "data-highlighted",
+      ),
+    )
+    await userEvent.keyboard("{Enter}")
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
+    expect(actions).toEqual(["open"])
+
+    await userEvent.keyboard("{ArrowDown}")
+    const archive = await screen.findByRole("menuitem", { name: "Archive" })
+    expect(archive).toHaveAttribute("aria-disabled", "true")
+    await userEvent.click(archive)
+    expect(actions).toEqual(["open"])
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("closes on Escape and returns focus to the trigger", async () => {
+    render(<ProofMenu />)
+    const trigger = screen.getByRole("button", { name: "Proof 3" })
+    await userEvent.click(trigger)
+    await screen.findByRole("menu")
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
+    expect(trigger).toHaveFocus()
+  })
+
+  it("toggles checkbox items and chooses radio items while staying open", async () => {
+    render(<ProofMenu />)
+    await userEvent.click(screen.getByRole("button", { name: "Proof 3" }))
+    const marks = await screen.findByRole("menuitemcheckbox", { name: "Crop marks" })
+    expect(marks).toHaveAttribute("aria-checked", "true")
+    await userEvent.click(marks)
+    expect(marks).toHaveAttribute("aria-checked", "false")
+
+    const single = screen.getByRole("menuitemradio", { name: "Single pages" })
+    expect(screen.getByRole("menuitemradio", { name: "Spreads" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    await userEvent.click(single)
+    expect(single).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("opens a submenu with the arrow key and runs its item", async () => {
+    const actions: string[] = []
+    render(<ProofMenu onAction={(action) => actions.push(action)} />)
+    await userEvent.click(screen.getByRole("button", { name: "Proof 3" }))
+    const send = await screen.findByRole("menuitem", { name: "Send for approval" })
+    send.focus()
+    await userEvent.keyboard("{ArrowRight}")
+    const ren = await screen.findByRole("menuitem", { name: "Ren Okada" })
+    expect(ren.closest("[data-slot]")).toHaveAttribute("data-slot", "menu-item")
+    await waitFor(() => expect(ren).toHaveFocus())
+    await userEvent.keyboard("{Enter}")
+    expect(actions).toEqual(["send to Ren"])
+  })
+
+  it("marks a destructive item for its own highlight", async () => {
+    render(<ProofMenu />)
+    await userEvent.click(screen.getByRole("button", { name: "Proof 3" }))
+    const remove = await screen.findByRole("menuitem", { name: "Delete proof" })
+    expect(remove).toHaveAttribute("data-variant", "destructive")
+    expect(remove).toHaveClass("data-[variant=destructive]:data-highlighted:bg-destructive")
+  })
+
+  it("portals the menu and its submenu into a given container", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    render(<ProofMenu container={container} />)
+    await userEvent.click(screen.getByRole("button", { name: "Proof 3" }))
+    expect(container.contains(await screen.findByRole("menu"))).toBe(true)
+    container.remove()
+  })
+
+  it("lets a className override the token default", async () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Proof 3</MenuTrigger>
+        <MenuContent className="rounded-none">
+          <MenuItem className="rounded-none">Open proof</MenuItem>
+        </MenuContent>
+      </Menu>,
+    )
+    const menu = await screen.findByRole("menu")
+    expect(menu).toHaveClass("rounded-none")
+    expect(menu).not.toHaveClass("rounded-popover")
+    expect(screen.getByRole("menuitem")).not.toHaveClass("rounded-popover-item")
   })
 })

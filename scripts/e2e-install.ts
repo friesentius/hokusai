@@ -155,6 +155,7 @@ const components = [
   "dialog",
   "popover",
   "tooltip",
+  "menu",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -173,6 +174,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegend } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu"
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
@@ -266,6 +268,14 @@ export default function App() {
                 <TooltipContent>Help</TooltipContent>
               </Tooltip>
             </TooltipProvider>
+            <Menu>
+              <MenuTrigger render={<Button variant="ghost" />}>More</MenuTrigger>
+              <MenuContent>
+                <MenuItem>Copy profile link</MenuItem>
+                <MenuSeparator />
+                <MenuItem variant="destructive">Delete profile</MenuItem>
+              </MenuContent>
+            </Menu>
             <Popover>
               <PopoverTrigger render={<Button variant="ghost" />}>About</PopoverTrigger>
               <PopoverContent>

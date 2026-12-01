@@ -72,6 +72,7 @@ export const componentTokens = [
   "input-radius",
   "input-background",
   "input-shadow",
+  "checkbox-radius",
   "dialog-radius",
   "dialog-shadow",
   "dialog-width",
@@ -333,7 +334,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "color",
     perMode: false,
-    description: "Fill of text fields: inputs and textareas.",
+    description: "Fill of form fields: inputs, textareas and unticked checkboxes.",
     fallback: "transparent",
   },
   {
@@ -341,8 +342,17 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "shadow",
     perMode: false,
-    description: "Resting shadow of text fields: inputs and textareas.",
+    description: "Resting shadow of form fields: inputs, textareas and checkboxes.",
     fallback: "var(--elevation-control)",
+  },
+  {
+    name: "checkbox-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio.",
+    fallback: "min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))",
   },
   {
     name: "dialog-radius",

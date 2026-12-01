@@ -1,9 +1,11 @@
+import { useState } from "react"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { Rule } from "postcss"
 import { describe, expect, it } from "vitest"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogClose,
@@ -18,6 +20,7 @@ import {
   FieldContent,
   FieldDescription,
   FieldError,
+  FieldItem,
   FieldLabel,
   Fieldset,
   FieldsetLegend,
@@ -419,5 +422,126 @@ describe("Textarea", () => {
     const textarea = screen.getByRole("textbox", { name: "Colophon" })
     expect(textarea).toHaveClass("min-h-40", "rounded-none")
     expect(textarea).not.toHaveClass("min-h-20", "rounded-input")
+  })
+})
+
+/** A finishing group with a parent "select all" checkbox. */
+function Finishing() {
+  const [value, setValue] = useState(["spot-uv"])
+  return (
+    <Field>
+      <Fieldset
+        render={
+          <CheckboxGroup value={value} onValueChange={setValue} allValues={["spot-uv", "foil"]} />
+        }
+      >
+        <FieldsetLegend>Finishing</FieldsetLegend>
+        <FieldItem>
+          <Checkbox parent />
+          <FieldLabel>All finishes</FieldLabel>
+        </FieldItem>
+        <FieldItem>
+          <Checkbox value="spot-uv" />
+          <FieldLabel>Spot UV</FieldLabel>
+        </FieldItem>
+        <FieldItem>
+          <Checkbox value="foil" />
+          <FieldLabel>Foil title</FieldLabel>
+        </FieldItem>
+      </Fieldset>
+    </Field>
+  )
+}
+
+describe("Checkbox", () => {
+  it("toggles from its label, a click and the Space key", async () => {
+    render(
+      <Field orientation="horizontal">
+        <Checkbox />
+        <FieldLabel>Email me when the run ships</FieldLabel>
+      </Field>,
+    )
+    const checkbox = screen.getByRole("checkbox", { name: "Email me when the run ships" })
+    expect(checkbox).toHaveAttribute("data-slot", "checkbox")
+    expect(checkbox).toHaveClass("rounded-checkbox", "bg-input-background", "focus-ring")
+    expect(checkbox).not.toBeChecked()
+
+    await userEvent.tab()
+    expect(checkbox).toHaveFocus()
+    await userEvent.keyboard(" ")
+    expect(checkbox).toBeChecked()
+    expect(checkbox).toHaveAttribute("data-checked")
+
+    await userEvent.click(screen.getByText("Email me when the run ships"))
+    expect(checkbox).not.toBeChecked()
+    await userEvent.click(checkbox)
+    expect(checkbox).toBeChecked()
+  })
+
+  it("shows a dash for the mixed state", () => {
+    render(<Checkbox aria-label="All finishes" indeterminate />)
+    const checkbox = screen.getByRole("checkbox", { name: "All finishes" })
+    expect(checkbox).toHaveAttribute("aria-checked", "mixed")
+    const indicator = checkbox.querySelector("[data-slot=checkbox-indicator]")
+    expect(indicator).toHaveClass("motion-pop")
+    expect(indicator?.querySelector(".lucide-minus")).toHaveClass(
+      "group-data-indeterminate/checkbox:block",
+    )
+  })
+
+  it("does not toggle when disabled", async () => {
+    render(
+      <Field orientation="horizontal" disabled>
+        <Checkbox />
+        <FieldLabel>Rush printing</FieldLabel>
+      </Field>,
+    )
+    const checkbox = screen.getByRole("checkbox", { name: "Rush printing" })
+    expect(checkbox).toHaveAttribute("aria-disabled", "true")
+    await userEvent.click(checkbox)
+    await userEvent.click(screen.getByText("Rush printing"))
+    expect(checkbox).not.toBeChecked()
+  })
+
+  it("turns its border and focus ring destructive when its field is invalid", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/checkbox.tsx"])
+    render(
+      <Field orientation="horizontal" invalid>
+        <Checkbox />
+        <FieldContent>
+          <FieldLabel>I approve proof 3 for print</FieldLabel>
+          <FieldError>Approve the proof before the run goes to press.</FieldError>
+        </FieldContent>
+      </Field>,
+    )
+    const checkbox = screen.getByRole("checkbox", { name: "I approve proof 3 for print" })
+    expect(checkbox).toHaveAttribute("data-invalid")
+    expect(checkbox).toHaveAccessibleDescription("Approve the proof before the run goes to press.")
+    const ring = applied(checkbox).filter(([prop]) => prop === "--ring")
+    expect(ring.length).toBeGreaterThan(0)
+    expect(new Set(ring.map(([, value]) => value))).toEqual(new Set(["var(--destructive)"]))
+  })
+
+  it("ticks and clears a group from its parent, which shows the mixed state", async () => {
+    render(<Finishing />)
+    expect(screen.getByRole("group", { name: "Finishing" })).toBeInTheDocument()
+    const parent = screen.getByRole("checkbox", { name: "All finishes" })
+    expect(parent).toHaveAttribute("aria-checked", "mixed")
+
+    await userEvent.click(parent)
+    expect(screen.getByRole("checkbox", { name: "Spot UV" })).toBeChecked()
+    expect(screen.getByRole("checkbox", { name: "Foil title" })).toBeChecked()
+    expect(parent).toBeChecked()
+
+    await userEvent.click(parent)
+    expect(screen.getByRole("checkbox", { name: "Spot UV" })).not.toBeChecked()
+    expect(screen.getByRole("checkbox", { name: "Foil title" })).not.toBeChecked()
+  })
+
+  it("lets a className override the token default", () => {
+    render(<Checkbox aria-label="Spot UV" className="rounded-none" />)
+    const checkbox = screen.getByRole("checkbox", { name: "Spot UV" })
+    expect(checkbox).toHaveClass("rounded-none")
+    expect(checkbox).not.toHaveClass("rounded-checkbox")
   })
 })

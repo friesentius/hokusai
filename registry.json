@@ -160,6 +160,7 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -434,6 +435,7 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -711,6 +713,7 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "none",
+          "--checkbox-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -924,6 +927,7 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1036,6 +1040,7 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1151,6 +1156,7 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "none",
+          "--checkbox-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1254,6 +1260,33 @@
       "cssVars": {
         "theme": {
           "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Base UI checkbox and checkbox group with ticked, mixed, disabled and invalid states from tokens.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-checkbox": "var(--checkbox-radius, min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25)))",
           "shadow-input": "var(--input-shadow, var(--elevation-control))",
           "color-input-background": "var(--input-background, transparent)"
         }

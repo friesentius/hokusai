@@ -72,6 +72,7 @@ const usage: Partial<Record<string, string>> = {
   "input-radius": "`rounded-input`",
   "input-background": "`bg-input-background`",
   "input-shadow": "`shadow-input`",
+  "checkbox-radius": "`rounded-checkbox`",
   "dialog-radius": "`rounded-dialog`",
   "dialog-shadow": "`shadow-dialog`",
   "dialog-width": "`max-w-dialog`",

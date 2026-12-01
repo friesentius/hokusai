@@ -1,11 +1,14 @@
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
+  FieldItem,
   FieldLabel,
   Fieldset,
   FieldsetLegend,
@@ -219,6 +222,72 @@ function TextareaBlock() {
   )
 }
 
+const finishes = [
+  { value: "spot-uv", label: "Spot UV on the cover" },
+  { value: "foil", label: "Foil-stamped title" },
+  { value: "shrink-wrap", label: "Shrink-wrap each copy" },
+]
+
+function CheckboxBlock() {
+  const [chosen, setChosen] = useState(["spot-uv"])
+  return (
+    <Block
+      id="component-checkbox"
+      title="Checkbox"
+      note="Ticked, mixed, disabled and invalid. The parent box ticks or clears the whole group."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+        <Field>
+          <Fieldset
+            render={
+              <CheckboxGroup
+                value={chosen}
+                onValueChange={setChosen}
+                allValues={finishes.map((finish) => finish.value)}
+              />
+            }
+          >
+            <FieldsetLegend>Finishing</FieldsetLegend>
+            <FieldItem>
+              <Checkbox parent />
+              <FieldLabel>All finishes</FieldLabel>
+            </FieldItem>
+            {finishes.map((finish) => (
+              <FieldItem key={finish.value} className="ps-7">
+                <Checkbox value={finish.value} />
+                <FieldLabel>{finish.label}</FieldLabel>
+              </FieldItem>
+            ))}
+          </Fieldset>
+        </Field>
+        <div className="flex flex-col gap-5">
+          <Field orientation="horizontal">
+            <Checkbox defaultChecked />
+            <FieldContent>
+              <FieldLabel>Email me when the run ships</FieldLabel>
+              <FieldDescription>One email per run, with the tracking link.</FieldDescription>
+            </FieldContent>
+          </Field>
+          <Field orientation="horizontal" disabled>
+            <Checkbox />
+            <FieldContent>
+              <FieldLabel>Rush printing</FieldLabel>
+              <FieldDescription>Not available for runs over 2,000 copies.</FieldDescription>
+            </FieldContent>
+          </Field>
+          <Field orientation="horizontal" invalid>
+            <Checkbox />
+            <FieldContent>
+              <FieldLabel>I approve proof 3 for print</FieldLabel>
+              <FieldError>Approve the proof before the run goes to press.</FieldError>
+            </FieldContent>
+          </Field>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -263,6 +332,7 @@ export function ComponentsSection() {
         <InputsBlock />
         <FieldBlock />
         <TextareaBlock />
+        <CheckboxBlock />
         <DialogBlock />
       </div>
     </section>

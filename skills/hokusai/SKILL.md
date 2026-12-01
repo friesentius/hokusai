@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/field @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/field @hokusai/dialog
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -142,6 +142,10 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `<Field disabled>` disables the control and dims its label and description. `name` on the Field names the control for form submission.
 - **Input** (`@/components/ui/input`): a Base UI text field. Put it in a `Field` with a `FieldLabel`; outside a Field, give it a `<label htmlFor>` and set `aria-invalid` for errors.
 - **Textarea** (`@/components/ui/textarea`): multi-line text that grows with its content (`field-sizing: content`, at least three lines). Use it for notes, messages and descriptions; use Input for one line. Put it in a `Field` like an Input; cap the growth with `className="max-h-64"`. It reads the Input's tokens, so `--input-radius` restyles both.
+- **Checkbox** (`@/components/ui/checkbox`): `Checkbox` (`checked`, `defaultChecked`, `indeterminate`, `onCheckedChange`) and `CheckboxGroup`. Use a checkbox for an independent yes or no that takes effect on submit; use a Switch for a setting that applies at once.
+  - One checkbox: `<Field orientation="horizontal"><Checkbox /><FieldLabel>Email me when the run ships</FieldLabel></Field>`. With a hint, wrap the label and `FieldDescription` in `FieldContent`.
+  - A group: `<Field name="finishes"><Fieldset render={<CheckboxGroup defaultValue={["foil"]} />}><FieldsetLegend>Finishing</FieldsetLegend>`, then one `<FieldItem><Checkbox value="foil" /><FieldLabel>Foil title</FieldLabel></FieldItem>` per option.
+  - A "select all" box: control the group (`value`, `onValueChange`), pass every value as `allValues`, and give the first checkbox `parent`. It shows the mixed state by itself.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

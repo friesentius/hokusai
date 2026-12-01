@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "Base UI checkbox and checkbox group with ticked, mixed, disabled and invalid states from tokens.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/checkbox.tsx",
+      "type": "registry:ui",
+      "content": "import { Checkbox as CheckboxPrimitive } from \"@base-ui/react/checkbox\"\nimport { CheckboxGroup as CheckboxGroupPrimitive } from \"@base-ui/react/checkbox-group\"\nimport { CheckIcon, MinusIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\ntype CheckboxProps = WithClassName<CheckboxPrimitive.Root.Props>\n\n/**\n * A Base UI checkbox: ticked, unticked or mixed (`indeterminate`). Unticked it\n * is a form field and reads the Input's fill and shadow; ticked it fills with\n * primary. Put it in a horizontal Field, or a FieldItem in a group, with a\n * FieldLabel beside it.\n */\nfunction Checkbox({ className, ...props }: CheckboxProps) {\n  return (\n    <CheckboxPrimitive.Root\n      data-slot=\"checkbox\"\n      className={cn(\n        \"group/checkbox relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-checkbox border border-input bg-input-background text-primary-foreground shadow-input outline-none select-none\",\n        \"transition-[color,background-color,border-color,box-shadow,scale,translate] duration-fast ease-standard\",\n        \"motion-press focus-ring\",\n        // A finger-sized hit area that does not change the layout.\n        \"after:absolute after:-inset-2\",\n        \"data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary\",\n        \"data-disabled:cursor-not-allowed data-disabled:opacity-60\",\n        \"aria-invalid:border-destructive aria-invalid:[--ring:var(--destructive)] data-invalid:border-destructive data-invalid:[--ring:var(--destructive)]\",\n        className,\n      )}\n      {...props}\n    >\n      <CheckboxPrimitive.Indicator\n        data-slot=\"checkbox-indicator\"\n        className=\"flex motion-pop items-center justify-center text-current [&>svg]:size-3.5\"\n      >\n        <CheckIcon\n          aria-hidden\n          strokeWidth={3}\n          className=\"group-data-indeterminate/checkbox:hidden\"\n        />\n        <MinusIcon\n          aria-hidden\n          strokeWidth={3}\n          className=\"hidden group-data-indeterminate/checkbox:block\"\n        />\n      </CheckboxPrimitive.Indicator>\n    </CheckboxPrimitive.Root>\n  )\n}\n\n/**\n * Shares one array value between checkboxes, each identified by its `value`.\n * A checkbox with `parent` ticks or clears the others and shows a mixed state.\n */\nfunction CheckboxGroup({ className, ...props }: WithClassName<CheckboxGroupPrimitive.Props>) {\n  return (\n    <CheckboxGroupPrimitive\n      data-slot=\"checkbox-group\"\n      className={cn(\"flex flex-col gap-3\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Checkbox, CheckboxGroup, type CheckboxProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-checkbox": "var(--checkbox-radius, min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25)))",
+      "shadow-input": "var(--input-shadow, var(--elevation-control))",
+      "color-input-background": "var(--input-background, transparent)"
+    }
+  }
+}

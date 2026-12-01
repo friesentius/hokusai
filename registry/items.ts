@@ -66,6 +66,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/textarea.css",
   },
   {
+    name: "checkbox",
+    type: "registry:ui",
+    title: "Checkbox",
+    description:
+      "Base UI checkbox and checkbox group with ticked, mixed, disabled and invalid states from tokens.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/checkbox.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/checkbox.css",
+  },
+  {
     name: "field",
     type: "registry:ui",
     title: "Field",

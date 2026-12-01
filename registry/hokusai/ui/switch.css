@@ -1,8 +1,9 @@
 /*
  * Switch component tokens. Off, a switch is a form field, so it reads the
- * Input's fill and shadow; its corners are round in rounded presets and
- * square in square ones, like a pill. Unset tokens fall back to the global
- * ones.
+ * Input's fill and shadow, outlined in the global `control` colour, which
+ * stays 3:1 against every surface. Its corners are round in rounded presets
+ * and square in square ones, like a pill. Unset tokens fall back to the
+ * global ones.
  */
 @theme inline {
   --radius-switch: var(--switch-radius, calc(var(--radius) * 9999));

@@ -1,7 +1,8 @@
 /*
  * Checkbox component tokens. Unticked, a checkbox is a form field, so it
- * reads the Input's fill and shadow. Its corners follow the global radius but
- * stay well short of round, so a checkbox never reads as a radio. Unset
+ * reads the Input's fill and shadow, outlined in the global `control` colour,
+ * which stays 3:1 against every surface. Its corners follow the global radius
+ * but stay well short of round, so a checkbox never reads as a radio. Unset
  * tokens fall back to the global ones.
  */
 @theme inline {

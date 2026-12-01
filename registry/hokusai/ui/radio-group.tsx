@@ -21,15 +21,16 @@ function RadioGroup({ className, ...props }: WithClassName<RadioGroupPrimitive.P
 }
 
 /**
- * One option of a RadioGroup. Unchosen it is a form field and reads the
- * Input's fill and shadow; chosen it fills with primary around a dot.
+ * One option of a RadioGroup. Unchosen it is a form field with the
+ * Input's fill and shadow, outlined in `control` so it stays easy to find;
+ * chosen it fills with primary around a dot.
  */
 function RadioGroupItem({ className, ...props }: WithClassName<RadioPrimitive.Root.Props>) {
   return (
     <RadioPrimitive.Root
       data-slot="radio"
       className={cn(
-        "relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-radio border border-input bg-input-background shadow-input outline-none select-none",
+        "relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-radio border border-control bg-input-background shadow-input outline-none select-none",
         "transition-[background-color,border-color,box-shadow,scale,translate] duration-fast ease-standard",
         "motion-press focus-ring",
         // A finger-sized hit area that does not change the layout.

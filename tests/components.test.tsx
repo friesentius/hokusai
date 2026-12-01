@@ -808,6 +808,52 @@ function option(name: string) {
   return screen.getByRole("option", { name })
 }
 
+describe("Selection control outlines", () => {
+  // An unticked checkbox, unchosen radio or off switch is found by its outline
+  // alone, so it reads the `control` role, which tokens.test.ts holds to 3:1 on
+  // every surface. The fainter `input` role is for text fields, which also have
+  // their text, and would leave these controls hard to see.
+  it("draws unticked checkboxes, radios and switches in control, and ticked ones in primary", async () => {
+    const applied = await appliedFor([
+      "registry/hokusai/ui/checkbox.tsx",
+      "registry/hokusai/ui/radio-group.tsx",
+      "registry/hokusai/ui/switch.tsx",
+    ])
+    const outline = (element: Element) =>
+      applied(element)
+        .filter(([prop]) => prop === "border-color")
+        .map(([, value]) => value)
+    render(
+      <>
+        <Checkbox aria-label="Foil title" />
+        <Checkbox aria-label="Spot UV" defaultChecked />
+        <RadioGroup defaultValue="munken" aria-label="Paper stock">
+          <RadioGroupItem value="munken" aria-label="Munken Pure" />
+          <RadioGroupItem value="arena" aria-label="Arena Natural" />
+        </RadioGroup>
+        <Switch aria-label="Weekly press report" />
+        <Switch aria-label="Proof reminders" defaultChecked />
+      </>,
+    )
+    expect(outline(screen.getByRole("checkbox", { name: "Foil title" }))).toEqual([
+      "var(--control)",
+    ])
+    expect(outline(screen.getByRole("radio", { name: "Arena Natural" }))).toEqual([
+      "var(--control)",
+    ])
+    expect(outline(screen.getByRole("switch", { name: "Weekly press report" }))).toEqual([
+      "var(--control)",
+    ])
+    for (const element of [
+      screen.getByRole("checkbox", { name: "Spot UV" }),
+      screen.getByRole("radio", { name: "Munken Pure" }),
+      screen.getByRole("switch", { name: "Proof reminders" }),
+    ]) {
+      expect(outline(element).at(-1)).toBe("var(--primary)")
+    }
+  })
+})
+
 describe("Select", () => {
   it("is a combobox named by its label that shows the chosen label or a placeholder", () => {
     const { rerender } = render(<BindingSelect />)

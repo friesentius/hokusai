@@ -27,6 +27,7 @@ export const colorTokens = [
   "warning-foreground",
   "border",
   "input",
+  "control",
   "ring",
   "overlay",
 ] as const
@@ -137,6 +138,10 @@ export const tokens: readonly TokenDefinition[] = [
   color("warning-foreground", "Text on warning."),
   color("border", "Hairlines and outlines of surfaces, dividers."),
   color("input", "Borders of form fields, a step stronger than border."),
+  color(
+    "control",
+    "Outlines of checkboxes, radios and switches while off. Their outline is the only sign of them, so it reaches 3:1 on every surface.",
+  ),
   color("ring", "Keyboard focus outline."),
   color("overlay", "Backdrop behind modal surfaces."),
   {
@@ -451,4 +456,9 @@ export const uiContrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> =
   ["ring", "background"],
   ["ring", "card"],
   ["ring", "popover"],
+  // An unticked checkbox, radio or off switch is found by its outline alone.
+  ["control", "background"],
+  ["control", "card"],
+  ["control", "popover"],
+  ["control", "muted"],
 ]

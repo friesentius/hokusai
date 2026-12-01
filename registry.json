@@ -53,6 +53,7 @@
           "color-warning-foreground": "var(--warning-foreground)",
           "color-border": "var(--border)",
           "color-input": "var(--input)",
+          "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
           "radius-sm": "calc(var(--radius) * 0.6)",
@@ -97,6 +98,7 @@
           "warning-foreground": "oklch(0.3 0.07 60)",
           "border": "oklch(0.915 0.004 260)",
           "input": "oklch(0.87 0.006 260)",
+          "control": "oklch(0.62 0.008 260)",
           "ring": "oklch(0.58 0.17 258)",
           "overlay": "oklch(0.18 0.01 260 / 0.28)"
         },
@@ -123,6 +125,7 @@
           "warning-foreground": "oklch(0.25 0.06 60)",
           "border": "oklch(1 0 0 / 0.09)",
           "input": "oklch(1 0 0 / 0.15)",
+          "control": "oklch(1 0 0 / 0.4)",
           "ring": "oklch(0.68 0.15 258)",
           "overlay": "oklch(0.05 0 0 / 0.6)"
         }
@@ -331,6 +334,7 @@
           "color-warning-foreground": "var(--warning-foreground)",
           "color-border": "var(--border)",
           "color-input": "var(--input)",
+          "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
           "radius-sm": "calc(var(--radius) * 0.6)",
@@ -375,6 +379,7 @@
           "warning-foreground": "oklch(0.3 0.06 55)",
           "border": "oklch(0.895 0.02 72)",
           "input": "oklch(0.845 0.026 66)",
+          "control": "oklch(0.6 0.03 62)",
           "ring": "oklch(0.6 0.15 42)",
           "overlay": "oklch(0.28 0.04 45 / 0.3)"
         },
@@ -401,6 +406,7 @@
           "warning-foreground": "oklch(0.26 0.05 55)",
           "border": "oklch(0.95 0.03 75 / 0.1)",
           "input": "oklch(0.95 0.03 75 / 0.17)",
+          "control": "oklch(0.95 0.03 75 / 0.4)",
           "ring": "oklch(0.74 0.13 48)",
           "overlay": "oklch(0.1 0.02 45 / 0.6)"
         }
@@ -610,6 +616,7 @@
           "color-warning-foreground": "var(--warning-foreground)",
           "color-border": "var(--border)",
           "color-input": "var(--input)",
+          "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
           "radius-sm": "calc(var(--radius) * 0.6)",
@@ -654,6 +661,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.17 0 0)",
           "input": "oklch(0.17 0 0)",
+          "control": "oklch(0.17 0 0)",
           "ring": "oklch(0.5 0.22 264)",
           "overlay": "oklch(0.17 0 0 / 0.45)"
         },
@@ -680,6 +688,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.84 0.006 95)",
           "input": "oklch(0.84 0.006 95)",
+          "control": "oklch(0.84 0.006 95)",
           "ring": "oklch(0.72 0.16 264)",
           "overlay": "oklch(0.05 0 0 / 0.7)"
         }
@@ -876,6 +885,7 @@
           "warning-foreground": "oklch(0.3 0.07 60)",
           "border": "oklch(0.915 0.004 260)",
           "input": "oklch(0.87 0.006 260)",
+          "control": "oklch(0.62 0.008 260)",
           "ring": "oklch(0.58 0.17 258)",
           "overlay": "oklch(0.18 0.01 260 / 0.28)"
         },
@@ -902,6 +912,7 @@
           "warning-foreground": "oklch(0.25 0.06 60)",
           "border": "oklch(1 0 0 / 0.09)",
           "input": "oklch(1 0 0 / 0.15)",
+          "control": "oklch(1 0 0 / 0.4)",
           "ring": "oklch(0.68 0.15 258)",
           "overlay": "oklch(0.05 0 0 / 0.6)"
         }
@@ -992,6 +1003,7 @@
           "warning-foreground": "oklch(0.3 0.06 55)",
           "border": "oklch(0.895 0.02 72)",
           "input": "oklch(0.845 0.026 66)",
+          "control": "oklch(0.6 0.03 62)",
           "ring": "oklch(0.6 0.15 42)",
           "overlay": "oklch(0.28 0.04 45 / 0.3)"
         },
@@ -1018,6 +1030,7 @@
           "warning-foreground": "oklch(0.26 0.05 55)",
           "border": "oklch(0.95 0.03 75 / 0.1)",
           "input": "oklch(0.95 0.03 75 / 0.17)",
+          "control": "oklch(0.95 0.03 75 / 0.4)",
           "ring": "oklch(0.74 0.13 48)",
           "overlay": "oklch(0.1 0.02 45 / 0.6)"
         }
@@ -1109,6 +1122,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.17 0 0)",
           "input": "oklch(0.17 0 0)",
+          "control": "oklch(0.17 0 0)",
           "ring": "oklch(0.5 0.22 264)",
           "overlay": "oklch(0.17 0 0 / 0.45)"
         },
@@ -1135,6 +1149,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.84 0.006 95)",
           "input": "oklch(0.84 0.006 95)",
+          "control": "oklch(0.84 0.006 95)",
           "ring": "oklch(0.72 0.16 264)",
           "overlay": "oklch(0.05 0 0 / 0.7)"
         }

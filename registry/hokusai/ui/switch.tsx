@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const switchVariants = cva(
   [
     // Sized by its content box, so the thumb's travel is exact in spacing units.
-    "group/switch relative box-content inline-flex shrink-0 cursor-pointer items-center rounded-switch border border-input bg-input-background p-0.5 shadow-input outline-none select-none",
+    "group/switch relative box-content inline-flex shrink-0 cursor-pointer items-center rounded-switch border border-control bg-input-background p-0.5 shadow-input outline-none select-none",
     "transition-[background-color,border-color,box-shadow,scale,translate] duration-fast ease-standard",
     "motion-press focus-ring",
     // A finger-sized hit area that does not change the layout.
@@ -31,7 +31,7 @@ type SwitchProps = Omit<SwitchPrimitive.Root.Props, "className"> &
 
 /**
  * A Base UI switch for a setting that applies at once. Off, it is a form
- * field: the Input's fill and border with a muted thumb. On, it fills with
+ * field: the Input's fill, a `control` outline and a muted thumb. On, it fills with
  * primary. The thumb slides along the reading direction, so it flips in RTL.
  */
 function Switch({ className, size = "default", ...props }: SwitchProps) {

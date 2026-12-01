@@ -32,6 +32,7 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 | `--warning-foreground` | `bg-warning-foreground` `text-warning-foreground` `border-warning-foreground` | Text on warning. |
 | `--border` | `bg-border` `text-border` `border-border` | Hairlines and outlines of surfaces, dividers. |
 | `--input` | `bg-input` `text-input` `border-input` | Borders of form fields, a step stronger than border. |
+| `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off. Their outline is the only sign of them, so it reaches 3:1 on every surface. |
 | `--ring` | `bg-ring` `text-ring` `border-ring` | Keyboard focus outline. |
 | `--overlay` | `bg-overlay` `text-overlay` `border-overlay` | Backdrop behind modal surfaces. |
 

@@ -50,14 +50,15 @@ npx shadcn@latest add @hokusai/preset-ember
 
 - Prefer the showcase's preset builder: change tokens live, then export the registry item or the CSS.
 - By hand: copy the `:root` and `.dark` blocks of the closest preset and change values. Keep every token.
-- Colours are OKLCH. Every text pair must reach 4.5:1, for example `foreground` on `background` and `primary-foreground` on `primary`. `ring` must reach 3:1 against `background`, `card` and `popover`.
+- Colours are OKLCH. Every text pair must reach 4.5:1, for example `foreground` on `background` and `primary-foreground` on `primary`. `ring` must reach 3:1 against `background`, `card` and `popover`, and `control` against those and `muted`.
 - Change the character, not just the hue: radius, density, typefaces, heading weight, elevation and motion are what make a preset feel designed.
 
 ## Token rules
 
 **Colour**
 
-- Use role utilities only: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-accent`, `bg-primary`, `bg-secondary`, `bg-destructive`, `bg-success`, `bg-warning`, `border-border`, `border-input`.
+- Use role utilities only: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-accent`, `bg-primary`, `bg-secondary`, `bg-destructive`, `bg-success`, `bg-warning`, `border-border`, `border-input`, `border-control`.
+- Outlines: `border-border` for surfaces and dividers, `border-input` for text fields, `border-control` for small controls whose outline is the only sign of them (an unticked checkbox, an off switch track, a slider rail). `control` reaches 3:1 on every surface; never draw such a control with `border` or `input`.
 - Never use Tailwind palette colours (`bg-zinc-900`, `text-white`), hex or `rgb()` in UI code.
 - Never use `dark:`. Tokens already carry the mode; a `dark:` override breaks every other preset.
 - Pair each fill with its foreground: `bg-primary text-primary-foreground`, `bg-card text-card-foreground`.

@@ -48,7 +48,7 @@ const colorGroups: Array<{ title: string; tokens: ColorToken[] }> = [
       "warning-foreground",
     ],
   },
-  { title: "Lines and overlay", tokens: ["border", "input", "ring", "overlay"] },
+  { title: "Lines and overlay", tokens: ["border", "input", "control", "ring", "overlay"] },
 ]
 
 const easingOptions = [

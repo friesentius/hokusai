@@ -1,7 +1,9 @@
 /*
  * Radio group component tokens. Unchosen, a radio is a form field, so it
- * reads the Input's fill and shadow. It stays round in every preset, which
- * keeps it apart from a checkbox. Unset tokens fall back to the global ones.
+ * reads the Input's fill and shadow, outlined in the global `control` colour,
+ * which stays 3:1 against every surface. It stays round in every preset,
+ * which keeps it apart from a checkbox. Unset tokens fall back to the global
+ * ones.
  */
 @theme inline {
   --radius-radio: var(--radio-radius, 9999px);

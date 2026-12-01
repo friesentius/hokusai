@@ -10,8 +10,8 @@ type CheckboxProps = WithClassName<CheckboxPrimitive.Root.Props>
 
 /**
  * A Base UI checkbox: ticked, unticked or mixed (`indeterminate`). Unticked it
- * is a form field and reads the Input's fill and shadow; ticked it fills with
- * primary. Put it in a horizontal Field, or a FieldItem in a group, with a
+ * is a form field with the Input's fill and shadow, outlined in `control` so
+ * it stays easy to find; ticked it fills with primary. Put it in a horizontal Field, or a FieldItem in a group, with a
  * FieldLabel beside it.
  */
 function Checkbox({ className, ...props }: CheckboxProps) {
@@ -19,7 +19,7 @@ function Checkbox({ className, ...props }: CheckboxProps) {
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "group/checkbox relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-checkbox border border-input bg-input-background text-primary-foreground shadow-input outline-none select-none",
+        "group/checkbox relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-checkbox border border-control bg-input-background text-primary-foreground shadow-input outline-none select-none",
         "transition-[color,background-color,border-color,box-shadow,scale,translate] duration-fast ease-standard",
         "motion-press focus-ring",
         // A finger-sized hit area that does not change the layout.

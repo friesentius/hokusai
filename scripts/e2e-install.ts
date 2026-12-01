@@ -1,0 +1,299 @@
+/**
+ * End-to-end install test: what a user does, in a brand-new Vite app.
+ *
+ * 1. Scaffold a fresh Vite + React + TypeScript app and add Tailwind CSS v4.
+ * 2. Serve a build of this registry over HTTP.
+ * 3. `shadcn init <registry>/hokusai.json`, then add the components and the agent skill.
+ * 4. Check the installed files are Hokusai's, render them in the app and run its production build.
+ * 5. Check that switching preset (init sumi, add preset-ember) equals a fresh init of hokusai-ember.
+ * 6. Install a preset exported from the builder from a local file.
+ *
+ *   node scripts/e2e-install.ts [--keep] [--dir <path>]
+ *
+ * Needs network access to the npm registry. --keep leaves the app on disk and prints its path.
+ */
+import { spawn } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { createServer, type Server } from "node:http"
+import type { AddressInfo } from "node:net"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { parseArgs } from "node:util"
+
+import { parse } from "postcss"
+
+import { typefaces } from "../tokens/fonts.ts"
+import { definePreset } from "../tokens/preset.ts"
+import { sumi } from "../tokens/presets/index.ts"
+import { presetThemeItem } from "../tokens/serialize.ts"
+import { buildAll } from "./lib/build.ts"
+
+/** The stack of a catalogue typeface by its label. */
+const typeface = (label: string) => {
+  const found = typefaces.find((entry) => entry.label === label)
+  if (!found) throw new Error(`No typeface ${label}`)
+  return found.stack
+}
+
+const repo = path.resolve(import.meta.dirname, "..")
+const shadcn = path.join(repo, "node_modules/.bin/shadcn")
+const { values } = parseArgs({
+  options: { keep: { type: "boolean", default: false }, dir: { type: "string" } },
+})
+
+const work = values.dir
+  ? path.resolve(values.dir)
+  : mkdtempSync(path.join(tmpdir(), "hokusai-e2e-"))
+const step = (message: string) => console.log(`\n> ${message}`)
+
+/** Runs a command without blocking the event loop, so the registry server keeps answering. */
+function run(command: string, args: string[], cwd: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      cwd,
+      stdio: ["ignore", "inherit", "inherit"],
+      env: {
+        ...process.env,
+        CI: "1",
+        npm_config_yes: "true",
+        npm_config_fund: "false",
+        npm_config_audit: "false",
+      },
+    })
+    child.on("error", reject)
+    child.on("exit", (code) =>
+      code === 0
+        ? resolve()
+        : reject(new Error(`${command} ${args.join(" ")} exited with ${code}`)),
+    )
+  })
+}
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(`Assertion failed: ${message}`)
+}
+
+async function serve(dir: string): Promise<{ server: Server; url: string }> {
+  const server = createServer((request, response) => {
+    const file = path.join(
+      dir,
+      decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname),
+    )
+    if (!file.startsWith(dir) || !existsSync(file)) {
+      response.writeHead(404).end()
+      return
+    }
+    // raw.githubusercontent.com, where the README points, serves JSON as text/plain.
+    response.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(readFileSync(file))
+  })
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
+  const { port } = server.address() as AddressInfo
+  return { server, url: `http://127.0.0.1:${port}` }
+}
+
+/** Scaffolds a fresh Vite React app with Tailwind v4 and the @ alias, as the shadcn Vite guide does. */
+async function scaffold(name: string): Promise<string> {
+  const app = path.join(work, name)
+  await run(
+    "npm",
+    ["create", "vite@latest", name, "--", "--template", "react-ts", "--no-interactive"],
+    work,
+  )
+  await run("npm", ["install"], app)
+  await run("npm", ["install", "tailwindcss", "@tailwindcss/vite"], app)
+  writeFileSync(
+    path.join(app, "vite.config.ts"),
+    `import path from "node:path"
+import tailwindcss from "@tailwindcss/vite"
+import react from "@vitejs/plugin-react"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+})
+`,
+  )
+  writeFileSync(path.join(app, "src/index.css"), '@import "tailwindcss";\n')
+  const paths = '"paths": { "@/*": ["./src/*"] }'
+  const rootConfig = readFileSync(path.join(app, "tsconfig.json"), "utf8")
+  writeFileSync(
+    path.join(app, "tsconfig.json"),
+    rootConfig.replace(/\n}\s*$/, `,\n  "compilerOptions": { ${paths} }\n}\n`),
+  )
+  const appConfig = readFileSync(path.join(app, "tsconfig.app.json"), "utf8")
+  writeFileSync(
+    path.join(app, "tsconfig.app.json"),
+    appConfig.replace('"compilerOptions": {', `"compilerOptions": {\n    ${paths},`),
+  )
+  return app
+}
+
+/** The custom properties a stylesheet sets on :root and .dark, for comparing installs. */
+function tokenValues(css: string): Record<string, string> {
+  const found: Record<string, string> = {}
+  parse(css).walkRules((rule) => {
+    if (rule.parent?.type !== "root" || (rule.selector !== ":root" && rule.selector !== ".dark"))
+      return
+    rule.walkDecls((decl) => {
+      if (decl.prop.startsWith("--")) found[`${rule.selector} ${decl.prop}`] = decl.value
+    })
+  })
+  return found
+}
+
+const APP_TSX = `import { useState } from "react"
+
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+
+export default function App() {
+  const [name, setName] = useState("Ada Lovelace")
+  return (
+    <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center gap-6 p-6">
+      <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-raised">
+        <h1 className="text-2xl type-heading">Hokusai install check</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Installed with the shadcn CLI from the Hokusai registry.</p>
+        <div className="mt-6 flex flex-col gap-3">
+          <label className="text-sm font-medium" htmlFor="name">Display name</label>
+          <Input id="name" value={name} onChange={(event) => setName(event.target.value)} />
+          <div className="flex gap-2">
+            <Dialog>
+              <DialogTrigger render={<Button />}>Save changes</DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Save profile?</DialogTitle>
+                  <DialogDescription>Your display name will change to {name}.</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+                  <DialogClose render={<Button />}>Save</DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+            <Button variant="outline">Cancel</Button>
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}
+`
+
+let server: Server | undefined
+try {
+  step(`Working in ${work}`)
+  const registryDir = path.join(work, "registry")
+  const started = await serve(registryDir)
+  server = started.server
+  const baseUrl = `${started.url}/r`
+  for (const [file, content] of buildAll({ root: repo, baseUrl })) {
+    if (!file.startsWith("public/r/")) continue
+    const target = path.join(registryDir, "r", file.slice("public/r/".length))
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, content)
+  }
+
+  step("Scaffold a fresh Vite app")
+  const app = await scaffold("app")
+
+  step("shadcn init <registry>/hokusai.json")
+  await run(shadcn, ["init", `${baseUrl}/hokusai.json`, "--yes"], app)
+  const config = JSON.parse(readFileSync(path.join(app, "components.json"), "utf8"))
+  assert(
+    config.registries?.["@hokusai"] === `${baseUrl}/{name}.json`,
+    "components.json gains the @hokusai registry",
+  )
+
+  step("shadcn add @hokusai/button @hokusai/input @hokusai/dialog")
+  await run(shadcn, ["add", "@hokusai/button", "@hokusai/input", "@hokusai/dialog", "--yes"], app)
+
+  for (const name of ["button", "input", "dialog"]) {
+    const installed = readFileSync(path.join(app, `src/components/ui/${name}.tsx`), "utf8")
+    const source = readFileSync(path.join(repo, `registry/hokusai/ui/${name}.tsx`), "utf8")
+    assert(installed === source, `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`)
+  }
+  const utils = readFileSync(path.join(app, "src/lib/utils.ts"), "utf8")
+  assert(utils.includes("extendTailwindMerge"), "src/lib/utils.ts is Hokusai's cn()")
+
+  const css = readFileSync(path.join(app, "src/index.css"), "utf8")
+  for (const needle of [
+    "--radius-button: var(--button-radius",
+    "--container-dialog: var(--dialog-width",
+    "@utility motion-pop",
+    "@media (prefers-reduced-motion: reduce)",
+    '@import "@fontsource-variable/geist"',
+  ]) {
+    assert(css.includes(needle), `src/index.css contains ${needle}`)
+  }
+  const selfReference = /--([\w-]+):\s*var\(--\1\)/.exec(css)
+  assert(!selfReference, `no self-referencing variable in src/index.css (${selfReference?.[0]})`)
+
+  step("shadcn add @hokusai/skill")
+  await run(shadcn, ["add", "@hokusai/skill", "--yes"], app)
+  for (const file of ["SKILL.md", "references/tokens.md"]) {
+    const installed = readFileSync(path.join(app, ".claude/skills/hokusai", file), "utf8")
+    const source = readFileSync(path.join(repo, "skills/hokusai", file), "utf8")
+    assert(installed === source, `.claude/skills/hokusai/${file} is the Hokusai skill`)
+  }
+
+  step("Build the app with the installed components")
+  writeFileSync(path.join(app, "src/App.tsx"), APP_TSX)
+  await run("npm", ["run", "build"], app)
+
+  step("Switching preset equals a fresh install of that preset")
+  await run(shadcn, ["add", "@hokusai/preset-ember", "--yes"], app)
+  const switched = tokenValues(readFileSync(path.join(app, "src/index.css"), "utf8"))
+  const fresh = await scaffold("fresh-ember")
+  await run(shadcn, ["init", `${baseUrl}/hokusai-ember.json`, "--yes"], fresh)
+  const direct = tokenValues(readFileSync(path.join(fresh, "src/index.css"), "utf8"))
+  const differences = [...new Set([...Object.keys(switched), ...Object.keys(direct)])].filter(
+    (key) => switched[key] !== direct[key],
+  )
+  assert(differences.length === 0, `token values differ after switching: ${differences.join(", ")}`)
+  await run("npm", ["run", "build"], app)
+
+  step("A preset exported from the builder installs from a local file")
+  const custom = presetThemeItem(
+    definePreset({
+      ...sumi,
+      name: "sumi-custom",
+      label: "Sumi custom",
+      shared: { ...sumi.shared, radius: "1.125rem", "typeface-mono": typeface("IBM Plex Mono") },
+    }),
+  )
+  writeFileSync(path.join(app, "preset-sumi-custom.json"), JSON.stringify(custom, null, 2))
+  await run(shadcn, ["add", "./preset-sumi-custom.json", "--yes"], app)
+  const customised = tokenValues(readFileSync(path.join(app, "src/index.css"), "utf8"))
+  assert(customised[":root --radius"] === "1.125rem", "the exported preset set --radius")
+  assert(customised[":root --button-radius"] === "initial", "ember's pill buttons were reset")
+  const plexMono = '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace'
+  assert(customised[":root --typeface-mono"] === plexMono, "the exported preset set its mono face")
+  assert(
+    readFileSync(path.join(app, "src/index.css"), "utf8").includes(
+      "@fontsource/ibm-plex-mono/400.css",
+    ),
+    "the exported preset imports its mono font",
+  )
+  assert(
+    readFileSync(path.join(app, "package.json"), "utf8").includes('"@fontsource/ibm-plex-mono"'),
+    "the exported preset installed its mono font package",
+  )
+  await run("npm", ["run", "build"], app)
+
+  console.log("\nInstall test passed.")
+  if (values.keep) console.log(`App kept at ${app}`)
+} finally {
+  server?.close()
+  if (!values.keep && !values.dir) rmSync(work, { recursive: true, force: true })
+}

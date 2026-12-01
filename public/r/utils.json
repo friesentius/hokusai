@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "utils",
+  "type": "registry:lib",
+  "title": "Utilities",
+  "description": "cn(): clsx plus a tailwind-merge that knows Hokusai's token utilities.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/lib/utils.ts",
+      "type": "registry:lib",
+      "content": "import { clsx, type ClassValue } from \"clsx\"\nimport { extendTailwindMerge } from \"tailwind-merge\"\n\n/**\n * tailwind-merge taught Hokusai's token utilities, so a className passed to a\n * component replaces the matching default instead of fighting it:\n * cn(\"rounded-button\", \"rounded-none\") keeps only \"rounded-none\".\n */\nconst twMerge = extendTailwindMerge<\"hokusai-motion\">({\n  extend: {\n    theme: {\n      radius: [\"pill\", \"button\", \"input\", \"dialog\"],\n      container: [\"dialog\"],\n      shadow: [\"control\", \"raised\", \"overlay\", \"modal\", \"button\", \"input\", \"dialog\"],\n      ease: [\"standard\", \"enter\", \"exit\"],\n    },\n    classGroups: {\n      duration: [{ duration: [\"fast\", \"base\", \"slow\"] }],\n      \"hokusai-motion\": [\"motion-fade\", \"motion-pop\", \"motion-rise\"],\n    },\n  },\n})\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n"
+    }
+  ],
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ]
+}

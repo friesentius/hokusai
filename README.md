@@ -1,2 +1,110 @@
-# hokusai
-Hokusai UI - crafted React + Tailwind components and an agent skill for building UI with coding agents
+# Hokusai
+
+Hokusai is a design system for React and Tailwind CSS, made to be used by coding agents. It gives any project, in any style, components that feel coherent, professional and hand-crafted, and it gives agents the rules to keep them that way.
+
+- **Tokens, not themes.** One token layer covers colour, radius, density, typography, elevation, focus and motion. Every value can be overridden per project, per subtree, per component or per instance.
+- **Presets for any style.** A preset is one complete set of token values for light and dark. Three ship today, and the showcase builds new ones live.
+- **Own components on Base UI.** Base UI supplies behaviour and accessibility. Hokusai supplies the look and the feel, entirely through tokens.
+- **Motion as part of the system.** Named durations and curves, shared enter, exit and press patterns, interruptible transitions, and reduced motion built in.
+- **A shadcn-compatible registry.** One `npx shadcn` command installs the system into a project. The code lands in your repo, so it is yours to change.
+- **An agent skill.** `skills/hokusai/SKILL.md` teaches coding agents how to install Hokusai, pick or make a preset, and compose UI that stays coherent.
+
+## Install
+
+You need a React project with Tailwind CSS v4 and an `@/*` import alias, as in the shadcn/ui [Vite](https://ui.shadcn.com/docs/installation/vite) or [Next.js](https://ui.shadcn.com/docs/installation/next) setup. Then:
+
+```sh
+npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/hokusai.json
+```
+
+That one command adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and registers the `@hokusai` namespace in `components.json`. Then add components:
+
+```sh
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/dialog
+```
+
+Use the `@hokusai/` prefix: a bare `npx shadcn add button` installs shadcn/ui's button instead.
+
+## Presets
+
+| Preset           | Character                                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `sumi` (default) | Neutral ink on white. Quiet and precise, closest to shadcn/ui. Geist, 0.5rem radius, crisp expo-out motion.       |
+| `ember`          | Warm paper and terracotta. Fraunces headings, pill buttons, comfortable density, soft springy motion.             |
+| `ledger`         | Newsprint and black rules. Square corners, hard offset shadows, compact density, brisk motion, an acid highlight. |
+
+Start a project on another preset by initialising with `hokusai-ember.json` or `hokusai-ledger.json`. Switch an existing project with:
+
+```sh
+npx shadcn@latest add @hokusai/preset-ember
+```
+
+Switching replaces every token value, component tokens included, so no value from the old preset lingers. Font packages and imports the new preset does not use stay installed; remove them if you like.
+
+To make your own preset, open the showcase's preset builder, change any token while the whole showcase restyles live, and export it. The export is a registry item you install with `npx shadcn@latest add ./preset-<name>.json`, or plain CSS for the `:root` and `.dark` blocks of your stylesheet, plus the font packages to install and their `@import` lines, which go at the top of the stylesheet right after `@import "tailwindcss"`.
+
+## Customising
+
+| Scope              | How                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                              |
+| One subtree        | Set custom properties on a wrapper element. Pass it to `DialogContent` as `container` so portalled dialogs follow. |
+| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                    |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                   |
+
+The full list of tokens, the utilities that read them and the component token fallbacks is in [skills/hokusai/references/tokens.md](skills/hokusai/references/tokens.md).
+
+## The agent skill
+
+Install the skill into a project for Claude Code:
+
+```sh
+npx shadcn@latest add @hokusai/skill
+```
+
+It lands in `.claude/skills/hokusai`. For other agents, copy [`skills/hokusai`](skills/hokusai) to wherever they read skills. The skill covers installing Hokusai, choosing and creating presets, the token and motion rules, and the composition rules that keep agent-made screens coherent.
+
+## Showcase
+
+The showcase is the preset builder: a panel of every token next to real screens built from Hokusai components. It needs Node.js 24 or newer.
+
+```sh
+npm install
+npm run dev        # http://localhost:4320
+```
+
+Open `?preset=ember&mode=dark` to start from a given preset and mode, and add `&motion=reduced` or `&motion=full` to override the reduced-motion setting of your system.
+
+## Repository layout
+
+| Path                         | What it holds                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `tokens/`                    | The token contract (`schema.ts`), the presets and the serialisers. The source of truth for every value.             |
+| `registry/hokusai/`          | What gets installed: the token layer (`styles/hokusai.css`), `cn()` and the components with their component tokens. |
+| `registry/items.ts`          | Registry metadata for the components, utilities and skill.                                                          |
+| `registry.json`, `public/r/` | The published registry, generated by `npm run generate`. Do not edit by hand.                                       |
+| `apps/showcase/`             | The showcase and preset builder.                                                                                    |
+| `skills/hokusai/`            | The agent skill. `references/tokens.md` is generated.                                                               |
+| `scripts/`                   | The registry generator and the end-to-end install test.                                                             |
+| `tests/`                     | Unit and component tests, preset contrast checks and component rules.                                               |
+
+## Development
+
+```sh
+npm run check      # lint, format check, typecheck, tests, generated files up to date
+npm run generate   # rebuild registry.json, public/r and the token reference
+npm run build      # generate, then build the showcase
+npm run registry:e2e
+```
+
+`npm run registry:e2e` does what a user does: it scaffolds a fresh Vite app, serves a build of the registry, runs `shadcn init` and `shadcn add`, checks the installed files are Hokusai's, builds the app, and checks that switching preset matches a fresh install of that preset. It needs network access to npm.
+
+The tests check, among other things, that every preset reaches WCAG AA contrast for each text pair in light and dark, that components contain no hard-coded colours, durations, easings, shadows, radii or `dark:` variants, and that the generated registry matches the shadcn schema.
+
+## Credits
+
+Component anatomy and class conventions take [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT) as a reference. Behaviour comes from [Base UI](https://base-ui.com) (MIT). Typefaces are from [Fontsource](https://fontsource.org) under their own open licences.
+
+## License
+
+[MIT](LICENSE)

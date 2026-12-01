@@ -1,0 +1,87 @@
+/**
+ * Hokusai's hand-written registry items. The token base and the presets are
+ * generated from tokens/ by scripts/generate.ts, which also turns each item's
+ * `css` source into the cssVars/css fields of the published JSON.
+ */
+
+export interface SourceFile {
+  path: string
+  type: "registry:ui" | "registry:lib" | "registry:file"
+  /** Install path, required for registry:file. "~/" is the project root. */
+  target?: string
+}
+
+export interface SourceItem {
+  name: string
+  type: "registry:ui" | "registry:lib" | "registry:item"
+  title: string
+  description: string
+  dependencies?: string[]
+  /** Other Hokusai items, by name. Published as full URLs so they never resolve to shadcn/ui. */
+  registryDependencies?: string[]
+  files: SourceFile[]
+  /** CSS source whose `@theme inline` becomes the item's component tokens. */
+  css?: string
+  docs?: string
+}
+
+export const sourceItems: SourceItem[] = [
+  {
+    name: "utils",
+    type: "registry:lib",
+    title: "Utilities",
+    description: "cn(): clsx plus a tailwind-merge that knows Hokusai's token utilities.",
+    dependencies: ["clsx", "tailwind-merge"],
+    files: [{ path: "registry/hokusai/lib/utils.ts", type: "registry:lib" }],
+  },
+  {
+    name: "button",
+    type: "registry:ui",
+    title: "Button",
+    description: "Base UI button in six variants and six sizes, with token-driven press and focus.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/button.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/button.css",
+  },
+  {
+    name: "input",
+    type: "registry:ui",
+    title: "Input",
+    description: "Base UI text field with token-driven fill, border, focus and invalid states.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/input.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/input.css",
+  },
+  {
+    name: "dialog",
+    type: "registry:ui",
+    title: "Dialog",
+    description:
+      "Base UI modal dialog with the shared pop and fade motion and a token-driven surface.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/dialog.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/dialog.css",
+  },
+  {
+    name: "skill",
+    type: "registry:item",
+    title: "Hokusai agent skill",
+    description: "Teaches coding agents to build with Hokusai's tokens, motion and components.",
+    files: [
+      {
+        path: "skills/hokusai/SKILL.md",
+        type: "registry:file",
+        target: "~/.claude/skills/hokusai/SKILL.md",
+      },
+      {
+        path: "skills/hokusai/references/tokens.md",
+        type: "registry:file",
+        target: "~/.claude/skills/hokusai/references/tokens.md",
+      },
+    ],
+    docs: "The Hokusai skill is in .claude/skills/hokusai. Other agents: copy that folder to wherever your agent reads skills.",
+  },
+]

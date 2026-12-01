@@ -1,0 +1,203 @@
+/*
+ * Hokusai token layer.
+ *
+ * This file is structure only: it maps Hokusai's raw tokens onto Tailwind
+ * utilities and defines the shared motion, focus and base styles. Token
+ * values come from a preset (registry/hokusai/presets), which the registry
+ * build writes into :root and .dark next to this structure.
+ *
+ * Every mapping below resolves its CSS variables where the utility is used,
+ * so a token can be overridden on :root (per project), on any element
+ * (per subtree or per instance), or through a component token such as
+ * --button-radius (per component).
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Colour roles. Names match shadcn/ui so ecosystem components follow Hokusai presets. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+
+  /* Radius scale, derived from one --radius. */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Fully round in rounded presets, square in square ones: badges, avatars, tracks. */
+  --radius-pill: calc(var(--radius) * 9999);
+
+  /* Typography. */
+  --font-sans: var(--typeface-sans);
+  --font-heading: var(--typeface-heading);
+  --font-mono: var(--typeface-mono);
+
+  /* Elevation, by role rather than by size. */
+  --shadow-control: var(--elevation-control);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-modal: var(--elevation-modal);
+
+  /* Motion curves. */
+  --ease-standard: var(--motion-ease-standard);
+  --ease-enter: var(--motion-ease-enter);
+  --ease-exit: var(--motion-ease-exit);
+}
+
+/* Named durations: duration-fast, duration-base, duration-slow. */
+@utility duration-fast {
+  --tw-duration: var(--motion-fast);
+  transition-duration: var(--motion-fast);
+}
+
+@utility duration-base {
+  --tw-duration: var(--motion-base);
+  transition-duration: var(--motion-base);
+}
+
+@utility duration-slow {
+  --tw-duration: var(--motion-slow);
+  transition-duration: var(--motion-slow);
+}
+
+/*
+ * Enter and exit patterns for Base UI parts. Base UI sets data-starting-style
+ * while a part enters and data-ending-style while it leaves; these are CSS
+ * transitions, so a part that is closed while still opening reverses from
+ * where it is instead of jumping. Exits are one step faster than entrances.
+ */
+@utility motion-fade {
+  transition-property: opacity;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--motion-ease-enter);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease-exit);
+  }
+}
+
+@utility motion-pop {
+  transform-origin: var(--transform-origin, center);
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--motion-ease-enter);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: var(--motion-pop-scale);
+  }
+  &[data-ending-style] {
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease-exit);
+  }
+}
+
+@utility motion-rise {
+  transition-property: opacity, translate;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--motion-ease-enter);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    translate: 0 var(--motion-distance);
+  }
+  &[data-ending-style] {
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease-exit);
+  }
+}
+
+/* Pressed feedback for anything clickable: a squash, a sink, or both. */
+@utility motion-press {
+  &:active:not(:disabled, [data-disabled]) {
+    scale: var(--motion-press-scale);
+    translate: var(--motion-press-offset) var(--motion-press-offset);
+  }
+}
+
+/* One focus treatment for every interactive part. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--focus-width) solid var(--ring);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+/* Headings share one voice: typeface, weight and tracking come from the preset. */
+@utility type-heading {
+  font-family: var(--typeface-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+}
+
+/*
+ * Reduced motion keeps fades (they carry meaning) and removes travel: no
+ * scaling, sliding or press squash. Set data-motion="reduced" on any element
+ * to opt a subtree in without the OS setting.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-pop-scale: 1;
+    --motion-distance: 0px;
+    --motion-press-scale: 1;
+    --motion-press-offset: 0px;
+  }
+}
+
+[data-motion="reduced"] {
+  --motion-pop-scale: 1;
+  --motion-distance: 0px;
+  --motion-press-scale: 1;
+  --motion-press-offset: 0px;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+  html {
+    font-family: var(--typeface-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}

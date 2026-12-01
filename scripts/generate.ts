@@ -1,0 +1,55 @@
+/**
+ * Writes every generated file: registry.json, public/r/*.json and the skill's
+ * token reference.
+ *
+ *   node scripts/generate.ts                 write the files
+ *   node scripts/generate.ts --check         fail if any generated file is stale
+ *   node scripts/generate.ts --base-url <u> --out <dir>
+ *                                            build a copy for another host (used by the install test)
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import path from "node:path"
+import { parseArgs } from "node:util"
+
+import { buildAll, DEFAULT_BASE_URL } from "./lib/build.ts"
+
+const root = path.resolve(import.meta.dirname, "..")
+const { values } = parseArgs({
+  options: {
+    check: { type: "boolean", default: false },
+    "base-url": { type: "string", default: DEFAULT_BASE_URL },
+    out: { type: "string" },
+  },
+})
+
+const outDir = values.out ? path.resolve(values.out) : root
+const outputs = buildAll({ root, baseUrl: values["base-url"] })
+
+if (values.check) {
+  const stale: string[] = []
+  for (const [file, content] of outputs) {
+    const target = path.join(outDir, file)
+    if (!existsSync(target) || readFileSync(target, "utf8") !== content) stale.push(file)
+  }
+  const publishedDir = path.join(outDir, "public/r")
+  if (existsSync(publishedDir)) {
+    for (const file of readdirSync(publishedDir)) {
+      if (!outputs.has(`public/r/${file}`)) stale.push(`public/r/${file} (no longer generated)`)
+    }
+  }
+  if (stale.length > 0) {
+    console.error(
+      `Generated files are out of date. Run "npm run generate".\n  ${stale.join("\n  ")}`,
+    )
+    process.exit(1)
+  }
+  console.log(`All ${outputs.size} generated files are up to date.`)
+} else {
+  rmSync(path.join(outDir, "public/r"), { recursive: true, force: true })
+  for (const [file, content] of outputs) {
+    const target = path.join(outDir, file)
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, content)
+  }
+  console.log(`Wrote ${outputs.size} files to ${path.relative(process.cwd(), outDir) || "."}`)
+}

@@ -1,0 +1,26 @@
+import { clsx, type ClassValue } from "clsx"
+import { extendTailwindMerge } from "tailwind-merge"
+
+/**
+ * tailwind-merge taught Hokusai's token utilities, so a className passed to a
+ * component replaces the matching default instead of fighting it:
+ * cn("rounded-button", "rounded-none") keeps only "rounded-none".
+ */
+const twMerge = extendTailwindMerge<"hokusai-motion">({
+  extend: {
+    theme: {
+      radius: ["pill", "button", "input", "dialog"],
+      container: ["dialog"],
+      shadow: ["control", "raised", "overlay", "modal", "button", "input", "dialog"],
+      ease: ["standard", "enter", "exit"],
+    },
+    classGroups: {
+      duration: [{ duration: ["fast", "base", "slow"] }],
+      "hokusai-motion": ["motion-fade", "motion-pop", "motion-rise"],
+    },
+  },
+})
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}

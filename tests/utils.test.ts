@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest"
+
+import { cn } from "@/lib/utils"
+
+describe("cn", () => {
+  it.each([
+    ["rounded-button", "rounded-none", "rounded-none"],
+    ["rounded-input", "rounded-full", "rounded-full"],
+    ["rounded-pill", "rounded-sm", "rounded-sm"],
+    ["rounded-dialog", "rounded-[2px]", "rounded-[2px]"],
+    ["shadow-button", "shadow-none", "shadow-none"],
+    ["shadow-raised", "shadow-modal", "shadow-modal"],
+    ["duration-fast", "duration-300", "duration-300"],
+    ["duration-200", "duration-slow", "duration-slow"],
+    ["ease-standard", "ease-linear", "ease-linear"],
+    ["motion-pop", "motion-fade", "motion-fade"],
+    ["max-w-dialog", "max-w-sm", "max-w-sm"],
+    ["bg-input-background", "bg-muted", "bg-muted"],
+    ["border-button-border", "border-destructive", "border-destructive"],
+  ])("lets %s be replaced by %s", (base, override, expected) => {
+    expect(cn(base, override)).toBe(expected)
+  })
+
+  it("keeps unrelated classes", () => {
+    const classes = cn("motion-press focus-ring", "rounded-none").split(" ")
+    expect(classes.toSorted()).toEqual(["focus-ring", "motion-press", "rounded-none"])
+  })
+})

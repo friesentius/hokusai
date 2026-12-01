@@ -1,0 +1,152 @@
+---
+name: hokusai
+description: Build React + Tailwind interfaces with Hokusai's tokens, presets, motion system and Base UI components so agent-made UI looks coherent and hand-crafted. Use when creating, restyling or reviewing UI in a project that uses Hokusai (components.json lists an @hokusai registry, or the stylesheet defines --motion-base and --typeface-sans), when setting Hokusai up in a React + Tailwind project, or when choosing or creating a Hokusai preset.
+---
+
+# Hokusai
+
+Hokusai is a design system in three layers:
+
+1. **Tokens.** CSS custom properties for colour, radius, density, type, elevation, motion and focus. A **preset** is one complete set of token values (light and dark).
+2. **Utilities.** Tailwind v4 utilities that read the tokens: `bg-card`, `rounded-button`, `shadow-raised`, `duration-base`, `ease-enter`, `motion-pop`, `focus-ring`, `type-heading`.
+3. **Components.** Hokusai's own components on Base UI primitives. Base UI supplies behaviour and accessibility; every visual decision comes from a token.
+
+The look belongs to the preset. Your job is to compose with the utilities so a preset change restyles everything you built. Full token list: [references/tokens.md](references/tokens.md).
+
+## Set up
+
+Check first: `components.json` with an `@hokusai` entry under `registries`, or `--motion-base` in the main stylesheet, means Hokusai is installed. Do not install it twice.
+
+A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn Vite or Next.js setup). Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and registers the `@hokusai` namespace:
+
+```sh
+npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/hokusai.json
+```
+
+Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
+
+```sh
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/dialog
+```
+
+- Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
+- Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`.
+
+## Presets
+
+| Preset           | Character                                                                   | Reach for it when                                                |
+| ---------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `sumi` (default) | Neutral ink, 0.5rem radius, Geist, crisp expo-out motion                    | Tools, dashboards, anything that should feel precise and quiet   |
+| `ember`          | Warm paper, terracotta, Fraunces headings, pill buttons, soft spring motion | Consumer, editorial, hospitality, anything that should feel warm |
+| `ledger`         | Newsprint, black rules, square corners, hard shadows, brisk motion          | Bold marketing, developer tools with attitude, brutalist briefs  |
+
+Switch an installed project to another preset (every token is replaced, component tokens included):
+
+```sh
+npx shadcn@latest add @hokusai/preset-ember
+```
+
+**Create a preset** when the project has its own brand:
+
+- Prefer the showcase's preset builder: change tokens live, then export the registry item or the CSS.
+- By hand: copy the `:root` and `.dark` blocks of the closest preset and change values. Keep every token.
+- Colours are OKLCH. Every text pair must reach 4.5:1, for example `foreground` on `background` and `primary-foreground` on `primary`. `ring` must reach 3:1 against `background`, `card` and `popover`.
+- Change the character, not just the hue: radius, density, typefaces, heading weight, elevation and motion are what make a preset feel designed.
+
+## Token rules
+
+**Colour**
+
+- Use role utilities only: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-accent`, `bg-primary`, `bg-secondary`, `bg-destructive`, `bg-success`, `bg-warning`, `border-border`, `border-input`.
+- Never use Tailwind palette colours (`bg-zinc-900`, `text-white`), hex or `rgb()` in UI code.
+- Never use `dark:`. Tokens already carry the mode; a `dark:` override breaks every other preset.
+- Pair each fill with its foreground: `bg-primary text-primary-foreground`, `bg-card text-card-foreground`.
+- `primary` is a fill, not a text colour. Text on the page is `text-foreground`; secondary text is `text-muted-foreground`; links are `text-foreground` with an underline.
+- `destructive` works as a fill and as text, for error messages and quiet destructive actions.
+- Opacity modifiers are fine for hover and tint (`hover:bg-primary/90`, `bg-muted/60`). Do not mix new colours.
+
+**Surfaces and elevation**
+
+- Page: `bg-background`. Grouped content: a card, `rounded-xl border bg-card text-card-foreground shadow-raised`.
+- Choose a shadow by role: `shadow-raised` for cards, `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`.
+- Every surface has a 1px border (`border` uses `--border` by default). Elevation is border plus shadow, never glow.
+- Do not nest cards. Inside a card, divide with `border-t` or `border-b` and keep the card's padding.
+
+**Radius**
+
+- Components use their own tokens (`rounded-button`, `rounded-input`, `rounded-dialog`). Leave them alone.
+- Layout: `rounded-xl` for cards and panels, `rounded-lg` for wells and tiles inside them, `rounded-md` for small chips.
+- `rounded-pill` for badges, avatars and progress tracks: round in rounded presets, square in square ones. Never `rounded-full` for those.
+- Nested corners: an inner radius is one step smaller than the outer one.
+
+**Spacing and density**
+
+- Use the Tailwind spacing scale (`gap-2`, `p-6`, `h-9`). The preset scales it through `--spacing`, so never use pixel values.
+- Rhythm: `gap-1.5` from a label to its text, `gap-2` between a label and its field, `gap-4` between fields, `p-6` inside cards, `gap-6` between cards, `gap-16` to `gap-20` between page sections.
+- Controls are `h-9` by default, `h-8` small, `h-10` large. Keep one size within a toolbar or form.
+
+**Type**
+
+- Interface text is `text-sm`; body copy `text-[0.9375rem]` or `text-base` with `text-pretty`; metadata `text-xs` or `text-[0.8125rem]` in `text-muted-foreground`.
+- Headings use `type-heading` plus a size: `text-lg` (dialog title), `text-xl` (card title), `text-2xl` (section), `text-4xl` (page title). `type-heading` brings the preset's face, weight and tracking.
+- Use `font-mono` for code, IDs and token names, and `tabular-nums` for figures that change or align.
+- Use sentence case everywhere.
+
+**Focus**
+
+- Every custom interactive element gets `focus-ring`. Never `outline-none` without it.
+- A field in error sets `aria-invalid`; Hokusai turns its border and focus ring destructive.
+
+## Motion rules
+
+- **Durations:** `duration-fast` for hover, press, colour changes and every exit; `duration-base` for popups and dialogs entering; `duration-slow` for large surfaces such as sheets. Never `duration-200`.
+- **Curves:** `ease-standard` for state changes on screen, `ease-enter` for arrivals, `ease-exit` for departures. Never `ease-in-out` or a hand-written `cubic-bezier()`.
+- **Patterns:**
+  - `motion-pop`: popovers, menus, dialogs. It grows from `--transform-origin`, which Base UI sets for anchored popups.
+  - `motion-rise`: toasts and inline reveals.
+  - `motion-fade`: backdrops and tooltips.
+  - `motion-press`: pressable surfaces that are not a Button.
+- The patterns key off Base UI's `data-starting-style` and `data-ending-style`, so use them on Base UI parts. On your own element, set `data-starting-style` on mount and remove it on the next frame.
+- Use transitions, not keyframes. A transition reverses from wherever it is when interrupted; a keyframe animation jumps.
+- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left`.
+- No motion on page load, no loops and no attention-seeking effects in product UI.
+- Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion, add `motion-reduce:` variants.
+
+## Composition rules
+
+- **One primary action per region.** Pair it with `outline` or `secondary`. Use `ghost` or `link` for tertiary actions.
+- **Dialog footers:** cancel first, the confirm action last, and the confirm button says what it does ("Send invite", "Cancel run", never "OK" or "Submit"). Destructive confirmations use `variant="destructive"`.
+- **Forms:** label above the field (`text-sm font-medium`), hint below in `text-muted-foreground`, and an error replaces the hint in `text-destructive` with `aria-invalid` and `aria-describedby` on the field.
+- **Icons:** lucide-react. Buttons size them automatically. Mark decorative icons `aria-hidden`; give icon-only buttons an `aria-label`.
+- **Alignment:** keep one left edge per surface. Rows inside a card share its horizontal padding (`px-6`).
+- **Content:** realistic names, numbers and dates. No lorem ipsum, "Test", "Item 1" or emoji as decoration.
+- **Restraint:** one accent colour, one radius language and one shadow per role. When unsure, remove decoration rather than add it.
+
+## Customising without forking
+
+| Scope              | How                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                          |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to `DialogContent` so portalled dialogs inherit it.                  |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`. |
+
+Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
+
+## Components
+
+- **Button** (`@/components/ui/button`): `variant` is `default | secondary | outline | ghost | destructive | link`; `size` is `sm | default | lg | icon | icon-sm | icon-lg`. For a link that looks like a button: `<Button nativeButton={false} render={<a href="/docs" />}>Docs</Button>`.
+- **Input** (`@/components/ui/input`): a Base UI text field. Use it with a `<label htmlFor>`; set `aria-invalid` for errors.
+- **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
+
+Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.
+
+## Before you finish
+
+- [ ] No palette colours, hex values, `dark:` variants, numeric durations or stock easings in UI code.
+- [ ] Every surface has a role (`background`, `card`, `popover`) and its foreground.
+- [ ] Each region has one primary action and buttons that say what they do.
+- [ ] Every custom interactive element has `focus-ring` and a visible label.
+- [ ] Everything that appears or disappears uses a motion pattern.
+- [ ] Spacing follows the rhythm above, with no pixel values.
+- [ ] Check the screen in light and dark, and ideally in a second preset. If it only looks right in one, a value is hard-coded somewhere.

@@ -1,0 +1,155 @@
+/**
+ * Builds every generated artifact in memory: the shadcn registry manifest,
+ * the published registry items and the skill's token reference.
+ */
+import { readFileSync } from "node:fs"
+import path from "node:path"
+
+import { sourceItems, type SourceItem } from "../../registry/items.ts"
+import type { Preset } from "../../tokens/preset.ts"
+import { defaultPreset, presets } from "../../tokens/presets/index.ts"
+import { AUTHOR, ITEM_SCHEMA, presetCss, presetThemeItem } from "../../tokens/serialize.ts"
+import { cssToRegistry, type CssObject } from "./css-to-registry.ts"
+import { tokenReference } from "./token-reference.ts"
+
+export const DEFAULT_BASE_URL =
+  "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r"
+export const HOMEPAGE = "https://github.com/friesentius/hokusai"
+
+const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json"
+const TOKEN_LAYER = "registry/hokusai/styles/hokusai.css"
+const TOKEN_REFERENCE = "skills/hokusai/references/tokens.md"
+
+interface ItemFile {
+  path: string
+  type: string
+  target?: string
+  content?: string
+}
+
+export interface RegistryItem {
+  $schema?: string
+  name: string
+  type: string
+  extends?: string
+  title: string
+  description: string
+  author: string
+  dependencies?: string[]
+  registryDependencies?: string[]
+  config?: Record<string, unknown>
+  files: ItemFile[]
+  cssVars?: {
+    theme?: Record<string, string>
+    light?: Record<string, string>
+    dark?: Record<string, string>
+  }
+  css?: CssObject
+  docs?: string
+}
+
+export interface BuildOptions {
+  root: string
+  baseUrl: string
+}
+
+/** Generated file path (relative to the repo root) to its content. */
+export type Outputs = Map<string, string>
+
+export function buildAll({ root, baseUrl }: BuildOptions): Outputs {
+  const read = (file: string) => readFileSync(path.join(root, file), "utf8")
+  const url = (name: string) => `${baseUrl.replace(/\/$/, "")}/${name}.json`
+  const outputs: Outputs = new Map()
+
+  outputs.set(TOKEN_REFERENCE, tokenReference(presets))
+
+  const items: RegistryItem[] = [
+    baseItem(defaultPreset, "hokusai", read, url),
+    ...presets
+      .filter((preset) => preset !== defaultPreset)
+      .map((preset) => baseItem(preset, `hokusai-${preset.name}`, read, url)),
+    ...presets.map((preset) => presetThemeItem(preset)),
+    ...sourceItems.map((item) => sourceItem(item, read, url)),
+  ]
+
+  const manifest = {
+    $schema: REGISTRY_SCHEMA,
+    name: "hokusai",
+    homepage: HOMEPAGE,
+    items: items.map(({ $schema: _schema, ...item }) => item),
+  }
+  outputs.set("registry.json", json(manifest))
+  outputs.set("public/r/registry.json", json(manifest))
+
+  for (const item of items) {
+    const files = item.files.map((file) => ({
+      ...file,
+      content: outputs.get(file.path) ?? read(file.path),
+    }))
+    outputs.set(`public/r/${item.name}.json`, json({ ...item, files }))
+  }
+
+  return outputs
+}
+
+function json(value: unknown): string {
+  return `${JSON.stringify(value, null, 2)}\n`
+}
+
+function baseItem(
+  preset: Preset,
+  name: string,
+  read: (file: string) => string,
+  url: (name: string) => string,
+): RegistryItem {
+  const layer = cssToRegistry(read(TOKEN_LAYER), TOKEN_LAYER)
+  const values = presetCss(preset)
+  return {
+    $schema: ITEM_SCHEMA,
+    name,
+    type: "registry:base",
+    extends: "none",
+    title: preset === defaultPreset ? "Hokusai" : `Hokusai: ${preset.label}`,
+    description: `Hokusai's token layer, motion system and base styles with the ${preset.label} preset. ${preset.description}`,
+    author: AUTHOR,
+    dependencies: values.dependencies,
+    registryDependencies: [url("utils")],
+    config: {
+      style: "base-nova",
+      iconLibrary: "lucide",
+      tailwind: { baseColor: "neutral", cssVariables: true },
+      registries: { "@hokusai": url("{name}") },
+    },
+    files: [],
+    cssVars: { theme: layer.theme, ...values.cssVars },
+    css: { ...values.css, ...layer.css },
+    docs: `Hokusai is set up with the ${preset.label} preset. Add components with "npx shadcn@latest add @hokusai/button", switch presets with "npx shadcn@latest add @hokusai/preset-<name>", and give your agent the skill with "npx shadcn@latest add @hokusai/skill".`,
+  }
+}
+
+function sourceItem(
+  item: SourceItem,
+  read: (file: string) => string,
+  url: (name: string) => string,
+): RegistryItem {
+  const out: RegistryItem = {
+    $schema: ITEM_SCHEMA,
+    name: item.name,
+    type: item.type,
+    title: item.title,
+    description: item.description,
+    author: AUTHOR,
+    files: item.files.map((file) => ({ ...file })),
+  }
+  if (item.dependencies) out.dependencies = item.dependencies
+  if (item.registryDependencies) out.registryDependencies = item.registryDependencies.map(url)
+  if (item.css) {
+    const { theme, css } = cssToRegistry(read(item.css), item.css)
+    if (Object.keys(css).length > 0) {
+      throw new Error(`${item.css}: component CSS may only hold @theme inline tokens`)
+    }
+    out.cssVars = { theme }
+  }
+  if (item.docs) out.docs = item.docs
+  return out
+}

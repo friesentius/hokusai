@@ -1,0 +1,7 @@
+{
+  "semi": false,
+  "printWidth": 100,
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./apps/showcase/src/index.css",
+  "tailwindFunctions": ["cva", "cn"]
+}

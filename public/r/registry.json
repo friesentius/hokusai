@@ -1533,6 +1533,35 @@
       }
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert dialog",
+      "description": "Base UI alert dialog on the Dialog's surface and motion: a question with a cancel and an action, plain or destructive.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-dialog": "var(--dialog-radius, calc(var(--radius) * 1.4))",
+          "radius-alert-dialog-media": "calc(var(--dialog-radius, calc(var(--radius) * 1.4)) * 9999)",
+          "shadow-dialog": "var(--dialog-shadow, var(--elevation-modal))",
+          "container-dialog": "var(--dialog-width, 28rem)"
+        }
+      }
+    },
+    {
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",

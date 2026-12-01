@@ -1,0 +1,12 @@
+/*
+ * Alert dialog component tokens. An alert dialog is a Dialog that waits for an
+ * answer, so it reads the Dialog's tokens: one change restyles both. Its
+ * media tile is round in rounded presets and square in square ones. Unset
+ * tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-dialog: var(--dialog-radius, calc(var(--radius) * 1.4));
+  --radius-alert-dialog-media: calc(var(--dialog-radius, calc(var(--radius) * 1.4)) * 9999);
+  --shadow-dialog: var(--dialog-shadow, var(--elevation-modal));
+  --container-dialog: var(--dialog-width, 28rem);
+}

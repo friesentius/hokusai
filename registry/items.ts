@@ -131,6 +131,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/dialog.css",
   },
   {
+    name: "alert-dialog",
+    type: "registry:ui",
+    title: "Alert dialog",
+    description:
+      "Base UI alert dialog on the Dialog's surface and motion: a question with a cancel and an action, plain or destructive.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/alert-dialog.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/alert-dialog.css",
+  },
+  {
     name: "popover",
     type: "registry:ui",
     title: "Popover",

@@ -47,6 +47,17 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from "@/components/ui/avatar"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -113,6 +124,7 @@ import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
+  PreviewAlertDialogContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
   PreviewPopoverContent,
@@ -1785,9 +1797,18 @@ export function DialogBlock() {
       note="Modal surface, backdrop and motion from tokens. Esc, outside click and focus return come from Base UI."
     >
       <div className="flex flex-col gap-6">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <InviteDialog trigger={<Button variant="outline" />} />
-          <CancelRunDialog trigger={<Button variant="destructive" />} />
+          <p className="text-[0.8125rem] text-muted-foreground">
+            A question that must be answered before going on takes an{" "}
+            <a
+              href="#/components/alert-dialog"
+              className="rounded-sm text-foreground underline decoration-foreground/30 underline-offset-4 focus-ring outline-none hover:decoration-foreground"
+            >
+              alert dialog
+            </a>
+            .
+          </p>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
           {[
@@ -1802,6 +1823,90 @@ export function DialogBlock() {
             </div>
           ))}
         </dl>
+      </div>
+    </Block>
+  )
+}
+
+function ApproveProofDialog() {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button />}>Approve proof 4</AlertDialogTrigger>
+      <PreviewAlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Approve proof 4 for press?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Hokuto Offset makes the plates from this proof tomorrow morning. Changes after that need
+            a new proof.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Not yet</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => toast.add({ type: "success", title: "Proof 4 approved" })}
+          >
+            Approve proof
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </PreviewAlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+/** In a right-to-left block, English text drops its end punctuation, which would show at its start. */
+function DeleteProofDialog({ rightToLeft = false }: { rightToLeft?: boolean }) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="outline" />}>
+        <Trash2Icon aria-hidden />
+        {rightToLeft ? "Delete proof 3, right to left" : "Delete proof 3"}
+      </AlertDialogTrigger>
+      <PreviewAlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogMedia variant="destructive">
+            <Trash2Icon />
+          </AlertDialogMedia>
+          <AlertDialogTitle>Delete proof 3{rightToLeft ? "" : "?"}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {rightToLeft
+              ? "The PDF and its 14 comments are deleted for everyone"
+              : "The PDF and its 14 comments are deleted for everyone. This cannot be undone."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep proof</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={() => toast.add({ title: "Proof 3 deleted" })}
+          >
+            Delete proof
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </PreviewAlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+export function AlertDialogBlock() {
+  return (
+    <Block
+      id="component-alert-dialog"
+      title="Alert dialog"
+      note="A question with a cancel and an action. Focus starts on the cancel button; Esc answers no, and a click outside does nothing."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Confirm">
+          <ApproveProofDialog />
+        </Example>
+        <Example label="Destructive, with an icon">
+          <DeleteProofDialog />
+          <CancelRunDialog trigger={<Button variant="destructive" />} />
+        </Example>
+        <Example label="Right to left">
+          <RightToLeft>
+            <DeleteProofDialog rightToLeft />
+          </RightToLeft>
+        </Example>
       </div>
     </Block>
   )

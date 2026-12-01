@@ -122,9 +122,9 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--select-radius` | `rounded-select` `rounded-select-item` | `var(--popover-radius, var(--radius))` | Corner radius of the select list alone. Its items sit one spacing unit inside, with corners that much tighter. |
 | `--select-shadow` | `shadow-select` | `var(--popover-shadow, var(--elevation-overlay))` | Shadow of the select list alone. |
 | `--tabs-radius` | `rounded-tabs` `rounded-tabs-item` | `var(--radius)` | Corner radius of the segmented tab list. Its tabs and the sliding indicator sit one spacing unit inside, with corners that much tighter. |
-| `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
-| `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |
-| `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |
+| `--dialog-radius` | `rounded-dialog` `rounded-alert-dialog-media` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs and alert dialogs. An alert dialog's icon tile is round in rounded presets and square in square ones. |
+| `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs and alert dialogs. |
+| `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog and of alert dialogs. |
 | `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. |
 | `--card-shadow` | `shadow-card` | `var(--elevation-raised)` | Resting shadow of cards. An interactive card takes the overlay shadow on hover. |
 | `--badge-radius` | `rounded-badge` | `calc(var(--radius) * 9999)` | Corner radius of badges: round in rounded presets, square in square ones. |

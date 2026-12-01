@@ -452,7 +452,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of dialogs.",
+    description:
+      "Corner radius of dialogs and alert dialogs. An alert dialog's icon tile is round in rounded presets and square in square ones.",
     fallback: "calc(var(--radius) * 1.4)",
   },
   {
@@ -460,7 +461,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "shadow",
     perMode: false,
-    description: "Shadow of dialogs.",
+    description: "Shadow of dialogs and alert dialogs.",
     fallback: "var(--elevation-modal)",
   },
   {
@@ -468,7 +469,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Maximum width of the default dialog.",
+    description: "Maximum width of the default dialog and of alert dialogs.",
     fallback: "28rem",
   },
   {

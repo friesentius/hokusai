@@ -153,6 +153,7 @@ const components = [
   "select",
   "field",
   "dialog",
+  "alert-dialog",
   "popover",
   "tooltip",
   "menu",
@@ -169,6 +170,17 @@ const components = [
 const APP_TSX = `import { useState } from "react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -312,9 +324,24 @@ export default function App() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-            <Button variant="outline" onClick={() => toast.add({ title: "Changes discarded" })}>
-              Cancel
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger render={<Button variant="outline" />}>Discard</AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
+                  <AlertDialogDescription>Your display name stays {name}.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                  <AlertDialogAction
+                    variant="destructive"
+                    onClick={() => toast.add({ title: "Changes discarded" })}
+                  >
+                    Discard
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             <Toaster />
             <TooltipProvider>
               <Tooltip>

@@ -25,6 +25,7 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "tabs",
         "tabs-item",
         "dialog",
+        "alert-dialog-media",
         "card",
         "badge",
         "avatar",

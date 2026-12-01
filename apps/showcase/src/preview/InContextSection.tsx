@@ -8,6 +8,7 @@ import {
   MailIcon,
   MoreHorizontalIcon,
   PlusIcon,
+  TriangleAlertIcon,
 } from "lucide-react"
 
 import {
@@ -16,6 +17,17 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -78,6 +90,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import {
+  PreviewAlertDialogContent,
   PreviewDialogContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
@@ -201,6 +214,7 @@ function MemberMenu({
   onRoleChange: (role: string) => void
 }) {
   const owner = role === "Owner"
+  const [removing, setRemoving] = useState(false)
   return (
     <Menu>
       <Tooltip>
@@ -241,10 +255,35 @@ function MemberMenu({
           <MenuItem>View activity</MenuItem>
         </MenuGroup>
         <MenuSeparator />
-        <MenuItem variant="destructive" disabled={owner}>
+        <MenuItem variant="destructive" disabled={owner} onClick={() => setRemoving(true)}>
           Remove from studio
         </MenuItem>
       </PreviewMenuContent>
+      <AlertDialog open={removing} onOpenChange={setRemoving}>
+        <PreviewAlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {member.name} from the studio?</AlertDialogTitle>
+            <AlertDialogDescription>
+              They lose access to every run at once. Their comments and approvals stay on the
+              proofs.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep {member.name.split(" ")[0]}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() =>
+                toast.add({
+                  title: `${member.name} removed`,
+                  description: "They no longer see the studio's runs.",
+                })
+              }
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </PreviewAlertDialogContent>
+      </AlertDialog>
     </Menu>
   )
 }
@@ -301,22 +340,35 @@ export function CancelRunDialog({
   trigger?: ReactElement
 }) {
   return (
-    <Dialog>
-      <DialogTrigger render={trigger}>Cancel run</DialogTrigger>
-      <PreviewDialogContent>
-        <DialogHeader>
-          <DialogTitle>Cancel the Autumn catalogue run?</DialogTitle>
-          <DialogDescription>
+    <AlertDialog>
+      <AlertDialogTrigger render={trigger}>Cancel run</AlertDialogTrigger>
+      <PreviewAlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogMedia variant="destructive">
+            <TriangleAlertIcon />
+          </AlertDialogMedia>
+          <AlertDialogTitle>Cancel the Autumn catalogue run?</AlertDialogTitle>
+          <AlertDialogDescription>
             The press slot on December 2 is released and the 2,400 copies are not printed. Proofs
             and files stay in the project.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Keep run</DialogClose>
-          <DialogClose render={<Button variant="destructive" />}>Cancel run</DialogClose>
-        </DialogFooter>
-      </PreviewDialogContent>
-    </Dialog>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep run</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={() =>
+              toast.add({
+                title: "Run cancelled",
+                description: "Hokuto Offset released the December 2 press slot.",
+              })
+            }
+          >
+            Cancel run
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </PreviewAlertDialogContent>
+    </AlertDialog>
   )
 }
 

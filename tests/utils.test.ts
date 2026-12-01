@@ -8,6 +8,7 @@ describe("cn", () => {
     ["rounded-input", "rounded-full", "rounded-full"],
     ["rounded-pill", "rounded-sm", "rounded-sm"],
     ["rounded-dialog", "rounded-[2px]", "rounded-[2px]"],
+    ["rounded-alert-dialog-media", "rounded-md", "rounded-md"],
     ["rounded-checkbox", "rounded-none", "rounded-none"],
     ["rounded-switch", "rounded-md", "rounded-md"],
     ["rounded-radio", "rounded-sm", "rounded-sm"],

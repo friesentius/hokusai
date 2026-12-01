@@ -5,6 +5,7 @@ import type { Route } from "../routes.ts"
 
 import {
   AccordionBlock,
+  AlertDialogBlock,
   AvatarBlock,
   BadgeBlock,
   ButtonsBlock,
@@ -36,6 +37,7 @@ export const batches: Record<number, string> = {
   1: "Batch 1",
   2: "Batch 2",
   3: "Batch 3",
+  4: "Batch 4",
 }
 
 export interface Entry {
@@ -139,6 +141,14 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 0,
     Demo: DialogBlock,
+  },
+  {
+    slug: "alert-dialog",
+    title: "Alert dialog",
+    summary: "A question that must be answered before going on.",
+    group: "Overlays",
+    batch: 4,
+    Demo: AlertDialogBlock,
   },
   {
     slug: "popover",

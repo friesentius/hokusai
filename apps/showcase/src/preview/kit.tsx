@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { AlertDialogContent, type AlertDialogContentProps } from "@/components/ui/alert-dialog"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
@@ -12,6 +13,12 @@ import { usePortalContainer } from "./portal.ts"
 export function PreviewDialogContent(props: DialogContentProps) {
   const container = usePortalContainer()
   return <DialogContent container={container} {...props} />
+}
+
+/** AlertDialogContent portalled into the preview, so the question wears the draft preset. */
+export function PreviewAlertDialogContent(props: AlertDialogContentProps) {
+  const container = usePortalContainer()
+  return <AlertDialogContent container={container} {...props} />
 }
 
 /** SelectContent portalled into the preview, so the list wears the draft preset. */

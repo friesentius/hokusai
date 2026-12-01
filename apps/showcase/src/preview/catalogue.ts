@@ -11,6 +11,7 @@ import {
   ButtonsBlock,
   CardBlock,
   CheckboxBlock,
+  ComboboxBlock,
   DialogBlock,
   FieldBlock,
   InputsBlock,
@@ -126,6 +127,14 @@ export const catalogue: readonly Entry[] = [
     group: "Forms",
     batch: 1,
     Demo: SelectBlock,
+  },
+  {
+    slug: "combobox",
+    title: "Combobox",
+    summary: "One or several choices from a long list you type to narrow.",
+    group: "Forms",
+    batch: 4,
+    Demo: ComboboxBlock,
   },
   {
     slug: "slider",

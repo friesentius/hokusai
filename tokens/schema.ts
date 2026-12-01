@@ -349,7 +349,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of text fields and select triggers: inputs, textareas and selects.",
+    description:
+      "Corner radius of text fields and select triggers: inputs, textareas, selects and comboboxes. A combobox's chips and buttons sit one spacing unit inside, with corners that much tighter.",
     fallback: "calc(var(--radius) * 0.8)",
   },
   {
@@ -358,7 +359,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "color",
     perMode: false,
     description:
-      "Fill of form fields: inputs, textareas, unticked checkboxes and radios, and switches that are off.",
+      "Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off.",
     fallback: "transparent",
   },
   {
@@ -367,7 +368,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "shadow",
     perMode: false,
     description:
-      "Resting shadow of form fields: inputs, textareas, checkboxes, radios and switches.",
+      "Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches.",
     fallback: "var(--elevation-control)",
   },
   {
@@ -412,7 +413,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description:
-      "Corner radius of floating surfaces: popovers, menus, tooltips, toasts and the select list. Items inside sit one spacing unit in, with corners that much tighter.",
+      "Corner radius of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list. Items inside sit one spacing unit in, with corners that much tighter.",
     fallback: "var(--radius)",
   },
   {
@@ -421,7 +422,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "shadow",
     perMode: false,
     description:
-      "Shadow of floating surfaces: popovers, menus, tooltips, toasts and the select list.",
+      "Shadow of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list.",
     fallback: "var(--elevation-overlay)",
   },
   {

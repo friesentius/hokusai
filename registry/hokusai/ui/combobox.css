@@ -1,0 +1,18 @@
+/*
+ * Combobox component tokens. The field you type in is a form field, so it
+ * reads the Input's tokens; its chips and buttons sit one spacing unit inside
+ * it, so their corners are that much tighter and stay concentric. The list
+ * is a floating surface and reads the popover tokens every floating surface
+ * shares. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-input: var(--input-radius, calc(var(--radius) * 0.8));
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-combobox-inset: max(0px, calc(var(--input-radius, calc(var(--radius) * 0.8)) - var(--spacing)));
+  --shadow-input: var(--input-shadow, var(--elevation-control));
+  --color-input-background: var(--input-background, transparent);
+  --radius-popover: var(--popover-radius, var(--radius));
+  --radius-popover-item: max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)));
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

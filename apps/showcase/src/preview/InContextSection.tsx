@@ -42,6 +42,16 @@ import {
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+} from "@/components/ui/combobox"
+import {
   Dialog,
   DialogClose,
   DialogDescription,
@@ -101,6 +111,7 @@ import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import {
   PreviewAlertDialogContent,
+  PreviewComboboxContent,
   PreviewDialogContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
@@ -161,6 +172,15 @@ function SignInCard() {
   )
 }
 
+const studioRuns = [
+  { value: "spring", label: "Spring lookbook" },
+  { value: "autumn", label: "Autumn catalogue" },
+  { value: "atlas", label: "Coastal atlas" },
+  { value: "postcards", label: "Winter postcards" },
+  { value: "annual", label: "Annual report" },
+  { value: "menus", label: "Harbour café menus" },
+]
+
 export function InviteDialog({
   trigger = <Button variant="outline" size="sm" />,
 }: {
@@ -195,6 +215,29 @@ export function InviteDialog({
               autoComplete="off"
             />
             <FieldDescription>Use their work address.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Runs they can open</FieldLabel>
+            <Combobox items={studioRuns} multiple defaultValue={[studioRuns[1]]}>
+              <ComboboxChips>
+                <ComboboxValue>
+                  {(chosen: Array<(typeof studioRuns)[number]>) =>
+                    chosen.map((run) => <ComboboxChip key={run.value}>{run.label}</ComboboxChip>)
+                  }
+                </ComboboxValue>
+                <ComboboxChipsInput placeholder="Add a run" />
+              </ComboboxChips>
+              <PreviewComboboxContent>
+                <ComboboxEmpty>No run by that name.</ComboboxEmpty>
+                <ComboboxList>
+                  {(run: (typeof studioRuns)[number]) => (
+                    <ComboboxItem key={run.value} value={run}>
+                      {run.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </PreviewComboboxContent>
+            </Combobox>
           </Field>
           <Field>
             <FieldLabel>Personal note</FieldLabel>

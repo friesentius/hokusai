@@ -151,6 +151,7 @@ const components = [
   "radio-group",
   "switch",
   "select",
+  "combobox",
   "field",
   "dialog",
   "alert-dialog",
@@ -187,6 +188,14 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
 import {
   Dialog,
   DialogClose,
@@ -228,6 +237,12 @@ import { Toaster, toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+
+const countries = [
+  { value: "jp", label: "Japan" },
+  { value: "pt", label: "Portugal" },
+  { value: "it", label: "Italy" },
+]
 
 const languages = [
   { value: "en", label: "English" },
@@ -308,6 +323,22 @@ export default function App() {
                 ))}
               </SelectContent>
             </Select>
+          </Field>
+          <Field>
+            <FieldLabel>Country</FieldLabel>
+            <Combobox items={countries}>
+              <ComboboxInput placeholder="Search countries" />
+              <ComboboxContent>
+                <ComboboxEmpty>No country matches.</ComboboxEmpty>
+                <ComboboxList>
+                  {(country: (typeof countries)[number]) => (
+                    <ComboboxItem key={country.value} value={country}>
+                      {country.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
           </Field>
           <Field>
             <Fieldset render={<RadioGroup defaultValue="email" />}>

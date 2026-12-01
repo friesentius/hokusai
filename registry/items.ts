@@ -110,6 +110,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/select.css",
   },
   {
+    name: "combobox",
+    type: "registry:ui",
+    title: "Combobox",
+    description:
+      "Base UI combobox: a field you type in to filter a list, with an empty state, one value or several as chips.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/combobox.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/combobox.css",
+  },
+  {
     name: "field",
     type: "registry:ui",
     title: "Field",

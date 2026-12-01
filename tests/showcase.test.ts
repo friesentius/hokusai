@@ -27,6 +27,6 @@ describe("showcase pages", () => {
   })
 
   it("lists the newest batch on the New page", () => {
-    expect(latest.map((entry) => entry.slug)).toEqual(["alert-dialog", "sheet"])
+    expect(latest.map((entry) => entry.slug)).toEqual(["combobox", "alert-dialog", "sheet"])
   })
 })

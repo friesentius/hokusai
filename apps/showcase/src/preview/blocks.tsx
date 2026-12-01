@@ -71,6 +71,20 @@ import {
 } from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxCollection,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+} from "@/components/ui/combobox"
+import {
   Field,
   FieldContent,
   FieldDescription,
@@ -135,6 +149,7 @@ import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
   PreviewAlertDialogContent,
+  PreviewComboboxContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
   PreviewPopoverContent,
@@ -2086,6 +2101,176 @@ export function SheetBlock() {
             <JobTicketSheet rightToLeft />
           </RightToLeft>
         </Example>
+      </div>
+    </Block>
+  )
+}
+
+interface Paper {
+  value: string
+  label: string
+}
+
+const paperStocks: Paper[] = [
+  { value: "arena-natural", label: "Arena Natural 90 gsm" },
+  { value: "freelife-vellum", label: "Freelife Vellum 100 gsm" },
+  { value: "magno-satin", label: "Magno Satin 115 gsm" },
+  { value: "munken-pure", label: "Munken Pure 120 gsm" },
+  { value: "gmund-bier", label: "Gmund Bier 140 gsm" },
+  { value: "olin-rough", label: "Olin Rough 150 gsm" },
+  { value: "magno-gloss", label: "Magno Gloss 170 gsm" },
+  { value: "arena-rough", label: "Arena Rough 240 gsm" },
+  { value: "materica-kraft", label: "Materica Kraft 300 gsm" },
+]
+
+const paperGroups: Array<{ value: string; items: Paper[] }> = [
+  {
+    value: "Uncoated",
+    items: paperStocks.filter((paper) => /Arena|Munken|Olin/.test(paper.label)),
+  },
+  { value: "Coated", items: paperStocks.filter((paper) => /Magno/.test(paper.label)) },
+  {
+    value: "Recycled",
+    items: paperStocks.filter((paper) => /Freelife|Gmund|Materica/.test(paper.label)),
+  },
+]
+
+const approvers: Paper[] = [
+  { value: "mika", label: "Mika Tanaka" },
+  { value: "ren", label: "Ren Okada" },
+  { value: "ana", label: "Ana Ferreira" },
+  { value: "sol", label: "Sol Bianchi" },
+  { value: "kai", label: "Kai Mori" },
+  { value: "hokuto", label: "Hokuto Offset" },
+]
+
+function PaperItems() {
+  return (
+    <ComboboxList>
+      {(paper: Paper) => (
+        <ComboboxItem key={paper.value} value={paper}>
+          {paper.label}
+        </ComboboxItem>
+      )}
+    </ComboboxList>
+  )
+}
+
+export function ComboboxBlock() {
+  return (
+    <Block
+      id="component-combobox"
+      title="Combobox"
+      note="Type to narrow the list. Arrows move, Enter chooses, Esc closes; with several values, Arrow Left from the start of the input moves into the chips and Backspace removes one."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>Paper stock</FieldLabel>
+          <Combobox items={paperStocks} defaultValue={paperStocks[3]}>
+            <ComboboxInput placeholder="Search 9 stocks" showClear />
+            <PreviewComboboxContent>
+              <ComboboxEmpty>No stock matches. Hokuto Offset can order one in.</ComboboxEmpty>
+              <PaperItems />
+            </PreviewComboboxContent>
+          </Combobox>
+          <FieldDescription>Try typing “rough” or “gloss”.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel>Send proofs to</FieldLabel>
+          <Combobox items={approvers} multiple defaultValue={[approvers[1], approvers[2]]}>
+            <ComboboxChips>
+              <ComboboxValue>
+                {(people: Paper[]) =>
+                  people.map((person) => (
+                    <ComboboxChip key={person.value}>{person.label}</ComboboxChip>
+                  ))
+                }
+              </ComboboxValue>
+              <ComboboxChipsInput placeholder="Add a person" />
+            </ComboboxChips>
+            <PreviewComboboxContent>
+              <ComboboxEmpty>Nobody by that name is in the studio.</ComboboxEmpty>
+              <ComboboxList>
+                {(person: Paper) => (
+                  <ComboboxItem key={person.value} value={person}>
+                    {person.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </PreviewComboboxContent>
+          </Combobox>
+          <FieldDescription>Each of them gets the proof by email.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel>Cover stock, grouped by finish</FieldLabel>
+          <Combobox items={paperGroups}>
+            <ComboboxInput placeholder="Search by name or weight" />
+            <PreviewComboboxContent>
+              <ComboboxEmpty>No stock matches.</ComboboxEmpty>
+              <ComboboxList>
+                {(group: (typeof paperGroups)[number]) => (
+                  <ComboboxGroup key={group.value} items={group.items}>
+                    <ComboboxGroupLabel>{group.value}</ComboboxGroupLabel>
+                    <ComboboxCollection>
+                      {(paper: Paper) => (
+                        <ComboboxItem key={paper.value} value={paper}>
+                          {paper.label}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxCollection>
+                  </ComboboxGroup>
+                )}
+              </ComboboxList>
+            </PreviewComboboxContent>
+          </Combobox>
+        </Field>
+        <Field invalid>
+          <FieldLabel>Text stock</FieldLabel>
+          <Combobox items={paperStocks} defaultValue={paperStocks[8]}>
+            <ComboboxInput />
+            <PreviewComboboxContent>
+              <ComboboxEmpty>No stock matches.</ComboboxEmpty>
+              <PaperItems />
+            </PreviewComboboxContent>
+          </Combobox>
+          <FieldError>300 gsm is too heavy to fold for a 96-page book.</FieldError>
+        </Field>
+        <Field disabled>
+          <FieldLabel>Endpaper stock (set by the print shop)</FieldLabel>
+          <Combobox items={paperStocks} defaultValue={paperStocks[4]} disabled>
+            <ComboboxInput />
+            <PreviewComboboxContent>
+              <PaperItems />
+            </PreviewComboboxContent>
+          </Combobox>
+        </Field>
+        <RightToLeft>
+          <Field>
+            <FieldLabel>Right to left</FieldLabel>
+            <Combobox items={approvers} multiple defaultValue={[approvers[0]]}>
+              <ComboboxChips>
+                <ComboboxValue>
+                  {(people: Paper[]) =>
+                    people.map((person) => (
+                      <ComboboxChip key={person.value}>{person.label}</ComboboxChip>
+                    ))
+                  }
+                </ComboboxValue>
+                <ComboboxChipsInput placeholder="Add a person" />
+              </ComboboxChips>
+              <PreviewComboboxContent>
+                <ComboboxEmpty>Nobody by that name</ComboboxEmpty>
+                <ComboboxList>
+                  {(person: Paper) => (
+                    <ComboboxItem key={person.value} value={person}>
+                      {person.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </PreviewComboboxContent>
+            </Combobox>
+          </Field>
+        </RightToLeft>
       </div>
     </Block>
   )

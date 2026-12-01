@@ -13,6 +13,7 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "pill",
         "button",
         "input",
+        "combobox-inset",
         "checkbox",
         "radio",
         "switch",

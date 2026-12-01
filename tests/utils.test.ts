@@ -6,6 +6,7 @@ describe("cn", () => {
   it.each([
     ["rounded-button", "rounded-none", "rounded-none"],
     ["rounded-input", "rounded-full", "rounded-full"],
+    ["rounded-combobox-inset", "rounded-none", "rounded-none"],
     ["rounded-pill", "rounded-sm", "rounded-sm"],
     ["rounded-dialog", "rounded-[2px]", "rounded-[2px]"],
     ["rounded-alert-dialog-media", "rounded-md", "rounded-md"],

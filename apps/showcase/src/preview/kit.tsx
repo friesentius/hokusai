@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import { AlertDialogContent, type AlertDialogContentProps } from "@/components/ui/alert-dialog"
+import { ComboboxContent, type ComboboxContentProps } from "@/components/ui/combobox"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
@@ -26,6 +27,12 @@ export function PreviewAlertDialogContent(props: AlertDialogContentProps) {
 export function PreviewSheetContent(props: SheetContentProps) {
   const container = usePortalContainer()
   return <SheetContent container={container} {...props} />
+}
+
+/** ComboboxContent portalled into the preview, so the list wears the draft preset. */
+export function PreviewComboboxContent(props: ComboboxContentProps) {
+  const container = usePortalContainer()
+  return <ComboboxContent container={container} {...props} />
 }
 
 /** SelectContent portalled into the preview, so the list wears the draft preset. */

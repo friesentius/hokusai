@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/field @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -124,12 +124,12 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Customising without forking
 
-| Scope              | How                                                                                                                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                          |
-| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to `DialogContent` so portalled dialogs inherit it.                  |
-| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`. |
+| Scope              | How                                                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                            |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to `DialogContent` and `SelectContent` so portalled popups inherit it. |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                  |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.   |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
 
@@ -149,6 +149,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 - **Radio group** (`@/components/ui/radio-group`): `RadioGroup` (`value`, `defaultValue`, `onValueChange`) and `RadioGroupItem` (`value`). Use it for one choice from two to six visible options; more than that, or a choice that does not need comparing side by side, takes a Select.
   - Labelled group: `<Field name="stock"><Fieldset render={<RadioGroup defaultValue="munken" />}><FieldsetLegend>Paper stock</FieldsetLegend>`, then one `<FieldItem><RadioGroupItem value="munken" /><FieldLabel>Munken Pure</FieldLabel></FieldItem>` per option. Add a hint by wrapping the label and a `FieldDescription` in `FieldContent`.
   - Lay short options in a row with `<RadioGroup className="flex-row gap-6" />`. `<FieldItem disabled>` disables one option; arrow keys skip it.
+- **Select** (`@/components/ui/select`): `Select` (`items`, `value`, `defaultValue`, `onValueChange`, `multiple`), `SelectLabel`, `SelectTrigger` (`size`: `default | sm`), `SelectValue` (`placeholder`), `SelectContent`, `SelectItem`, `SelectGroup`, `SelectGroupLabel`, `SelectSeparator`. Use it for one choice from a list too long to show as radios.
+  - In a form: `<Field><Select items={stocks} defaultValue="munken"><SelectLabel>Paper stock</SelectLabel><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{stocks.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent></Select><FieldDescription>…</FieldDescription></Field>`.
+  - Label a select with `SelectLabel` inside `Select`, not `FieldLabel`: clicking it focuses the trigger without opening the list, as a native select does. The Field still adds the description, the error and `aria-invalid`.
+  - Pass `items` (value and label pairs) so the trigger shows the label, not the raw value.
+  - The list opens over the trigger with the chosen item on the value and fades in place. `alignItemWithTrigger={false}` drops it below the trigger and pops it from there, which suits toolbars and filters. It is portalled to `<body>`; pass `container` to keep it inside a themed subtree.
 - **Switch** (`@/components/ui/switch`): `checked`, `defaultChecked`, `onCheckedChange`; `size` is `default | sm`. Use it for a setting that takes effect at once (notifications, a preference); a form that waits for submit takes a Checkbox.
   - Settings row: `<Field orientation="horizontal"><FieldContent><FieldLabel>Proof reminders</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>`, with the switch at the end of the row.
   - The thumb slides toward the end of the reading direction, so it flips under `dir="rtl"`. It keeps that short slide under reduced motion, because the position is the state.

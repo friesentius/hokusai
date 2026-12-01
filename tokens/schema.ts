@@ -75,6 +75,8 @@ export const componentTokens = [
   "checkbox-radius",
   "radio-radius",
   "switch-radius",
+  "select-radius",
+  "select-shadow",
   "dialog-radius",
   "dialog-shadow",
   "dialog-width",
@@ -328,7 +330,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of text fields: inputs and textareas.",
+    description: "Corner radius of text fields and select triggers: inputs, textareas and selects.",
     fallback: "calc(var(--radius) * 0.8)",
   },
   {
@@ -375,6 +377,23 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "select-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of the select list. Its items sit one spacing unit inside, with corners that much tighter.",
+    fallback: "var(--radius)",
+  },
+  {
+    name: "select-shadow",
+    group: "component",
+    kind: "shadow",
+    perMode: false,
+    description: "Shadow of the select list.",
+    fallback: "var(--elevation-overlay)",
   },
   {
     name: "dialog-radius",

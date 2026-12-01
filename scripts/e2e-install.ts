@@ -150,6 +150,7 @@ const components = [
   "checkbox",
   "radio-group",
   "switch",
+  "select",
   "field",
   "dialog",
 ]
@@ -171,8 +172,21 @@ import {
 import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegend } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+
+const languages = [
+  { value: "en", label: "English" },
+  { value: "fr", label: "French" },
+]
 
 export default function App() {
   const [name, setName] = useState("Ada Lovelace")
@@ -198,6 +212,21 @@ export default function App() {
           <Field orientation="horizontal">
             <FieldLabel>Email me about new proofs</FieldLabel>
             <Switch defaultChecked />
+          </Field>
+          <Field>
+            <Select items={languages} defaultValue="en">
+              <SelectLabel>Language</SelectLabel>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {languages.map((language) => (
+                  <SelectItem key={language.value} value={language.value}>
+                    {language.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field>
             <Fieldset render={<RadioGroup defaultValue="email" />}>

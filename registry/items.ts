@@ -99,6 +99,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/switch.css",
   },
   {
+    name: "select",
+    type: "registry:ui",
+    title: "Select",
+    description:
+      "Base UI select: a field-like trigger and a token-driven list that opens over the value, with keyboard and typeahead.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/select.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/select.css",
+  },
+  {
     name: "field",
     type: "registry:ui",
     title: "Field",

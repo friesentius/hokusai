@@ -27,6 +27,16 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
@@ -738,5 +748,160 @@ describe("RadioGroup", () => {
     const radio = screen.getByRole("radio", { name: "Portrait" })
     expect(radio).toHaveClass("rounded-sm")
     expect(radio).not.toHaveClass("rounded-radio")
+  })
+})
+
+const bindings = [
+  { value: "perfect", label: "Perfect bound" },
+  { value: "saddle", label: "Saddle stitched" },
+  { value: "spiral", label: "Spiral bound" },
+]
+
+/** A binding picker in a Field, with a description, an error and one disabled option. */
+function BindingSelect({
+  invalid = false,
+  disabled = false,
+  defaultValue,
+  onValueChange,
+  container,
+}: {
+  invalid?: boolean
+  disabled?: boolean
+  defaultValue?: string
+  onValueChange?: (value: string | null) => void
+  container?: HTMLElement
+}) {
+  return (
+    <Field invalid={invalid} disabled={disabled}>
+      <Select items={bindings} defaultValue={defaultValue} onValueChange={onValueChange}>
+        <SelectLabel>Binding</SelectLabel>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose a binding" />
+        </SelectTrigger>
+        <SelectContent container={container}>
+          <SelectGroup>
+            <SelectGroupLabel>Bindings</SelectGroupLabel>
+            {bindings.map((item) => (
+              <SelectItem key={item.value} value={item.value} disabled={item.value === "spiral"}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <FieldDescription>How the pages are held together.</FieldDescription>
+      <FieldError>Choose a binding before you order a proof.</FieldError>
+    </Field>
+  )
+}
+
+/** The select option with the given accessible name. */
+function option(name: string) {
+  return screen.getByRole("option", { name })
+}
+
+describe("Select", () => {
+  it("is a combobox named by its label that shows the chosen label or a placeholder", () => {
+    const { rerender } = render(<BindingSelect />)
+    const trigger = screen.getByRole("combobox", { name: "Binding" })
+    expect(trigger).toHaveAttribute("data-slot", "select-trigger")
+    expect(trigger).toHaveClass("rounded-input", "bg-input-background", "focus-ring")
+    expect(trigger).toHaveTextContent("Choose a binding")
+    expect(trigger).toHaveAttribute("data-placeholder")
+    expect(trigger).toHaveAccessibleDescription("How the pages are held together.")
+
+    rerender(<BindingSelect key="chosen" defaultValue="saddle" />)
+    expect(screen.getByRole("combobox", { name: "Binding" })).toHaveTextContent("Saddle stitched")
+  })
+
+  it("opens a token-styled list, chooses with a click and returns focus", async () => {
+    const chosen: Array<string | null> = []
+    render(<BindingSelect onValueChange={(value) => chosen.push(value)} />)
+    const trigger = screen.getByRole("combobox", { name: "Binding" })
+    await userEvent.click(trigger)
+    const list = await screen.findByRole("listbox")
+    const popup = list.closest("[data-slot=select-content]")
+    expect(popup).toHaveClass("motion-pop", "rounded-select", "shadow-select", "bg-popover")
+    expect(screen.getByRole("option", { name: "Perfect bound" })).toHaveClass("rounded-select-item")
+
+    await userEvent.click(screen.getByRole("option", { name: "Saddle stitched" }))
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument())
+    expect(trigger).toHaveTextContent("Saddle stitched")
+    expect(chosen).toEqual(["saddle"])
+    expect(trigger).toHaveFocus()
+  })
+
+  it("works from the keyboard: open, move and choose, but not a disabled option", async () => {
+    render(<BindingSelect defaultValue="perfect" />)
+    const trigger = screen.getByRole("combobox", { name: "Binding" })
+    await userEvent.tab()
+    expect(trigger).toHaveFocus()
+    await userEvent.keyboard("{ArrowDown}")
+    await screen.findByRole("listbox")
+    await waitFor(() => expect(option("Perfect bound")).toHaveAttribute("data-highlighted"))
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}")
+    expect(option("Spiral bound")).toHaveAttribute("data-highlighted")
+    expect(option("Spiral bound")).toHaveAttribute("aria-disabled", "true")
+    await userEvent.keyboard("{Enter}")
+    expect(screen.getByRole("listbox")).toBeInTheDocument()
+    expect(trigger).toHaveTextContent("Perfect bound")
+
+    await userEvent.keyboard("{ArrowUp}{Enter}")
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument())
+    expect(trigger).toHaveTextContent("Saddle stitched")
+  })
+
+  it("closes on Escape without changing the value", async () => {
+    render(<BindingSelect defaultValue="perfect" />)
+    const trigger = screen.getByRole("combobox", { name: "Binding" })
+    await userEvent.click(trigger)
+    await screen.findByRole("listbox")
+    await userEvent.keyboard("{ArrowDown}{Escape}")
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument())
+    expect(trigger).toHaveTextContent("Perfect bound")
+  })
+
+  it("does not open when its field is disabled", async () => {
+    render(<BindingSelect disabled defaultValue="perfect" />)
+    const trigger = screen.getByRole("combobox", { name: "Binding" })
+    expect(trigger).toHaveAttribute("data-disabled")
+    await userEvent.click(trigger)
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+
+  it("turns its trigger destructive and shows the error when its field is invalid", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/select.tsx"])
+    render(<BindingSelect invalid />)
+    const trigger = screen.getByRole("combobox", { name: "Binding" })
+    expect(trigger).toHaveAttribute("aria-invalid", "true")
+    expect(trigger).toHaveAccessibleDescription(
+      expect.stringContaining("Choose a binding before you order a proof."),
+    )
+    const ring = applied(trigger).filter(([prop]) => prop === "--ring")
+    expect(ring.length).toBeGreaterThan(0)
+    expect(new Set(ring.map(([, value]) => value))).toEqual(new Set(["var(--destructive)"]))
+  })
+
+  it("portals into a given container, so a themed subtree reaches the list", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    render(<BindingSelect container={container} />)
+    await userEvent.click(screen.getByRole("combobox", { name: "Binding" }))
+    expect(container.contains(await screen.findByRole("listbox"))).toBe(true)
+    container.remove()
+  })
+
+  it("lets a className override the token default", () => {
+    render(
+      <Select items={bindings}>
+        <SelectTrigger aria-label="Binding" size="sm" className="w-44 rounded-none">
+          <SelectValue />
+        </SelectTrigger>
+      </Select>,
+    )
+    const trigger = screen.getByRole("combobox", { name: "Binding" })
+    expect(trigger).toHaveAttribute("data-size", "sm")
+    expect(trigger).toHaveClass("w-44", "rounded-none", "h-8")
+    expect(trigger).not.toHaveClass("w-full", "rounded-input")
   })
 })

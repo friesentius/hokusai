@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react"
 
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
+import { SelectContent, type SelectContentProps } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 import { usePortalContainer } from "./portal.ts"
@@ -9,6 +10,12 @@ import { usePortalContainer } from "./portal.ts"
 export function PreviewDialogContent(props: DialogContentProps) {
   const container = usePortalContainer()
   return <DialogContent container={container} {...props} />
+}
+
+/** SelectContent portalled into the preview, so the list wears the draft preset. */
+export function PreviewSelectContent(props: SelectContentProps) {
+  const container = usePortalContainer()
+  return <SelectContent container={container} {...props} />
 }
 
 /** A raised surface built from tokens only: what a Card component will standardise. */

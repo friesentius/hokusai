@@ -15,11 +15,21 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
-import { SectionHeading, Surface } from "./kit.tsx"
+import { PreviewSelectContent, SectionHeading, Surface } from "./kit.tsx"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
@@ -428,6 +438,158 @@ function SwitchBlock() {
   )
 }
 
+const trimSizes = [
+  {
+    label: "ISO",
+    items: [
+      { value: "a4", label: "A4, 210 × 297 mm" },
+      { value: "a5", label: "A5, 148 × 210 mm" },
+      { value: "a6", label: "A6, 105 × 148 mm" },
+    ],
+  },
+  {
+    label: "North America",
+    items: [
+      { value: "letter", label: "Letter, 8.5 × 11 in" },
+      { value: "trade", label: "Trade, 6 × 9 in" },
+    ],
+  },
+]
+
+const bindings = [
+  { value: "perfect", label: "Perfect bound" },
+  { value: "saddle", label: "Saddle stitched" },
+  { value: "case", label: "Case bound" },
+  { value: "spiral", label: "Spiral bound" },
+]
+
+const sortOrders = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "approver", label: "Approver" },
+]
+
+const destinations = [
+  "Australia",
+  "Austria",
+  "Belgium",
+  "Brazil",
+  "Canada",
+  "Denmark",
+  "Finland",
+  "France",
+  "Germany",
+  "Ireland",
+  "Italy",
+  "Japan",
+  "Mexico",
+  "Netherlands",
+  "New Zealand",
+  "Norway",
+  "Portugal",
+  "Singapore",
+  "South Korea",
+  "Spain",
+  "Sweden",
+  "Switzerland",
+  "United Kingdom",
+  "United States",
+].map((name) => ({ value: name.toLowerCase().replaceAll(" ", "-"), label: name }))
+
+function SelectBlock() {
+  return (
+    <Block
+      id="component-select"
+      title="Select"
+      note="Opens over the value with the chosen item in place. Type to jump, arrows to move, Enter to choose."
+    >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field>
+          <Select items={trimSizes.flatMap((group) => group.items)} defaultValue="a5">
+            <SelectLabel>Trim size</SelectLabel>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              {trimSizes.map((group, index) => (
+                <SelectGroup key={group.label}>
+                  {index > 0 ? <SelectSeparator /> : null}
+                  <SelectGroupLabel>{group.label}</SelectGroupLabel>
+                  {group.items.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+          <FieldDescription>The page size after trimming.</FieldDescription>
+        </Field>
+        <Field>
+          <Select items={destinations}>
+            <SelectLabel>Ship to</SelectLabel>
+            <SelectTrigger>
+              <SelectValue placeholder="Choose a country" />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              {destinations.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+        </Field>
+        <Field disabled>
+          <Select items={[{ value: "hokuto", label: "Hokuto Offset" }]} defaultValue="hokuto">
+            <SelectLabel>Print shop</SelectLabel>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              <SelectItem value="hokuto">Hokuto Offset</SelectItem>
+            </PreviewSelectContent>
+          </Select>
+          <FieldDescription>Set by your studio owner.</FieldDescription>
+        </Field>
+        <Field invalid>
+          <Select items={bindings}>
+            <SelectLabel>Binding</SelectLabel>
+            <SelectTrigger>
+              <SelectValue placeholder="Choose a binding" />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              {bindings.map((item) => (
+                <SelectItem key={item.value} value={item.value} disabled={item.value === "spiral"}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+          <FieldError>Choose a binding before you order a proof.</FieldError>
+        </Field>
+        <Field className="sm:col-span-2">
+          <Select items={sortOrders} defaultValue="newest">
+            <SelectLabel>Sort proofs by</SelectLabel>
+            <SelectTrigger size="sm" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <PreviewSelectContent alignItemWithTrigger={false}>
+              {sortOrders.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+          <FieldDescription>Small, and opening below the trigger.</FieldDescription>
+        </Field>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -475,6 +637,7 @@ export function ComponentsSection() {
         <CheckboxBlock />
         <RadioBlock />
         <SwitchBlock />
+        <SelectBlock />
         <DialogBlock />
       </div>
     </section>

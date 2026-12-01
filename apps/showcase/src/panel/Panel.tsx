@@ -13,7 +13,16 @@ import {
 import type { Builder } from "../builder.ts"
 import { headingFonts, monoFonts, sansFonts } from "../fonts.ts"
 import { Logo } from "../Logo.tsx"
-import { ColorRow, Label, Section, Segmented, Select, Slider, TextRow } from "./controls.tsx"
+import {
+  ColorRow,
+  Label,
+  Section,
+  Sections,
+  Segmented,
+  Select,
+  Slider,
+  TextRow,
+} from "./controls.tsx"
 import { ExportDialog } from "./ExportDialog.tsx"
 import { PresetPicker } from "./PresetPicker.tsx"
 import { ThemePicker } from "./ThemePicker.tsx"
@@ -197,316 +206,347 @@ export function Panel({ builder }: { builder: Builder }) {
       </header>
 
       <div className="px-5 lg:flex-1 lg:overflow-y-auto">
-        <Section title="Preset">
-          <PresetPicker
-            presets={presets}
-            selected={builder.base.name}
-            mode={mode}
-            onSelect={builder.selectPreset}
-          />
-          <Segmented
-            label="Mode"
-            value={mode}
-            onChange={builder.setMode}
-            options={[
-              { value: "light", label: "Light", icon: <SunIcon aria-hidden /> },
-              { value: "dark", label: "Dark", icon: <MoonIcon aria-hidden /> },
-            ]}
-          />
-          <ThemePicker
-            preset={builder.base}
-            mode={mode}
-            theme={builder.theme}
-            onChange={builder.setTheme}
-          />
-        </Section>
+        <Sections open={["preset", "shape", "colour", "typography", "motion", "components"]}>
+          <Section value="preset" title="Preset">
+            <PresetPicker
+              presets={presets}
+              selected={builder.base.name}
+              mode={mode}
+              onSelect={builder.selectPreset}
+            />
+            <Segmented
+              label="Mode"
+              value={mode}
+              onChange={builder.setMode}
+              options={[
+                { value: "light", label: "Light", icon: <SunIcon aria-hidden /> },
+                { value: "dark", label: "Dark", icon: <MoonIcon aria-hidden /> },
+              ]}
+            />
+            <ThemePicker
+              preset={builder.base}
+              mode={mode}
+              theme={builder.theme}
+              onChange={builder.setTheme}
+            />
+          </Section>
 
-        <Section
-          title="Shape and density"
-          count={edited(["radius", "spacing", "focus-width", "focus-offset"])}
-        >
-          {slider("radius", "Radius", { min: 0, max: 1.5, step: 0.025, unit: "rem" })}
-          {slider("spacing", "Density", { min: 0.2, max: 0.3, step: 0.005, unit: "rem" })}
-          {slider("focus-width", "Focus width", { min: 1, max: 4, step: 1, unit: "px" })}
-          {slider("focus-offset", "Focus offset", { min: 0, max: 4, step: 1, unit: "px" })}
-        </Section>
+          <Section
+            value="shape"
+            title="Shape and density"
+            count={edited(["radius", "spacing", "focus-width", "focus-offset"])}
+          >
+            {slider("radius", "Radius", { min: 0, max: 1.5, step: 0.025, unit: "rem" })}
+            {slider("spacing", "Density", { min: 0.2, max: 0.3, step: 0.005, unit: "rem" })}
+            {slider("focus-width", "Focus width", { min: 1, max: 4, step: 1, unit: "px" })}
+            {slider("focus-offset", "Focus offset", { min: 0, max: 4, step: 1, unit: "px" })}
+          </Section>
 
-        <Section title={`Colour (${mode})`} count={edited(groupTokens("color"))}>
-          {colorGroups.map((group) => (
-            <div key={group.title} className="flex flex-col gap-2.5">
-              <h3 className="text-xs font-medium text-muted-foreground">{group.title}</h3>
-              {group.tokens.map((name) => (
-                <ColorRow
-                  key={name}
-                  name={name}
-                  value={valueOf(name)}
-                  changed={changed.has(name)}
-                  onChange={(value) => setToken(name, value)}
-                />
-              ))}
+          <Section value="colour" title={`Colour (${mode})`} count={edited(groupTokens("color"))}>
+            {colorGroups.map((group) => (
+              <div key={group.title} className="flex flex-col gap-2.5">
+                <h3 className="text-xs font-medium text-muted-foreground">{group.title}</h3>
+                {group.tokens.map((name) => (
+                  <ColorRow
+                    key={name}
+                    name={name}
+                    value={valueOf(name)}
+                    changed={changed.has(name)}
+                    onChange={(value) => setToken(name, value)}
+                  />
+                ))}
+              </div>
+            ))}
+          </Section>
+
+          <Section value="typography" title="Typography" count={edited(groupTokens("typography"))}>
+            <Select
+              label="Interface"
+              value={valueOf("typeface-sans")}
+              changed={changed.has("typeface-sans")}
+              options={sansFonts.map((font) => ({ label: font.label, value: font.stack }))}
+              onChange={(value) => setToken("typeface-sans", value)}
+            />
+            <Select
+              label="Headings"
+              value={valueOf("typeface-heading")}
+              changed={changed.has("typeface-heading")}
+              options={headingFonts.map((font) => ({ label: font.label, value: font.stack }))}
+              onChange={(value) => setToken("typeface-heading", value)}
+            />
+            <Select
+              label="Code"
+              value={valueOf("typeface-mono")}
+              changed={changed.has("typeface-mono")}
+              options={monoFonts.map((font) => ({ label: font.label, value: font.stack }))}
+              onChange={(value) => setToken("typeface-mono", value)}
+            />
+            {slider("heading-weight", "Heading weight", { min: 300, max: 800, step: 10, unit: "" })}
+            {slider("heading-tracking", "Heading tracking", {
+              min: -0.05,
+              max: 0.05,
+              step: 0.005,
+              unit: "em",
+            })}
+          </Section>
+
+          <Section
+            value="motion"
+            title="Motion"
+            count={edited([...groupTokens("motion"), "switch-press-thumb"])}
+          >
+            {slider("motion-fast", "Fast", { min: 0, max: 400, step: 10, unit: "ms" })}
+            {slider("motion-base", "Base", { min: 0, max: 600, step: 10, unit: "ms" })}
+            {slider("motion-slow", "Slow", { min: 0, max: 900, step: 10, unit: "ms" })}
+            {(
+              [
+                ["motion-ease-enter", "Enter curve"],
+                ["motion-ease-exit", "Exit curve"],
+                ["motion-ease-standard", "Standard curve"],
+              ] as const
+            ).map(([name, label]) => (
+              <Select
+                key={name}
+                label={label}
+                value={valueOf(name)}
+                changed={changed.has(name)}
+                options={easingOptions}
+                onChange={(value) => setToken(name, value)}
+              />
+            ))}
+            {slider("motion-pop-scale", "Pop scale", { min: 0.8, max: 1, step: 0.01, unit: "" })}
+            {slider("motion-distance", "Rise distance", {
+              min: 0,
+              max: 1.5,
+              step: 0.125,
+              unit: "rem",
+            })}
+            {slider("motion-press-scale", "Press scale", {
+              min: 0.9,
+              max: 1,
+              step: 0.01,
+              unit: "",
+            })}
+            {slider("motion-press-offset", "Press offset", { min: 0, max: 4, step: 1, unit: "px" })}
+            <div className="flex flex-col gap-2">
+              <Label changed={changed.has("switch-press-thumb")}>Switch press</Label>
+              <Segmented
+                label="Switch press"
+                value={Number(valueOf("switch-press-thumb") || 0) >= 0.5 ? "thumb" : "track"}
+                onChange={(value) =>
+                  setToken(
+                    "switch-press-thumb",
+                    value === "thumb"
+                      ? "1"
+                      : // Unset is the outline already, so a preset without the token stays unedited.
+                        builder.base.components["switch-press-thumb"] === undefined
+                        ? ""
+                        : "0",
+                  )
+                }
+                options={[
+                  { value: "track", label: "Outline" },
+                  { value: "thumb", label: "Inner circle" },
+                ]}
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                Which part of a switch squashes and sinks when pressed, by the press scale and
+                offset above.
+              </p>
             </div>
-          ))}
-        </Section>
-
-        <Section title="Typography" count={edited(groupTokens("typography"))}>
-          <Select
-            label="Interface"
-            value={valueOf("typeface-sans")}
-            changed={changed.has("typeface-sans")}
-            options={sansFonts.map((font) => ({ label: font.label, value: font.stack }))}
-            onChange={(value) => setToken("typeface-sans", value)}
-          />
-          <Select
-            label="Headings"
-            value={valueOf("typeface-heading")}
-            changed={changed.has("typeface-heading")}
-            options={headingFonts.map((font) => ({ label: font.label, value: font.stack }))}
-            onChange={(value) => setToken("typeface-heading", value)}
-          />
-          <Select
-            label="Code"
-            value={valueOf("typeface-mono")}
-            changed={changed.has("typeface-mono")}
-            options={monoFonts.map((font) => ({ label: font.label, value: font.stack }))}
-            onChange={(value) => setToken("typeface-mono", value)}
-          />
-          {slider("heading-weight", "Heading weight", { min: 300, max: 800, step: 10, unit: "" })}
-          {slider("heading-tracking", "Heading tracking", {
-            min: -0.05,
-            max: 0.05,
-            step: 0.005,
-            unit: "em",
-          })}
-        </Section>
-
-        <Section title="Motion" count={edited([...groupTokens("motion"), "switch-press-thumb"])}>
-          {slider("motion-fast", "Fast", { min: 0, max: 400, step: 10, unit: "ms" })}
-          {slider("motion-base", "Base", { min: 0, max: 600, step: 10, unit: "ms" })}
-          {slider("motion-slow", "Slow", { min: 0, max: 900, step: 10, unit: "ms" })}
-          {(
-            [
-              ["motion-ease-enter", "Enter curve"],
-              ["motion-ease-exit", "Exit curve"],
-              ["motion-ease-standard", "Standard curve"],
-            ] as const
-          ).map(([name, label]) => (
-            <Select
-              key={name}
-              label={label}
-              value={valueOf(name)}
-              changed={changed.has(name)}
-              options={easingOptions}
-              onChange={(value) => setToken(name, value)}
-            />
-          ))}
-          {slider("motion-pop-scale", "Pop scale", { min: 0.8, max: 1, step: 0.01, unit: "" })}
-          {slider("motion-distance", "Rise distance", {
-            min: 0,
-            max: 1.5,
-            step: 0.125,
-            unit: "rem",
-          })}
-          {slider("motion-press-scale", "Press scale", { min: 0.9, max: 1, step: 0.01, unit: "" })}
-          {slider("motion-press-offset", "Press offset", { min: 0, max: 4, step: 1, unit: "px" })}
-          <div className="flex flex-col gap-2">
-            <Label changed={changed.has("switch-press-thumb")}>Switch press</Label>
             <Segmented
-              label="Switch press"
-              value={Number(valueOf("switch-press-thumb") || 0) >= 0.5 ? "thumb" : "track"}
-              onChange={(value) =>
-                setToken(
-                  "switch-press-thumb",
-                  value === "thumb"
-                    ? "1"
-                    : // Unset is the outline already, so a preset without the token stays unedited.
-                      builder.base.components["switch-press-thumb"] === undefined
-                      ? ""
-                      : "0",
-                )
-              }
+              label="Motion preference"
+              value={builder.reducedMotion ? "reduced" : "full"}
+              onChange={(value) => builder.setReducedMotion(value === "reduced")}
               options={[
-                { value: "track", label: "Outline" },
-                { value: "thumb", label: "Inner circle" },
+                { value: "full", label: "Full motion" },
+                { value: "reduced", label: "Reduced motion" },
               ]}
             />
-            <p className="text-xs/relaxed text-muted-foreground">
-              Which part of a switch squashes and sinks when pressed, by the press scale and offset
-              above.
-            </p>
-          </div>
-          <Segmented
-            label="Motion preference"
-            value={builder.reducedMotion ? "reduced" : "full"}
-            onChange={(value) => builder.setReducedMotion(value === "reduced")}
-            options={[
-              { value: "full", label: "Full motion" },
-              { value: "reduced", label: "Reduced motion" },
-            ]}
-          />
-        </Section>
+          </Section>
 
-        <Section
-          title="Components"
-          count={edited([
-            "popover-radius",
-            "popover-shadow",
-            "tabs-radius",
-            "card-radius",
-            "card-shadow",
-            "badge-radius",
-            "avatar-radius",
-          ])}
-        >
-          <div className="flex flex-col gap-4">
-            <h3 className="text-xs font-medium text-muted-foreground">Cards</h3>
-            <Slider
-              label="Corner radius"
-              value={valueOf("card-radius") || scaledRem(valueOf("radius"), 1.4)}
-              changed={changed.has("card-radius")}
-              onChange={(value) => setToken("card-radius", value)}
-              min={0}
-              max={2}
-              step={0.025}
-              unit="rem"
-            />
-            <Select
-              label="Shadow"
-              value={valueOf("card-shadow") || raisedShadow}
-              changed={changed.has("card-shadow")}
-              options={cardShadowOptions}
-              onChange={(value) =>
-                setToken(
-                  "card-shadow",
-                  // Unset is the raised shadow already, so a preset without the token stays unedited.
-                  value === raisedShadow && builder.base.components["card-shadow"] === undefined
-                    ? ""
-                    : value,
-                )
-              }
-            />
-            <p className="text-xs/relaxed text-muted-foreground">
-              Every card on the page. Unset, the corners are 1.4 times the radius above.
-            </p>
-          </div>
-          <div className="flex flex-col gap-4">
-            <h3 className="text-xs font-medium text-muted-foreground">
-              Popovers, menus, tooltips and toasts
-            </h3>
-            <Slider
-              label="Corner radius"
-              value={valueOf("popover-radius") || valueOf("radius")}
-              changed={changed.has("popover-radius")}
-              onChange={(value) => setToken("popover-radius", value)}
-              min={0}
-              max={1.5}
-              step={0.025}
-              unit="rem"
-            />
-            <Select
-              label="Shadow"
-              value={valueOf("popover-shadow") || overlayShadow}
-              changed={changed.has("popover-shadow")}
-              options={popupShadowOptions}
-              onChange={(value) =>
-                setToken(
-                  "popover-shadow",
-                  // Unset is the overlay shadow already, so a preset without the token stays unedited.
-                  value === overlayShadow && builder.base.components["popover-shadow"] === undefined
-                    ? ""
-                    : value,
-                )
-              }
-            />
-            <p className="text-xs/relaxed text-muted-foreground">
-              One floating surface: the select list follows it too. Unset, the corners follow the
-              radius above.
-            </p>
-          </div>
-          <div className="flex flex-col gap-2">
-            <h3 className="text-xs font-medium text-muted-foreground">Tabs</h3>
-            <Label changed={changed.has("tabs-radius")}>Corners</Label>
-            <Segmented
-              label="Tab corners"
-              value={tabCorners(valueOf("tabs-radius"))}
-              onChange={(value) =>
-                setToken(
-                  "tabs-radius",
-                  // Unset follows the radius already, so a preset without the token stays unedited.
-                  value === "radius"
-                    ? builder.base.components["tabs-radius"] === undefined
+          <Section
+            value="components"
+            title="Components"
+            count={edited([
+              "popover-radius",
+              "popover-shadow",
+              "tabs-radius",
+              "card-radius",
+              "card-shadow",
+              "badge-radius",
+              "avatar-radius",
+            ])}
+          >
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Cards</h3>
+              <Slider
+                label="Corner radius"
+                value={valueOf("card-radius") || scaledRem(valueOf("radius"), 1.4)}
+                changed={changed.has("card-radius")}
+                onChange={(value) => setToken("card-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <Select
+                label="Shadow"
+                value={valueOf("card-shadow") || raisedShadow}
+                changed={changed.has("card-shadow")}
+                options={cardShadowOptions}
+                onChange={(value) =>
+                  setToken(
+                    "card-shadow",
+                    // Unset is the raised shadow already, so a preset without the token stays unedited.
+                    value === raisedShadow && builder.base.components["card-shadow"] === undefined
                       ? ""
-                      : "var(--radius)"
-                    : value === "pill"
-                      ? "9999px"
-                      : "0px",
-                )
-              }
-              options={[
-                { value: "radius", label: "Radius" },
-                { value: "pill", label: "Pill" },
-                { value: "square", label: "Square" },
-              ]}
+                      : value,
+                  )
+                }
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                Every card on the page. Unset, the corners are 1.4 times the radius above.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">
+                Popovers, menus, tooltips and toasts
+              </h3>
+              <Slider
+                label="Corner radius"
+                value={valueOf("popover-radius") || valueOf("radius")}
+                changed={changed.has("popover-radius")}
+                onChange={(value) => setToken("popover-radius", value)}
+                min={0}
+                max={1.5}
+                step={0.025}
+                unit="rem"
+              />
+              <Select
+                label="Shadow"
+                value={valueOf("popover-shadow") || overlayShadow}
+                changed={changed.has("popover-shadow")}
+                options={popupShadowOptions}
+                onChange={(value) =>
+                  setToken(
+                    "popover-shadow",
+                    // Unset is the overlay shadow already, so a preset without the token stays unedited.
+                    value === overlayShadow &&
+                      builder.base.components["popover-shadow"] === undefined
+                      ? ""
+                      : value,
+                  )
+                }
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                One floating surface: the select list follows it too. Unset, the corners follow the
+                radius above.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <h3 className="text-xs font-medium text-muted-foreground">Tabs</h3>
+              <Label changed={changed.has("tabs-radius")}>Corners</Label>
+              <Segmented
+                label="Tab corners"
+                value={tabCorners(valueOf("tabs-radius"))}
+                onChange={(value) =>
+                  setToken(
+                    "tabs-radius",
+                    // Unset follows the radius already, so a preset without the token stays unedited.
+                    value === "radius"
+                      ? builder.base.components["tabs-radius"] === undefined
+                        ? ""
+                        : "var(--radius)"
+                      : value === "pill"
+                        ? "9999px"
+                        : "0px",
+                  )
+                }
+                options={[
+                  { value: "radius", label: "Radius" },
+                  { value: "pill", label: "Pill" },
+                  { value: "square", label: "Square" },
+                ]}
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The segmented track, its tabs and the sliding indicator.
+              </p>
+            </div>
+            <Corners
+              builder={builder}
+              token="badge-radius"
+              title="Badges"
+              unset="pill"
+              radius="calc(var(--radius) * 0.6)"
+              note="Status labels, counts and tags. Pill follows the radius above: square when it is zero."
             />
+            <Corners
+              builder={builder}
+              token="avatar-radius"
+              title="Avatars"
+              unset="pill"
+              radius="calc(var(--radius) * 0.8)"
+              labels={{ pill: "Circle" }}
+              note="Pictures, initials and group counts. Circle follows the radius above: square when it is zero."
+            />
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Accordions</h3>
+              <Slider
+                label="Corner radius"
+                value={valueOf("accordion-radius") || scaledRem(valueOf("radius"), 1.4)}
+                changed={changed.has("accordion-radius")}
+                onChange={(value) => setToken("accordion-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The box of a contained accordion and the focus ring of its headings. Unset, 1.4
+                times the radius above, like a card.
+              </p>
+            </div>
+          </Section>
+
+          <Section
+            value="elevation"
+            title={`Elevation (${mode})`}
+            count={edited(groupTokens("elevation"))}
+          >
+            {groupTokens("elevation").map((name) => (
+              <TextRow
+                key={name}
+                label={name.replace("elevation-", "")}
+                value={valueOf(name)}
+                changed={changed.has(name)}
+                validate={supports("box-shadow")}
+                onChange={(value) => setToken(name, value)}
+              />
+            ))}
+          </Section>
+
+          <Section
+            value="component-tokens"
+            title="Component tokens"
+            count={edited(groupTokens("component"))}
+          >
             <p className="text-xs/relaxed text-muted-foreground">
-              The segmented track, its tabs and the sliding indicator.
+              Empty means the component follows the global tokens. Set one to change only that
+              component.
             </p>
-          </div>
-          <Corners
-            builder={builder}
-            token="badge-radius"
-            title="Badges"
-            unset="pill"
-            radius="calc(var(--radius) * 0.6)"
-            note="Status labels, counts and tags. Pill follows the radius above: square when it is zero."
-          />
-          <Corners
-            builder={builder}
-            token="avatar-radius"
-            title="Avatars"
-            unset="pill"
-            radius="calc(var(--radius) * 0.8)"
-            labels={{ pill: "Circle" }}
-            note="Pictures, initials and group counts. Circle follows the radius above: square when it is zero."
-          />
-        </Section>
-
-        <Section
-          title={`Elevation (${mode})`}
-          defaultOpen={false}
-          count={edited(groupTokens("elevation"))}
-        >
-          {groupTokens("elevation").map((name) => (
-            <TextRow
-              key={name}
-              label={name.replace("elevation-", "")}
-              value={valueOf(name)}
-              changed={changed.has(name)}
-              validate={supports("box-shadow")}
-              onChange={(value) => setToken(name, value)}
-            />
-          ))}
-        </Section>
-
-        <Section
-          title="Component tokens"
-          defaultOpen={false}
-          count={edited(groupTokens("component"))}
-        >
-          <p className="text-xs/relaxed text-muted-foreground">
-            Empty means the component follows the global tokens. Set one to change only that
-            component.
-          </p>
-          {groupTokens("component").map((name) => (
-            <TextRow
-              key={name}
-              label={name}
-              value={valueOf(name)}
-              placeholder={tokenByName.get(name)?.fallback}
-              changed={changed.has(name)}
-              onChange={(value) => setToken(name, value)}
-            />
-          ))}
-        </Section>
+            {groupTokens("component").map((name) => (
+              <TextRow
+                key={name}
+                label={name}
+                value={valueOf(name)}
+                placeholder={tokenByName.get(name)?.fallback}
+                changed={changed.has(name)}
+                onChange={(value) => setToken(name, value)}
+              />
+            ))}
+          </Section>
+        </Sections>
       </div>
 
       <footer className="flex items-center gap-2 border-t px-5 py-4">

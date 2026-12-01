@@ -219,6 +219,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/avatar.css",
   },
   {
+    name: "accordion",
+    type: "registry:ui",
+    title: "Accordion",
+    description:
+      "Base UI accordion, single or multiple, divided by rules or contained, with panels that open to their height and fade.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/accordion.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/accordion.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

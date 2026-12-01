@@ -25,6 +25,8 @@ describe("cn", () => {
     ["shadow-card", "shadow-none", "shadow-none"],
     ["rounded-badge", "rounded-sm", "rounded-sm"],
     ["rounded-avatar", "rounded-lg", "rounded-lg"],
+    ["rounded-accordion", "rounded-none", "rounded-none"],
+    ["rounded-accordion-trigger", "rounded-sm", "rounded-sm"],
     ["shadow-raised", "shadow-modal", "shadow-modal"],
     ["duration-fast", "duration-300", "duration-300"],
     ["duration-200", "duration-slow", "duration-slow"],

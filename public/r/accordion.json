@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "description": "Base UI accordion, single or multiple, divided by rules or contained, with panels that open to their height and fade.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/accordion.tsx",
+      "type": "registry:ui",
+      "content": "import { Accordion as AccordionPrimitive } from \"@base-ui/react/accordion\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { ChevronDownIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\nconst accordionVariants = cva(\"group/accordion flex w-full flex-col\", {\n  variants: {\n    variant: {\n      /** Rows divided by rules, for a card or a page section. */\n      default: \"\",\n      /** A bordered box of rows, for an accordion that stands on its own on the page. */\n      contained: \"rounded-accordion border bg-card text-card-foreground\",\n    },\n  },\n  defaultVariants: { variant: \"default\" },\n})\n\ntype AccordionProps = WithClassName<AccordionPrimitive.Root.Props> &\n  VariantProps<typeof accordionVariants>\n\n/**\n * A Base UI accordion: a list of headings that each open a panel. One panel\n * at a time by default; `multiple` lets several stay open. Tab moves between\n * the headings, and Enter or Space opens or closes one.\n */\nfunction Accordion({ className, variant = \"default\", ...props }: AccordionProps) {\n  return (\n    <AccordionPrimitive.Root\n      data-slot=\"accordion\"\n      data-variant={variant}\n      className={cn(accordionVariants({ variant }), className)}\n      {...props}\n    />\n  )\n}\n\nfunction AccordionItem({ className, ...props }: WithClassName<AccordionPrimitive.Item.Props>) {\n  return (\n    <AccordionPrimitive.Item\n      data-slot=\"accordion-item\"\n      className={cn(\"border-b last:border-b-0\", className)}\n      {...props}\n    />\n  )\n}\n\n/**\n * The heading of an item, a button inside an h3. The chevron at the inline end\n * turns over as the panel opens.\n */\nfunction AccordionTrigger({\n  className,\n  children,\n  ...props\n}: WithClassName<AccordionPrimitive.Trigger.Props>) {\n  return (\n    <AccordionPrimitive.Header data-slot=\"accordion-header\" className=\"flex\">\n      <AccordionPrimitive.Trigger\n        data-slot=\"accordion-trigger\"\n        className={cn(\n          \"group/accordion-trigger flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-accordion-trigger py-4 text-start text-sm font-medium focus-ring outline-none\",\n          \"group-data-[variant=contained]/accordion:px-4\",\n          \"decoration-foreground/30 underline-offset-4 hover:underline\",\n          \"data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:no-underline\",\n          \"[&>svg]:pointer-events-none [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-4\",\n          className,\n        )}\n        {...props}\n      >\n        {children}\n        <ChevronDownIcon\n          aria-hidden\n          data-slot=\"accordion-chevron\"\n          className=\"text-muted-foreground transition-[rotate,color] duration-base ease-standard group-hover/accordion-trigger:text-foreground group-data-panel-open/accordion-trigger:rotate-180\"\n        />\n      </AccordionPrimitive.Trigger>\n    </AccordionPrimitive.Header>\n  )\n}\n\n/*\n * The panel opens to its measured height and closes back to none, with its\n * text fading as it goes. Its height is the state, so it is the one part in\n * the flow of the page that animates height. Reduced motion keeps only the\n * fade: the height jumps.\n */\nfunction AccordionContent({\n  className,\n  children,\n  ...props\n}: WithClassName<AccordionPrimitive.Panel.Props>) {\n  return (\n    <AccordionPrimitive.Panel\n      data-slot=\"accordion-content\"\n      className={cn(\n        \"h-(--accordion-panel-height) overflow-hidden text-sm text-muted-foreground\",\n        \"transition-[height,opacity] duration-base ease-enter data-ending-style:duration-fast data-ending-style:ease-exit\",\n        \"data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0\",\n        \"in-data-[motion=reduced]:transition-[opacity] motion-reduce:transition-[opacity]\",\n      )}\n      {...props}\n    >\n      <div\n        className={cn(\n          \"flex flex-col gap-3 pb-4 text-pretty group-data-[variant=contained]/accordion:px-4\",\n          className,\n        )}\n      >\n        {children}\n      </div>\n    </AccordionPrimitive.Panel>\n  )\n}\n\nexport {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n  accordionVariants,\n  type AccordionProps,\n}\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-accordion": "var(--accordion-radius, calc(var(--radius) * 1.4))",
+      "radius-accordion-trigger": "max(0px, calc(var(--accordion-radius, calc(var(--radius) * 1.4)) - var(--spacing) * 2))"
+    }
+  }
+}

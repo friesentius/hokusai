@@ -10,6 +10,12 @@ import {
   PlusIcon,
 } from "lucide-react"
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -588,6 +594,69 @@ function NotificationsCard() {
   )
 }
 
+const checks = [
+  {
+    value: "colour",
+    label: "Colour",
+    status: ["success", "Passed"],
+    detail:
+      "Every image is CMYK or the Pantone 7621 C spot. Total ink stays under 300% on all 96 pages.",
+  },
+  {
+    value: "bleed",
+    label: "Bleed and trim",
+    status: ["warning", "2 pages"],
+    detail:
+      "The photographs on pages 12 and 13 stop at the trim. Extend them 3 mm into the bleed, or a white hairline may show after cutting.",
+  },
+  {
+    value: "fonts",
+    label: "Fonts",
+    status: ["success", "Embedded"],
+    detail: "Fraunces, Instrument Sans and JetBrains Mono are embedded in full.",
+  },
+  {
+    value: "resolution",
+    label: "Image resolution",
+    status: ["warning", "1 image"],
+    detail:
+      "The coastline map on page 40 is 180 ppi at its printed size. Hokuto Offset prints best from 300 ppi.",
+  },
+] as const
+
+function PreflightCard() {
+  return (
+    <Card id="context-preflight" className="scroll-mt-6">
+      <CardHeader>
+        <CardTitle>Preflight, proof 4</CardTitle>
+        <CardDescription>96 pages checked at 9:42 this morning.</CardDescription>
+        <CardAction>
+          <Badge variant="warning">2 warnings</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <Accordion defaultValue={["bleed"]} className="border-y">
+          {checks.map((check) => (
+            <AccordionItem key={check.value} value={check.value}>
+              <AccordionTrigger>
+                <span className="flex flex-1 items-center justify-between gap-3">
+                  {check.label}
+                  <Badge variant={check.status[0]}>{check.status[1]}</Badge>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>{check.detail}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </CardContent>
+      <CardFooter className="justify-end">
+        <Button variant="outline">Download report</Button>
+        <Button>Re-check</Button>
+      </CardFooter>
+    </Card>
+  )
+}
+
 export function InContextSection() {
   return (
     <section aria-labelledby="in-context">
@@ -602,6 +671,7 @@ export function InContextSection() {
         <PrintRunCard />
         <ReprintCard />
         <NotificationsCard />
+        <PreflightCard />
       </div>
     </section>
   )

@@ -3,6 +3,13 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  type AccordionProps,
+} from "@/components/ui/accordion"
+import {
   Avatar,
   AvatarFallback,
   AvatarGroup,
@@ -22,6 +29,7 @@ import {
 } from "@/components/ui/card"
 
 import { appliedFor } from "./support/applied.ts"
+import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
 describe("Card", () => {
   it("groups a titled, described surface with an action, content and a footer", () => {
@@ -82,8 +90,8 @@ describe("Card", () => {
         </CardContent>
       </Card>,
     )
-    const heading = screen.getByRole("heading", { level: 2, name: "Welcome back" })
-    expect(heading).toHaveAttribute("data-slot", "card-title")
+    const level2 = screen.getByRole("heading", { level: 2, name: "Welcome back" })
+    expect(level2).toHaveAttribute("data-slot", "card-title")
     const form = screen.getByRole("form", { name: "Sign in" })
     expect(form).toHaveAttribute("data-slot", "card-content")
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }))
@@ -330,5 +338,108 @@ describe("Avatar", () => {
     const avatar = screen.getByText("SB").parentElement
     expect(avatar).toHaveClass("rounded-lg")
     expect(avatar).not.toHaveClass("rounded-avatar")
+  })
+})
+
+function Questions(props: AccordionProps) {
+  return (
+    <Accordion {...props}>
+      <AccordionItem value="proof">
+        <AccordionTrigger>How long does a proof take?</AccordionTrigger>
+        <AccordionContent>A digital proof is ready within a working day.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="changes">
+        <AccordionTrigger>Can I change files after approving?</AccordionTrigger>
+        <AccordionContent>Until the plates are made, yes.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="varnish" disabled>
+        <AccordionTrigger>Varnish</AccordionTrigger>
+        <AccordionContent>Spot gloss varnish on the cover.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  )
+}
+
+/** The heading button with the given name. */
+function heading(name: string) {
+  return screen.getByRole("button", { name })
+}
+
+describe("Accordion", () => {
+  it("is a list of headings that each control a panel", () => {
+    render(<Questions defaultValue={["proof"]} />)
+    const trigger = heading("How long does a proof take?")
+    expect(trigger.parentElement?.tagName).toBe("H3")
+    expect(trigger).toHaveAttribute("data-slot", "accordion-trigger")
+    expect(trigger).toHaveAttribute("aria-expanded", "true")
+    expect(trigger).toHaveClass("focus-ring", "rounded-accordion-trigger")
+    expect(screen.getByText("A digital proof is ready within a working day.")).toBeVisible()
+    expect(heading("Can I change files after approving?")).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByText("Until the plates are made, yes.")).toBeNull()
+  })
+
+  it("keeps one panel open at a time unless multiple", async () => {
+    const changes: unknown[][] = []
+    const { unmount } = render(
+      <Questions defaultValue={["proof"]} onValueChange={(value) => changes.push(value)} />,
+    )
+    await userEvent.click(heading("Can I change files after approving?"))
+    expect(heading("How long does a proof take?")).toHaveAttribute("aria-expanded", "false")
+    expect(heading("Can I change files after approving?")).toHaveAttribute("aria-expanded", "true")
+    expect(changes).toEqual([["changes"]])
+    unmount()
+
+    render(<Questions multiple defaultValue={["proof"]} />)
+    await userEvent.click(heading("Can I change files after approving?"))
+    expect(heading("How long does a proof take?")).toHaveAttribute("aria-expanded", "true")
+    expect(heading("Can I change files after approving?")).toHaveAttribute("aria-expanded", "true")
+  })
+
+  it("moves between headings with Tab and toggles with Enter and Space, but not a disabled one", async () => {
+    render(<Questions />)
+    await userEvent.tab()
+    const proof = heading("How long does a proof take?")
+    expect(proof).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    expect(proof).toHaveAttribute("aria-expanded", "true")
+    await userEvent.keyboard(" ")
+    expect(proof).toHaveAttribute("aria-expanded", "false")
+    await userEvent.tab()
+    expect(heading("Can I change files after approving?")).toHaveFocus()
+    const varnish = heading("Varnish")
+    await userEvent.click(varnish)
+    expect(varnish).toHaveAttribute("aria-expanded", "false")
+    expect(varnish).toHaveAttribute("data-disabled")
+  })
+
+  it("opens to its measured height with a fade, and keeps only the fade under reduced motion", async () => {
+    const css = parseCss(await compileFor(["registry/hokusai/ui/accordion.tsx"]))
+    const transitions = utilityDeclarations(css).filter(
+      (decl) => decl.prop === "transition-property",
+    )
+    expect(transitions.some((decl) => decl.value === "height,opacity")).toBe(true)
+    const reduced = transitions
+      .filter((decl) => decl.value === "opacity")
+      .map((decl) => contextOf(decl).join(" "))
+    expect(reduced.some((context) => context.includes("prefers-reduced-motion: reduce"))).toBe(true)
+    expect(reduced.some((context) => context.includes('data-motion="reduced"'))).toBe(true)
+    const heights = utilityDeclarations(css)
+      .filter((decl) => decl.prop === "height")
+      .map((decl) => decl.value)
+    expect(heights).toContain("var(--accordion-panel-height)")
+  })
+
+  it("draws its own bordered box when contained", () => {
+    render(<Questions variant="contained" />)
+    const root = heading("Varnish").closest("[data-slot=accordion]")
+    expect(root).toHaveAttribute("data-variant", "contained")
+    expect(root).toHaveClass("rounded-accordion", "border", "bg-card")
+  })
+
+  it("lets a className override the token default", () => {
+    render(<Questions variant="contained" className="rounded-none" />)
+    const root = heading("Varnish").closest("[data-slot=accordion]")
+    expect(root).toHaveClass("rounded-none")
+    expect(root).not.toHaveClass("rounded-accordion")
   })
 })

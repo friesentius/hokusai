@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -109,7 +109,7 @@ npx shadcn@latest add @hokusai/preset-ember
   - `motion-press`: pressable surfaces that are not a Button.
 - The patterns key off Base UI's `data-starting-style` and `data-ending-style`, so use them on Base UI parts. On your own element, set `data-starting-style` on mount and remove it on the next frame.
 - Use transitions, not keyframes. A transition reverses from wherever it is when interrupted; a keyframe animation jumps.
-- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left` of anything in the flow of the page; only an absolutely positioned part that nothing else wraps around, such as the tab indicator, may change size as it moves.
+- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left` of anything in the flow of the page; only an absolutely positioned part that nothing else wraps around, such as the tab indicator, may change size as it moves. The one exception is a disclosure whose height is its state, the Accordion panel: it opens to Base UI's measured `--accordion-panel-height`, and reduced motion makes it jump while its text still fades.
 - No motion on page load, no loops and no attention-seeking effects in product UI.
 - Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion that travels, add `motion-reduce:` variants and the same with `in-data-[motion=reduced]:`, so a subtree marked `data-motion="reduced"` follows too.
 
@@ -200,6 +200,12 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `default` (`size-9`) sits beside a two-line name in a list row; `sm` beside a single line or in a dense table; `lg` heads a profile.
   - `<AvatarGroup size="sm"><Avatar>…</Avatar><Avatar>…</Avatar><AvatarGroupCount>+3</AvatarGroupCount></AvatarGroup>`: up to four avatars, then the count. Each avatar is cut out of the one before by a ring in the surface colour; it follows a Card or a popover by itself, and `className="[--avatar-surface:var(--muted)]"` sets it for any other surface. Label the group (`aria-label="Ren Okada, Ana Ferreira and 3 others"`) when nothing beside it names them.
   - `--avatar-radius` restyles every avatar: round in rounded presets, square in square ones.
+- **Accordion** (`@/components/ui/accordion`): `Accordion` (`multiple`, `defaultValue`, `value`, `onValueChange`; `variant`: `default | contained`), `AccordionItem` (`value`, `disabled`), `AccordionTrigger`, `AccordionContent`. Use it for sections a reader opens one at a time: questions and answers, a preflight report, advanced settings. Content everyone needs stays on the page; switching between views of one thing takes Tabs.
+  - `<Accordion defaultValue={["colour"]}><AccordionItem value="colour"><AccordionTrigger>Colour</AccordionTrigger><AccordionContent>…</AccordionContent></AccordionItem>…</Accordion>`. The value is always an array, even for one open item.
+  - One item opens at a time by default, and opening another closes it; `multiple` lets several stay open, which suits a checklist the reader works through.
+  - `default` divides rows with rules and takes no padding, so it sits inside a `CardContent` or a page column; `contained` draws its own bordered box with `--accordion-radius` corners, for an accordion on its own on the page.
+  - Each trigger is a button inside an `h3`. Put a short status beside its text with a Badge: `<AccordionTrigger><span className="flex flex-1 items-center gap-2">Fonts<Badge variant="success">Embedded</Badge></span></AccordionTrigger>`.
+  - Tab moves between the headings; Enter or Space opens or closes one. `<AccordionItem disabled>` keeps a heading visible but shut.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

@@ -178,7 +178,8 @@
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
-          "--avatar-radius": "initial"
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -468,7 +469,8 @@
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
-          "--avatar-radius": "initial"
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -761,7 +763,8 @@
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
-          "--avatar-radius": "initial"
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -989,7 +992,8 @@
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
-          "--avatar-radius": "initial"
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1116,7 +1120,8 @@
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
-          "--avatar-radius": "initial"
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1246,7 +1251,8 @@
           "--card-radius": "initial",
           "--card-shadow": "initial",
           "--badge-radius": "initial",
-          "--avatar-radius": "initial"
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1718,6 +1724,33 @@
       "cssVars": {
         "theme": {
           "radius-avatar": "var(--avatar-radius, calc(var(--radius) * 9999))"
+        }
+      }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Base UI accordion, single or multiple, divided by rules or contained, with panels that open to their height and fade.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-accordion": "var(--accordion-radius, calc(var(--radius) * 1.4))",
+          "radius-accordion-trigger": "max(0px, calc(var(--accordion-radius, calc(var(--radius) * 1.4)) - var(--spacing) * 2))"
         }
       }
     },

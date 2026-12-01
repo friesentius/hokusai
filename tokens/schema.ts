@@ -89,6 +89,7 @@ export const componentTokens = [
   "card-shadow",
   "badge-radius",
   "avatar-radius",
+  "accordion-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -500,6 +501,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "accordion-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a contained accordion. Each heading's focus ring sits two spacing units inside, with corners that much tighter.",
+    fallback: "calc(var(--radius) * 1.4)",
   },
 ]
 

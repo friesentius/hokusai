@@ -1,0 +1,10 @@
+/*
+ * Accordion component tokens. The corners of a contained accordion and of
+ * each trigger's focus ring. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-accordion: var(--accordion-radius, calc(var(--radius) * 1.4));
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-accordion-trigger: max(0px, calc(var(--accordion-radius, calc(var(--radius) * 1.4)) - var(--spacing) * 2));
+}

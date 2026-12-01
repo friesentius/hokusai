@@ -161,10 +161,12 @@ const components = [
   "card",
   "badge",
   "avatar",
+  "accordion",
 ]
 
 const APP_TSX = `import { useState } from "react"
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -232,6 +234,12 @@ export default function App() {
             <FieldLabel>Bio</FieldLabel>
             <Textarea defaultValue="Mathematician and writer." />
           </Field>
+          <Accordion>
+            <AccordionItem value="privacy">
+              <AccordionTrigger>Who sees my name?</AccordionTrigger>
+              <AccordionContent>Everyone on the proofs you approve.</AccordionContent>
+            </AccordionItem>
+          </Accordion>
           <Tabs defaultValue="profile">
             <TabsList aria-label="Account">
               <TabsTrigger value="profile">Profile</TabsTrigger>

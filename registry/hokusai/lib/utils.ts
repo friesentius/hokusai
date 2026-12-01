@@ -28,6 +28,8 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "card",
         "badge",
         "avatar",
+        "accordion",
+        "accordion-trigger",
       ],
       container: ["dialog"],
       shadow: [

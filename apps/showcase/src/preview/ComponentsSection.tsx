@@ -26,6 +26,12 @@ import {
 } from "lucide-react"
 
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import {
   Avatar,
   AvatarFallback,
   AvatarGroup,
@@ -1478,6 +1484,97 @@ function AvatarBlock() {
   )
 }
 
+const questions = [
+  {
+    value: "proof",
+    question: "How long does a proof take?",
+    answer:
+      "A digital proof is ready within a working day. A printed proof on the final paper takes three, and ships with the job ticket.",
+  },
+  {
+    value: "changes",
+    question: "Can I change files after approving a proof?",
+    answer:
+      "Until the plates are made, yes. Upload the new files and approve the next proof; the press slot stays yours for two days.",
+  },
+  {
+    value: "paper",
+    question: "Which papers can Hokuto Offset print on?",
+    answer:
+      "Uncoated and coated stocks from 80 to 350 gsm, including Munken Pure, Arena Natural and Gmund Bier.",
+  },
+]
+
+/** Without end punctuation, which an English line in a right-to-left block shows at its start. */
+const rightToLeftSections = [
+  {
+    value: "timing",
+    question: "Proof timing",
+    answer: "Digital in a working day, printed in three",
+  },
+  { value: "changes", question: "Changes after approval", answer: "Until the plates are made" },
+]
+
+function AccordionBlock() {
+  return (
+    <Block
+      id="component-accordion"
+      title="Accordion"
+      note="Headings that open a panel to its height while its text fades in. Tab between headings; Enter or Space opens one."
+    >
+      <div className="flex flex-col gap-7">
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">One at a time</span>
+          <Accordion defaultValue={["proof"]}>
+            {questions.map((item) => (
+              <AccordionItem key={item.value} value={item.value}>
+                <AccordionTrigger>{item.question}</AccordionTrigger>
+                <AccordionContent>{item.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">
+            Several open, contained, with a disabled heading
+          </span>
+          <Accordion multiple variant="contained" defaultValue={["inks", "binding"]}>
+            <AccordionItem value="inks">
+              <AccordionTrigger>Inks</AccordionTrigger>
+              <AccordionContent>
+                CMYK with one Pantone 7621 C spot for the cover title.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="binding">
+              <AccordionTrigger>Binding</AccordionTrigger>
+              <AccordionContent>
+                Section sewn, 96 pages in six signatures of sixteen.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="varnish" disabled>
+              <AccordionTrigger>Varnish (not available on uncoated paper)</AccordionTrigger>
+              <AccordionContent>Spot gloss varnish on the cover.</AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">Right to left</span>
+          <RightToLeft>
+            <Accordion defaultValue={["timing"]}>
+              {rightToLeftSections.map((item) => (
+                <AccordionItem key={item.value} value={item.value}>
+                  <AccordionTrigger>{item.question}</AccordionTrigger>
+                  <AccordionContent>{item.answer}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </RightToLeft>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1524,6 +1621,7 @@ export function ComponentsSection() {
         </div>
         <BadgeBlock />
         <AvatarBlock />
+        <AccordionBlock />
         <InputsBlock />
         <FieldBlock />
         <TextareaBlock />

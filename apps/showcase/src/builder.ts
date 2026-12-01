@@ -14,6 +14,8 @@ export interface Builder {
   reducedMotion: boolean
   /** Tokens of the current mode whose value differs from the base preset. */
   changed: ReadonlySet<TokenName>
+  /** Whether the draft differs from the base preset in any mode. */
+  edited: boolean
   selectPreset: (name: string) => void
   setMode: (mode: Mode) => void
   setReducedMotion: (reduced: boolean) => void
@@ -105,6 +107,8 @@ export function useBuilder(): Builder {
     return set
   }, [draft, base, mode])
 
+  const edited = useMemo(() => JSON.stringify(draft) !== JSON.stringify(base), [draft, base])
+
   const reset = useCallback(() => setDraft(clone(base)), [base])
 
   return {
@@ -113,6 +117,7 @@ export function useBuilder(): Builder {
     mode,
     reducedMotion,
     changed,
+    edited,
     selectPreset,
     setMode,
     setReducedMotion,

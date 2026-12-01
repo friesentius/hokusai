@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import type { Rule } from "postcss"
 import { describe, expect, it } from "vitest"
 
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+
+import { compileFor, flatten, utilityDeclarations } from "./support/tailwind.ts"
 
 describe("Button", () => {
   it("renders a native button with its slot, variant and size", () => {
@@ -70,11 +73,40 @@ describe("Input", () => {
     expect(input).toHaveClass("rounded-input", "bg-input-background", "focus-ring")
   })
 
-  it("re-points the focus ring to destructive when invalid", () => {
-    render(<Input aria-label="Copies" aria-invalid />)
-    expect(screen.getByRole("textbox", { name: "Copies" })).toHaveClass(
-      "aria-invalid:[--ring:var(--destructive)]",
+  it("draws its focus ring in the destructive colour when invalid", async () => {
+    const css = flatten(await compileFor(["registry/hokusai/ui/input.tsx"]))
+    /** The declarations the input's classes emit for an element, optionally in a state. */
+    const applied = (element: Element, state = "") =>
+      utilityDeclarations(css)
+        .filter((decl) => {
+          const rule = decl.parent
+          if (rule?.type !== "rule") return false
+          return (rule as Rule).selectors.some(
+            (selector) =>
+              selector.endsWith(state) &&
+              !selector.includes("::") &&
+              element.matches(selector.slice(0, selector.length - state.length)),
+          )
+        })
+        .map((decl) => [decl.prop, decl.value])
+
+    render(
+      <>
+        <Input aria-label="Copies" aria-invalid />
+        <Input aria-label="Title" />
+      </>,
     )
+    const invalid = screen.getByRole("textbox", { name: "Copies" })
+    const valid = screen.getByRole("textbox", { name: "Title" })
+
+    for (const input of [invalid, valid]) {
+      const outline = applied(input, ":focus-visible").find(([prop]) => prop === "outline")
+      expect(outline?.[1]).toContain("var(--ring)")
+    }
+    expect(applied(invalid).filter(([prop]) => prop === "--ring")).toEqual([
+      ["--ring", "var(--destructive)"],
+    ])
+    expect(applied(valid).filter(([prop]) => prop === "--ring")).toEqual([])
   })
 
   it("lets a className override the token default", () => {

@@ -1,3 +1,4 @@
+import { easings } from "../motion.ts"
 import { definePreset } from "../preset.ts"
 
 const black = "oklch(0.17 0 0)"
@@ -80,9 +81,9 @@ export const ledger = definePreset({
     "motion-fast": "70ms",
     "motion-base": "110ms",
     "motion-slow": "180ms",
-    "motion-ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
-    "motion-ease-enter": "cubic-bezier(0.2, 0, 0, 1)",
-    "motion-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+    "motion-ease-standard": easings.standard,
+    "motion-ease-enter": easings.standard,
+    "motion-ease-exit": easings.accelerate,
     "motion-pop-scale": "1",
     "motion-distance": "0.25rem",
     "motion-press-scale": "1",

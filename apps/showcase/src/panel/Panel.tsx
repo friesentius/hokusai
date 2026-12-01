@@ -2,6 +2,7 @@ import { MoonIcon, RotateCcwIcon, SunIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
+import { easings } from "../../../../tokens/motion.ts"
 import { presets } from "../../../../tokens/presets/index.ts"
 import { tokenByName, type ColorToken, type TokenName } from "../../../../tokens/schema.ts"
 import type { Builder } from "../builder.ts"
@@ -50,17 +51,13 @@ const colorGroups: Array<{ title: string; tokens: ColorToken[] }> = [
   { title: "Lines and overlay", tokens: ["border", "input", "ring", "overlay"] },
 ]
 
-const easings = [
-  { label: "Expo out", value: "cubic-bezier(0.16, 1, 0.3, 1)" },
-  { label: "Standard", value: "cubic-bezier(0.2, 0, 0, 1)" },
-  { label: "Ease in out", value: "cubic-bezier(0.4, 0, 0.2, 1)" },
-  { label: "Accelerate", value: "cubic-bezier(0.4, 0, 1, 1)" },
-  {
-    label: "Soft spring",
-    value:
-      "linear(0, 0.047, 0.156, 0.292, 0.433, 0.564, 0.678, 0.772, 0.847, 0.904, 0.946, 0.975, 0.994, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1)",
-  },
-  { label: "Linear", value: "linear" },
+const easingOptions = [
+  { label: "Expo out", value: easings.expoOut },
+  { label: "Standard", value: easings.standard },
+  { label: "Ease in out", value: easings.easeInOut },
+  { label: "Accelerate", value: easings.accelerate },
+  { label: "Soft spring", value: easings.softSpring },
+  { label: "Linear", value: easings.linear },
 ]
 
 function groupTokens(group: string): TokenName[] {
@@ -198,7 +195,7 @@ export function Panel({ builder }: { builder: Builder }) {
               label={label}
               value={valueOf(name)}
               changed={changed.has(name)}
-              options={easings}
+              options={easingOptions}
               onChange={(value) => setToken(name, value)}
             />
           ))}
@@ -262,7 +259,7 @@ export function Panel({ builder }: { builder: Builder }) {
       </div>
 
       <footer className="flex items-center gap-2 border-t px-5 py-4">
-        <Button variant="ghost" size="sm" onClick={builder.reset} disabled={!isEdited(builder)}>
+        <Button variant="ghost" size="sm" onClick={builder.reset} disabled={!builder.edited}>
           <RotateCcwIcon aria-hidden />
           Reset
         </Button>
@@ -270,8 +267,4 @@ export function Panel({ builder }: { builder: Builder }) {
       </footer>
     </aside>
   )
-}
-
-function isEdited(builder: Builder): boolean {
-  return JSON.stringify(builder.draft) !== JSON.stringify(builder.base)
 }

@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs"
-import path from "node:path"
-
 import { converter, parse, wcagContrast, type Color } from "culori"
 import { describe, expect, it } from "vitest"
 
@@ -14,12 +11,16 @@ import {
   uiContrastPairs,
   type ColorToken,
 } from "../tokens/schema.ts"
-import { cssToRegistry } from "../scripts/lib/css-to-registry.ts"
+import { compileFor, fallbacksOf, parseCss } from "./support/tailwind.ts"
 
-const root = path.resolve(import.meta.dirname, "..")
-const read = (file: string) => readFileSync(path.join(root, file), "utf8")
-const componentCss = ["button", "input", "dialog"].map((name) => `registry/hokusai/ui/${name}.css`)
-const allCss = ["registry/hokusai/styles/hokusai.css", ...componentCss].map(read).join("\n")
+const squash = (value: string) => value.replace(/\s+/g, "")
+
+/** The value of every declaration in CSS Tailwind compiled for the given files. */
+async function emittedValues(files: readonly string[]): Promise<string[]> {
+  const values: string[] = []
+  parseCss(await compileFor(files)).walkDecls((decl) => void values.push(decl.value))
+  return values
+}
 
 const toRgb = converter("rgb")
 
@@ -85,28 +86,24 @@ describe("token contract", () => {
     for (const preset of presets) expect(preset.name).toMatch(/^[a-z][a-z-]*$/)
   })
 
-  it("uses every token somewhere in the token layer or a component", () => {
-    // --spacing is Tailwind's own spacing unit: every spacing utility reads it.
-    for (const token of tokens.filter((entry) => entry.name !== "spacing")) {
-      expect(allCss, `--${token.name} is never read`).toContain(`var(--${token.name}`)
+  it("reads every token in the CSS the components and the showcase compile to", async () => {
+    const values = await emittedValues(["registry/hokusai/ui/*.tsx", "apps/showcase/src/**/*.tsx"])
+    for (const token of tokens) {
+      const read = values.some((value) => new RegExp(`var\\(--${token.name}[,)]`).test(value))
+      expect(read, `--${token.name} is never read`).toBe(true)
     }
   })
 
-  it("documents the fallback each component actually uses", () => {
-    const theme = Object.assign(
-      {},
-      ...componentCss.map((file) => cssToRegistry(read(file), file).theme),
-    ) as Record<string, string>
-    const fallbacks = Object.values(theme).join("\n")
+  it("documents the fallback each component actually uses", async () => {
+    const values = await emittedValues(["registry/hokusai/ui/*.tsx"])
     for (const token of tokens.filter((entry) => entry.group === "component")) {
-      expect(fallbacks, token.name).toContain(`var(--${token.name}, ${token.fallback})`)
+      const used = new Set(values.flatMap((value) => fallbacksOf(value, token.name)).map(squash))
+      expect([...used], token.name).toEqual([squash(token.fallback ?? "")])
     }
   })
 })
 
 describe("typefaces", () => {
-  const showcaseFonts = read("apps/showcase/src/fonts.ts")
-
   it("draws every preset typeface from the catalogue", () => {
     for (const preset of presets) {
       for (const role of ["typeface-sans", "typeface-heading", "typeface-mono"] as const) {
@@ -132,10 +129,33 @@ describe("typefaces", () => {
     ])
   })
 
-  it("loads every catalogue font in the showcase, so the builder can preview it", () => {
-    for (const entry of typefaces) {
+  it("loads every catalogue font in the showcase, so the builder can preview it", async () => {
+    await import("../apps/showcase/src/fonts.ts")
+    const faces: Array<{ family: string; weight: string }> = []
+    for (const style of document.querySelectorAll("style")) {
+      parseCss(style.textContent ?? "").walkAtRules("font-face", (face) => {
+        const value = (prop: string) =>
+          face.nodes?.find((node) => node.type === "decl" && node.prop === prop)
+        const family = value("font-family")
+        const weight = value("font-weight")
+        faces.push({
+          family: family?.type === "decl" ? family.value.replace(/["']/g, "") : "",
+          weight: weight?.type === "decl" ? weight.value : "",
+        })
+      })
+    }
+    for (const entry of typefaces.filter((item) => item.font)) {
+      const family = (entry.stack.split(",")[0] ?? "").replace(/["']/g, "").trim()
+      const loaded = faces.filter((face) => face.family === family)
+      expect(loaded.length, `${entry.label}: no @font-face for ${family}`).toBeGreaterThan(0)
+      // Static families ship one file per weight; the catalogue names the weights it imports.
       for (const source of entry.font?.imports ?? []) {
-        expect(showcaseFonts, entry.label).toContain(`import "${source}"`)
+        const weight = /\/(\d{3})\.css$/.exec(source)?.[1]
+        if (weight)
+          expect(
+            loaded.map((face) => face.weight),
+            source,
+          ).toContain(weight)
       }
     }
   })

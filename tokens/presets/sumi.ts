@@ -1,3 +1,4 @@
+import { easings } from "../motion.ts"
 import { definePreset } from "../preset.ts"
 
 const ink = (alpha: number) => `oklch(0.22 0.01 260 / ${alpha})`
@@ -78,9 +79,9 @@ export const sumi = definePreset({
     "motion-fast": "120ms",
     "motion-base": "200ms",
     "motion-slow": "320ms",
-    "motion-ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
-    "motion-ease-enter": "cubic-bezier(0.16, 1, 0.3, 1)",
-    "motion-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+    "motion-ease-standard": easings.standard,
+    "motion-ease-enter": easings.expoOut,
+    "motion-ease-exit": easings.accelerate,
     "motion-pop-scale": "0.96",
     "motion-distance": "0.375rem",
     "motion-press-scale": "0.98",

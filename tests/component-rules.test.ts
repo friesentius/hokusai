@@ -1,34 +1,87 @@
-import { readdirSync, readFileSync } from "node:fs"
-import path from "node:path"
-
+// @vitest-environment node
+import type { Declaration } from "postcss"
 import { describe, expect, it } from "vitest"
+
+import {
+  compileFor,
+  components,
+  contextOf,
+  parseCss,
+  utilityDeclarations,
+} from "./support/tailwind.ts"
 
 /**
  * The rules that keep components themeable: every colour, radius, shadow,
- * duration and curve comes from a token, so a preset reaches all of it.
+ * duration and curve the components' classes emit comes from a token, so a
+ * preset reaches all of it. Checked on the CSS Tailwind generates for each
+ * component, which is what ships.
  */
-const dir = path.resolve(import.meta.dirname, "../registry/hokusai/ui")
-const sources = readdirSync(dir)
-  .filter((file) => file.endsWith(".tsx"))
-  .map((file) => [file, readFileSync(path.join(dir, file), "utf8")] as const)
+const palette =
+  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose"
+const timing = /^(?:transition-duration|animation-duration|--tw-duration|transition|animation)$/
+const easing = /^(?:transition-timing-function|animation-timing-function|--tw-ease)$/
+const radius = /^border(?:-[a-z]+)*-radius$/
+/** What shadow-none emits: no shadow at all, so nothing for a preset to reach. */
+const noShadow = (prop: string, value: string) => prop === "--tw-shadow" && value === "0 0 #0000"
 
-const rules: Array<[string, RegExp]> = [
-  ["literal colours", /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab)\(/i],
+type Rule = (decl: Declaration) => boolean
+
+const rules: Array<[string, Rule]> = [
+  [
+    "literal colours",
+    ({ prop, value }) =>
+      !noShadow(prop, value) &&
+      /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/i.test(value),
+  ],
   [
     "Tailwind palette colours",
-    /\b(?:bg|text|border|ring|outline|fill|stroke|shadow|from|to|via|decoration)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/,
+    ({ value }) =>
+      new RegExp(`var\\(--color-(?:black|white|(?:${palette})-\\d{2,3})\\)`).test(value),
   ],
-  ["ring-foreground outlines (use border or --ring)", /ring-foreground\//],
-  ["numeric durations (use duration-fast/base/slow)", /\bduration-\d+/],
-  ["stock easings (use ease-standard/enter/exit)", /\bease-(?:in|out|in-out|linear)\b/],
-  ["stock shadows (use role shadows)", /\bshadow-(?:2xs|xs|sm|md|lg|xl|2xl)\b/],
-  ["stock radii (use component radius tokens)", /\brounded-(?:xs|sm|md|lg|xl|2xl|3xl|4xl|full)\b/],
-  ["dark: variants (tokens carry the mode)", /\bdark:/],
-  ["keyframe animations (use transitions on data-starting-style)", /\banimate-(?:in|out)\b/],
+  [
+    "ring-foreground outlines (use border or --ring)",
+    ({ prop, value }) => prop === "--tw-ring-color" && value.includes("var(--foreground)"),
+  ],
+  [
+    "numeric durations (use duration-fast/base/slow)",
+    ({ prop, value }) => timing.test(prop) && /(?:^|[\s,(])\d*\.?\d+m?s\b/.test(value),
+  ],
+  [
+    "stock easings (use ease-standard/enter/exit)",
+    ({ prop, value }) =>
+      easing.test(prop) &&
+      /var\(--ease-(?:in|out|in-out)\)|^(?:linear|ease|ease-in|ease-out|ease-in-out)$|cubic-bezier\(|steps\(/.test(
+        value,
+      ),
+  ],
+  [
+    "stock shadows (use role shadows)",
+    ({ prop, value }) =>
+      prop === "--tw-shadow" && !noShadow(prop, value) && !/^var\(--[\w-]+(?:,.*)?\)$/.test(value),
+  ],
+  [
+    "stock radii (use component radius tokens)",
+    ({ prop, value }) => radius.test(prop) && !/^var\(--[\w-]+-radius[,)]/.test(value),
+  ],
+  [
+    "dark: variants (tokens carry the mode)",
+    (decl) =>
+      contextOf(decl).some(
+        (entry) => /(?:^|[^\w-])\.dark\b/.test(entry) || entry.includes("prefers-color-scheme"),
+      ),
+  ],
+  [
+    "keyframe animations (use transitions on data-starting-style)",
+    ({ prop }) => prop.startsWith("animation"),
+  ],
 ]
 
-describe.each(sources)("%s", (_file, source) => {
-  it.each(rules)("has no %s", (_rule, pattern) => {
-    expect(source).not.toMatch(pattern)
+describe.each(components)("%s", (name) => {
+  it.each(rules)("emits no %s", async (_rule, breaks) => {
+    const css = parseCss(await compileFor([`registry/hokusai/ui/${name}.tsx`]))
+    const offending = utilityDeclarations(css)
+      .filter(breaks)
+      .map((decl) => `${contextOf(decl).join(" ")} { ${decl.prop}: ${decl.value} }`)
+    expect(offending).toEqual([])
   })
 })

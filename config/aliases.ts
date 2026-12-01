@@ -9,5 +9,4 @@ const root = path.resolve(import.meta.dirname, "..")
 export const aliases = [
   { find: /^@\/lib\//, replacement: `${path.join(root, "registry/hokusai/lib")}/` },
   { find: /^@\/components\/ui\//, replacement: `${path.join(root, "registry/hokusai/ui")}/` },
-  { find: /^~\//, replacement: `${path.join(root, "apps/showcase/src")}/` },
 ]

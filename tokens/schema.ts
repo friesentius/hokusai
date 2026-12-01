@@ -384,6 +384,7 @@ export const contrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> = [
   ["muted-foreground", "background"],
   ["muted-foreground", "card"],
   ["muted-foreground", "muted"],
+  ["muted-foreground", "popover"],
   ["accent-foreground", "accent"],
   ["destructive-foreground", "destructive"],
   // Destructive is also text: error messages and quiet destructive actions.

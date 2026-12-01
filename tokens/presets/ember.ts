@@ -1,10 +1,7 @@
+import { easings } from "../motion.ts"
 import { definePreset } from "../preset.ts"
 
 const umber = (alpha: number) => `oklch(0.32 0.05 45 / ${alpha})`
-
-/** A gentle spring with about 1.5% overshoot, sampled for CSS linear(). */
-const softSpring =
-  "linear(0, 0.047, 0.156, 0.292, 0.433, 0.564, 0.678, 0.772, 0.847, 0.904, 0.946, 0.975, 0.994, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1)"
 
 /** Ember: warm paper, terracotta, serif headings, pill buttons and soft springs. */
 export const ember = definePreset({
@@ -85,9 +82,9 @@ export const ember = definePreset({
     "motion-fast": "160ms",
     "motion-base": "320ms",
     "motion-slow": "480ms",
-    "motion-ease-standard": "cubic-bezier(0.4, 0, 0.2, 1)",
-    "motion-ease-enter": softSpring,
-    "motion-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+    "motion-ease-standard": easings.easeInOut,
+    "motion-ease-enter": easings.softSpring,
+    "motion-ease-exit": easings.accelerate,
     "motion-pop-scale": "0.92",
     "motion-distance": "0.75rem",
     "motion-press-scale": "0.96",

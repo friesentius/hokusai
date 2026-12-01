@@ -61,13 +61,36 @@ export function presetThemeItem(preset: Preset) {
   }
 }
 
-/** The preset as a stylesheet to paste over the :root and .dark blocks of a project. */
-export function presetStylesheet(preset: Preset): string {
-  const values = presetCss(preset)
-  const lines: string[] = [`/* Hokusai preset: ${preset.label}. ${preset.description} */`]
+export interface PresetFontSetup {
+  /** The npm command that installs the font packages. */
+  install: string
+  /** The @import lines that register the font faces, with where they belong. */
+  imports: string
+}
+
+/**
+ * What a project needs before the preset's typefaces load, or null when it uses
+ * only system stacks. CSS only allows @import before other rules, so the
+ * imports are kept apart from the stylesheet.
+ */
+export function presetFontSetup(preset: Preset): PresetFontSetup | null {
+  if (preset.fonts.length === 0) return null
+  const lines = [
+    '/* Put these at the top of your stylesheet, right after @import "tailwindcss". */',
+  ]
   for (const font of preset.fonts) {
     for (const entry of font.imports) lines.push(`@import "${entry}";`)
   }
+  return {
+    install: `npm install ${preset.fonts.map((font) => font.package).join(" ")}`,
+    imports: `${lines.join("\n")}\n`,
+  }
+}
+
+/** The preset's :root and .dark blocks, to paste over those of a project. */
+export function presetStylesheet(preset: Preset): string {
+  const values = presetCss(preset)
+  const lines: string[] = [`/* Hokusai preset: ${preset.label}. ${preset.description} */`]
   const block = (selector: string, vars: Record<string, string | CssObject>) => {
     lines.push("", `${selector} {`)
     for (const [name, value] of Object.entries(vars)) {

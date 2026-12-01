@@ -20,8 +20,7 @@
     "noUncheckedIndexedAccess": true,
     "paths": {
       "@/lib/*": ["./registry/hokusai/lib/*"],
-      "@/components/ui/*": ["./registry/hokusai/ui/*"],
-      "~/*": ["./apps/showcase/src/*"]
+      "@/components/ui/*": ["./registry/hokusai/ui/*"]
     }
   },
   "include": ["registry", "tokens", "apps/showcase/src"]

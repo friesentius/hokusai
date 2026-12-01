@@ -14,6 +14,7 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
@@ -288,6 +289,82 @@ function CheckboxBlock() {
   )
 }
 
+function SwitchRow({
+  label,
+  description,
+  children,
+  ...props
+}: {
+  label: string
+  description: ReactNode
+  children: ReactNode
+  disabled?: boolean
+  invalid?: boolean
+}) {
+  return (
+    <Field orientation="horizontal" className="gap-6 py-4 first:pt-0 last:pb-0" {...props}>
+      <FieldContent>
+        <FieldLabel>{label}</FieldLabel>
+        {description}
+      </FieldContent>
+      {children}
+    </Field>
+  )
+}
+
+function SwitchBlock() {
+  return (
+    <Block
+      id="component-switch"
+      title="Switch"
+      note="For settings that apply at once. Off reads as a field, on as primary; the thumb follows the reading direction."
+    >
+      <div className="flex flex-col divide-y">
+        <SwitchRow
+          label="Proof reminders"
+          description={
+            <FieldDescription>Nudge approvers after two days without a reply.</FieldDescription>
+          }
+        >
+          <Switch defaultChecked />
+        </SwitchRow>
+        <SwitchRow
+          label="Weekly press report"
+          description={<FieldDescription>A Monday summary of every run on press.</FieldDescription>}
+        >
+          <Switch />
+        </SwitchRow>
+        <SwitchRow
+          label="Auto-approve reprints"
+          disabled
+          description={<FieldDescription>Only the studio owner can change this.</FieldDescription>}
+        >
+          <Switch defaultChecked />
+        </SwitchRow>
+        <SwitchRow
+          label="Share files with the print shop"
+          invalid
+          description={
+            <FieldError>Turn this on so Hokuto Offset can fetch the print files.</FieldError>
+          }
+        >
+          <Switch />
+        </SwitchRow>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4">
+          <Field orientation="horizontal" className="items-center">
+            <Switch size="sm" defaultChecked />
+            <FieldLabel>Small</FieldLabel>
+          </Field>
+          <Field orientation="horizontal" className="items-center" dir="rtl">
+            <Switch defaultChecked />
+            <FieldLabel>Right to left</FieldLabel>
+          </Field>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -333,6 +410,7 @@ export function ComponentsSection() {
         <FieldBlock />
         <TextareaBlock />
         <CheckboxBlock />
+        <SwitchBlock />
         <DialogBlock />
       </div>
     </section>

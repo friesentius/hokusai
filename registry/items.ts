@@ -77,6 +77,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/checkbox.css",
   },
   {
+    name: "switch",
+    type: "registry:ui",
+    title: "Switch",
+    description:
+      "Base UI switch in two sizes: a field-like track when off, primary when on, with an RTL-aware thumb.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/switch.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/switch.css",
+  },
+  {
     name: "field",
     type: "registry:ui",
     title: "Field",

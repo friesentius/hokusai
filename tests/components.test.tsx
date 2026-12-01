@@ -26,9 +26,19 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
 import { compileFor, flatten, utilityDeclarations } from "./support/tailwind.ts"
+
+/** Element.matches, treating a selector jsdom cannot parse (such as :dir()) as no match. */
+function matches(element: Element, selector: string) {
+  try {
+    return element.matches(selector)
+  } catch {
+    return false
+  }
+}
 
 /**
  * The declarations the given sources' classes emit for an element, as
@@ -46,7 +56,7 @@ async function appliedFor(sources: readonly string[]) {
           (selector) =>
             selector.endsWith(state) &&
             !selector.includes("::") &&
-            element.matches(selector.slice(0, selector.length - state.length)),
+            matches(element, selector.slice(0, selector.length - state.length)),
         )
       })
       .map((decl) => [decl.prop, decl.value])
@@ -543,5 +553,101 @@ describe("Checkbox", () => {
     const checkbox = screen.getByRole("checkbox", { name: "Spot UV" })
     expect(checkbox).toHaveClass("rounded-none")
     expect(checkbox).not.toHaveClass("rounded-checkbox")
+  })
+})
+
+/** The thumb of the switch with the given accessible name. */
+function thumbOf(name: string) {
+  return screen.getByRole("switch", { name }).querySelector("[data-slot=switch-thumb]")!
+}
+
+describe("Switch", () => {
+  it("toggles from its label, a click and the keyboard", async () => {
+    const changes: boolean[] = []
+    render(
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel>Proof reminders</FieldLabel>
+          <FieldDescription>Nudge approvers after two days.</FieldDescription>
+        </FieldContent>
+        <Switch onCheckedChange={(checked) => changes.push(checked)} />
+      </Field>,
+    )
+    const toggle = screen.getByRole("switch", { name: "Proof reminders" })
+    expect(toggle).toHaveAttribute("data-slot", "switch")
+    expect(toggle).toHaveAttribute("data-size", "default")
+    expect(toggle).toHaveAccessibleDescription("Nudge approvers after two days.")
+    expect(toggle).toHaveClass("rounded-switch", "focus-ring", "motion-press")
+
+    await userEvent.tab()
+    expect(toggle).toHaveFocus()
+    await userEvent.keyboard(" ")
+    expect(toggle).toBeChecked()
+    await userEvent.keyboard("{Enter}")
+    expect(toggle).not.toBeChecked()
+    await userEvent.click(screen.getByText("Proof reminders"))
+    expect(toggle).toBeChecked()
+    expect(changes).toEqual([true, false, true])
+  })
+
+  it("does not toggle when disabled", async () => {
+    render(
+      <Field orientation="horizontal" disabled>
+        <FieldLabel>Auto-approve reprints</FieldLabel>
+        <Switch defaultChecked />
+      </Field>,
+    )
+    const toggle = screen.getByRole("switch", { name: "Auto-approve reprints" })
+    await userEvent.click(toggle)
+    expect(toggle).toBeChecked()
+    expect(toggle).toHaveAttribute("data-disabled")
+  })
+
+  it("turns its border and focus ring destructive when its field is invalid", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/switch.tsx"])
+    render(
+      <Field orientation="horizontal" invalid>
+        <FieldContent>
+          <FieldLabel>Share files with the print shop</FieldLabel>
+          <FieldError>Turn this on so the print shop can fetch the files.</FieldError>
+        </FieldContent>
+        <Switch />
+      </Field>,
+    )
+    const toggle = screen.getByRole("switch", { name: "Share files with the print shop" })
+    expect(toggle).toHaveAccessibleDescription(
+      "Turn this on so the print shop can fetch the files.",
+    )
+    const ring = applied(toggle).filter(([prop]) => prop === "--ring")
+    expect(ring.length).toBeGreaterThan(0)
+    expect(new Set(ring.map(([, value]) => value))).toEqual(new Set(["var(--destructive)"]))
+  })
+
+  it("slides its thumb toward the end of the reading direction", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/switch.tsx"])
+    const travel = (thumb: Element) =>
+      applied(thumb)
+        .filter(([prop]) => prop === "--tw-translate-x")
+        .map(([, value]) => value)
+        .at(-1)
+    render(
+      <>
+        <Switch aria-label="Left to right" defaultChecked />
+        <div dir="rtl">
+          <Switch aria-label="Right to left" defaultChecked />
+        </div>
+        <Switch aria-label="Small" size="sm" defaultChecked />
+      </>,
+    )
+    expect(travel(thumbOf("Left to right"))).toBe("calc(var(--spacing) * 3.5)")
+    expect(travel(thumbOf("Right to left"))).toBe("calc(var(--spacing) * -3.5)")
+    expect(travel(thumbOf("Small"))).toBe("calc(var(--spacing) * 2.5)")
+  })
+
+  it("lets a className override the token default", () => {
+    render(<Switch aria-label="Weekly report" className="rounded-none" />)
+    const toggle = screen.getByRole("switch", { name: "Weekly report" })
+    expect(toggle).toHaveClass("rounded-none")
+    expect(toggle).not.toHaveClass("rounded-switch")
   })
 })

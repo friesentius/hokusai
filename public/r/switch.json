@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "Base UI switch in two sizes: a field-like track when off, primary when on, with an RTL-aware thumb.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/switch.tsx",
+      "type": "registry:ui",
+      "content": "import { Switch as SwitchPrimitive } from \"@base-ui/react/switch\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst switchVariants = cva(\n  [\n    // Sized by its content box, so the thumb's travel is exact in spacing units.\n    \"group/switch relative box-content inline-flex shrink-0 cursor-pointer items-center rounded-switch border border-input bg-input-background p-0.5 shadow-input outline-none select-none\",\n    \"transition-[background-color,border-color,box-shadow,scale,translate] duration-fast ease-standard\",\n    \"motion-press focus-ring\",\n    // A finger-sized hit area that does not change the layout.\n    \"after:absolute after:-inset-x-1 after:-inset-y-2\",\n    \"data-checked:border-primary data-checked:bg-primary\",\n    \"data-disabled:cursor-not-allowed data-disabled:opacity-60\",\n    \"aria-invalid:border-destructive aria-invalid:[--ring:var(--destructive)] data-invalid:border-destructive data-invalid:[--ring:var(--destructive)]\",\n  ],\n  {\n    variants: {\n      size: {\n        sm: \"h-2.5 w-5\",\n        default: \"h-3.5 w-7\",\n      },\n    },\n    defaultVariants: { size: \"default\" },\n  },\n)\n\ntype SwitchProps = Omit<SwitchPrimitive.Root.Props, \"className\"> &\n  VariantProps<typeof switchVariants> & { className?: string }\n\n/**\n * A Base UI switch for a setting that applies at once. Off, it is a form\n * field: the Input's fill and border with a muted thumb. On, it fills with\n * primary. The thumb slides along the reading direction, so it flips in RTL.\n */\nfunction Switch({ className, size = \"default\", ...props }: SwitchProps) {\n  return (\n    <SwitchPrimitive.Root\n      data-slot=\"switch\"\n      data-size={size}\n      className={cn(switchVariants({ size }), className)}\n      {...props}\n    >\n      <SwitchPrimitive.Thumb\n        data-slot=\"switch-thumb\"\n        className={cn(\n          \"pointer-events-none block rounded-switch bg-muted-foreground\",\n          \"transition-[translate,background-color] duration-fast ease-standard\",\n          // The thumb is as tall as the track's content box and travels the rest of its width.\n          \"group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-2.5\",\n          \"group-data-[size=default]/switch:data-checked:translate-x-3.5 group-data-[size=sm]/switch:data-checked:translate-x-2.5\",\n          \"rtl:group-data-[size=default]/switch:data-checked:-translate-x-3.5 rtl:group-data-[size=sm]/switch:data-checked:-translate-x-2.5\",\n          \"data-checked:bg-primary-foreground\",\n        )}\n      />\n    </SwitchPrimitive.Root>\n  )\n}\n\nexport { Switch, switchVariants, type SwitchProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-switch": "var(--switch-radius, calc(var(--radius) * 9999))",
+      "shadow-input": "var(--input-shadow, var(--elevation-control))",
+      "color-input-background": "var(--input-background, transparent)"
+    }
+  }
+}

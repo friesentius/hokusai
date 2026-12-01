@@ -143,7 +143,7 @@ function tokenValues(css: string): Record<string, string> {
 }
 
 /** Every component, added in one command as a user would. */
-const components = ["button", "input", "textarea", "checkbox", "field", "dialog"]
+const components = ["button", "input", "textarea", "checkbox", "switch", "field", "dialog"]
 
 const APP_TSX = `import { useState } from "react"
 
@@ -161,6 +161,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
 export default function App() {
@@ -183,6 +184,10 @@ export default function App() {
           <Field orientation="horizontal">
             <Checkbox defaultChecked />
             <FieldLabel>Show my name on proofs</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <FieldLabel>Email me about new proofs</FieldLabel>
+            <Switch defaultChecked />
           </Field>
           <div className="flex gap-2">
             <Dialog>

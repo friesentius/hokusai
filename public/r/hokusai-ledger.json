@@ -162,6 +162,7 @@
       "--input-background": "initial",
       "--input-shadow": "none",
       "--checkbox-radius": "initial",
+      "--switch-radius": "initial",
       "--dialog-radius": "initial",
       "--dialog-shadow": "initial",
       "--dialog-width": "initial"

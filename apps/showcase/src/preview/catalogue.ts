@@ -21,6 +21,7 @@ import {
   RadioBlock,
   SelectBlock,
   SheetBlock,
+  SkeletonBlock,
   SliderBlock,
   SwitchBlock,
   TableBlock,
@@ -209,6 +210,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 4,
     Demo: ProgressBlock,
+  },
+  {
+    slug: "skeleton",
+    title: "Skeleton",
+    summary: "Placeholders in the shape of content on its way.",
+    group: "Display",
+    batch: 4,
+    Demo: SkeletonBlock,
   },
   {
     slug: "card",

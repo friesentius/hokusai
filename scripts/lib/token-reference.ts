@@ -95,6 +95,7 @@ const usage: Partial<Record<string, string>> = {
   "accordion-radius": "`rounded-accordion` `rounded-accordion-trigger`",
   "slider-radius": "`rounded-slider`",
   "progress-radius": "`rounded-progress`",
+  "skeleton-radius": "`rounded-skeleton`",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":
     "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",

@@ -400,6 +400,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "sheet-inset",
               "table-row-height",
               "progress-radius",
+              "skeleton-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -632,6 +633,14 @@ export function Panel({ builder }: { builder: Builder }) {
               radius="calc(var(--radius) * 0.4)"
               labels={{ pill: "Round" }}
               note="The track and the bar. Round follows the radius above: square when it is zero."
+            />
+            <Corners
+              builder={builder}
+              token="skeleton-radius"
+              title="Skeletons"
+              unset="radius"
+              radius="calc(var(--radius) * 0.6)"
+              note="Placeholder lines and blocks while content loads. Radius follows the radius above. Avatar placeholders keep the avatars' corners."
             />
           </Section>
 

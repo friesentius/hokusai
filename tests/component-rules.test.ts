@@ -113,9 +113,8 @@ describe.each(components.map(({ name, sources, css }) => [name, sources, css] as
 
     it("loops only on its own keyframes, timed from the motion tokens, and only fades or stops under reduced motion", async () => {
       const css = parseCss(await compileFor(sources))
-      const loops = utilityDeclarations(css).filter(
-        (decl) => decl.prop === "animation" && decl.value !== "none",
-      )
+      const animations = utilityDeclarations(css).filter((decl) => decl.prop === "animation")
+      const loops = animations.filter((decl) => decl.value !== "none")
       if (loops.length === 0) return
       const own = parseCss(readFileSync(path.join(root, componentCss ?? ""), "utf8"))
       const keyframes = new Map<string, string[]>()
@@ -130,20 +129,18 @@ describe.each(components.map(({ name, sources, css }) => [name, sources, css] as
         expect(loop.value).toMatch(/calc\(var\(--motion-(?:fast|base|slow)\) ?\* ?[\d.]+\)/)
         expect(loop.value).toMatch(/var\(--motion-ease-(?:standard|enter|exit)\)/)
       }
-      const moving = loops.filter((decl) => !reduced(decl))
-      const calm = loops.filter(reduced)
+      const calm = animations.filter(reduced)
       for (const media of ["prefers-reduced-motion", 'data-motion="reduced"']) {
         expect(
           calm.some((decl) => contextOf(decl).some((entry) => entry.includes(media))),
           `a reduced form under ${media}`,
-        ).toBe(moving.length > 0)
+        ).toBe(true)
       }
-      for (const decl of calm) {
+      for (const decl of calm.filter((each) => each.value !== "none")) {
         const [name = ""] = decl.value.split(" ")
-        expect(keyframes.get(name), `${name} under reduced motion only fades`).toEqual(
-          expect.arrayContaining(["opacity"]),
+        expect(new Set(keyframes.get(name)), `${name} under reduced motion only fades`).toEqual(
+          new Set(["opacity"]),
         )
-        expect(new Set(keyframes.get(name))).toEqual(new Set(["opacity"]))
       }
     })
   },

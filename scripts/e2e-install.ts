@@ -169,6 +169,7 @@ const components = [
   "toggle-group",
   "table",
   "progress",
+  "skeleton",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -233,6 +234,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -298,6 +300,11 @@ export default function App() {
             <ProgressValue />
           </Progress>
           <Progress value={null} aria-label="Preparing proof" />
+          <div aria-busy className="flex items-center gap-3">
+            <SkeletonAvatar />
+            <SkeletonText lines={2} />
+            <Skeleton className="h-5.5 w-16" />
+          </div>
           <Table aria-label="Proofs" density="dense">
             <TableHeader>
               <TableRow>
@@ -507,6 +514,7 @@ try {
     "@utility motion-pop",
     "@media (prefers-reduced-motion: reduce)",
     "@keyframes hokusai-progress-sweep",
+    "@keyframes hokusai-skeleton-shimmer",
     '@import "@fontsource-variable/geist"',
   ]) {
     assert(css.includes(needle), `src/index.css contains ${needle}`)

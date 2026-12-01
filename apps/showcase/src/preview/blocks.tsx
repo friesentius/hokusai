@@ -139,6 +139,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -2584,6 +2585,106 @@ export function ProgressBlock() {
               </Progress>
             </div>
           </RightToLeft>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+function ProofCard({ loading }: { loading: boolean }) {
+  return (
+    <Card aria-busy={loading} aria-label={loading ? "Loading proof 4" : undefined}>
+      <CardHeader className="flex items-center gap-3">
+        {loading ? (
+          <>
+            <SkeletonAvatar />
+            <div className="flex min-w-0 flex-col">
+              <SkeletonText lines={1} className="w-16" />
+              <SkeletonText lines={1} className="w-32 text-[0.8125rem]" />
+            </div>
+          </>
+        ) : (
+          <>
+            <Avatar aria-hidden>
+              <AvatarImage src="avatars/hokuto-offset.svg" alt="" />
+              <AvatarFallback>HO</AvatarFallback>
+            </Avatar>
+            <div className="flex min-w-0 flex-col">
+              <CardTitle className="text-sm">Proof 4</CardTitle>
+              <CardDescription className="text-[0.8125rem]">Hokuto Offset, 9:40</CardDescription>
+            </div>
+          </>
+        )}
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {loading ? (
+          <>
+            <Skeleton className="aspect-[3/2] w-full" />
+            <SkeletonText />
+          </>
+        ) : (
+          <>
+            <div className="flex aspect-[3/2] w-full flex-col justify-end gap-1 rounded-skeleton bg-primary p-5 text-primary-foreground">
+              <span className="type-heading text-2xl leading-tight">Autumn catalogue</span>
+              <span className="text-[0.8125rem] opacity-80">Tidewater Press, 2026</span>
+            </div>
+            <p className="text-sm text-pretty text-muted-foreground">
+              The cover now matches proof 3. Pages 40 to 47 were re-ripped with the corrected spot
+              colour, and the spine is 2 mm wider.
+            </p>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+export function SkeletonBlock() {
+  const [loading, setLoading] = useState(true)
+  return (
+    <Block
+      id="component-skeleton"
+      title="Skeleton"
+      note="Placeholders in the shape of what is coming: lines of text, an avatar, a card. Switch Loaded to swap in the content; with reduced motion the band stops."
+    >
+      <div className="flex flex-col gap-8">
+        <Field orientation="horizontal">
+          <Switch checked={!loading} onCheckedChange={(checked) => setLoading(!checked)} />
+          <FieldLabel>Loaded</FieldLabel>
+        </Field>
+        <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-2">
+          <ProofCard loading={loading} />
+          <div className="flex flex-col gap-8">
+            <Example label="Text">
+              <SkeletonText />
+            </Example>
+            <Example label="Avatars, in each size">
+              <SkeletonAvatar size="sm" />
+              <SkeletonAvatar />
+              <SkeletonAvatar size="lg" />
+            </Example>
+            <Example label="A list row">
+              <div className="flex w-full items-center gap-3">
+                <SkeletonAvatar />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <SkeletonText lines={1} className="w-28" />
+                  <SkeletonText lines={1} className="w-20 text-[0.8125rem]" />
+                </span>
+                <Skeleton className="h-5.5 w-16" />
+              </div>
+            </Example>
+            <Example label="Right to left: the band sweeps from the right">
+              <RightToLeft>
+                <div className="flex w-full items-center gap-3">
+                  <SkeletonAvatar />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <SkeletonText lines={1} className="w-28" />
+                    <SkeletonText lines={1} className="w-20 text-[0.8125rem]" />
+                  </span>
+                </div>
+              </RightToLeft>
+            </Example>
+          </div>
         </div>
       </div>
     </Block>

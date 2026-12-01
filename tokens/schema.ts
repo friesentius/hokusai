@@ -97,6 +97,7 @@ export const componentTokens = [
   "toggle-group-radius",
   "table-row-height",
   "progress-radius",
+  "skeleton-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -583,6 +584,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of progress tracks and bars: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "skeleton-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card.",
+    fallback: "calc(var(--radius) * 0.6)",
   },
 ]
 

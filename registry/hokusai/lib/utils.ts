@@ -36,6 +36,7 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "accordion-trigger",
         "slider",
         "progress",
+        "skeleton",
         "toggle-group",
         "toggle-group-item",
         "toggle-group-column",

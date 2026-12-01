@@ -20,7 +20,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 That one command adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and registers the `@hokusai` namespace in `components.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress @hokusai/skeleton
 ```
 
 Use the `@hokusai/` prefix: a bare `npx shadcn add button` installs shadcn/ui's button instead.

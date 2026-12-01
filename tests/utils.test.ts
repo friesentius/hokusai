@@ -16,6 +16,7 @@ describe("cn", () => {
     ["end-sheet-inset", "end-4", "end-4"],
     ["h-table-row", "h-10", "h-10"],
     ["rounded-progress", "rounded-none", "rounded-none"],
+    ["rounded-skeleton", "rounded-md", "rounded-md"],
     ["rounded-checkbox", "rounded-none", "rounded-none"],
     ["rounded-switch", "rounded-md", "rounded-md"],
     ["rounded-radio", "rounded-sm", "rounded-sm"],

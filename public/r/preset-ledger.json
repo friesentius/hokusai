@@ -127,7 +127,8 @@
       "--slider-radius": "initial",
       "--toggle-group-radius": "initial",
       "--table-row-height": "calc(var(--spacing) * 9)",
-      "--progress-radius": "initial"
+      "--progress-radius": "initial",
+      "--skeleton-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

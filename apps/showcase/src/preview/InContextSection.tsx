@@ -7,6 +7,7 @@ import {
   MailIcon,
   MoreHorizontalIcon,
   PlusIcon,
+  RotateCwIcon,
   TriangleAlertIcon,
 } from "lucide-react"
 
@@ -101,6 +102,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -129,6 +131,7 @@ import {
   PreviewTooltipContent,
   SectionHeading,
 } from "./kit.tsx"
+import { useLoading } from "./loading.ts"
 import { useSorted } from "./sort.ts"
 
 const team = [
@@ -961,29 +964,58 @@ const signOff = [
 ] as const
 
 function SignOffCard() {
+  const [loading, reload] = useLoading()
   return (
     <Card id="context-sign-off" className="scroll-mt-6 gap-4">
       <CardHeader>
         <CardTitle>Sign-off, proof 4</CardTitle>
         <CardDescription>Everyone approves before it goes to press.</CardDescription>
-      </CardHeader>
-      <ul aria-label="Approvers" className="flex flex-col border-y">
-        {signOff.map((person) => (
-          <li
-            key={person.name}
-            className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+        <CardAction>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Refresh sign-off"
+            disabled={loading}
+            onClick={reload}
+            className="text-muted-foreground"
           >
-            <Avatar aria-hidden>
-              {"logo" in person ? <AvatarImage src="avatars/hokuto-offset.svg" alt="" /> : null}
-              <AvatarFallback>{initials(person.name)}</AvatarFallback>
-            </Avatar>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-medium">{person.name}</span>
-              <span className="truncate text-[0.8125rem] text-muted-foreground">{person.role}</span>
-            </span>
-            <Badge variant={person.status[0]}>{person.status[1]}</Badge>
-          </li>
-        ))}
+            <RotateCwIcon aria-hidden />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <ul aria-label="Approvers" aria-busy={loading} className="flex flex-col border-y">
+        {loading
+          ? signOff.map((person) => (
+              <li
+                key={person.name}
+                className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+              >
+                <SkeletonAvatar />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <SkeletonText lines={1} className="w-28" />
+                  <SkeletonText lines={1} className="w-16 text-[0.8125rem]" />
+                </span>
+                <Skeleton className="h-5.5 w-16" />
+              </li>
+            ))
+          : signOff.map((person) => (
+              <li
+                key={person.name}
+                className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+              >
+                <Avatar aria-hidden>
+                  {"logo" in person ? <AvatarImage src="avatars/hokuto-offset.svg" alt="" /> : null}
+                  <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                </Avatar>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-medium">{person.name}</span>
+                  <span className="truncate text-[0.8125rem] text-muted-foreground">
+                    {person.role}
+                  </span>
+                </span>
+                <Badge variant={person.status[0]}>{person.status[1]}</Badge>
+              </li>
+            ))}
       </ul>
       <CardFooter className="justify-between gap-3">
         <p className="text-[0.8125rem] text-muted-foreground tabular-nums">1 of 4 signed off</p>
@@ -1001,7 +1033,7 @@ export function InContextSection() {
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
         A studio's screens, built only from tokens and Hokusai components. Open a member's actions,
         the proof, the price breaks or the cancel action, switch the alert tabs, read the preflight
-        checks, narrow the papers, and order a proof to see the toast.
+        checks, narrow the papers, refresh the sign-off, and order a proof to see the toast.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />

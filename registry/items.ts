@@ -307,6 +307,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/progress.css",
   },
   {
+    name: "skeleton",
+    type: "registry:ui",
+    title: "Skeleton",
+    description:
+      "Placeholders for text, avatars and cards while content loads, with a sweeping band that stops under reduced motion.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/skeleton.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/skeleton.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

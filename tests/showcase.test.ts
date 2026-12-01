@@ -33,6 +33,7 @@ describe("showcase pages", () => {
       "sheet",
       "table",
       "progress",
+      "skeleton",
     ])
   })
 })

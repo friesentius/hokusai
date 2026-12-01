@@ -8,7 +8,7 @@
       "type": "registry:base",
       "extends": "none",
       "title": "Hokusai",
-      "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+      "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource-variable/geist",
@@ -564,7 +564,7 @@
       "type": "registry:base",
       "extends": "none",
       "title": "Hokusai: Ledger",
-      "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+      "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource/ibm-plex-sans",
@@ -845,7 +845,7 @@
       "name": "preset-sumi",
       "type": "registry:theme",
       "title": "Sumi preset",
-      "description": "Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+      "description": "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource-variable/geist",
@@ -1077,7 +1077,7 @@
       "name": "preset-ledger",
       "type": "registry:theme",
       "title": "Ledger preset",
-      "description": "Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+      "description": "Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource/ibm-plex-sans",

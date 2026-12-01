@@ -56,8 +56,9 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 const code = "font-mono text-[0.8125rem] text-foreground"
+/** Long commands and comments wrap inside the box, so nothing runs off its edge unseen. */
 const pre =
-  "overflow-x-auto rounded-lg border bg-muted px-3.5 py-3 font-mono text-xs leading-relaxed text-foreground"
+  "rounded-lg border bg-muted px-3.5 py-3 font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap text-foreground"
 
 export function ExportDialog({ builder }: { builder: Builder }) {
   const preset = useMemo(() => exported(builder), [builder])

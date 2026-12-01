@@ -4,12 +4,12 @@ import { definePreset } from "../preset.ts"
 const black = "oklch(0.17 0 0)"
 const bone = "oklch(0.84 0.006 95)"
 
-/** Ledger: newsprint, black rules, square corners, hard shadows and brisk motion. */
+/** Ledger: newsprint, hard rules, square corners, hard shadows and brisk motion. */
 export const ledger = definePreset({
   name: "ledger",
   label: "Ledger",
   description:
-    "Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+    "Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
   light: {
     background: "oklch(0.965 0.008 95)",
     foreground: black,

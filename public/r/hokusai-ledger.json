@@ -4,7 +4,7 @@
   "type": "registry:base",
   "extends": "none",
   "title": "Hokusai: Ledger",
-  "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+  "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "dependencies": [
     "@fontsource/ibm-plex-sans",

@@ -7,7 +7,8 @@ const ink = (alpha: number) => `oklch(0.22 0.01 260 / ${alpha})`
 export const sumi = definePreset({
   name: "sumi",
   label: "Sumi",
-  description: "Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+  // Shown in light and dark, so it names no background colour.
+  description: "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
   light: {
     background: "oklch(0.99 0.002 260)",
     foreground: "oklch(0.2 0.008 260)",

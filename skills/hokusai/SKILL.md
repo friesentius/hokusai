@@ -38,7 +38,7 @@ npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/
 | ---------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `sumi` (default) | Neutral ink, 0.5rem radius, Geist, crisp expo-out motion                    | Tools, dashboards, anything that should feel precise and quiet   |
 | `ember`          | Warm paper, terracotta, Fraunces headings, pill buttons, soft spring motion | Consumer, editorial, hospitality, anything that should feel warm |
-| `ledger`         | Newsprint, black rules, square corners, hard shadows, brisk motion          | Bold marketing, developer tools with attitude, brutalist briefs  |
+| `ledger`         | Newsprint, hard rules, square corners, hard shadows, brisk motion           | Bold marketing, developer tools with attitude, brutalist briefs  |
 
 Switch an installed project to another preset (every token is replaced, component tokens included):
 

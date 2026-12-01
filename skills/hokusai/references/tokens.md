@@ -125,6 +125,6 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 
 | Preset | Character | Radius | Density | Sans | Heading |
 | --- | --- | --- | --- | --- | --- |
-| `sumi` | Neutral ink on white. Quiet, precise, closest to shadcn/ui. | `0.5rem` | `0.25rem` | Geist Variable | Geist Variable |
+| `sumi` | Untinted neutral ink. Quiet, precise, closest to shadcn/ui. | `0.5rem` | `0.25rem` | Geist Variable | Geist Variable |
 | `ember` | Warm paper and terracotta. Serif headings, pill buttons, soft springy motion. | `0.875rem` | `0.26rem` | Instrument Sans Variable | Fraunces Variable |
-| `ledger` | Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight. | `0rem` | `0.24rem` | IBM Plex Sans | Space Grotesk Variable |
+| `ledger` | Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight. | `0rem` | `0.24rem` | IBM Plex Sans | Space Grotesk Variable |

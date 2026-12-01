@@ -4,7 +4,7 @@
   "type": "registry:base",
   "extends": "none",
   "title": "Hokusai",
-  "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+  "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "dependencies": [
     "@fontsource-variable/geist",

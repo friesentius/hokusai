@@ -3,7 +3,7 @@
   "name": "preset-sumi",
   "type": "registry:theme",
   "title": "Sumi preset",
-  "description": "Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+  "description": "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "dependencies": [
     "@fontsource-variable/geist",

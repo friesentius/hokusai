@@ -27,11 +27,11 @@ Use the `@hokusai/` prefix: a bare `npx shadcn add button` installs shadcn/ui's 
 
 ## Presets
 
-| Preset           | Character                                                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `sumi` (default) | Neutral ink on white. Quiet and precise, closest to shadcn/ui. Geist, 0.5rem radius, crisp expo-out motion.       |
-| `ember`          | Warm paper and terracotta. Fraunces headings, pill buttons, comfortable density, soft springy motion.             |
-| `ledger`         | Newsprint and black rules. Square corners, hard offset shadows, compact density, brisk motion, an acid highlight. |
+| Preset           | Character                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `sumi` (default) | Untinted neutral ink. Quiet and precise, closest to shadcn/ui. Geist, 0.5rem radius, crisp expo-out motion.      |
+| `ember`          | Warm paper and terracotta. Fraunces headings, pill buttons, comfortable density, soft springy motion.            |
+| `ledger`         | Newsprint and hard rules. Square corners, hard offset shadows, compact density, brisk motion, an acid highlight. |
 
 Start a project on another preset by initialising with `hokusai-ember.json` or `hokusai-ledger.json`. Switch an existing project with:
 

@@ -3,7 +3,7 @@
   "name": "preset-ledger",
   "type": "registry:theme",
   "title": "Ledger preset",
-  "description": "Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+  "description": "Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "dependencies": [
     "@fontsource/ibm-plex-sans",

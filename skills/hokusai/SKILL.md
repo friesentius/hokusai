@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -77,7 +77,7 @@ npx shadcn@latest add @hokusai/preset-ember
 
 - Components use their own tokens (`rounded-button`, `rounded-input`, `rounded-dialog`). Leave them alone.
 - Layout: `rounded-xl` for panels that are not a Card, `rounded-lg` for wells and tiles inside a card, `rounded-md` for small chips.
-- `rounded-pill` for badges, avatars and progress tracks: round in rounded presets, square in square ones. Never `rounded-full` for those.
+- `rounded-pill` for progress tracks and other pill shapes you draw yourself: round in rounded presets, square in square ones. Never `rounded-full` for those. Badges carry `rounded-badge`.
 - Nested corners: an inner radius is one step smaller than the outer one.
 
 **Spacing and density**
@@ -190,6 +190,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - A full-width list or table goes straight inside the Card, between the header and the footer, with `border-y` and rows that keep `px-6` themselves.
   - `variant="interactive"` makes the whole card one link: `<Card variant="interactive" render={<a href="/runs/autumn" />}>`. (A `<button>` may hold only phrasing content, so render a button card's title and text as `<span>`s.) It lifts by the press offset with the overlay shadow on hover and presses like any pressable surface. Keep other buttons and links out of it; a card with several actions stays a plain Card with a button in its footer.
   - `--card-radius` and `--card-shadow` restyle every card.
+- **Badge** (`@/components/ui/badge`): `variant` is `default | secondary | outline | destructive | success | warning`; `render` makes it a link. Use it for a short status, a count or a category next to what it describes, never as a button.
+  - Status: `success` (shipped, approved, healthy), `warning` (needs attention, running low), `destructive` (failed, overdue). They are solid fills with their own foreground, so they keep contrast in every preset; do not tint them yourself (`bg-success/15 text-success` fails contrast).
+  - Neutral: `secondary` for tags and counts, `outline` for quiet categories, `default` (primary) for the one thing that should stand out, such as "New".
+  - One or two words in sentence case ("On press", "3 warnings"). An icon goes first and sizes itself: `<Badge variant="warning"><TriangleAlertIcon aria-hidden />2 warnings</Badge>`.
+  - In a card header it goes in `CardAction`. `--badge-radius` restyles every badge; it is a pill by default.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

@@ -10,6 +10,7 @@ import {
   PlusIcon,
 } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -68,7 +69,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import {
-  Pill,
   PreviewDialogContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
@@ -322,7 +322,7 @@ function PrintRunCard() {
         <CardTitle>Autumn catalogue</CardTitle>
         <CardDescription>Offset print, 96 pages</CardDescription>
         <CardAction>
-          <Pill tone="success">On press</Pill>
+          <Badge variant="success">On press</Badge>
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">

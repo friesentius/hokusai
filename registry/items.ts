@@ -197,6 +197,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/card.css",
   },
   {
+    name: "badge",
+    type: "registry:ui",
+    title: "Badge",
+    description:
+      "A short label for status, counts and categories: solid status colours, neutral tags, and links.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/badge.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/badge.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

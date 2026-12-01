@@ -4,7 +4,12 @@ import { Button } from "@/components/ui/button"
 
 import { easings } from "../../../../tokens/motion.ts"
 import { presets } from "../../../../tokens/presets/index.ts"
-import { tokenByName, type ColorToken, type TokenName } from "../../../../tokens/schema.ts"
+import {
+  tokenByName,
+  type ColorToken,
+  type ComponentToken,
+  type TokenName,
+} from "../../../../tokens/schema.ts"
 import type { Builder } from "../builder.ts"
 import { headingFonts, monoFonts, sansFonts } from "../fonts.ts"
 import { Logo } from "../Logo.tsx"
@@ -99,6 +104,64 @@ function groupTokens(group: string): TokenName[] {
 
 const supports = (property: string) => (value: string) =>
   typeof CSS === "undefined" || CSS.supports(property, value)
+
+type Corner = "pill" | "radius" | "square"
+
+/** The corner setting a radius token reads as, where unset means `unset`. */
+function cornerOf(value: string, unset: Corner): Corner {
+  const trimmed = value.trim()
+  if (trimmed === "") return unset
+  if (/^9{3,}px$/.test(trimmed) || trimmed.includes("9999")) return "pill"
+  if (/^0(?:px|rem)?$/.test(trimmed)) return "square"
+  return "radius"
+}
+
+/**
+ * A plain Pill, Radius or Square choice for a component's corner token. The
+ * choice the component makes when the token is unset clears it, so a preset
+ * without the token stays unedited.
+ */
+function Corners({
+  builder,
+  token,
+  title,
+  unset,
+  radius,
+  labels = {},
+  note,
+}: {
+  builder: Builder
+  token: ComponentToken
+  title: string
+  unset: Corner
+  /** The value of the Radius choice. */
+  radius: string
+  labels?: Partial<Record<Corner, string>>
+  note: string
+}) {
+  const values: Record<Corner, string> = { pill: "9999px", radius, square: "0px" }
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+      <Label changed={builder.changed.has(token)}>Corners</Label>
+      <Segmented
+        label={`${title} corners`}
+        value={cornerOf(builder.valueOf(token), unset)}
+        onChange={(value) =>
+          builder.setToken(
+            token,
+            value === unset && builder.base.components[token] === undefined ? "" : values[value],
+          )
+        }
+        options={(["pill", "radius", "square"] as const).map((value) => ({
+          value,
+          label: labels[value] ?? { pill: "Pill", radius: "Radius", square: "Square" }[value],
+        }))}
+      />
+      <p className="text-xs/relaxed text-muted-foreground">{note}</p>
+    </div>
+  )
+}
 
 export function Panel({ builder }: { builder: Builder }) {
   const { valueOf, setToken, changed, mode } = builder
@@ -290,6 +353,7 @@ export function Panel({ builder }: { builder: Builder }) {
             "tabs-radius",
             "card-radius",
             "card-shadow",
+            "badge-radius",
           ])}
         >
           <div className="flex flex-col gap-4">
@@ -386,6 +450,14 @@ export function Panel({ builder }: { builder: Builder }) {
               The segmented track, its tabs and the sliding indicator.
             </p>
           </div>
+          <Corners
+            builder={builder}
+            token="badge-radius"
+            title="Badges"
+            unset="pill"
+            radius="calc(var(--radius) * 0.6)"
+            note="Status labels, counts and tags. Pill follows the radius above: square when it is zero."
+          />
         </Section>
 
         <Section

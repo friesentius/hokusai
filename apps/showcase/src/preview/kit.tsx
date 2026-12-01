@@ -5,7 +5,6 @@ import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
 import { TooltipContent, type TooltipContentProps } from "@/components/ui/tooltip"
-import { cn } from "@/lib/utils"
 
 import { usePortalContainer } from "./portal.ts"
 
@@ -66,31 +65,5 @@ export function SectionHeading({
         <p className="text-[0.9375rem] text-pretty text-muted-foreground">{children}</p>
       ) : null}
     </div>
-  )
-}
-
-const tones = {
-  neutral: "bg-secondary text-secondary-foreground",
-  success: "bg-success text-success-foreground",
-  warning: "bg-warning text-warning-foreground",
-  destructive: "bg-destructive text-destructive-foreground",
-}
-
-export function Pill({
-  tone = "neutral",
-  children,
-}: {
-  tone?: keyof typeof tones
-  children: ReactNode
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex h-5.5 items-center rounded-pill px-2 text-xs font-medium whitespace-nowrap",
-        tones[tone],
-      )}
-    >
-      {children}
-    </span>
   )
 }

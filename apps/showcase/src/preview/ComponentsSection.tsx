@@ -3,6 +3,8 @@ import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ArchiveIcon,
   ArrowRightIcon,
+  CheckIcon,
+  ClockIcon,
   ChevronDownIcon,
   CopyIcon,
   DownloadIcon,
@@ -17,10 +19,13 @@ import {
   SearchIcon,
   Share2Icon,
   Trash2Icon,
+  TriangleAlertIcon,
+  XIcon,
   ZoomInIcon,
   ZoomOutIcon,
 } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -1263,6 +1268,78 @@ function CardBlock() {
   )
 }
 
+const badgeVariants = [
+  ["default", "New"],
+  ["secondary", "12 proofs"],
+  ["outline", "Offset"],
+  ["success", "Shipped"],
+  ["warning", "Running low"],
+  ["destructive", "Overdue"],
+] as const
+
+const paperTags = ["Munken Pure", "Arena Natural", "Gmund Bier"]
+
+function BadgeBlock() {
+  return (
+    <Block
+      id="component-badge"
+      title="Badge"
+      note="A short status, count or category. Status colours are solid fills that keep contrast in every preset; tags can be links."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Variants">
+          {badgeVariants.map(([variant, label]) => (
+            <Badge key={variant} variant={variant}>
+              {label}
+            </Badge>
+          ))}
+        </Example>
+        <Example label="With an icon">
+          <Badge variant="success">
+            <CheckIcon aria-hidden />
+            Approved
+          </Badge>
+          <Badge variant="warning">
+            <TriangleAlertIcon aria-hidden />2 warnings
+          </Badge>
+          <Badge variant="destructive">
+            <XIcon aria-hidden />
+            Failed
+          </Badge>
+          <Badge variant="secondary">
+            <ClockIcon aria-hidden />
+            Due Friday
+          </Badge>
+        </Example>
+        <Example label="Links: hover one, or Tab to it">
+          {paperTags.map((paper) => (
+            <Badge
+              key={paper}
+              variant="outline"
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The badge supplies the text.
+              render={<a href={`#paper-${paper.toLowerCase().replace(/ /g, "-")}`} />}
+              onClick={(event) => event.preventDefault()}
+            >
+              {paper}
+            </Badge>
+          ))}
+        </Example>
+        <Example label="A count beside a label">
+          <Button variant="outline">
+            Comments
+            <Badge variant="secondary" className="tabular-nums">
+              4
+            </Badge>
+          </Button>
+          <span className="flex items-center gap-2 text-sm">
+            Proof 4<Badge>New</Badge>
+          </span>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1307,6 +1384,7 @@ export function ComponentsSection() {
         <div className="xl:col-span-2">
           <CardBlock />
         </div>
+        <BadgeBlock />
         <InputsBlock />
         <FieldBlock />
         <TextareaBlock />

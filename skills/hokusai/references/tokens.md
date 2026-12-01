@@ -127,6 +127,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |
 | `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. |
 | `--card-shadow` | `shadow-card` | `var(--elevation-raised)` | Resting shadow of cards. An interactive card takes the overlay shadow on hover. |
+| `--badge-radius` | `rounded-badge` | `calc(var(--radius) * 9999)` | Corner radius of badges: round in rounded presets, square in square ones. |
 
 ## Presets
 

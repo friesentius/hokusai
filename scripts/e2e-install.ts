@@ -159,12 +159,14 @@ const components = [
   "tabs",
   "toast",
   "card",
+  "badge",
 ]
 
 const APP_TSX = `import { useState } from "react"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -208,6 +210,9 @@ export default function App() {
         <CardHeader>
           <CardTitle render={<h1 />}>Hokusai install check</CardTitle>
           <CardDescription>Installed with the shadcn CLI from the Hokusai registry.</CardDescription>
+          <CardAction>
+            <Badge variant="success">Installed</Badge>
+          </CardAction>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Field>

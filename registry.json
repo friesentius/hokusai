@@ -176,7 +176,8 @@
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
           "--card-radius": "initial",
-          "--card-shadow": "initial"
+          "--card-shadow": "initial",
+          "--badge-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -464,7 +465,8 @@
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
           "--card-radius": "initial",
-          "--card-shadow": "initial"
+          "--card-shadow": "initial",
+          "--badge-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -755,7 +757,8 @@
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
           "--card-radius": "initial",
-          "--card-shadow": "initial"
+          "--card-shadow": "initial",
+          "--badge-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -981,7 +984,8 @@
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
           "--card-radius": "initial",
-          "--card-shadow": "initial"
+          "--card-shadow": "initial",
+          "--badge-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1106,7 +1110,8 @@
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
           "--card-radius": "initial",
-          "--card-shadow": "initial"
+          "--card-shadow": "initial",
+          "--badge-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1234,7 +1239,8 @@
           "--dialog-shadow": "initial",
           "--dialog-width": "initial",
           "--card-radius": "initial",
-          "--card-shadow": "initial"
+          "--card-shadow": "initial",
+          "--badge-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1656,6 +1662,31 @@
         "theme": {
           "radius-card": "var(--card-radius, calc(var(--radius) * 1.4))",
           "shadow-card": "var(--card-shadow, var(--elevation-raised))"
+        }
+      }
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A short label for status, counts and categories: solid status colours, neutral tags, and links.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-badge": "var(--badge-radius, calc(var(--radius) * 9999))"
         }
       }
     },

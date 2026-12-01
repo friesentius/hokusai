@@ -3,6 +3,7 @@ import { Radio } from "@base-ui/react/radio"
 import { RadioGroup } from "@base-ui/react/radio-group"
 import { ChevronDownIcon } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
@@ -38,9 +39,7 @@ export function Section({
       >
         <span className="flex-1">{title}</span>
         {count ? (
-          <span className="rounded-full bg-primary px-1.5 py-px text-[0.6875rem] font-medium text-primary-foreground tabular-nums">
-            {count} edited
-          </span>
+          <Badge className="h-5 px-1.5 text-[0.6875rem] tabular-nums">{count} edited</Badge>
         ) : null}
         <ChevronDownIcon
           aria-hidden

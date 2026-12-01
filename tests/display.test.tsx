@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -155,5 +156,52 @@ describe("Card", () => {
     const card = screen.getByText("Spring lookbook").parentElement
     expect(card).toHaveClass("rounded-none", "shadow-none")
     expect(card).not.toHaveClass("rounded-card", "shadow-card")
+  })
+})
+
+describe("Badge", () => {
+  it.each([
+    ["default", "bg-primary", "text-primary-foreground"],
+    ["secondary", "bg-secondary", "text-secondary-foreground"],
+    ["outline", "border-border", "text-foreground"],
+    ["success", "bg-success", "text-success-foreground"],
+    ["warning", "bg-warning", "text-warning-foreground"],
+    ["destructive", "bg-destructive", "text-destructive-foreground"],
+  ] as const)("pairs the %s fill with its foreground", (variant, fill, text) => {
+    render(<Badge variant={variant}>Shipped</Badge>)
+    const badge = screen.getByText("Shipped")
+    expect(badge.tagName).toBe("SPAN")
+    expect(badge).toHaveAttribute("data-slot", "badge")
+    expect(badge).toHaveAttribute("data-variant", variant)
+    expect(badge).toHaveClass("rounded-badge", fill, text)
+  })
+
+  it("is a focusable link that darkens on hover when rendered as one, and static otherwise", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/badge.tsx"])
+    render(
+      <>
+        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Badge supplies the text. */}
+        <Badge variant="success" render={<a href="#shipped" />}>
+          Shipped
+        </Badge>
+        <Badge variant="success">Approved</Badge>
+      </>,
+    )
+    const link = screen.getByRole("link", { name: "Shipped" })
+    expect(link).toHaveAttribute("data-slot", "badge")
+    expect(link).toHaveClass("focus-ring")
+    await userEvent.tab()
+    expect(link).toHaveFocus()
+    const hoverFill = (element: Element) =>
+      applied(element, ":hover").filter(([prop]) => prop === "background-color")
+    expect(hoverFill(link).length).toBeGreaterThan(0)
+    expect(hoverFill(screen.getByText("Approved"))).toEqual([])
+  })
+
+  it("lets a className override the token default", () => {
+    render(<Badge className="rounded-sm">Offset</Badge>)
+    const badge = screen.getByText("Offset")
+    expect(badge).toHaveClass("rounded-sm")
+    expect(badge).not.toHaveClass("rounded-badge")
   })
 })

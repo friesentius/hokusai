@@ -87,6 +87,7 @@ export const componentTokens = [
   "dialog-width",
   "card-radius",
   "card-shadow",
+  "badge-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -481,6 +482,14 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description: "Resting shadow of cards. An interactive card takes the overlay shadow on hover.",
     fallback: "var(--elevation-raised)",
+  },
+  {
+    name: "badge-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Corner radius of badges: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
   },
 ]
 

@@ -254,7 +254,7 @@ const runs = [
 
 function ReprintCard() {
   return (
-    <Surface className="flex flex-col lg:col-span-2">
+    <Surface id="context-reprint" className="flex scroll-mt-6 flex-col lg:col-span-2">
       <div className="flex flex-col gap-1.5 p-6 pb-0">
         <h3 className="type-heading text-xl leading-tight">Order a reprint</h3>
         <p className="text-sm text-muted-foreground">
@@ -352,7 +352,7 @@ function ReprintCard() {
 
 function NotificationsCard() {
   return (
-    <Surface className="flex flex-col">
+    <Surface id="context-alerts" className="flex scroll-mt-6 flex-col">
       <div className="flex flex-col gap-1.5 p-6 pb-4">
         <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
         <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>

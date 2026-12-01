@@ -424,11 +424,11 @@ function SwitchBlock() {
           <Switch />
         </SwitchRow>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4">
-          <Field orientation="horizontal" className="items-center">
+          <Field orientation="horizontal">
             <Switch size="sm" defaultChecked />
             <FieldLabel>Small</FieldLabel>
           </Field>
-          <Field orientation="horizontal" className="items-center" dir="rtl">
+          <Field orientation="horizontal" dir="rtl">
             <Switch defaultChecked />
             <FieldLabel>Right to left</FieldLabel>
           </Field>

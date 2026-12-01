@@ -728,6 +728,14 @@ describe("RadioGroup", () => {
     expect(gmund).toHaveAttribute("data-disabled")
   })
 
+  it("keeps each option's hint when the group's error shows", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/field.tsx"])
+    render(<PaperStock invalid />)
+    expect(screen.getByText("Choose a paper stock.")).toBeInTheDocument()
+    const hint = screen.getByText("Lighter, for long catalogues.")
+    expect(applied(hint).filter(([prop]) => prop === "display")).toEqual([])
+  })
+
   it("marks every radio invalid and describes them with the error", () => {
     render(<PaperStock invalid />)
     for (const radio of screen.getAllByRole("radio")) {

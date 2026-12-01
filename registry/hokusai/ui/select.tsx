@@ -22,7 +22,7 @@ function SelectLabel({ className, ...props }: WithClassName<SelectPrimitive.Labe
     <SelectPrimitive.Label
       data-slot="select-label"
       className={cn(
-        "flex w-fit cursor-default items-center gap-2 text-sm leading-5 font-medium text-foreground select-none",
+        "flex w-fit cursor-default items-center gap-2 text-sm/[1.25rem] font-medium text-foreground select-none",
         "data-disabled:cursor-not-allowed data-disabled:opacity-60",
         className,
       )}

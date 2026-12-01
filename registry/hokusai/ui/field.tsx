@@ -10,17 +10,26 @@ type WithClassName<P> = Omit<P, "className"> & { className?: string }
 /** Whether the app marked the field invalid, so its error shows without a validity match. */
 const FieldInvalidContext = React.createContext(false)
 
+/**
+ * Centres a control on the first line of the label beside it. Labels keep a
+ * 1.25rem line at every density, while controls are sized in spacing units, so
+ * the offset is the difference: a 4-unit box, or a switch's 4.5 (small: 3.5)
+ * units plus its border.
+ */
+const controlOffsets = [
+  "*:data-[slot=checkbox]:mt-[calc((1.25rem-var(--spacing)*4)/2)]",
+  "*:data-[slot=radio]:mt-[calc((1.25rem-var(--spacing)*4)/2)]",
+  "*:data-[slot=switch]:mt-[calc((1.25rem-var(--spacing)*4.5-2px)/2)]",
+  "*:data-[slot=switch]:data-[size=sm]:mt-[calc((1.25rem-var(--spacing)*3.5-2px)/2)]",
+]
+
 const fieldVariants = cva("group/field flex min-w-0", {
   variants: {
     orientation: {
       /** Label above the control: text fields, textareas, selects. */
       vertical: "flex-col gap-1.5",
       /** Control beside its label: checkboxes, radios, switches. */
-      horizontal: [
-        "flex-row items-start gap-3",
-        // Centre a 1rem box on the label's first 1.25rem line.
-        "*:data-[slot=checkbox]:mt-0.5 *:data-[slot=radio]:mt-0.5",
-      ],
+      horizontal: ["flex-row items-start gap-3", controlOffsets],
     },
   },
   defaultVariants: { orientation: "vertical" },
@@ -63,7 +72,7 @@ function FieldLabel({ className, ...props }: WithClassName<FieldPrimitive.Label.
     <FieldPrimitive.Label
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-2 text-sm leading-5 font-medium text-foreground select-none",
+        "flex w-fit items-center gap-2 text-sm/[1.25rem] font-medium text-foreground select-none",
         "data-disabled:cursor-not-allowed data-disabled:opacity-60",
         className,
       )}
@@ -80,9 +89,10 @@ function FieldDescription({
     <FieldPrimitive.Description
       data-slot="field-description"
       className={cn(
-        "text-[0.8125rem] leading-5 text-pretty text-muted-foreground",
-        // An error message takes the description's place while it shows.
-        "group-has-[[data-slot=field-error]]/field:hidden",
+        "text-[0.8125rem]/[1.25rem] text-pretty text-muted-foreground",
+        // An error beside it takes the description's place while it shows. Only a sibling
+        // error counts, so a group's error leaves each option's own hint in place.
+        "[:has(>[data-slot=field-error])>&]:hidden",
         "data-disabled:opacity-60 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4",
         className,
       )}
@@ -103,7 +113,7 @@ function FieldError({ className, match, ...props }: WithClassName<FieldPrimitive
       data-slot="field-error"
       match={match ?? (invalid || undefined)}
       className={cn(
-        "motion-rise text-[0.8125rem] leading-5 text-pretty text-destructive",
+        "motion-rise text-[0.8125rem]/[1.25rem] text-pretty text-destructive",
         "[&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:ps-4",
         className,
       )}
@@ -117,11 +127,7 @@ function FieldItem({ className, ...props }: WithClassName<FieldPrimitive.Item.Pr
   return (
     <FieldPrimitive.Item
       data-slot="field-item"
-      className={cn(
-        "flex min-w-0 flex-row items-start gap-3",
-        "*:data-[slot=checkbox]:mt-0.5 *:data-[slot=radio]:mt-0.5",
-        className,
-      )}
+      className={cn("flex min-w-0 flex-row items-start gap-3", controlOffsets, className)}
       {...props}
     />
   )
@@ -143,7 +149,7 @@ function FieldsetLegend({ className, ...props }: WithClassName<FieldsetPrimitive
     <FieldsetPrimitive.Legend
       data-slot="fieldset-legend"
       className={cn(
-        "text-sm leading-5 font-medium text-foreground data-disabled:opacity-60",
+        "text-sm/[1.25rem] font-medium text-foreground data-disabled:opacity-60",
         className,
       )}
       {...props}

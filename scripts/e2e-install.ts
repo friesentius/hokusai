@@ -158,11 +158,13 @@ const components = [
   "menu",
   "tabs",
   "toast",
+  "card",
 ]
 
 const APP_TSX = `import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -202,10 +204,12 @@ export default function App() {
   const [name, setName] = useState("Ada Lovelace")
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center gap-6 p-6">
-      <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-raised">
-        <h1 className="text-2xl type-heading">Hokusai install check</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Installed with the shadcn CLI from the Hokusai registry.</p>
-        <div className="mt-6 flex flex-col gap-3">
+      <Card>
+        <CardHeader>
+          <CardTitle render={<h1 />}>Hokusai install check</CardTitle>
+          <CardDescription>Installed with the shadcn CLI from the Hokusai registry.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
           <Field>
             <FieldLabel>Display name</FieldLabel>
             <Input value={name} onChange={(event) => setName(event.target.value)} />
@@ -301,8 +305,8 @@ export default function App() {
               </PopoverContent>
             </Popover>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </main>
   )
 }

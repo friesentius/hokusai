@@ -85,6 +85,8 @@ export const componentTokens = [
   "dialog-radius",
   "dialog-shadow",
   "dialog-width",
+  "card-radius",
+  "card-shadow",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -463,6 +465,22 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description: "Maximum width of the default dialog.",
     fallback: "28rem",
+  },
+  {
+    name: "card-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Corner radius of cards.",
+    fallback: "calc(var(--radius) * 1.4)",
+  },
+  {
+    name: "card-shadow",
+    group: "component",
+    kind: "shadow",
+    perMode: false,
+    description: "Resting shadow of cards. An interactive card takes the overlay shadow on hover.",
+    fallback: "var(--elevation-raised)",
   },
 ]
 

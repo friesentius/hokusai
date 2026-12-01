@@ -85,6 +85,8 @@ const usage: Partial<Record<string, string>> = {
   "dialog-radius": "`rounded-dialog`",
   "dialog-shadow": "`shadow-dialog`",
   "dialog-width": "`max-w-dialog`",
+  "card-radius": "`rounded-card`",
+  "card-shadow": "`shadow-card`",
 }
 
 function usageOf(token: TokenDefinition): string {

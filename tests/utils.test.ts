@@ -21,6 +21,8 @@ describe("cn", () => {
     ["rounded-tabs", "rounded-pill", "rounded-pill"],
     ["rounded-tabs-item", "rounded-sm", "rounded-sm"],
     ["shadow-button", "shadow-none", "shadow-none"],
+    ["rounded-card", "rounded-none", "rounded-none"],
+    ["shadow-card", "shadow-none", "shadow-none"],
     ["shadow-raised", "shadow-modal", "shadow-modal"],
     ["duration-fast", "duration-300", "duration-300"],
     ["duration-200", "duration-slow", "duration-slow"],

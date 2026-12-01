@@ -125,6 +125,8 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
 | `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |
 | `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |
+| `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. |
+| `--card-shadow` | `shadow-card` | `var(--elevation-raised)` | Resting shadow of cards. An interactive card takes the overlay shadow on hover. |
 
 ## Presets
 

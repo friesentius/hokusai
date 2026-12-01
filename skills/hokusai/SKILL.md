@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -68,15 +68,15 @@ npx shadcn@latest add @hokusai/preset-ember
 
 **Surfaces and elevation**
 
-- Page: `bg-background`. Grouped content: a card, `rounded-xl border bg-card text-card-foreground shadow-raised`.
-- Choose a shadow by role: `shadow-raised` for cards, `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`, and Hokusai's floating components carry `shadow-popover`, which is `shadow-overlay` unless `--popover-shadow` says otherwise.
+- Page: `bg-background`. Grouped content: a `Card` (below), never a hand-made `div` with a border and shadow.
+- Choose a shadow by role: `shadow-raised` for raised panels that are not a Card (Cards carry `shadow-card`), `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`, and Hokusai's floating components carry `shadow-popover`, which is `shadow-overlay` unless `--popover-shadow` says otherwise.
 - Every surface has a 1px border (`border` uses `--border` by default). Elevation is border plus shadow, never glow.
 - Do not nest cards. Inside a card, divide with `border-t` or `border-b` and keep the card's padding.
 
 **Radius**
 
 - Components use their own tokens (`rounded-button`, `rounded-input`, `rounded-dialog`). Leave them alone.
-- Layout: `rounded-xl` for cards and panels, `rounded-lg` for wells and tiles inside them, `rounded-md` for small chips.
+- Layout: `rounded-xl` for panels that are not a Card, `rounded-lg` for wells and tiles inside a card, `rounded-md` for small chips.
 - `rounded-pill` for badges, avatars and progress tracks: round in rounded presets, square in square ones. Never `rounded-full` for those.
 - Nested corners: an inner radius is one step smaller than the outer one.
 
@@ -185,6 +185,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `type` is `success`, `error` or `warning` for a status mark in that colour, or leave it out. Titles say what happened in a few words; the description adds the one detail that matters.
   - `toast.promise(save(), { loading: { title: "Sending to press" }, success: { type: "success", title: "Sent to press" }, error: { type: "error", title: "Could not send" } })` turns one toast through the states.
   - The stack sits at the bottom end, three at a time; it fans out on hover or F6 and pauses while open. Swipe down or toward the edge to dismiss. Enter, exit, stacking and swipe come from the motion tokens; reduced motion keeps only the fades.
+- **Card** (`@/components/ui/card`): `Card` (`variant`: `default | interactive`; `size`: `default | sm`; `render`), `CardHeader`, `CardTitle` (an `h3`; `render={<h2 />}` for another level), `CardDescription`, `CardAction`, `CardContent`, `CardFooter`. Use it for every group of related content on a page: a form, a list, a summary, a settings group.
+  - `<Card><CardHeader><CardTitle>Studio team</CardTitle><CardDescription>4 members</CardDescription><CardAction><Button variant="outline" size="sm">Invite</Button></CardAction></CardHeader><CardContent>…</CardContent><CardFooter className="border-t">…</CardFooter></Card>`. The parts share the card's inline padding and `gap-6` (`gap-4` at `size="sm"`), so do not add your own `p-6`.
+  - A full-width list or table goes straight inside the Card, between the header and the footer, with `border-y` and rows that keep `px-6` themselves.
+  - `variant="interactive"` makes the whole card one link: `<Card variant="interactive" render={<a href="/runs/autumn" />}>`. (A `<button>` may hold only phrasing content, so render a button card's title and text as `<span>`s.) It lifts by the press offset with the overlay shadow on hover and presses like any pressable surface. Keep other buttons and links out of it; a card with several actions stays a plain Card with a button in its footer.
+  - `--card-radius` and `--card-shadow` restyle every card.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

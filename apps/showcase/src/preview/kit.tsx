@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
@@ -43,16 +43,6 @@ export function PreviewMenuContent(props: MenuContentProps) {
 export function PreviewMenuSubContent(props: MenuContentProps) {
   const container = usePortalContainer()
   return <MenuSubContent container={container} {...props} />
-}
-
-/** A raised surface built from tokens only: what a Card component will standardise. */
-export function Surface({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("rounded-xl border bg-card text-card-foreground shadow-raised", className)}
-      {...props}
-    />
-  )
 }
 
 export function SectionHeading({

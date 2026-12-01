@@ -174,7 +174,9 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -460,7 +462,9 @@
           "--tabs-radius": "9999px",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -749,7 +753,9 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -973,7 +979,9 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1096,7 +1104,9 @@
           "--tabs-radius": "9999px",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1222,7 +1232,9 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1618,6 +1630,32 @@
           "radius-popover": "var(--popover-radius, var(--radius))",
           "radius-toast-mark": "calc(var(--popover-radius, var(--radius)) * 9999)",
           "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A raised surface with header, title, description, action, content and footer slots, and an interactive variant that lifts and presses.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-card": "var(--card-radius, calc(var(--radius) * 1.4))",
+          "shadow-card": "var(--card-shadow, var(--elevation-raised))"
         }
       }
     },

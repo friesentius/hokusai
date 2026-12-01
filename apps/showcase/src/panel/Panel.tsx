@@ -62,6 +62,20 @@ const easingOptions = [
 ]
 
 const overlayShadow = "var(--elevation-overlay)"
+const raisedShadow = "var(--elevation-raised)"
+
+const cardShadowOptions = [
+  { label: "Raised", value: raisedShadow },
+  { label: "Overlay", value: overlayShadow },
+  { label: "Control", value: "var(--elevation-control)" },
+  { label: "None", value: "none" },
+]
+
+/** A token's value as rem times a factor, for a slider whose default derives from --radius. */
+function scaledRem(value: string, factor: number): string {
+  const rem = Number.parseFloat(value)
+  return Number.isFinite(rem) ? `${Number((rem * factor).toFixed(3))}rem` : value
+}
 
 const popupShadowOptions = [
   { label: "Overlay", value: overlayShadow },
@@ -270,8 +284,45 @@ export function Panel({ builder }: { builder: Builder }) {
 
         <Section
           title="Components"
-          count={edited(["popover-radius", "popover-shadow", "tabs-radius"])}
+          count={edited([
+            "popover-radius",
+            "popover-shadow",
+            "tabs-radius",
+            "card-radius",
+            "card-shadow",
+          ])}
         >
+          <div className="flex flex-col gap-4">
+            <h3 className="text-xs font-medium text-muted-foreground">Cards</h3>
+            <Slider
+              label="Corner radius"
+              value={valueOf("card-radius") || scaledRem(valueOf("radius"), 1.4)}
+              changed={changed.has("card-radius")}
+              onChange={(value) => setToken("card-radius", value)}
+              min={0}
+              max={2}
+              step={0.025}
+              unit="rem"
+            />
+            <Select
+              label="Shadow"
+              value={valueOf("card-shadow") || raisedShadow}
+              changed={changed.has("card-shadow")}
+              options={cardShadowOptions}
+              onChange={(value) =>
+                setToken(
+                  "card-shadow",
+                  // Unset is the raised shadow already, so a preset without the token stays unedited.
+                  value === raisedShadow && builder.base.components["card-shadow"] === undefined
+                    ? ""
+                    : value,
+                )
+              }
+            />
+            <p className="text-xs/relaxed text-muted-foreground">
+              Every card on the page. Unset, the corners are 1.4 times the radius above.
+            </p>
+          </div>
           <div className="flex flex-col gap-4">
             <h3 className="text-xs font-medium text-muted-foreground">
               Popovers, menus, tooltips and toasts

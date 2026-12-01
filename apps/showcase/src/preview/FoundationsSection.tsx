@@ -2,13 +2,14 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { PlayIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 import type { ColorToken } from "../../../../tokens/schema.ts"
 import type { Builder } from "../builder.ts"
 import { familyOf } from "../fonts.ts"
 import { easingPoints } from "./easing.ts"
-import { SectionHeading, Surface } from "./kit.tsx"
+import { SectionHeading } from "./kit.tsx"
 
 const swatches: Array<{ fill: ColorToken; text: ColorToken; label: string }> = [
   { fill: "background", text: "foreground", label: "background" },
@@ -33,10 +34,12 @@ function Panel({
   className?: string
 }) {
   return (
-    <Surface className={cn("flex flex-col gap-5 p-6", className)}>
-      <h3 className="type-heading text-base leading-tight">{title}</h3>
-      {children}
-    </Surface>
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle className="text-base">{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="-mt-1 flex flex-col gap-5">{children}</CardContent>
+    </Card>
   )
 }
 

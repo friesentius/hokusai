@@ -11,6 +11,15 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -67,7 +76,6 @@ import {
   PreviewSelectContent,
   PreviewTooltipContent,
   SectionHeading,
-  Surface,
 } from "./kit.tsx"
 
 const team = [
@@ -86,12 +94,16 @@ function initials(name: string) {
 
 function SignInCard() {
   return (
-    <Surface className="flex flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1.5">
-        <h3 className="type-heading text-xl leading-tight">Welcome back</h3>
-        <p className="text-sm text-muted-foreground">Sign in to manage your print runs.</p>
-      </div>
-      <form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
+    <Card>
+      <CardHeader>
+        <CardTitle>Welcome back</CardTitle>
+        <CardDescription>Sign in to manage your print runs.</CardDescription>
+      </CardHeader>
+      <CardContent
+        render={<form />}
+        className="flex flex-col gap-4"
+        onSubmit={(event) => event.preventDefault()}
+      >
         <Field>
           <FieldLabel>Email</FieldLabel>
           <Input type="email" defaultValue="mika@tidewater.press" autoComplete="off" />
@@ -103,14 +115,16 @@ function SignInCard() {
         <Button type="submit" className="mt-1 w-full">
           Sign in
         </Button>
-      </form>
-      <p className="text-center text-sm text-muted-foreground">
-        New to Tidewater?{" "}
-        <Button variant="link" className="text-sm">
-          Create an account
-        </Button>
-      </p>
-    </Surface>
+      </CardContent>
+      <CardFooter className="justify-center text-sm text-muted-foreground">
+        <p>
+          New to Tidewater?{" "}
+          <Button variant="link" className="text-sm">
+            Create an account
+          </Button>
+        </p>
+      </CardFooter>
+    </Card>
   )
 }
 
@@ -231,11 +245,11 @@ function TeamCard() {
     Object.fromEntries(team.map((member) => [member.email, member.role])),
   )
   return (
-    <Surface className="flex flex-col">
-      <div className="flex flex-col gap-1.5 p-6 pb-4">
-        <h3 className="type-heading text-xl leading-tight">Studio team</h3>
-        <p className="text-sm text-muted-foreground">4 members and 2 pending invites</p>
-      </div>
+    <Card className="gap-4 pb-4">
+      <CardHeader>
+        <CardTitle>Studio team</CardTitle>
+        <CardDescription>4 members and 2 pending invites</CardDescription>
+      </CardHeader>
       <ul className="flex flex-col border-y">
         {team.map((member) => (
           <li
@@ -267,11 +281,11 @@ function TeamCard() {
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between gap-3 px-6 py-4">
+      <CardFooter className="justify-between gap-3">
         <p className="text-[0.8125rem] text-muted-foreground">Billed yearly</p>
         <InviteDialog />
-      </div>
-    </Surface>
+      </CardFooter>
+    </Card>
   )
 }
 
@@ -303,42 +317,44 @@ export function CancelRunDialog({
 function PrintRunCard() {
   const progress = 68
   return (
-    <Surface className="flex flex-col gap-6 p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <h3 className="type-heading text-xl leading-tight">Autumn catalogue</h3>
-          <p className="text-sm text-muted-foreground">Offset print, 96 pages</p>
-        </div>
-        <Pill tone="success">On press</Pill>
-      </div>
-      <dl className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1">
-          <dt className="text-[0.8125rem] text-muted-foreground">Copies</dt>
-          <dd className="text-2xl leading-none font-medium tabular-nums">2,400</dd>
-        </div>
-        <div className="flex flex-col gap-1">
-          <dt className="text-[0.8125rem] text-muted-foreground">Paper</dt>
-          <dd className="text-2xl leading-none font-medium">Munken</dd>
-        </div>
-      </dl>
-      <Progress.Root value={progress} className="grid grid-cols-2 gap-y-2">
-        <Progress.Label className="text-[0.8125rem] font-medium">Sheets printed</Progress.Label>
-        <Progress.Value className="text-right text-[0.8125rem] text-muted-foreground tabular-nums" />
-        <Progress.Track className="col-span-2 h-2 overflow-hidden rounded-pill bg-muted">
-          <Progress.Indicator className="rounded-pill bg-primary transition-[width] duration-slow ease-standard" />
-        </Progress.Track>
-      </Progress.Root>
-      <ul className="flex flex-col gap-2.5 text-sm">
-        <li className="flex items-center gap-2.5 text-muted-foreground">
-          <CalendarIcon aria-hidden className="size-4" />
-          Ships December 14
-        </li>
-        <li className="flex items-center gap-2.5 text-muted-foreground">
-          <FileTextIcon aria-hidden className="size-4" />
-          Proof 3 approved by Ren Okada
-        </li>
-      </ul>
-      <div className="mt-auto flex gap-2 border-t pt-5">
+    <Card>
+      <CardHeader>
+        <CardTitle>Autumn catalogue</CardTitle>
+        <CardDescription>Offset print, 96 pages</CardDescription>
+        <CardAction>
+          <Pill tone="success">On press</Pill>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <dl className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1">
+            <dt className="text-[0.8125rem] text-muted-foreground">Copies</dt>
+            <dd className="text-2xl leading-none font-medium tabular-nums">2,400</dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="text-[0.8125rem] text-muted-foreground">Paper</dt>
+            <dd className="text-2xl leading-none font-medium">Munken</dd>
+          </div>
+        </dl>
+        <Progress.Root value={progress} className="grid grid-cols-2 gap-y-2">
+          <Progress.Label className="text-[0.8125rem] font-medium">Sheets printed</Progress.Label>
+          <Progress.Value className="text-right text-[0.8125rem] text-muted-foreground tabular-nums" />
+          <Progress.Track className="col-span-2 h-2 overflow-hidden rounded-pill bg-muted">
+            <Progress.Indicator className="rounded-pill bg-primary transition-[width] duration-slow ease-standard" />
+          </Progress.Track>
+        </Progress.Root>
+        <ul className="flex flex-col gap-2.5 text-sm">
+          <li className="flex items-center gap-2.5 text-muted-foreground">
+            <CalendarIcon aria-hidden className="size-4" />
+            Ships December 14
+          </li>
+          <li className="flex items-center gap-2.5 text-muted-foreground">
+            <FileTextIcon aria-hidden className="size-4" />
+            Proof 3 approved by Ren Okada
+          </li>
+        </ul>
+      </CardContent>
+      <CardFooter className="border-t">
         <Button variant="secondary">View proof</Button>
         <CancelRunDialog />
         <Tooltip>
@@ -356,8 +372,8 @@ function PrintRunCard() {
           </TooltipTrigger>
           <PreviewTooltipContent>Download proof 3</PreviewTooltipContent>
         </Tooltip>
-      </div>
-    </Surface>
+      </CardFooter>
+    </Card>
   )
 }
 
@@ -423,15 +439,14 @@ function orderProof() {
 
 function ReprintCard() {
   return (
-    <Surface id="context-reprint" className="flex scroll-mt-6 flex-col lg:col-span-2">
-      <div className="flex flex-col gap-1.5 p-6 pb-0">
-        <h3 className="type-heading text-xl leading-tight">Order a reprint</h3>
-        <p className="text-sm text-muted-foreground">
-          Same files, new run. Proofs go to Ren Okada for approval.
-        </p>
-      </div>
-      <form
-        className="grid grid-cols-1 gap-x-8 gap-y-5 p-6 sm:grid-cols-2"
+    <Card id="context-reprint" className="scroll-mt-6 lg:col-span-2">
+      <CardHeader>
+        <CardTitle>Order a reprint</CardTitle>
+        <CardDescription>Same files, new run. Proofs go to Ren Okada for approval.</CardDescription>
+      </CardHeader>
+      <CardContent
+        render={<form />}
+        className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2"
         onSubmit={(event) => {
           event.preventDefault()
           orderProof()
@@ -520,8 +535,8 @@ function ReprintCard() {
           </Button>
           <Button type="submit">Order proof</Button>
         </div>
-      </form>
-    </Surface>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -541,18 +556,18 @@ const alerts: Record<string, Array<[string, string, boolean]>> = {
 
 function NotificationsCard() {
   return (
-    <Surface id="context-alerts" className="flex scroll-mt-6 flex-col">
+    <Card id="context-alerts" className="scroll-mt-6 gap-0 pb-0">
       <Tabs defaultValue="email" className="gap-0">
-        <div className="flex flex-col gap-4 p-6 pb-4">
-          <div className="flex flex-col gap-1.5">
-            <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
-            <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>
-          </div>
+        <CardHeader>
+          <CardTitle>Studio alerts</CardTitle>
+          <CardDescription>They apply as soon as you switch them.</CardDescription>
+        </CardHeader>
+        <CardContent className="pt-4 pb-4">
           <TabsList aria-label="Where alerts go" className="w-full *:flex-1">
             <TabsTrigger value="email">Email</TabsTrigger>
             <TabsTrigger value="app">In the studio</TabsTrigger>
           </TabsList>
-        </div>
+        </CardContent>
         {Object.entries(alerts).map(([channel, rows]) => (
           <TabsContent key={channel} value={channel} className="flex flex-col border-t">
             {rows.map(([label, description, on]) => (
@@ -571,7 +586,7 @@ function NotificationsCard() {
           </TabsContent>
         ))}
       </Tabs>
-    </Surface>
+    </Card>
   )
 }
 

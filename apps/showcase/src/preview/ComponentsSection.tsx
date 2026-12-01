@@ -22,6 +22,15 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import {
   Field,
@@ -81,7 +90,6 @@ import {
   PreviewSelectContent,
   PreviewTooltipContent,
   SectionHeading,
-  Surface,
 } from "./kit.tsx"
 import { PortalContext } from "./portal.ts"
 
@@ -100,13 +108,13 @@ function Block({
   children: ReactNode
 }) {
   return (
-    <Surface id={id} className="flex scroll-mt-6 flex-col">
-      <div className="flex flex-col gap-1 border-b px-6 py-4">
-        <h3 className="type-heading text-base leading-tight">{title}</h3>
-        <p className="text-[0.8125rem] text-muted-foreground">{note}</p>
-      </div>
-      <div className="p-6">{children}</div>
-    </Surface>
+    <Card id={id} className="scroll-mt-6 gap-0 py-0">
+      <CardHeader className="gap-1 border-b py-4">
+        <CardTitle className="text-base">{title}</CardTitle>
+        <CardDescription className="text-[0.8125rem]">{note}</CardDescription>
+      </CardHeader>
+      <CardContent className="py-6">{children}</CardContent>
+    </Card>
   )
 }
 
@@ -1129,6 +1137,132 @@ function ToastBlock() {
   )
 }
 
+/**
+ * A component demo whose examples are cards themselves, so it is not wrapped
+ * in a Block card: cards are never nested.
+ */
+function OpenBlock({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string
+  title: string
+  note: string
+  children: ReactNode
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h3 id={`${id}-title`} className="type-heading text-base leading-tight">
+          {title}
+        </h3>
+        <p className="text-[0.8125rem] text-muted-foreground">{note}</p>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+const projects = [
+  { name: "Spring lookbook", detail: "48 pages, 1,500 copies", status: "Shipped" },
+  { name: "Autumn catalogue", detail: "96 pages, 2,400 copies", status: "On press" },
+  { name: "Coastal atlas", detail: "212 pages, 800 copies", status: "Proofing" },
+]
+
+function CardBlock() {
+  return (
+    <OpenBlock
+      id="component-card"
+      title="Card"
+      note="A raised surface with a header, an action, content and a footer. Hover and press an interactive card to feel the preset; Tab reaches it like any button."
+    >
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Proof 4 is ready</CardTitle>
+            <CardDescription>Autumn catalogue, uploaded by Hokuto Offset at 9:40.</CardDescription>
+            <CardAction>
+              <Button variant="ghost" size="icon-sm" aria-label="Download proof 4">
+                <DownloadIcon aria-hidden />
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent className="text-sm text-pretty text-muted-foreground">
+            The cover now matches proof 3. Pages 40 to 47 were re-ripped with the corrected spot
+            colour.
+          </CardContent>
+          <CardFooter className="justify-end border-t">
+            <Button variant="outline">Request changes</Button>
+            <Button>Approve proof</Button>
+          </CardFooter>
+        </Card>
+        <div className="grid grid-cols-3 gap-4">
+          {[
+            ["Copies", "2,400"],
+            ["Printed", "68%"],
+            ["Ships", "Dec 14"],
+          ].map(([label, value]) => (
+            <Card key={label} size="sm">
+              <CardHeader>
+                <CardDescription className="text-[0.8125rem]">{label}</CardDescription>
+                <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
+              </CardHeader>
+            </Card>
+          ))}
+          <Card size="sm" className="col-span-3">
+            <CardHeader>
+              <CardTitle className="text-base">Small</CardTitle>
+              <CardDescription>
+                size=&quot;sm&quot; tightens the padding and the gaps for tiles and side panels.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {projects.map((project) => (
+          <Card
+            key={project.name}
+            variant="interactive"
+            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The card supplies the text.
+            render={<a href={`#run-${project.name.toLowerCase().replace(/ /g, "-")}`} />}
+            onClick={(event) => {
+              event.preventDefault()
+              toast.add({ title: `Opening ${project.name}`, description: project.detail })
+            }}
+          >
+            <CardHeader>
+              <CardTitle>{project.name}</CardTitle>
+              <CardDescription>{project.detail}</CardDescription>
+            </CardHeader>
+            <CardFooter className="justify-between text-[0.8125rem] text-muted-foreground">
+              {project.status}
+              <ArrowRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+      <RightToLeft>
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Right to left</CardTitle>
+            <CardDescription>
+              The action sits at the inline end and the text starts at the right
+            </CardDescription>
+            <CardAction>
+              <Button variant="outline" size="sm">
+                Share
+              </Button>
+            </CardAction>
+          </CardHeader>
+        </Card>
+      </RightToLeft>
+    </OpenBlock>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1169,6 +1303,9 @@ export function ComponentsSection() {
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <div className="xl:col-span-2">
           <ButtonsBlock />
+        </div>
+        <div className="xl:col-span-2">
+          <CardBlock />
         </div>
         <InputsBlock />
         <FieldBlock />

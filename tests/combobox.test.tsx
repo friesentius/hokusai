@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/combobox"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 
-import { styleFor } from "./support/applied.ts"
+import { pressedFor, styleFor } from "./support/applied.ts"
 import { compileFor, flatten } from "./support/tailwind.ts"
 
 interface Paper {
@@ -187,6 +187,18 @@ describe("Combobox", () => {
     await userEvent.click(group.querySelector<HTMLElement>("[data-slot=combobox-clear]")!)
     expect(screen.getByRole("combobox", { name: "Paper stock" })).toHaveValue("")
     expect(chosen).toEqual([null])
+  })
+
+  it("presses its trigger and clear buttons like buttons", async () => {
+    const pressed = await pressedFor(sources)
+    render(<PaperCombobox defaultValue={papers[1]} />)
+    for (const slot of ["combobox-trigger", "combobox-clear"]) {
+      const button = document.querySelector(`[data-slot=${slot}]`)!
+      button.setAttribute("data-active", "")
+      expect(pressed(button)).toEqual(
+        expect.arrayContaining([["scale", "var(--motion-press-scale)"]]),
+      )
+    }
   })
 
   it("does not open when its field is disabled", async () => {

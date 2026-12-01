@@ -157,7 +157,7 @@ export const tokens: readonly TokenDefinition[] = [
   color("input", "Borders of form fields, a step stronger than border."),
   color(
     "control",
-    "Outlines of checkboxes, radios and switches while off. Their outline is the only sign of them, so it reaches 3:1 on every surface.",
+    "Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface.",
   ),
   color("ring", "Keyboard focus outline."),
   color("overlay", "Backdrop behind modal surfaces."),
@@ -328,7 +328,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of buttons.",
+    description: "Corner radius of buttons, and of a table's sort buttons.",
     fallback: "calc(var(--radius) * 0.8)",
   },
   {
@@ -537,7 +537,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description:
-      "Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones.",
+      "Corner radius of avatars, the count that ends a group and skeleton avatars: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
   },
   {
@@ -573,7 +573,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description:
-      "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter. A table's `density` sets it for one table.",
+      "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter, and at least eight tall. A table's `density` sets it for one table.",
     fallback: "calc(var(--spacing) * 12)",
   },
   {

@@ -33,8 +33,8 @@ const fieldClassName = [
 /** A button one spacing unit inside the field: the clear and open buttons. */
 const insetButtonClassName = [
   "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-combobox-inset text-muted-foreground outline-none",
-  "transition-[color,background-color] duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
-  "focus-ring disabled:pointer-events-none data-disabled:pointer-events-none",
+  "transition-[color,background-color,scale,translate] duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
+  "motion-press focus-ring disabled:pointer-events-none data-disabled:pointer-events-none",
   "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
 ]
 
@@ -138,7 +138,7 @@ function ComboboxChip({ className, children, removeLabel, ...props }: ComboboxCh
         aria-label={label}
         className={cn(
           "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-combobox-inset text-secondary-foreground/70 outline-none",
-          "transition-[color,background-color] duration-fast ease-standard hover:bg-foreground/10 hover:text-secondary-foreground",
+          "motion-press transition-[color,background-color,scale,translate] duration-fast ease-standard hover:bg-foreground/10 hover:text-secondary-foreground",
           "[&_svg]:pointer-events-none [&_svg]:size-3.5",
         )}
       >

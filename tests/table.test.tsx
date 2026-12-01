@@ -18,7 +18,7 @@ import {
   type TableSort,
 } from "@/components/ui/table"
 
-import { styleFor } from "./support/applied.ts"
+import { pressedFor, styleFor } from "./support/applied.ts"
 
 const sources = ["registry/hokusai/ui/table.tsx", "registry/hokusai/ui/card.tsx"]
 
@@ -149,6 +149,39 @@ describe("Table", () => {
     expect(style(button, ":focus-visible").outline).toContain("var(--ring)")
     expect(style(button, ":hover")["background-color"]).toBe("var(--accent)")
     expect(style(button)["border-radius"]).toContain("var(--button-radius")
+  })
+
+  it("leads with the arrow in an end-aligned column, so the label lines up with the figures", async () => {
+    const style = await styleFor(sources)
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead onSort={() => {}}>Stock</TableHead>
+            <TableHead className="text-end" onSort={() => {}}>
+              Weight
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>,
+    )
+    expect(style(screen.getByRole("button", { name: "Stock" }))["flex-direction"]).toBeUndefined()
+    expect(style(screen.getByRole("button", { name: "Weight" }))["flex-direction"]).toBe(
+      "row-reverse",
+    )
+  })
+
+  it("presses the sort button like a button", async () => {
+    const pressed = await pressedFor(sources)
+    render(<Stocks />)
+    const button = screen.getByRole("button", { name: "Weight" })
+    button.setAttribute("data-active", "")
+    expect(pressed(button)).toEqual(
+      expect.arrayContaining([
+        ["scale", "var(--motion-press-scale)"],
+        ["translate", "var(--motion-press-offset) var(--motion-press-offset)"],
+      ]),
+    )
   })
 
   it("sizes rows from --table-row-height, comfortable unless density says dense", async () => {

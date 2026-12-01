@@ -167,8 +167,10 @@ function TableHead({ className, children, sort, onSort, scope = "col", ...props 
           onClick={onSort}
           className={cn(
             "group/sort -mx-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-button px-2 font-medium outline-none",
-            "focus-ring transition-[color,background-color] duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
+            "motion-press focus-ring transition-[color,background-color,scale,translate] duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
             "data-[sort=ascending]:text-foreground data-[sort=descending]:text-foreground",
+            // In an end-aligned column the arrow leads, so the label lines up with the figures.
+            "[th.text-end>&]:flex-row-reverse",
             "[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0",
           )}
         >

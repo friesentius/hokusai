@@ -22,6 +22,7 @@ import {
   SheetBlock,
   SliderBlock,
   SwitchBlock,
+  TableBlock,
   TabsBlock,
   TextareaBlock,
   ToastBlock,
@@ -232,6 +233,15 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 3,
     Demo: AccordionBlock,
+  },
+  {
+    slug: "table",
+    title: "Table",
+    summary: "Rows of records to compare, sort and select.",
+    group: "Display",
+    batch: 4,
+    wide: true,
+    Demo: TableBlock,
   },
   {
     slug: "tabs",

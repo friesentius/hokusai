@@ -140,6 +140,16 @@ import {
 } from "@/components/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
@@ -159,6 +169,7 @@ import {
 } from "./kit.tsx"
 import { useBlockTitles } from "./page.ts"
 import { PortalContext } from "./portal.ts"
+import { useSorted } from "./sort.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
@@ -2273,5 +2284,227 @@ export function ComboboxBlock() {
         </RightToLeft>
       </div>
     </Block>
+  )
+}
+
+type Run = {
+  id: string
+  name: string
+  client: string
+  pages: number
+  copies: number
+  due: string
+  status: readonly ["secondary" | "success" | "warning" | "destructive", string]
+}
+
+const runs: readonly Run[] = [
+  {
+    id: "autumn",
+    name: "Autumn catalogue",
+    client: "Tidewater Press",
+    pages: 96,
+    copies: 2400,
+    due: "2026-12-02",
+    status: ["secondary", "On press"],
+  },
+  {
+    id: "atlas",
+    name: "Coastal atlas",
+    client: "Northwind Maps",
+    pages: 212,
+    copies: 800,
+    due: "2026-12-14",
+    status: ["warning", "Proofing"],
+  },
+  {
+    id: "menus",
+    name: "Winter menus",
+    client: "Kanso Kitchen",
+    pages: 4,
+    copies: 3000,
+    due: "2026-11-28",
+    status: ["destructive", "Overdue"],
+  },
+  {
+    id: "zine",
+    name: "Harbour zine 7",
+    client: "Harbour Collective",
+    pages: 32,
+    copies: 600,
+    due: "2026-12-09",
+    status: ["secondary", "Queued"],
+  },
+  {
+    id: "spring",
+    name: "Spring lookbook",
+    client: "Atelier Sol",
+    pages: 48,
+    copies: 1500,
+    due: "2026-11-20",
+    status: ["success", "Shipped"],
+  },
+]
+
+const dueFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" })
+const countFormat = new Intl.NumberFormat("en")
+
+function RunsTable() {
+  const [sorted, sortBy] = useSorted(runs, { key: "due", direction: "ascending" })
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(["atlas"]))
+  const all = selected.size === runs.length
+  const toggle = (id: string, checked: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current)
+      if (checked) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  return (
+    <Card className="gap-0 py-0">
+      <CardHeader className="py-4">
+        <CardTitle className="text-base">Print runs</CardTitle>
+        <CardDescription className="tabular-nums">
+          {selected.size} of {runs.length} selected
+        </CardDescription>
+        <CardAction>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={selected.size === 0}
+            onClick={() =>
+              toast.add({
+                title: `${selected.size} ${selected.size === 1 ? "docket" : "dockets"} sent to print`,
+                description: "Hokuto Offset gets them with the next delivery.",
+              })
+            }
+          >
+            Print dockets
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <Table aria-label="Print runs" className="border-t">
+        <TableHeader>
+          <TableRow>
+            <TableHead>
+              <Checkbox
+                aria-label="Select all runs"
+                checked={all}
+                indeterminate={selected.size > 0 && !all}
+                onCheckedChange={(checked) =>
+                  setSelected(checked ? new Set(runs.map((run) => run.id)) : new Set())
+                }
+              />
+            </TableHead>
+            <TableHead {...sortBy("name")}>Run</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead className="text-end" {...sortBy("pages")}>
+              Pages
+            </TableHead>
+            <TableHead className="text-end" {...sortBy("copies")}>
+              Copies
+            </TableHead>
+            <TableHead {...sortBy("due")}>Due</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((run) => (
+            <TableRow key={run.id} selected={selected.has(run.id)}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Select ${run.name}`}
+                  checked={selected.has(run.id)}
+                  onCheckedChange={(checked) => toggle(run.id, checked)}
+                />
+              </TableCell>
+              <TableCell className="font-medium">{run.name}</TableCell>
+              <TableCell className="text-muted-foreground">{run.client}</TableCell>
+              <TableCell className="text-end tabular-nums">{run.pages}</TableCell>
+              <TableCell className="text-end tabular-nums">
+                {countFormat.format(run.copies)}
+              </TableCell>
+              <TableCell className="tabular-nums">{dueFormat.format(new Date(run.due))}</TableCell>
+              <TableCell>
+                <Badge variant={run.status[0]}>{run.status[1]}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
+  )
+}
+
+const onHand = [
+  { name: "Munken Pure", weight: 120, sheets: 18000 },
+  { name: "Arena Natural", weight: 90, sheets: 24500 },
+  { name: "Gmund Bier", weight: 140, sheets: 3200 },
+  { name: "Magno Gloss", weight: 170, sheets: 9750 },
+]
+
+function StockTable({ rightToLeft = false }: { rightToLeft?: boolean }) {
+  const [sorted, sortBy] = useSorted(onHand, { key: "sheets", direction: "descending" })
+  return (
+    <Table density="dense">
+      <TableCaption>
+        {rightToLeft
+          ? "Right to left: sorting, alignment and the arrow follow the inline direction"
+          : "Paper in the press room, counted Monday."}
+      </TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead {...sortBy("name")}>Stock</TableHead>
+          <TableHead className="text-end" {...sortBy("weight")}>
+            Weight
+          </TableHead>
+          <TableHead className="text-end" {...sortBy("sheets")}>
+            Sheets
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {sorted.map((stock) => (
+          <TableRow key={stock.name}>
+            <TableCell className="font-medium">{stock.name}</TableCell>
+            <TableCell className="text-end text-muted-foreground tabular-nums">
+              <bdi>{stock.weight} gsm</bdi>
+            </TableCell>
+            <TableCell className="text-end tabular-nums">
+              {countFormat.format(stock.sheets)}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={2}>Total</TableCell>
+          <TableCell className="text-end tabular-nums">
+            {countFormat.format(onHand.reduce((total, stock) => total + stock.sheets, 0))}
+          </TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  )
+}
+
+export function TableBlock() {
+  return (
+    <OpenBlock
+      id="component-table"
+      title="Table"
+      note="Press a heading to sort by it, again to reverse. Tick rows to select them, or the heading's box for all. On a narrow screen the table scrolls sideways, and Tab reaches it so the arrow keys can too."
+    >
+      <RunsTable />
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+        <Example label='density="dense", with a footer and a caption'>
+          <StockTable />
+        </Example>
+        <Example label="Right to left">
+          <RightToLeft>
+            <StockTable rightToLeft />
+          </RightToLeft>
+        </Example>
+      </div>
+    </OpenBlock>
   )
 }

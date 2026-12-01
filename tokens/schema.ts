@@ -95,6 +95,7 @@ export const componentTokens = [
   "accordion-radius",
   "slider-radius",
   "toggle-group-radius",
+  "table-row-height",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -508,7 +509,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of cards.",
+    description:
+      "Corner radius of cards. A table at the top or foot of a card clips its rows to these corners.",
     fallback: "calc(var(--radius) * 1.4)",
   },
   {
@@ -562,6 +564,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter.",
     fallback: "var(--tabs-radius, var(--radius))",
+  },
+  {
+    name: "table-row-height",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter. A table's `density` sets it for one table.",
+    fallback: "calc(var(--spacing) * 12)",
   },
 ]
 

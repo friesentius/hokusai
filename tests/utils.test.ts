@@ -14,6 +14,7 @@ describe("cn", () => {
     ["rounded-s-sheet", "rounded-s-none", "rounded-s-none"],
     ["max-w-sheet", "max-w-md", "max-w-md"],
     ["end-sheet-inset", "end-4", "end-4"],
+    ["h-table-row", "h-10", "h-10"],
     ["rounded-checkbox", "rounded-none", "rounded-none"],
     ["rounded-switch", "rounded-md", "rounded-md"],
     ["rounded-radio", "rounded-sm", "rounded-sm"],

@@ -184,7 +184,8 @@
           "--avatar-radius": "initial",
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
-          "--toggle-group-radius": "initial"
+          "--toggle-group-radius": "initial",
+          "--table-row-height": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -480,7 +481,8 @@
           "--avatar-radius": "initial",
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
-          "--toggle-group-radius": "initial"
+          "--toggle-group-radius": "initial",
+          "--table-row-height": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -779,7 +781,8 @@
           "--avatar-radius": "initial",
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
-          "--toggle-group-radius": "initial"
+          "--toggle-group-radius": "initial",
+          "--table-row-height": "calc(var(--spacing) * 9)"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1013,7 +1016,8 @@
           "--avatar-radius": "initial",
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
-          "--toggle-group-radius": "initial"
+          "--toggle-group-radius": "initial",
+          "--table-row-height": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1146,7 +1150,8 @@
           "--avatar-radius": "initial",
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
-          "--toggle-group-radius": "initial"
+          "--toggle-group-radius": "initial",
+          "--table-row-height": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1282,7 +1287,8 @@
           "--avatar-radius": "initial",
           "--accordion-radius": "initial",
           "--slider-radius": "initial",
-          "--toggle-group-radius": "initial"
+          "--toggle-group-radius": "initial",
+          "--table-row-height": "calc(var(--spacing) * 9)"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1924,6 +1930,33 @@
           "radius-toggle-group": "var(--toggle-group-radius, var(--tabs-radius, var(--radius)))",
           "radius-toggle-group-item": "max(0px, calc(var(--toggle-group-radius, var(--tabs-radius, var(--radius))) - var(--spacing)))",
           "radius-toggle-group-column": "min(var(--toggle-group-radius, var(--tabs-radius, var(--radius))), var(--radius))"
+        }
+      }
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "A data table with sortable headings, selected rows, comfortable or dense rows in spacing units, and sideways scroll on narrow screens.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "spacing-table-row": "var(--table-row-height, calc(var(--spacing) * 12))",
+          "spacing-table-head": "max(calc(var(--spacing) * 8), calc(var(--table-row-height, calc(var(--spacing) * 12)) - var(--spacing) * 2))",
+          "radius-button": "var(--button-radius, calc(var(--radius) * 0.8))",
+          "radius-card": "var(--card-radius, calc(var(--radius) * 1.4))"
         }
       }
     },

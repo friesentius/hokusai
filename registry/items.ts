@@ -285,6 +285,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/toggle-group.css",
   },
   {
+    name: "table",
+    type: "registry:ui",
+    title: "Table",
+    description:
+      "A data table with sortable headings, selected rows, comfortable or dense rows in spacing units, and sideways scroll on narrow screens.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/table.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/table.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

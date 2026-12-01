@@ -107,6 +107,14 @@ function sheetFloats(value: string): boolean {
   return trimmed !== "" && !/^0(?:px|rem)?$/.test(trimmed)
 }
 
+/** The row height of a dense table: nine spacing units, to a comfortable twelve. */
+const denseRows = "calc(var(--spacing) * 9)"
+
+/** Whether a table-row-height value reads as dense. */
+function tablesDense(value: string): boolean {
+  return value.replace(/\s+/g, "") === denseRows.replace(/\s+/g, "")
+}
+
 /** The tab corner setting a tabs-radius value reads as. */
 function tabCorners(value: string): "radius" | "pill" | "square" {
   if (/^9{3,}px$/.test(value.trim())) return "pill"
@@ -390,6 +398,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "sheet-width",
               "sheet-radius",
               "sheet-inset",
+              "table-row-height",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -574,6 +583,35 @@ export function Panel({ builder }: { builder: Builder }) {
                 Panels that slide in from an edge. Flush sits against the edge, rounded on the side
                 facing the page; floating holds it off the edges with every corner rounded. Unset,
                 the corners follow the dialogs.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Tables</h3>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("table-row-height")}>Rows</Label>
+                <Segmented
+                  label="Table rows"
+                  value={tablesDense(valueOf("table-row-height")) ? "dense" : "comfortable"}
+                  onChange={(value) =>
+                    setToken(
+                      "table-row-height",
+                      value === "dense"
+                        ? denseRows
+                        : // Unset is comfortable already, so a preset without the token stays unedited.
+                          builder.base.components["table-row-height"] === undefined
+                          ? ""
+                          : "calc(var(--spacing) * 12)",
+                    )
+                  }
+                  options={[
+                    { value: "comfortable", label: "Comfortable" },
+                    { value: "dense", label: "Dense" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Row height in spacing units, so the spacing above scales it too. Dense fits more
+                rows on a screen; a table&apos;s own density setting wins over this one.
               </p>
             </div>
             <Corners

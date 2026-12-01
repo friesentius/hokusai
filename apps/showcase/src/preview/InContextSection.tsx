@@ -103,6 +103,14 @@ import {
 } from "@/components/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
@@ -121,6 +129,7 @@ import {
   PreviewTooltipContent,
   SectionHeading,
 } from "./kit.tsx"
+import { useSorted } from "./sort.ts"
 
 const team = [
   { name: "Mika Tanaka", email: "mika@tidewater.press", role: "Owner" },
@@ -864,6 +873,7 @@ function PaperFinderCard() {
   const matches = stocks.filter(
     (stock) => stock.weight >= low && stock.weight <= high && finishes.includes(stock.finish),
   )
+  const [sorted, sortBy] = useSorted(matches, { key: "weight", direction: "ascending" })
   return (
     <Card id="context-papers" className="scroll-mt-6 gap-4 pb-0">
       <CardHeader>
@@ -910,27 +920,38 @@ function PaperFinderCard() {
           <SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>
         </Slider>
       </CardContent>
-      <ul aria-label="Matching papers" className="flex flex-col border-t">
-        {matches.map((stock) => (
-          <li
-            key={`${stock.name}-${stock.weight}`}
-            className="flex items-center gap-3 border-b px-6 py-2.5 text-sm last:border-b-0"
-          >
-            <span className="flex-1 font-medium">{stock.name}</span>
-            <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
-              {stock.weight} gsm
-            </span>
-            <Badge variant="outline" className="w-20">
-              {stock.finish}
-            </Badge>
-          </li>
-        ))}
-        {matches.length === 0 ? (
-          <li className="px-6 py-4 text-sm text-muted-foreground">
-            No stock matches. Hokuto Offset can order one in.
-          </li>
-        ) : null}
-      </ul>
+      <Table aria-label="Matching papers" className="border-t">
+        <TableHeader>
+          <TableRow>
+            <TableHead {...sortBy("name")}>Stock</TableHead>
+            <TableHead className="text-end" {...sortBy("weight")}>
+              Weight
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((stock) => (
+            <TableRow key={`${stock.name}-${stock.weight}`}>
+              <TableCell className="py-1.5">
+                <span className="flex flex-col">
+                  <span className="font-medium">{stock.name}</span>
+                  <span className="text-[0.8125rem] text-muted-foreground">{stock.finish}</span>
+                </span>
+              </TableCell>
+              <TableCell className="text-end text-muted-foreground tabular-nums">
+                {stock.weight} gsm
+              </TableCell>
+            </TableRow>
+          ))}
+          {matches.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={2} className="whitespace-normal text-muted-foreground">
+                No stock matches. Hokuto Offset can order one in.
+              </TableCell>
+            </TableRow>
+          ) : null}
+        </TableBody>
+      </Table>
     </Card>
   )
 }

@@ -128,13 +128,14 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--sheet-width` | `max-w-sheet` | `24rem` | Width of sheets at the inline start or end. On a narrow screen they leave three spacing units of the page showing. |
 | `--sheet-radius` | `rounded-sheet` `rounded-sheet-edge` | `var(--dialog-radius, calc(var(--radius) * 1.4))` | Corner radius of sheets on the side facing the page. Unset, it follows the dialogs. |
 | `--sheet-inset` | `inset-sheet-inset` `rounded-sheet-edge` | `0px` | Gap between a sheet and the edge of the screen. 0 sits flush, rounded only on the side facing the page; a gap floats the sheet with every corner rounded. |
-| `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. |
+| `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. A table at the top or foot of a card clips its rows to these corners. |
 | `--card-shadow` | `shadow-card` | `var(--elevation-raised)` | Resting shadow of cards. An interactive card takes the overlay shadow on hover. |
 | `--badge-radius` | `rounded-badge` | `calc(var(--radius) * 9999)` | Corner radius of badges: round in rounded presets, square in square ones. |
 | `--avatar-radius` | `rounded-avatar` | `calc(var(--radius) * 9999)` | Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones. |
 | `--accordion-radius` | `rounded-accordion` `rounded-accordion-trigger` | `calc(var(--radius) * 1.4)` | Corner radius of a contained accordion. Each heading's focus ring sits two spacing units inside, with corners that much tighter. |
 | `--slider-radius` | `rounded-slider` | `calc(var(--radius) * 9999)` | Corner radius of slider rails, ranges and thumbs: round in rounded presets, square in square ones. |
 | `--toggle-group-radius` | `rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column` | `var(--tabs-radius, var(--radius))` | Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter. |
+| `--table-row-height` | `h-table-row` `h-table-head`, `Table` `density` | `calc(var(--spacing) * 12)` | Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter. A table's `density` sets it for one table. |
 
 ## Presets
 

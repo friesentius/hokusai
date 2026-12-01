@@ -167,6 +167,7 @@ const components = [
   "accordion",
   "slider",
   "toggle-group",
+  "table",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -232,6 +233,7 @@ import {
 } from "@/components/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Toaster, toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
@@ -244,6 +246,11 @@ const countries = [
   { value: "it", label: "Italy" },
 ]
 
+const proofs = [
+  { name: "Proof 1", pages: 92 },
+  { name: "Proof 2", pages: 96 },
+]
+
 const languages = [
   { value: "en", label: "English" },
   { value: "fr", label: "French" },
@@ -251,6 +258,7 @@ const languages = [
 
 export default function App() {
   const [name, setName] = useState("Ada Lovelace")
+  const [sort, setSort] = useState<"ascending" | "descending">("ascending")
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center gap-6 p-6">
       <Card>
@@ -283,6 +291,24 @@ export default function App() {
               <SliderValue />
             </Slider>
           </Field>
+          <Table aria-label="Proofs" density="dense">
+            <TableHeader>
+              <TableRow>
+                <TableHead sort={sort} onSort={() => setSort(sort === "ascending" ? "descending" : "ascending")}>
+                  Proof
+                </TableHead>
+                <TableHead className="text-end">Pages</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(sort === "ascending" ? proofs : proofs.toReversed()).map((proof) => (
+                <TableRow key={proof.name}>
+                  <TableCell>{proof.name}</TableCell>
+                  <TableCell className="text-end tabular-nums">{proof.pages}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <ToggleGroup defaultValue={["list"]} aria-label="View">
             <ToggleGroupItem value="list">List</ToggleGroupItem>
             <ToggleGroupItem value="grid">Grid</ToggleGroupItem>

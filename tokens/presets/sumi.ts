@@ -92,5 +92,7 @@ export const sumi = definePreset({
     "focus-width": "2px",
     "focus-offset": "2px",
   },
-  components: {},
+  components: {
+    "switch-press-thumb": "1",
+  },
 })

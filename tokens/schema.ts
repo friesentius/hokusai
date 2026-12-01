@@ -76,6 +76,7 @@ export const componentTokens = [
   "checkbox-radius",
   "radio-radius",
   "switch-radius",
+  "switch-press-thumb",
   "select-radius",
   "select-shadow",
   "dialog-radius",
@@ -382,6 +383,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "switch-press-thumb",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put.",
+    fallback: "0",
   },
   {
     name: "select-radius",

@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { presets } from "../tokens/presets/index.ts"
 
 import { compileFor, flatten, utilityDeclarations } from "./support/tailwind.ts"
 
@@ -71,6 +72,75 @@ async function appliedFor(sources: readonly string[]) {
         )
       })
       .map((decl) => [decl.prop, decl.value])
+}
+
+/**
+ * The declarations the given sources' classes emit for an element only while
+ * something is pressed. jsdom has no :active, so the compiled selectors' :active
+ * is read as [data-pressed], which the test sets on the pressed element.
+ */
+async function pressedFor(sources: readonly string[]) {
+  const css = flatten(await compileFor(sources))
+  return (element: Element) =>
+    utilityDeclarations(css)
+      .filter((decl) => {
+        const rule = decl.parent
+        if (rule?.type !== "rule") return false
+        return (rule as Rule).selectors.some(
+          (selector) =>
+            /(?<!\\):active/.test(selector) &&
+            matches(element, selector.replace(/(?<!\\):active/g, "[data-pressed]")),
+        )
+      })
+      .map((decl) => [decl.prop, decl.value])
+}
+
+/** The second top-level argument of a function value such as translate(x, y). */
+function secondArgument(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined
+  const inner = value.slice(value.indexOf("(") + 1, value.lastIndexOf(")"))
+  let depth = 0
+  for (let index = 0; index < inner.length; index++) {
+    if (inner[index] === "(") depth++
+    if (inner[index] === ")") depth--
+    if (inner[index] === "," && depth === 0) return inner.slice(index + 1).trim()
+  }
+  return undefined
+}
+
+/**
+ * Evaluates the press declarations of a switch's track and thumb for a set of
+ * token values, as numbers: how far each part scales and how far it sinks (px).
+ * Unset tokens take the fallback written in the CSS.
+ */
+function pressMotion(
+  track: string[][],
+  thumb: string[][],
+  tokens: Record<string, string>,
+): Record<"track" | "thumb", { scale: number; sink: number }> {
+  const number = (value: string): number => {
+    let expression = value
+    for (let previous = ""; previous !== expression;) {
+      previous = expression
+      expression = expression.replace(
+        /var\(--([\w-]+)(?:,\s*([^()]*))?\)/g,
+        (_match, token: string, fallback?: string) => tokens[token] ?? fallback ?? "",
+      )
+    }
+    const arithmetic = expression.replace(/calc/g, "").replace(/px/g, "")
+    if (!/^[\d\s.+\-*/()]+$/.test(arithmetic)) throw new Error(`cannot evaluate ${value}`)
+    return Number(Function(`"use strict"; return (${arithmetic})`)())
+  }
+  const read = (decls: string[][]) => {
+    const value = (prop: string) => decls.findLast(([name]) => name === prop)?.[1]
+    const scale = value("scale")
+    const sink = value("--tw-translate-y") ?? secondArgument(value("transform"))
+    return {
+      scale: scale === undefined ? 1 : number(scale),
+      sink: sink === undefined ? 0 : number(sink),
+    }
+  }
+  return { track: read(track), thumb: read(thumb) }
 }
 
 describe("Button", () => {
@@ -588,7 +658,7 @@ describe("Switch", () => {
     expect(toggle).toHaveAttribute("data-slot", "switch")
     expect(toggle).toHaveAttribute("data-size", "default")
     expect(toggle).toHaveAccessibleDescription("Nudge approvers after two days.")
-    expect(toggle).toHaveClass("rounded-switch", "focus-ring", "motion-press")
+    expect(toggle).toHaveClass("rounded-switch", "focus-ring")
 
     await userEvent.tab()
     expect(toggle).toHaveFocus()
@@ -633,6 +703,68 @@ describe("Switch", () => {
     expect(ring.length).toBeGreaterThan(0)
     expect(new Set(ring.map(([, value]) => value))).toEqual(new Set(["var(--destructive)"]))
   })
+
+  describe.each(presets.map((preset) => [preset.name, preset] as const))(
+    "on press in %s",
+    (name, preset) => {
+      // Which part the captain chose to react per preset: Ledger presses the track like
+      // its buttons, Sumi and Ember press the thumb so the feedback is visible.
+      const thumbTakesPress = name !== "ledger"
+      const tokens = (motion: "full" | "reduced") => ({
+        "motion-press-scale": motion === "full" ? preset.shared["motion-press-scale"] : "1",
+        "motion-press-offset": motion === "full" ? preset.shared["motion-press-offset"] : "0px",
+        ...(preset.components["switch-press-thumb"] === undefined
+          ? {}
+          : { "switch-press-thumb": preset.components["switch-press-thumb"] }),
+      })
+
+      it("moves only the part the preset chose, by the motion tokens", async () => {
+        const pressed = await pressedFor(["registry/hokusai/ui/switch.tsx"])
+        render(<Switch aria-label="Weekly press report" />)
+        const toggle = screen.getByRole("switch", { name: "Weekly press report" })
+        toggle.setAttribute("data-pressed", "")
+        const motion = pressMotion(
+          pressed(toggle),
+          pressed(thumbOf("Weekly press report")),
+          tokens("full"),
+        )
+        const scale = Number(preset.shared["motion-press-scale"])
+        const offset = Number.parseFloat(preset.shared["motion-press-offset"])
+
+        if (thumbTakesPress) {
+          expect(motion.track).toEqual({ scale: 1, sink: 0 })
+          expect(motion.thumb.scale).toBeCloseTo(1 - (1 - scale) * 4)
+          expect(motion.thumb.scale).toBeLessThan(1)
+          expect(motion.thumb.sink).toBeCloseTo(offset / 2)
+        } else {
+          expect(motion.thumb).toEqual({ scale: 1, sink: 0 })
+          expect(motion.track.scale).toBeCloseTo(scale)
+          expect(motion.track.sink).toBeCloseTo(offset)
+          expect(motion.track.scale < 1 || motion.track.sink > 0).toBe(true)
+        }
+      })
+
+      it("keeps both parts still with reduced motion, and when disabled", async () => {
+        const pressed = await pressedFor(["registry/hokusai/ui/switch.tsx"])
+        render(
+          <>
+            <Switch aria-label="Weekly press report" />
+            <Switch aria-label="Auto-approve reprints" disabled />
+          </>,
+        )
+        const toggle = screen.getByRole("switch", { name: "Weekly press report" })
+        const locked = screen.getByRole("switch", { name: "Auto-approve reprints" })
+        toggle.setAttribute("data-pressed", "")
+        locked.setAttribute("data-pressed", "")
+        const still = { scale: 1, sink: 0 }
+        expect(
+          pressMotion(pressed(toggle), pressed(thumbOf("Weekly press report")), tokens("reduced")),
+        ).toEqual({ track: still, thumb: still })
+        expect(pressed(locked)).toEqual([])
+        expect(pressed(thumbOf("Auto-approve reprints"))).toEqual([])
+      })
+    },
+  )
 
   it("slides its thumb toward the end of the reading direction", async () => {
     const applied = await appliedFor(["registry/hokusai/ui/switch.tsx"])

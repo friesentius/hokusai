@@ -116,6 +116,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--checkbox-radius` | `rounded-checkbox` | `min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))` | Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio. |
 | `--radio-radius` | `rounded-radio` | `9999px` | Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox. |
 | `--switch-radius` | `rounded-switch` | `calc(var(--radius) * 9999)` | Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones. |
+| `--switch-press-thumb` | `Switch` press | `0` | Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put. |
 | `--select-radius` | `rounded-select` `rounded-select-item` | `var(--radius)` | Corner radius of the select list. Its items sit one spacing unit inside, with corners that much tighter. |
 | `--select-shadow` | `shadow-select` | `var(--elevation-overlay)` | Shadow of the select list. |
 | `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |

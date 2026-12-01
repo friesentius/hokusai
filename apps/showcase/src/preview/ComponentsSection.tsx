@@ -14,6 +14,7 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
@@ -289,6 +290,68 @@ function CheckboxBlock() {
   )
 }
 
+const stocks = [
+  { value: "munken", label: "Munken Pure 120 gsm", note: "Warm white, uncoated. Our default." },
+  { value: "arena", label: "Arena Natural 100 gsm", note: "Lighter, for long catalogues." },
+  { value: "gmund", label: "Gmund Bier 150 gsm", note: "Out of stock until January." },
+]
+
+function RadioBlock() {
+  return (
+    <Block
+      id="component-radio-group"
+      title="Radio group"
+      note="One choice from a short list. Arrow keys move and choose; the chosen radio fills with primary."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+        <Field>
+          <Fieldset render={<RadioGroup defaultValue="munken" />}>
+            <FieldsetLegend>Paper stock</FieldsetLegend>
+            {stocks.map((stock) => (
+              <FieldItem key={stock.value} disabled={stock.value === "gmund"}>
+                <RadioGroupItem value={stock.value} />
+                <FieldContent>
+                  <FieldLabel>{stock.label}</FieldLabel>
+                  <FieldDescription>{stock.note}</FieldDescription>
+                </FieldContent>
+              </FieldItem>
+            ))}
+          </Fieldset>
+        </Field>
+        <div className="flex flex-col gap-6">
+          <Field>
+            <Fieldset render={<RadioGroup defaultValue="portrait" className="flex-row gap-6" />}>
+              <FieldsetLegend>Orientation</FieldsetLegend>
+              <FieldItem>
+                <RadioGroupItem value="portrait" />
+                <FieldLabel>Portrait</FieldLabel>
+              </FieldItem>
+              <FieldItem>
+                <RadioGroupItem value="landscape" />
+                <FieldLabel>Landscape</FieldLabel>
+              </FieldItem>
+            </Fieldset>
+          </Field>
+          <Field invalid>
+            <Fieldset render={<RadioGroup />}>
+              <FieldsetLegend>Binding</FieldsetLegend>
+              <FieldItem>
+                <RadioGroupItem value="perfect" />
+                <FieldLabel>Perfect bound</FieldLabel>
+              </FieldItem>
+              <FieldItem>
+                <RadioGroupItem value="saddle" />
+                <FieldLabel>Saddle stitched</FieldLabel>
+              </FieldItem>
+            </Fieldset>
+            <FieldError>Choose a binding for 96 pages.</FieldError>
+          </Field>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
 function SwitchRow({
   label,
   description,
@@ -410,6 +473,7 @@ export function ComponentsSection() {
         <FieldBlock />
         <TextareaBlock />
         <CheckboxBlock />
+        <RadioBlock />
         <SwitchBlock />
         <DialogBlock />
       </div>

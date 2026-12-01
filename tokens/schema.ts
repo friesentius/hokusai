@@ -73,6 +73,7 @@ export const componentTokens = [
   "input-background",
   "input-shadow",
   "checkbox-radius",
+  "radio-radius",
   "switch-radius",
   "dialog-radius",
   "dialog-shadow",
@@ -336,7 +337,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "color",
     perMode: false,
     description:
-      "Fill of form fields: inputs, textareas, unticked checkboxes and switches that are off.",
+      "Fill of form fields: inputs, textareas, unticked checkboxes and radios, and switches that are off.",
     fallback: "transparent",
   },
   {
@@ -344,7 +345,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "shadow",
     perMode: false,
-    description: "Resting shadow of form fields: inputs, textareas, checkboxes and switches.",
+    description:
+      "Resting shadow of form fields: inputs, textareas, checkboxes, radios and switches.",
     fallback: "var(--elevation-control)",
   },
   {
@@ -355,6 +357,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio.",
     fallback: "min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))",
+  },
+  {
+    name: "radio-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox.",
+    fallback: "9999px",
   },
   {
     name: "switch-radius",

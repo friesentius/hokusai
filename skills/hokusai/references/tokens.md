@@ -110,9 +110,10 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--button-shadow` | `shadow-button` | `var(--elevation-control)` | Resting shadow of filled and outline buttons. |
 | `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive). |
 | `--input-radius` | `rounded-input` | `calc(var(--radius) * 0.8)` | Corner radius of text fields: inputs and textareas. |
-| `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, unticked checkboxes and switches that are off. |
-| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, checkboxes and switches. |
+| `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, unticked checkboxes and radios, and switches that are off. |
+| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, checkboxes, radios and switches. |
 | `--checkbox-radius` | `rounded-checkbox` | `min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))` | Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio. |
+| `--radio-radius` | `rounded-radio` | `9999px` | Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox. |
 | `--switch-radius` | `rounded-switch` | `calc(var(--radius) * 9999)` | Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones. |
 | `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
 | `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |

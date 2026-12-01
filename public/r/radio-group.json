@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Base UI radio group with arrow-key navigation and round, token-driven radios that fill when chosen.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/radio-group.tsx",
+      "type": "registry:ui",
+      "content": "import { Radio as RadioPrimitive } from \"@base-ui/react/radio\"\nimport { RadioGroup as RadioGroupPrimitive } from \"@base-ui/react/radio-group\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\n/**\n * A Base UI radio group: one value from a short list, chosen with a click or\n * the arrow keys. Label it with a Fieldset legend, and put each item in a\n * FieldItem with a FieldLabel.\n */\nfunction RadioGroup({ className, ...props }: WithClassName<RadioGroupPrimitive.Props>) {\n  return (\n    <RadioGroupPrimitive\n      data-slot=\"radio-group\"\n      className={cn(\"flex flex-col gap-3\", className)}\n      {...props}\n    />\n  )\n}\n\n/**\n * One option of a RadioGroup. Unchosen it is a form field and reads the\n * Input's fill and shadow; chosen it fills with primary around a dot.\n */\nfunction RadioGroupItem({ className, ...props }: WithClassName<RadioPrimitive.Root.Props>) {\n  return (\n    <RadioPrimitive.Root\n      data-slot=\"radio\"\n      className={cn(\n        \"relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-radio border border-input bg-input-background shadow-input outline-none select-none\",\n        \"transition-[background-color,border-color,box-shadow,scale,translate] duration-fast ease-standard\",\n        \"motion-press focus-ring\",\n        // A finger-sized hit area that does not change the layout.\n        \"after:absolute after:-inset-2\",\n        \"data-checked:border-primary data-checked:bg-primary\",\n        \"data-disabled:cursor-not-allowed data-disabled:opacity-60\",\n        \"aria-invalid:border-destructive aria-invalid:[--ring:var(--destructive)] data-invalid:border-destructive data-invalid:[--ring:var(--destructive)]\",\n        className,\n      )}\n      {...props}\n    >\n      <RadioPrimitive.Indicator\n        data-slot=\"radio-indicator\"\n        className=\"block size-1.5 motion-pop rounded-radio bg-primary-foreground\"\n      />\n    </RadioPrimitive.Root>\n  )\n}\n\nexport { RadioGroup, RadioGroupItem }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-radio": "var(--radio-radius, 9999px)",
+      "shadow-input": "var(--input-shadow, var(--elevation-control))",
+      "color-input-background": "var(--input-background, transparent)"
+    }
+  }
+}

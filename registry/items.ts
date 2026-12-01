@@ -77,6 +77,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/checkbox.css",
   },
   {
+    name: "radio-group",
+    type: "registry:ui",
+    title: "Radio group",
+    description:
+      "Base UI radio group with arrow-key navigation and round, token-driven radios that fill when chosen.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/radio-group.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/radio-group.css",
+  },
+  {
     name: "switch",
     type: "registry:ui",
     title: "Switch",

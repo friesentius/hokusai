@@ -161,6 +161,7 @@
           "--input-background": "initial",
           "--input-shadow": "initial",
           "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
@@ -437,6 +438,7 @@
           "--input-background": "initial",
           "--input-shadow": "initial",
           "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
@@ -716,6 +718,7 @@
           "--input-background": "initial",
           "--input-shadow": "none",
           "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
@@ -931,6 +934,7 @@
           "--input-background": "initial",
           "--input-shadow": "initial",
           "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
@@ -1045,6 +1049,7 @@
           "--input-background": "initial",
           "--input-shadow": "initial",
           "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
@@ -1162,6 +1167,7 @@
           "--input-background": "initial",
           "--input-shadow": "none",
           "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
@@ -1293,6 +1299,32 @@
       "cssVars": {
         "theme": {
           "radius-checkbox": "var(--checkbox-radius, min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25)))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Base UI radio group with arrow-key navigation and round, token-driven radios that fill when chosen.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-radio": "var(--radio-radius, 9999px)",
           "shadow-input": "var(--input-shadow, var(--elevation-control))",
           "color-input-background": "var(--input-background, transparent)"
         }

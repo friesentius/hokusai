@@ -143,7 +143,16 @@ function tokenValues(css: string): Record<string, string> {
 }
 
 /** Every component, added in one command as a user would. */
-const components = ["button", "input", "textarea", "checkbox", "switch", "field", "dialog"]
+const components = [
+  "button",
+  "input",
+  "textarea",
+  "checkbox",
+  "radio-group",
+  "switch",
+  "field",
+  "dialog",
+]
 
 const APP_TSX = `import { useState } from "react"
 
@@ -159,8 +168,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegend } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
@@ -188,6 +198,19 @@ export default function App() {
           <Field orientation="horizontal">
             <FieldLabel>Email me about new proofs</FieldLabel>
             <Switch defaultChecked />
+          </Field>
+          <Field>
+            <Fieldset render={<RadioGroup defaultValue="email" />}>
+              <FieldsetLegend>Contact me by</FieldsetLegend>
+              <FieldItem>
+                <RadioGroupItem value="email" />
+                <FieldLabel>Email</FieldLabel>
+              </FieldItem>
+              <FieldItem>
+                <RadioGroupItem value="phone" />
+                <FieldLabel>Phone</FieldLabel>
+              </FieldItem>
+            </Fieldset>
           </Field>
           <div className="flex gap-2">
             <Dialog>

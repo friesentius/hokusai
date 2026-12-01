@@ -10,6 +10,7 @@ describe("cn", () => {
     ["rounded-dialog", "rounded-[2px]", "rounded-[2px]"],
     ["rounded-checkbox", "rounded-none", "rounded-none"],
     ["rounded-switch", "rounded-md", "rounded-md"],
+    ["rounded-radio", "rounded-sm", "rounded-sm"],
     ["shadow-button", "shadow-none", "shadow-none"],
     ["shadow-raised", "shadow-modal", "shadow-modal"],
     ["duration-fast", "duration-300", "duration-300"],

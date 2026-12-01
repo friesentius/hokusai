@@ -26,6 +26,7 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
@@ -649,5 +650,93 @@ describe("Switch", () => {
     const toggle = screen.getByRole("switch", { name: "Weekly report" })
     expect(toggle).toHaveClass("rounded-none")
     expect(toggle).not.toHaveClass("rounded-switch")
+  })
+})
+
+/** A paper stock picker: a labelled radio group with one disabled option. */
+function PaperStock({ invalid = false }: { invalid?: boolean }) {
+  return (
+    <Field invalid={invalid}>
+      <Fieldset render={<RadioGroup defaultValue={invalid ? undefined : "munken"} />}>
+        <FieldsetLegend>Paper stock</FieldsetLegend>
+        <FieldItem>
+          <RadioGroupItem value="munken" />
+          <FieldLabel>Munken Pure</FieldLabel>
+        </FieldItem>
+        <FieldItem disabled>
+          <RadioGroupItem value="gmund" />
+          <FieldLabel>Gmund Bier</FieldLabel>
+        </FieldItem>
+        <FieldItem>
+          <RadioGroupItem value="arena" />
+          <FieldContent>
+            <FieldLabel>Arena Natural</FieldLabel>
+            <FieldDescription>Lighter, for long catalogues.</FieldDescription>
+          </FieldContent>
+        </FieldItem>
+      </Fieldset>
+      <FieldError>Choose a paper stock.</FieldError>
+    </Field>
+  )
+}
+
+describe("RadioGroup", () => {
+  it("is a group named by its legend, with one radio per option", () => {
+    render(<PaperStock />)
+    const group = screen.getByRole("radiogroup", { name: "Paper stock" })
+    expect(group).toHaveAttribute("data-slot", "fieldset")
+    const munken = screen.getByRole("radio", { name: "Munken Pure" })
+    expect(munken).toBeChecked()
+    expect(munken).toHaveAttribute("data-slot", "radio")
+    expect(munken).toHaveClass("rounded-radio", "bg-input-background", "focus-ring")
+    expect(screen.getByRole("radio", { name: "Arena Natural" })).toHaveAccessibleDescription(
+      "Lighter, for long catalogues.",
+    )
+  })
+
+  it("moves and chooses with the arrow keys, skipping a disabled option", async () => {
+    render(<PaperStock />)
+    await userEvent.tab()
+    const munken = screen.getByRole("radio", { name: "Munken Pure" })
+    expect(munken).toHaveFocus()
+    await userEvent.keyboard("{ArrowDown}")
+    const arena = screen.getByRole("radio", { name: "Arena Natural" })
+    expect(arena).toHaveFocus()
+    expect(arena).toBeChecked()
+    expect(munken).not.toBeChecked()
+    await userEvent.keyboard("{ArrowUp}")
+    expect(munken).toBeChecked()
+  })
+
+  it("chooses from a label click but not on a disabled option", async () => {
+    render(<PaperStock />)
+    await userEvent.click(screen.getByText("Arena Natural"))
+    expect(screen.getByRole("radio", { name: "Arena Natural" })).toBeChecked()
+    await userEvent.click(screen.getByText("Gmund Bier"))
+    const gmund = screen.getByRole("radio", { name: "Gmund Bier" })
+    expect(gmund).not.toBeChecked()
+    expect(gmund).toHaveAttribute("data-disabled")
+  })
+
+  it("marks every radio invalid and describes them with the error", () => {
+    render(<PaperStock invalid />)
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toHaveAttribute("data-invalid")
+    }
+    expect(screen.getByRole("radiogroup", { name: "Paper stock" })).toHaveAccessibleDescription(
+      "Choose a paper stock.",
+    )
+  })
+
+  it("lets a className override the token default", () => {
+    render(
+      <RadioGroup aria-label="Orientation" className="flex-row">
+        <RadioGroupItem value="portrait" aria-label="Portrait" className="rounded-sm" />
+      </RadioGroup>,
+    )
+    expect(screen.getByRole("radiogroup", { name: "Orientation" })).toHaveClass("flex-row")
+    const radio = screen.getByRole("radio", { name: "Portrait" })
+    expect(radio).toHaveClass("rounded-sm")
+    expect(radio).not.toHaveClass("rounded-radio")
   })
 })

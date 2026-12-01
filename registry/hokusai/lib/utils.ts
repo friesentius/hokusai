@@ -9,7 +9,7 @@ import { extendTailwindMerge } from "tailwind-merge"
 const twMerge = extendTailwindMerge<"hokusai-motion">({
   extend: {
     theme: {
-      radius: ["pill", "button", "input", "checkbox", "switch", "dialog"],
+      radius: ["pill", "button", "input", "checkbox", "radio", "switch", "dialog"],
       container: ["dialog"],
       shadow: ["control", "raised", "overlay", "modal", "button", "input", "dialog"],
       ease: ["standard", "enter", "exit"],

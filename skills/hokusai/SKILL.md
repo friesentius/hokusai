@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/switch @hokusai/field @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/field @hokusai/dialog
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -146,6 +146,9 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - One checkbox: `<Field orientation="horizontal"><Checkbox /><FieldLabel>Email me when the run ships</FieldLabel></Field>`. With a hint, wrap the label and `FieldDescription` in `FieldContent`.
   - A group: `<Field name="finishes"><Fieldset render={<CheckboxGroup defaultValue={["foil"]} />}><FieldsetLegend>Finishing</FieldsetLegend>`, then one `<FieldItem><Checkbox value="foil" /><FieldLabel>Foil title</FieldLabel></FieldItem>` per option.
   - A "select all" box: control the group (`value`, `onValueChange`), pass every value as `allValues`, and give the first checkbox `parent`. It shows the mixed state by itself.
+- **Radio group** (`@/components/ui/radio-group`): `RadioGroup` (`value`, `defaultValue`, `onValueChange`) and `RadioGroupItem` (`value`). Use it for one choice from two to six visible options; more than that, or a choice that does not need comparing side by side, takes a Select.
+  - Labelled group: `<Field name="stock"><Fieldset render={<RadioGroup defaultValue="munken" />}><FieldsetLegend>Paper stock</FieldsetLegend>`, then one `<FieldItem><RadioGroupItem value="munken" /><FieldLabel>Munken Pure</FieldLabel></FieldItem>` per option. Add a hint by wrapping the label and a `FieldDescription` in `FieldContent`.
+  - Lay short options in a row with `<RadioGroup className="flex-row gap-6" />`. `<FieldItem disabled>` disables one option; arrow keys skip it.
 - **Switch** (`@/components/ui/switch`): `checked`, `defaultChecked`, `onCheckedChange`; `size` is `default | sm`. Use it for a setting that takes effect at once (notifications, a preference); a form that waits for submit takes a Checkbox.
   - Settings row: `<Field orientation="horizontal"><FieldContent><FieldLabel>Proof reminders</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>`, with the switch at the end of the row.
   - The thumb slides toward the end of the reading direction, so it flips under `dir="rtl"`. It keeps that short slide under reduced motion, because the position is the state.

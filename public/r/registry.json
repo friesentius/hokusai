@@ -174,7 +174,14 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial",
+          "--badge-radius": "initial",
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial",
+          "--toggle-group-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -460,7 +467,14 @@
           "--tabs-radius": "9999px",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial",
+          "--badge-radius": "initial",
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial",
+          "--toggle-group-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -749,7 +763,14 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial",
+          "--badge-radius": "initial",
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial",
+          "--toggle-group-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -973,7 +994,14 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial",
+          "--badge-radius": "initial",
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial",
+          "--toggle-group-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1096,7 +1124,14 @@
           "--tabs-radius": "9999px",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial",
+          "--badge-radius": "initial",
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial",
+          "--toggle-group-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1222,7 +1257,14 @@
           "--tabs-radius": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
-          "--dialog-width": "initial"
+          "--dialog-width": "initial",
+          "--card-radius": "initial",
+          "--card-shadow": "initial",
+          "--badge-radius": "initial",
+          "--avatar-radius": "initial",
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial",
+          "--toggle-group-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1618,6 +1660,161 @@
           "radius-popover": "var(--popover-radius, var(--radius))",
           "radius-toast-mark": "calc(var(--popover-radius, var(--radius)) * 9999)",
           "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A raised surface with header, title, description, action, content and footer slots, and an interactive variant that lifts and presses.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-card": "var(--card-radius, calc(var(--radius) * 1.4))",
+          "shadow-card": "var(--card-shadow, var(--elevation-raised))"
+        }
+      }
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A short label for status, counts and categories: solid status colours, neutral tags, and links.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-badge": "var(--badge-radius, calc(var(--radius) * 9999))"
+        }
+      }
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Base UI avatar: an image that fades in, initials while it loads or fails, and overlapping groups with a count.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-avatar": "var(--avatar-radius, calc(var(--radius) * 9999))"
+        }
+      }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Base UI accordion, single or multiple, divided by rules or contained, with panels that open to their height and fade.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-accordion": "var(--accordion-radius, calc(var(--radius) * 1.4))",
+          "radius-accordion-trigger": "max(0px, calc(var(--accordion-radius, calc(var(--radius) * 1.4)) - var(--spacing) * 2))"
+        }
+      }
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Base UI slider for one value or a range, with a label and value row, a control-outlined rail and a token-driven press.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-slider": "var(--slider-radius, calc(var(--radius) * 9999))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle group",
+      "description": "Base UI toggle group, single or multiple, segmented like the tabs or as joined outlined buttons, for text and icons.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-toggle-group": "var(--toggle-group-radius, var(--tabs-radius, var(--radius)))",
+          "radius-toggle-group-item": "max(0px, calc(var(--toggle-group-radius, var(--tabs-radius, var(--radius))) - var(--spacing)))",
+          "radius-toggle-group-column": "min(var(--toggle-group-radius, var(--tabs-radius, var(--radius))), var(--radius))"
         }
       }
     },

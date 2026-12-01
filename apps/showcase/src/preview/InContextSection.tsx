@@ -10,7 +10,24 @@ import {
   PlusIcon,
 } from "lucide-react"
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -52,14 +69,15 @@ import {
 } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import {
-  Pill,
   PreviewDialogContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
@@ -67,7 +85,6 @@ import {
   PreviewSelectContent,
   PreviewTooltipContent,
   SectionHeading,
-  Surface,
 } from "./kit.tsx"
 
 const team = [
@@ -86,12 +103,16 @@ function initials(name: string) {
 
 function SignInCard() {
   return (
-    <Surface className="flex flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1.5">
-        <h3 className="type-heading text-xl leading-tight">Welcome back</h3>
-        <p className="text-sm text-muted-foreground">Sign in to manage your print runs.</p>
-      </div>
-      <form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
+    <Card>
+      <CardHeader>
+        <CardTitle>Welcome back</CardTitle>
+        <CardDescription>Sign in to manage your print runs.</CardDescription>
+      </CardHeader>
+      <CardContent
+        render={<form />}
+        className="flex flex-col gap-4"
+        onSubmit={(event) => event.preventDefault()}
+      >
         <Field>
           <FieldLabel>Email</FieldLabel>
           <Input type="email" defaultValue="mika@tidewater.press" autoComplete="off" />
@@ -103,14 +124,16 @@ function SignInCard() {
         <Button type="submit" className="mt-1 w-full">
           Sign in
         </Button>
-      </form>
-      <p className="text-center text-sm text-muted-foreground">
-        New to Tidewater?{" "}
-        <Button variant="link" className="text-sm">
-          Create an account
-        </Button>
-      </p>
-    </Surface>
+      </CardContent>
+      <CardFooter className="justify-center text-sm text-muted-foreground">
+        <p>
+          New to Tidewater?{" "}
+          <Button variant="link" className="text-sm">
+            Create an account
+          </Button>
+        </p>
+      </CardFooter>
+    </Card>
   )
 }
 
@@ -231,23 +254,20 @@ function TeamCard() {
     Object.fromEntries(team.map((member) => [member.email, member.role])),
   )
   return (
-    <Surface className="flex flex-col">
-      <div className="flex flex-col gap-1.5 p-6 pb-4">
-        <h3 className="type-heading text-xl leading-tight">Studio team</h3>
-        <p className="text-sm text-muted-foreground">4 members and 2 pending invites</p>
-      </div>
+    <Card className="gap-4 pb-4">
+      <CardHeader>
+        <CardTitle>Studio team</CardTitle>
+        <CardDescription>4 members and 2 pending invites</CardDescription>
+      </CardHeader>
       <ul className="flex flex-col border-y">
         {team.map((member) => (
           <li
             key={member.email}
             className="flex items-center gap-3 border-b py-3 ps-6 pe-4 last:border-b-0"
           >
-            <span
-              aria-hidden
-              className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-secondary text-[0.8125rem] font-medium text-secondary-foreground"
-            >
-              {initials(member.name)}
-            </span>
+            <Avatar aria-hidden>
+              <AvatarFallback>{initials(member.name)}</AvatarFallback>
+            </Avatar>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium">{member.name}</span>
               <span className="truncate text-[0.8125rem] text-muted-foreground">
@@ -267,11 +287,11 @@ function TeamCard() {
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between gap-3 px-6 py-4">
+      <CardFooter className="justify-between gap-3">
         <p className="text-[0.8125rem] text-muted-foreground">Billed yearly</p>
         <InviteDialog />
-      </div>
-    </Surface>
+      </CardFooter>
+    </Card>
   )
 }
 
@@ -303,42 +323,44 @@ export function CancelRunDialog({
 function PrintRunCard() {
   const progress = 68
   return (
-    <Surface className="flex flex-col gap-6 p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <h3 className="type-heading text-xl leading-tight">Autumn catalogue</h3>
-          <p className="text-sm text-muted-foreground">Offset print, 96 pages</p>
-        </div>
-        <Pill tone="success">On press</Pill>
-      </div>
-      <dl className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1">
-          <dt className="text-[0.8125rem] text-muted-foreground">Copies</dt>
-          <dd className="text-2xl leading-none font-medium tabular-nums">2,400</dd>
-        </div>
-        <div className="flex flex-col gap-1">
-          <dt className="text-[0.8125rem] text-muted-foreground">Paper</dt>
-          <dd className="text-2xl leading-none font-medium">Munken</dd>
-        </div>
-      </dl>
-      <Progress.Root value={progress} className="grid grid-cols-2 gap-y-2">
-        <Progress.Label className="text-[0.8125rem] font-medium">Sheets printed</Progress.Label>
-        <Progress.Value className="text-right text-[0.8125rem] text-muted-foreground tabular-nums" />
-        <Progress.Track className="col-span-2 h-2 overflow-hidden rounded-pill bg-muted">
-          <Progress.Indicator className="rounded-pill bg-primary transition-[width] duration-slow ease-standard" />
-        </Progress.Track>
-      </Progress.Root>
-      <ul className="flex flex-col gap-2.5 text-sm">
-        <li className="flex items-center gap-2.5 text-muted-foreground">
-          <CalendarIcon aria-hidden className="size-4" />
-          Ships December 14
-        </li>
-        <li className="flex items-center gap-2.5 text-muted-foreground">
-          <FileTextIcon aria-hidden className="size-4" />
-          Proof 3 approved by Ren Okada
-        </li>
-      </ul>
-      <div className="mt-auto flex gap-2 border-t pt-5">
+    <Card>
+      <CardHeader>
+        <CardTitle>Autumn catalogue</CardTitle>
+        <CardDescription>Offset print, 96 pages</CardDescription>
+        <CardAction>
+          <Badge variant="success">On press</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <dl className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1">
+            <dt className="text-[0.8125rem] text-muted-foreground">Copies</dt>
+            <dd className="text-2xl leading-none font-medium tabular-nums">2,400</dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="text-[0.8125rem] text-muted-foreground">Paper</dt>
+            <dd className="text-2xl leading-none font-medium">Munken</dd>
+          </div>
+        </dl>
+        <Progress.Root value={progress} className="grid grid-cols-2 gap-y-2">
+          <Progress.Label className="text-[0.8125rem] font-medium">Sheets printed</Progress.Label>
+          <Progress.Value className="text-right text-[0.8125rem] text-muted-foreground tabular-nums" />
+          <Progress.Track className="col-span-2 h-2 overflow-hidden rounded-pill bg-muted">
+            <Progress.Indicator className="rounded-pill bg-primary transition-[width] duration-slow ease-standard" />
+          </Progress.Track>
+        </Progress.Root>
+        <ul className="flex flex-col gap-2.5 text-sm">
+          <li className="flex items-center gap-2.5 text-muted-foreground">
+            <CalendarIcon aria-hidden className="size-4" />
+            Ships December 14
+          </li>
+          <li className="flex items-center gap-2.5 text-muted-foreground">
+            <FileTextIcon aria-hidden className="size-4" />
+            Proof 3 approved by Ren Okada
+          </li>
+        </ul>
+      </CardContent>
+      <CardFooter className="border-t">
         <Button variant="secondary">View proof</Button>
         <CancelRunDialog />
         <Tooltip>
@@ -356,8 +378,8 @@ function PrintRunCard() {
           </TooltipTrigger>
           <PreviewTooltipContent>Download proof 3</PreviewTooltipContent>
         </Tooltip>
-      </div>
-    </Surface>
+      </CardFooter>
+    </Card>
   )
 }
 
@@ -423,15 +445,14 @@ function orderProof() {
 
 function ReprintCard() {
   return (
-    <Surface id="context-reprint" className="flex scroll-mt-6 flex-col lg:col-span-2">
-      <div className="flex flex-col gap-1.5 p-6 pb-0">
-        <h3 className="type-heading text-xl leading-tight">Order a reprint</h3>
-        <p className="text-sm text-muted-foreground">
-          Same files, new run. Proofs go to Ren Okada for approval.
-        </p>
-      </div>
-      <form
-        className="grid grid-cols-1 gap-x-8 gap-y-5 p-6 sm:grid-cols-2"
+    <Card id="context-reprint" className="scroll-mt-6 lg:col-span-2">
+      <CardHeader>
+        <CardTitle>Order a reprint</CardTitle>
+        <CardDescription>Same files, new run. Proofs go to Ren Okada for approval.</CardDescription>
+      </CardHeader>
+      <CardContent
+        render={<form />}
+        className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2"
         onSubmit={(event) => {
           event.preventDefault()
           orderProof()
@@ -520,8 +541,8 @@ function ReprintCard() {
           </Button>
           <Button type="submit">Order proof</Button>
         </div>
-      </form>
-    </Surface>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -541,18 +562,18 @@ const alerts: Record<string, Array<[string, string, boolean]>> = {
 
 function NotificationsCard() {
   return (
-    <Surface id="context-alerts" className="flex scroll-mt-6 flex-col">
+    <Card id="context-alerts" className="scroll-mt-6 gap-0 pb-0">
       <Tabs defaultValue="email" className="gap-0">
-        <div className="flex flex-col gap-4 p-6 pb-4">
-          <div className="flex flex-col gap-1.5">
-            <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
-            <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>
-          </div>
+        <CardHeader>
+          <CardTitle>Studio alerts</CardTitle>
+          <CardDescription>They apply as soon as you switch them.</CardDescription>
+        </CardHeader>
+        <CardContent className="pt-4 pb-4">
           <TabsList aria-label="Where alerts go" className="w-full *:flex-1">
             <TabsTrigger value="email">Email</TabsTrigger>
             <TabsTrigger value="app">In the studio</TabsTrigger>
           </TabsList>
-        </div>
+        </CardContent>
         {Object.entries(alerts).map(([channel, rows]) => (
           <TabsContent key={channel} value={channel} className="flex flex-col border-t">
             {rows.map(([label, description, on]) => (
@@ -571,7 +592,202 @@ function NotificationsCard() {
           </TabsContent>
         ))}
       </Tabs>
-    </Surface>
+    </Card>
+  )
+}
+
+const checks = [
+  {
+    value: "colour",
+    label: "Colour",
+    status: ["success", "Passed"],
+    detail:
+      "Every image is CMYK or the Pantone 7621 C spot. Total ink stays under 300% on all 96 pages.",
+  },
+  {
+    value: "bleed",
+    label: "Bleed and trim",
+    status: ["warning", "2 pages"],
+    detail:
+      "The photographs on pages 12 and 13 stop at the trim. Extend them 3 mm into the bleed, or a white hairline may show after cutting.",
+  },
+  {
+    value: "fonts",
+    label: "Fonts",
+    status: ["success", "Embedded"],
+    detail: "Fraunces, Instrument Sans and JetBrains Mono are embedded in full.",
+  },
+  {
+    value: "resolution",
+    label: "Image resolution",
+    status: ["warning", "1 image"],
+    detail:
+      "The coastline map on page 40 is 180 ppi at its printed size. Hokuto Offset prints best from 300 ppi.",
+  },
+] as const
+
+function PreflightCard() {
+  return (
+    <Card id="context-preflight" className="scroll-mt-6">
+      <CardHeader>
+        <CardTitle>Preflight, proof 4</CardTitle>
+        <CardDescription>96 pages checked at 9:42 this morning.</CardDescription>
+        <CardAction>
+          <Badge variant="warning">2 warnings</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <Accordion defaultValue={["bleed"]} className="border-y">
+          {checks.map((check) => (
+            <AccordionItem key={check.value} value={check.value}>
+              <AccordionTrigger>
+                <span className="flex flex-1 items-center justify-between gap-3">
+                  {check.label}
+                  <Badge variant={check.status[0]}>{check.status[1]}</Badge>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>{check.detail}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </CardContent>
+      <CardFooter className="justify-end">
+        <Button variant="outline">Download report</Button>
+        <Button>Re-check</Button>
+      </CardFooter>
+    </Card>
+  )
+}
+
+const stocks = [
+  { name: "Arena Natural", weight: 90, finish: "Uncoated" },
+  { name: "Freelife Vellum", weight: 100, finish: "Recycled" },
+  { name: "Magno Satin", weight: 115, finish: "Coated" },
+  { name: "Munken Pure", weight: 120, finish: "Uncoated" },
+  { name: "Gmund Bier", weight: 140, finish: "Recycled" },
+  { name: "Olin Rough", weight: 150, finish: "Uncoated" },
+  { name: "Magno Gloss", weight: 170, finish: "Coated" },
+  { name: "Arena Rough", weight: 240, finish: "Uncoated" },
+  { name: "Materica Kraft", weight: 300, finish: "Recycled" },
+]
+
+function PaperFinderCard() {
+  const [weights, setWeights] = useState<readonly number[]>([90, 170])
+  const [finishes, setFinishes] = useState(["Uncoated", "Recycled"])
+  const [low = 0, high = 0] = weights
+  const matches = stocks.filter(
+    (stock) => stock.weight >= low && stock.weight <= high && finishes.includes(stock.finish),
+  )
+  return (
+    <Card id="context-papers" className="scroll-mt-6 gap-4 pb-0">
+      <CardHeader>
+        <CardTitle>Find a paper</CardTitle>
+        <CardDescription>Stocks Hokuto Offset keeps in the press room.</CardDescription>
+        <CardAction>
+          <Badge variant="secondary" className="tabular-nums">
+            {matches.length} {matches.length === 1 ? "paper" : "papers"}
+          </Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5 pt-2">
+        <div className="flex flex-col gap-2">
+          <span id="paper-finish" className="text-sm leading-snug font-medium">
+            Finish
+          </span>
+          <ToggleGroup
+            multiple
+            variant="outline"
+            size="sm"
+            value={finishes}
+            onValueChange={setFinishes}
+            aria-labelledby="paper-finish"
+            className="w-full *:flex-1"
+          >
+            {["Uncoated", "Coated", "Recycled"].map((finish) => (
+              <ToggleGroupItem key={finish} value={finish}>
+                {finish}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+        <Slider
+          value={weights}
+          onValueChange={(value) => setWeights(value as number[])}
+          min={60}
+          max={300}
+          step={10}
+          largeStep={50}
+          minStepsBetweenValues={1}
+          thumbLabels={["Lightest", "Heaviest"]}
+        >
+          <SliderLabel>Weight</SliderLabel>
+          <SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>
+        </Slider>
+      </CardContent>
+      <ul aria-label="Matching papers" className="flex flex-col border-t">
+        {matches.map((stock) => (
+          <li
+            key={`${stock.name}-${stock.weight}`}
+            className="flex items-center gap-3 border-b px-6 py-2.5 text-sm last:border-b-0"
+          >
+            <span className="flex-1 font-medium">{stock.name}</span>
+            <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
+              {stock.weight} gsm
+            </span>
+            <Badge variant="outline" className="w-20">
+              {stock.finish}
+            </Badge>
+          </li>
+        ))}
+        {matches.length === 0 ? (
+          <li className="px-6 py-4 text-sm text-muted-foreground">
+            No stock matches. Hokuto Offset can order one in.
+          </li>
+        ) : null}
+      </ul>
+    </Card>
+  )
+}
+
+const signOff = [
+  { name: "Ren Okada", role: "Editor", status: ["success", "Approved"] },
+  { name: "Hokuto Offset", role: "Print shop", status: ["warning", "Changes asked"], logo: true },
+  { name: "Ana Ferreira", role: "Editor", status: ["secondary", "Waiting"] },
+  { name: "Mika Tanaka", role: "Owner", status: ["secondary", "Waiting"] },
+] as const
+
+function SignOffCard() {
+  return (
+    <Card id="context-sign-off" className="scroll-mt-6 gap-4">
+      <CardHeader>
+        <CardTitle>Sign-off, proof 4</CardTitle>
+        <CardDescription>Everyone approves before it goes to press.</CardDescription>
+      </CardHeader>
+      <ul aria-label="Approvers" className="flex flex-col border-y">
+        {signOff.map((person) => (
+          <li
+            key={person.name}
+            className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+          >
+            <Avatar aria-hidden>
+              {"logo" in person ? <AvatarImage src="avatars/hokuto-offset.svg" alt="" /> : null}
+              <AvatarFallback>{initials(person.name)}</AvatarFallback>
+            </Avatar>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-sm font-medium">{person.name}</span>
+              <span className="truncate text-[0.8125rem] text-muted-foreground">{person.role}</span>
+            </span>
+            <Badge variant={person.status[0]}>{person.status[1]}</Badge>
+          </li>
+        ))}
+      </ul>
+      <CardFooter className="justify-between gap-3">
+        <p className="text-[0.8125rem] text-muted-foreground tabular-nums">1 of 4 signed off</p>
+        <Button variant="outline" size="sm">
+          Send a reminder
+        </Button>
+      </CardFooter>
+    </Card>
   )
 }
 
@@ -579,9 +795,9 @@ export function InContextSection() {
   return (
     <section aria-labelledby="in-context">
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
-        A sign-in form, a team list, a production card, a reprint order and alert settings, built
-        only from tokens and Hokusai components. Open a member's actions, the price breaks or the
-        cancel action, switch the alert tabs, and order a proof to see the toast.
+        A studio's screens, built only from tokens and Hokusai components. Open a member's actions,
+        the price breaks or the cancel action, switch the alert tabs, read the preflight checks,
+        narrow the papers, and order a proof to see the toast.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />
@@ -589,6 +805,9 @@ export function InContextSection() {
         <PrintRunCard />
         <ReprintCard />
         <NotificationsCard />
+        <PreflightCard />
+        <PaperFinderCard />
+        <SignOffCard />
       </div>
     </section>
   )

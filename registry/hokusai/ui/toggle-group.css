@@ -1,0 +1,16 @@
+/*
+ * Toggle group component tokens. A segmented toggle group is the same
+ * control as the segmented tab list, so its corners follow --tabs-radius
+ * unless its own token is set. Its toggles sit one spacing unit inside, so
+ * their corners are that much tighter and stay concentric. Unset tokens fall
+ * back to the global ones.
+ */
+@theme inline {
+  --radius-toggle-group: var(--toggle-group-radius, var(--tabs-radius, var(--radius)));
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-toggle-group-item: max(0px, calc(var(--toggle-group-radius, var(--tabs-radius, var(--radius))) - var(--spacing)));
+  /* A column is never rounder than the global radius, so pill corners do not swallow its ends. */
+  /* prettier-ignore */
+  --radius-toggle-group-column: min(var(--toggle-group-radius, var(--tabs-radius, var(--radius))), var(--radius));
+}

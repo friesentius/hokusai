@@ -1,0 +1,9 @@
+/*
+ * Card component tokens. A card is a raised surface in the page: its corners
+ * and resting shadow have their own tokens, and its colours are the global
+ * `card` and `border` roles. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-card: var(--card-radius, calc(var(--radius) * 1.4));
+  --shadow-card: var(--card-shadow, var(--elevation-raised));
+}

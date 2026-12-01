@@ -158,11 +158,21 @@ const components = [
   "menu",
   "tabs",
   "toast",
+  "card",
+  "badge",
+  "avatar",
+  "accordion",
+  "slider",
+  "toggle-group",
 ]
 
 const APP_TSX = `import { useState } from "react"
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -187,10 +197,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Toaster, toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 const languages = [
@@ -202,10 +214,21 @@ export default function App() {
   const [name, setName] = useState("Ada Lovelace")
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center gap-6 p-6">
-      <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-raised">
-        <h1 className="text-2xl type-heading">Hokusai install check</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Installed with the shadcn CLI from the Hokusai registry.</p>
-        <div className="mt-6 flex flex-col gap-3">
+      <Card>
+        <CardHeader>
+          <CardTitle render={<h1 />}>Hokusai install check</CardTitle>
+          <CardDescription>Installed with the shadcn CLI from the Hokusai registry.</CardDescription>
+          <CardAction>
+            <AvatarGroup size="sm">
+              <Avatar>
+                <AvatarFallback>AL</AvatarFallback>
+              </Avatar>
+              <AvatarGroupCount>+2</AvatarGroupCount>
+            </AvatarGroup>
+            <Badge variant="success">Installed</Badge>
+          </CardAction>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
           <Field>
             <FieldLabel>Display name</FieldLabel>
             <Input value={name} onChange={(event) => setName(event.target.value)} />
@@ -215,6 +238,22 @@ export default function App() {
             <FieldLabel>Bio</FieldLabel>
             <Textarea defaultValue="Mathematician and writer." />
           </Field>
+          <Field>
+            <Slider defaultValue={[90, 170]} min={60} max={300} step={10} thumbLabels={["Lightest", "Heaviest"]}>
+              <SliderLabel>Paper weight</SliderLabel>
+              <SliderValue />
+            </Slider>
+          </Field>
+          <ToggleGroup defaultValue={["list"]} aria-label="View">
+            <ToggleGroupItem value="list">List</ToggleGroupItem>
+            <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+          </ToggleGroup>
+          <Accordion>
+            <AccordionItem value="privacy">
+              <AccordionTrigger>Who sees my name?</AccordionTrigger>
+              <AccordionContent>Everyone on the proofs you approve.</AccordionContent>
+            </AccordionItem>
+          </Accordion>
           <Tabs defaultValue="profile">
             <TabsList aria-label="Account">
               <TabsTrigger value="profile">Profile</TabsTrigger>
@@ -301,8 +340,8 @@ export default function App() {
               </PopoverContent>
             </Popover>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </main>
   )
 }

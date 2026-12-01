@@ -20,7 +20,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 That one command adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and registers the `@hokusai` namespace in `components.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group
 ```
 
 Use the `@hokusai/` prefix: a bare `npx shadcn add button` installs shadcn/ui's button instead.
@@ -73,7 +73,7 @@ npm install
 npm run dev        # http://localhost:4320
 ```
 
-Open `?preset=ember&mode=dark` to start from a given preset and mode, and add `&motion=reduced` or `&motion=full` to override the reduced-motion setting of your system.
+Its pages are an overview of real screens, a page per component (`#/components/slider`), the components new in the latest batch (`#/new`) and the foundations (`#/foundations`); the panel stays beside every one. Open `?preset=ember&mode=dark` to start from a given preset and mode, and add `&motion=reduced` or `&motion=full` to override the reduced-motion setting of your system. Both survive a reload: `?preset=ledger&mode=dark#/new`.
 
 ## Repository layout
 

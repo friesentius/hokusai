@@ -85,6 +85,14 @@ const usage: Partial<Record<string, string>> = {
   "dialog-radius": "`rounded-dialog`",
   "dialog-shadow": "`shadow-dialog`",
   "dialog-width": "`max-w-dialog`",
+  "card-radius": "`rounded-card`",
+  "card-shadow": "`shadow-card`",
+  "badge-radius": "`rounded-badge`",
+  "avatar-radius": "`rounded-avatar`",
+  "accordion-radius": "`rounded-accordion` `rounded-accordion-trigger`",
+  "slider-radius": "`rounded-slider`",
+  "toggle-group-radius":
+    "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",
 }
 
 function usageOf(token: TokenDefinition): string {

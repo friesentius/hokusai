@@ -1,7 +1,7 @@
 import { useState } from "react"
+import { DirectionProvider } from "@base-ui/react/direction-provider"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { Rule } from "postcss"
 import { describe, expect, it } from "vitest"
 
 import { Button } from "@/components/ui/button"
@@ -37,40 +37,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem, type ToggleGroupProps } from "@/components/ui/toggle-group"
 import { presets } from "../tokens/presets/index.ts"
 
-import { appliedFor, matches } from "./support/applied.ts"
-import {
-  compileFor,
-  contextOf,
-  flatten,
-  parseCss,
-  utilityDeclarations,
-} from "./support/tailwind.ts"
-
-/**
- * The declarations the given sources' classes emit for an element only while
- * something is pressed. jsdom has no :active, so the compiled selectors' :active
- * is read as [data-pressed], which the test sets on the pressed element.
- */
-async function pressedFor(sources: readonly string[]) {
-  const css = flatten(await compileFor(sources))
-  return (element: Element) =>
-    utilityDeclarations(css)
-      .filter((decl) => {
-        const rule = decl.parent
-        if (rule?.type !== "rule") return false
-        return (rule as Rule).selectors.some(
-          (selector) =>
-            /(?<!\\):active/.test(selector) &&
-            matches(element, selector.replace(/(?<!\\):active/g, "[data-pressed]")),
-        )
-      })
-      .map((decl) => [decl.prop, decl.value])
-}
+import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
+import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
 /** The second top-level argument of a function value such as translate(x, y). */
 function secondArgument(value: string | undefined): string | undefined {
@@ -699,7 +674,7 @@ describe("Switch", () => {
         const pressed = await pressedFor(["registry/hokusai/ui/switch.tsx"])
         render(<Switch aria-label="Weekly press report" />)
         const toggle = screen.getByRole("switch", { name: "Weekly press report" })
-        toggle.setAttribute("data-pressed", "")
+        toggle.setAttribute("data-active", "")
         const motion = pressMotion(
           pressed(toggle),
           pressed(thumbOf("Weekly press report")),
@@ -731,8 +706,8 @@ describe("Switch", () => {
         )
         const toggle = screen.getByRole("switch", { name: "Weekly press report" })
         const locked = screen.getByRole("switch", { name: "Auto-approve reprints" })
-        toggle.setAttribute("data-pressed", "")
-        locked.setAttribute("data-pressed", "")
+        toggle.setAttribute("data-active", "")
+        locked.setAttribute("data-active", "")
         const still = { scale: 1, sink: 0 }
         expect(
           pressMotion(pressed(toggle), pressed(thumbOf("Weekly press report")), tokens("reduced")),
@@ -1193,5 +1168,388 @@ describe("Tabs", () => {
     expect(screen.getByRole("tablist")).toHaveClass("rounded-none")
     expect(screen.getByRole("tablist")).not.toHaveClass("rounded-tabs")
     expect(screen.getByRole("tab")).not.toHaveClass("rounded-tabs-item")
+  })
+})
+
+/**
+ * The range input of the slider thumb with the given name, from its
+ * aria-label or the labels it points to. An edge-aligned thumb stays hidden
+ * until Base UI has measured the rail, which jsdom never lays out, and
+ * Testing Library computes no name for a hidden element, so the name is read
+ * from the wiring itself.
+ */
+function slider(name: string) {
+  const named = screen.queryAllByRole("slider", { hidden: true }).filter((input) => {
+    const labelledBy = (input.getAttribute("aria-labelledby") ?? "")
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ")
+      .trim()
+    return (input.getAttribute("aria-label") ?? labelledBy) === name
+  })
+  expect(named, `one slider named ${name}`).toHaveLength(1)
+  return named[0]!
+}
+
+/** The thumb element around a slider's range input. */
+function thumbAround(input: HTMLElement) {
+  return input.closest("[data-slot=slider-thumb]")!
+}
+
+describe("Slider", () => {
+  it("is named by its label and shows its value beside it", async () => {
+    const style = await styleFor(["registry/hokusai/ui/slider.tsx"])
+    render(
+      <Field>
+        <Slider defaultValue={70} step={5} format={{ style: "unit", unit: "percent" }}>
+          <SliderLabel>Ink density</SliderLabel>
+          <SliderValue />
+        </Slider>
+        <FieldDescription>How much ink the press lays down.</FieldDescription>
+      </Field>,
+    )
+    const input = slider("Ink density")
+    expect(input).toHaveAttribute("aria-valuenow", "70")
+    expect(style(thumbAround(input))).toMatchObject({
+      "border-radius": expect.stringContaining("var(--slider-radius,"),
+      "border-color": "var(--primary)",
+    })
+    const value = screen.getByText("70%")
+    expect(value.tagName).toBe("OUTPUT")
+    expect(value).toHaveAttribute("data-slot", "slider-value")
+    const root = input.closest("[data-slot=slider]")
+    expect(style(root!.querySelector("[data-slot=slider-track]")!)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--slider-radius,"),
+      "background-color": "var(--muted)",
+      "--tw-ring-color": expect.stringContaining("var(--control,"),
+    })
+    expect(style(root!.querySelector("[data-slot=slider-range]")!)["background-color"]).toBe(
+      "var(--primary)",
+    )
+  })
+
+  it("steps with the arrow keys, takes large steps with Page keys and jumps with Home and End", async () => {
+    const changes: number[] = []
+    render(
+      <Slider
+        defaultValue={50}
+        step={5}
+        largeStep={20}
+        onValueChange={(value) => changes.push(value as number)}
+      >
+        <SliderLabel>Ink density</SliderLabel>
+      </Slider>,
+    )
+    // Tab skips the thumb only because jsdom leaves it hidden; see slider().
+    const input = slider("Ink density")
+    input.focus()
+    expect(input).toHaveFocus()
+    await userEvent.keyboard("{ArrowRight}")
+    expect(input).toHaveAttribute("aria-valuenow", "55")
+    await userEvent.keyboard("{ArrowDown}")
+    expect(input).toHaveAttribute("aria-valuenow", "50")
+    await userEvent.keyboard("{PageUp}")
+    expect(input).toHaveAttribute("aria-valuenow", "70")
+    await userEvent.keyboard("{End}")
+    expect(input).toHaveAttribute("aria-valuenow", "100")
+    await userEvent.keyboard("{Home}")
+    expect(input).toHaveAttribute("aria-valuenow", "0")
+    expect(changes).toEqual([55, 50, 70, 100, 0])
+  })
+
+  it("takes a range with a named thumb per value, which cannot pass each other", async () => {
+    render(
+      <Slider
+        defaultValue={[90, 170]}
+        min={60}
+        max={300}
+        step={10}
+        thumbLabels={["Lightest", "Heaviest"]}
+      >
+        <SliderLabel>Paper weight</SliderLabel>
+        <SliderValue />
+      </Slider>,
+    )
+    expect(screen.getByText("90 – 170")).toBeInTheDocument()
+    const lightest = slider("Lightest")
+    const heaviest = slider("Heaviest")
+    expect(lightest).toHaveAttribute("aria-valuenow", "90")
+    expect(heaviest).toHaveAttribute("aria-valuenow", "170")
+    lightest.focus()
+    await userEvent.keyboard("{End}")
+    expect(Number(lightest.getAttribute("aria-valuenow"))).toBeLessThanOrEqual(
+      Number(heaviest.getAttribute("aria-valuenow")),
+    )
+  })
+
+  it("steps the other way under a right-to-left DirectionProvider", async () => {
+    render(
+      <DirectionProvider direction="rtl">
+        <div dir="rtl">
+          <Slider defaultValue={50} step={10}>
+            <SliderLabel>Zoom</SliderLabel>
+          </Slider>
+        </div>
+      </DirectionProvider>,
+    )
+    const input = slider("Zoom")
+    input.focus()
+    await userEvent.keyboard("{ArrowLeft}")
+    expect(input).toHaveAttribute("aria-valuenow", "60")
+  })
+
+  it("does not move when its field is disabled", async () => {
+    render(
+      <Field disabled>
+        <Slider defaultValue={3}>
+          <SliderLabel>Bleed</SliderLabel>
+        </Slider>
+      </Field>,
+    )
+    const input = slider("Bleed")
+    expect(input).toBeDisabled()
+    await userEvent.keyboard("{ArrowRight}")
+    expect(input).toHaveAttribute("aria-valuenow", "3")
+    expect(thumbAround(input)).toHaveAttribute("data-disabled")
+  })
+
+  it("turns its thumb and focus ring destructive when its field is invalid", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/slider.tsx"])
+    render(
+      <Field invalid>
+        <Slider defaultValue={15} max={40}>
+          <SliderLabel>Spine margin</SliderLabel>
+        </Slider>
+        <FieldError>Leave at least 18 mm for a sewn binding.</FieldError>
+      </Field>,
+    )
+    const thumb = thumbAround(slider("Spine margin"))
+    expect(thumb).toHaveAttribute("data-invalid")
+    const ring = applied(thumb).filter(([prop]) => prop === "--ring")
+    expect(new Set(ring.map(([, value]) => value))).toEqual(new Set(["var(--destructive)"]))
+  })
+
+  it("rings the thumb when its input has keyboard focus", async () => {
+    const css = parseCss(await compileFor(["registry/hokusai/ui/slider.tsx"]))
+    const outline = utilityDeclarations(css)
+      .filter((decl) => contextOf(decl).some((entry) => entry.includes(":focus-visible")))
+      .map((decl) => `${decl.prop}: ${decl.value}`)
+    expect(outline).toEqual(
+      expect.arrayContaining([
+        "outline-color: var(--ring)",
+        "outline-width: var(--focus-width)",
+        "outline-offset: var(--focus-offset)",
+      ]),
+    )
+  })
+
+  describe.each(presets.map((preset) => [preset.name, preset] as const))(
+    "on press in %s",
+    (_name, preset) => {
+      it("squashes and sinks the thumb by the motion tokens, and keeps it still with reduced motion", async () => {
+        const pressed = await pressedFor(["registry/hokusai/ui/slider.tsx"])
+        render(
+          <Slider defaultValue={40}>
+            <SliderLabel>Zoom</SliderLabel>
+          </Slider>,
+        )
+        const thumb = thumbAround(slider("Zoom"))
+        thumb.setAttribute("data-active", "")
+        const declarations = pressed(thumb)
+        const full = pressMotion(declarations, declarations, {
+          "motion-press-scale": preset.shared["motion-press-scale"],
+          "motion-press-offset": preset.shared["motion-press-offset"],
+        }).thumb
+        const scale = Number(preset.shared["motion-press-scale"])
+        const offset = Number.parseFloat(preset.shared["motion-press-offset"])
+        expect(full.scale).toBeCloseTo(1 - (1 - scale) * 4)
+        expect(full.sink).toBeCloseTo(offset / 2)
+        const reduced = pressMotion(declarations, declarations, {
+          "motion-press-scale": "1",
+          "motion-press-offset": "0px",
+        }).thumb
+        expect(reduced).toEqual({ scale: 1, sink: 0 })
+      })
+    },
+  )
+
+  it("stops the thumb and range gliding under reduced motion, from the system or data-motion", async () => {
+    const css = parseCss(await compileFor(["registry/hokusai/ui/slider.tsx"]))
+    const stops = utilityDeclarations(css)
+      .filter((decl) => decl.prop === "transition-property" && decl.value === "none")
+      .map((decl) => contextOf(decl).join(" "))
+    expect(stops.some((context) => context.includes("prefers-reduced-motion: reduce"))).toBe(true)
+    expect(stops.some((context) => context.includes('data-motion="reduced"'))).toBe(true)
+  })
+
+  it("lets a className override the default", () => {
+    render(
+      <Slider defaultValue={10} className="gap-y-4">
+        <SliderLabel>Zoom</SliderLabel>
+      </Slider>,
+    )
+    const root = slider("Zoom").closest("[data-slot=slider]")
+    expect(root).toHaveClass("gap-y-4")
+    expect(root).not.toHaveClass("gap-y-2.5")
+  })
+})
+
+function Finishes(props: ToggleGroupProps) {
+  return (
+    <ToggleGroup aria-label="Finish" {...props}>
+      <ToggleGroupItem value="uncoated">Uncoated</ToggleGroupItem>
+      <ToggleGroupItem value="coated">Coated</ToggleGroupItem>
+      <ToggleGroupItem value="metallic" disabled>
+        Metallic
+      </ToggleGroupItem>
+      <ToggleGroupItem value="recycled">Recycled</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}
+
+/** The toggle with the given name. */
+function toggleNamed(name: string) {
+  return screen.getByRole("button", { name })
+}
+
+describe("ToggleGroup", () => {
+  it("is a named group of buttons that show whether they are pressed, and squash when pressed", async () => {
+    const sources = ["registry/hokusai/ui/toggle-group.tsx"]
+    const style = await styleFor(sources)
+    render(<Finishes defaultValue={["uncoated"]} />)
+    const group = screen.getByRole("group", { name: "Finish" })
+    expect(group).toHaveAttribute("data-slot", "toggle-group")
+    expect(group).toHaveAttribute("data-variant", "default")
+    expect(style(group)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--toggle-group-radius,"),
+      "background-color": "var(--muted)",
+    })
+    const uncoated = toggleNamed("Uncoated")
+    expect(uncoated).toHaveAttribute("aria-pressed", "true")
+    expect(uncoated).toHaveAttribute("data-slot", "toggle-group-item")
+    expect(style(uncoated)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--toggle-group-radius,"),
+      "background-color": "var(--card)",
+      height: "calc(var(--spacing) * 7)",
+    })
+    expect(style(uncoated, ":focus-visible").outline).toBe("var(--focus-width) solid var(--ring)")
+    expect(style(uncoated)["transition-property"]).toEqual(
+      expect.stringMatching(/\bscale\b.*\btranslate\b/),
+    )
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "false")
+    expect(style(toggleNamed("Coated"))["background-color"]).toBeUndefined()
+    const pressed = await pressedFor(sources)
+    const coated = toggleNamed("Coated")
+    expect(pressed(coated)).toEqual([])
+    coated.setAttribute("data-active", "")
+    expect(Object.fromEntries(pressed(coated))).toEqual({
+      scale: "var(--motion-press-scale)",
+      translate: "var(--motion-press-offset) var(--motion-press-offset)",
+    })
+  })
+
+  it("keeps one pressed at a time, and lets the pressed one be released", async () => {
+    const changes: string[][] = []
+    render(<Finishes defaultValue={["uncoated"]} onValueChange={(value) => changes.push(value)} />)
+    await userEvent.click(toggleNamed("Coated"))
+    expect(toggleNamed("Uncoated")).toHaveAttribute("aria-pressed", "false")
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(toggleNamed("Coated"))
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "false")
+    expect(changes).toEqual([["coated"], []])
+  })
+
+  it("keeps several pressed when multiple, but never a disabled one", async () => {
+    render(<Finishes multiple defaultValue={["uncoated"]} />)
+    await userEvent.click(toggleNamed("Recycled"))
+    expect(toggleNamed("Uncoated")).toHaveAttribute("aria-pressed", "true")
+    expect(toggleNamed("Recycled")).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(toggleNamed("Metallic"))
+    expect(toggleNamed("Metallic")).toHaveAttribute("aria-pressed", "false")
+    expect(toggleNamed("Metallic")).toBeDisabled()
+  })
+
+  it("moves with the arrow keys, skipping a disabled toggle, and presses with Space or Enter", async () => {
+    render(<Finishes multiple />)
+    await userEvent.tab()
+    expect(toggleNamed("Uncoated")).toHaveFocus()
+    await userEvent.keyboard("{ArrowRight}")
+    expect(toggleNamed("Coated")).toHaveFocus()
+    await userEvent.keyboard(" ")
+    expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "true")
+    await userEvent.keyboard("{ArrowRight}")
+    expect(toggleNamed("Recycled")).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    expect(toggleNamed("Recycled")).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("follows the reading direction under a right-to-left DirectionProvider", async () => {
+    render(
+      <DirectionProvider direction="rtl">
+        <div dir="rtl">
+          <Finishes />
+        </div>
+      </DirectionProvider>,
+    )
+    toggleNamed("Uncoated").focus()
+    await userEvent.keyboard("{ArrowLeft}")
+    expect(toggleNamed("Coated")).toHaveFocus()
+  })
+
+  it("joins outlined toggles and fills a pressed one with primary", async () => {
+    const applied = await appliedFor(["registry/hokusai/ui/toggle-group.tsx"])
+    render(<Finishes variant="outline" size="sm" defaultValue={["coated"]} />)
+    const group = screen.getByRole("group", { name: "Finish" })
+    expect(group).toHaveAttribute("data-variant", "outline")
+    expect(applied(group).filter(([prop]) => prop === "background-color")).toEqual([])
+    const fill = (name: string) =>
+      applied(toggleNamed(name))
+        .filter(([prop]) => prop === "background-color")
+        .map(([, value]) => value)
+        .at(-1)
+    expect(fill("Coated")).toBe("var(--primary)")
+    expect(fill("Uncoated")).toBe("var(--card)")
+    const start = (name: string) =>
+      applied(toggleNamed(name))
+        .filter(([prop]) => prop === "margin-inline-start")
+        .map(([, value]) => value)
+        .at(-1)
+    expect(start("Uncoated")).toBe("0")
+    expect(start("Coated")).toBe("-1px")
+    const height = applied(toggleNamed("Coated"))
+      .filter(([prop]) => prop === "height")
+      .map(([, value]) => value)
+    expect(height).toEqual(["calc(var(--spacing) * 8)"])
+  })
+
+  it("squares an icon-only toggle", async () => {
+    const style = await styleFor(["registry/hokusai/ui/toggle-group.tsx"])
+    render(
+      <ToggleGroup aria-label="Text style">
+        <ToggleGroupItem value="bold" aria-label="Bold">
+          <svg aria-hidden />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic">Italic</ToggleGroupItem>
+      </ToggleGroup>,
+    )
+    expect(style(toggleNamed("Bold"))).toMatchObject({
+      height: "calc(var(--spacing) * 7)",
+      "min-width": "calc(var(--spacing) * 7)",
+      "padding-inline": "0",
+    })
+    expect(style(toggleNamed("Italic"))["padding-inline"]).toBe("calc(var(--spacing) * 2.5)")
+  })
+
+  it("lets a className override the token default", () => {
+    render(
+      <ToggleGroup aria-label="View" className="rounded-none">
+        <ToggleGroupItem value="list" className="rounded-none">
+          List
+        </ToggleGroupItem>
+      </ToggleGroup>,
+    )
+    expect(screen.getByRole("group", { name: "View" })).toHaveClass("rounded-none")
+    expect(screen.getByRole("group", { name: "View" })).not.toHaveClass("rounded-toggle-group")
+    expect(toggleNamed("List")).not.toHaveClass("rounded-toggle-group-item")
   })
 })

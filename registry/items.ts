@@ -186,6 +186,72 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/toast.css",
   },
   {
+    name: "card",
+    type: "registry:ui",
+    title: "Card",
+    description:
+      "A raised surface with header, title, description, action, content and footer slots, and an interactive variant that lifts and presses.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/card.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/card.css",
+  },
+  {
+    name: "badge",
+    type: "registry:ui",
+    title: "Badge",
+    description:
+      "A short label for status, counts and categories: solid status colours, neutral tags, and links.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/badge.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/badge.css",
+  },
+  {
+    name: "avatar",
+    type: "registry:ui",
+    title: "Avatar",
+    description:
+      "Base UI avatar: an image that fades in, initials while it loads or fails, and overlapping groups with a count.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/avatar.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/avatar.css",
+  },
+  {
+    name: "accordion",
+    type: "registry:ui",
+    title: "Accordion",
+    description:
+      "Base UI accordion, single or multiple, divided by rules or contained, with panels that open to their height and fade.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/accordion.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/accordion.css",
+  },
+  {
+    name: "slider",
+    type: "registry:ui",
+    title: "Slider",
+    description:
+      "Base UI slider for one value or a range, with a label and value row, a control-outlined rail and a token-driven press.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/slider.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/slider.css",
+  },
+  {
+    name: "toggle-group",
+    type: "registry:ui",
+    title: "Toggle group",
+    description:
+      "Base UI toggle group, single or multiple, segmented like the tabs or as joined outlined buttons, for text and icons.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/toggle-group.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/toggle-group.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

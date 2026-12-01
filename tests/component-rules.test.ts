@@ -40,7 +40,11 @@ const rules: Array<[string, Rule]> = [
   ],
   [
     "ring-foreground outlines (use border or --ring)",
-    ({ prop, value }) => prop === "--tw-ring-color" && value.includes("var(--foreground)"),
+    // The control role falls back to the foreground where a project's tokens predate it.
+    ({ prop, value }) =>
+      prop === "--tw-ring-color" &&
+      value.includes("var(--foreground)") &&
+      !value.startsWith("var(--control,"),
   ],
   [
     "numeric durations (use duration-fast/base/slow)",

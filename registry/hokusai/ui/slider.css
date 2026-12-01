@@ -1,0 +1,12 @@
+/*
+ * Slider component tokens. The rail is outlined in the global `control`
+ * colour, which stays 3:1 against every surface; where a project's tokens
+ * predate `control`, the outline falls back to the foreground at 55%. The
+ * rail, the filled range and the thumb are round in rounded presets and
+ * square in square ones, like a pill. Unset tokens fall back to the global
+ * ones.
+ */
+@theme inline {
+  --radius-slider: var(--slider-radius, calc(var(--radius) * 9999));
+  --color-control: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent));
+}

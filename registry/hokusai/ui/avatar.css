@@ -1,0 +1,7 @@
+/*
+ * Avatar component tokens. An avatar is round in rounded presets and square
+ * in square ones, like a pill. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-avatar: var(--avatar-radius, calc(var(--radius) * 9999));
+}

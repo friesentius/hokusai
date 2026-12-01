@@ -3,7 +3,15 @@ import { Radio } from "@base-ui/react/radio"
 import { RadioGroup } from "@base-ui/react/radio-group"
 import { ChevronDownIcon } from "lucide-react"
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Slider as TokenSlider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"
 
 import { alphaOf, hexToOklch, isColor, toHex } from "../color.ts"
@@ -12,51 +20,56 @@ function isWide(): boolean {
   return typeof window === "undefined" || window.matchMedia("(min-width: 64rem)").matches
 }
 
+/**
+ * The builder's sections, each a heading that opens its controls. On narrow
+ * screens the panel sits above the preview, so only the first one starts open.
+ */
+export function Sections({
+  open,
+  children,
+}: {
+  /** The sections that start open on a wide screen. */
+  open: string[]
+  children: ReactNode
+}) {
+  const [initial] = useState(() => (isWide() ? open : open.slice(0, 1)))
+  return (
+    <Accordion multiple defaultValue={initial}>
+      {children}
+    </Accordion>
+  )
+}
+
 export function Section({
+  value,
   title,
-  defaultOpen = true,
   count,
   children,
 }: {
+  /** Stable identity, so a title that names the mode keeps its open state. */
+  value: string
   title: string
-  defaultOpen?: boolean
   /** Number of edited tokens in the section. */
   count?: number
   children: ReactNode
 }) {
-  // On narrow screens the panel sits above the preview, so only the first section starts open.
-  const [open, setOpen] = useState(() => defaultOpen && (title === "Preset" || isWide()))
-  const id = useId()
   return (
-    <section className="border-t first:border-t-0">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((value) => !value)}
-        className="group flex w-full cursor-pointer items-center gap-2 py-3.5 text-left text-[0.8125rem] font-semibold tracking-tight text-foreground focus-ring outline-none"
-      >
+    <AccordionItem value={value}>
+      <AccordionTrigger className="gap-2 py-3.5 text-[0.8125rem] font-semibold tracking-tight hover:no-underline">
         <span className="flex-1">{title}</span>
         {count ? (
-          <span className="rounded-full bg-primary px-1.5 py-px text-[0.6875rem] font-medium text-primary-foreground tabular-nums">
-            {count} edited
-          </span>
+          <Badge className="h-5 px-1.5 text-[0.6875rem] tabular-nums">{count} edited</Badge>
         ) : null}
-        <ChevronDownIcon
-          aria-hidden
-          className={cn(
-            "size-4 text-muted-foreground transition-transform duration-fast ease-standard",
-            !open && "-rotate-90",
-          )}
-        />
-      </button>
-      <div id={id} hidden={!open} className="flex flex-col gap-4 pb-5">
-        {children}
-      </div>
-    </section>
+      </AccordionTrigger>
+      <AccordionContent className="gap-4 pb-5 text-foreground">{children}</AccordionContent>
+    </AccordionItem>
   )
 }
 
+/**
+ * A control's caption. Without `htmlFor` it is a plain caption above a group
+ * that names itself, since a label element needs a field to point at.
+ */
 export function Label({
   htmlFor,
   changed,
@@ -66,13 +79,21 @@ export function Label({
   changed?: boolean
   children: ReactNode
 }) {
-  return (
-    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-[0.8125rem] text-foreground">
+  const content = (
+    <>
       {children}
       {changed ? (
         <span aria-label="edited" className="size-1.5 rounded-full bg-ring" title="Edited" />
       ) : null}
+    </>
+  )
+  const className = "flex items-center gap-1.5 text-[0.8125rem] text-foreground"
+  return htmlFor ? (
+    <label htmlFor={htmlFor} className={className}>
+      {content}
     </label>
+  ) : (
+    <span className={className}>{content}</span>
   )
 }
 
@@ -131,31 +152,26 @@ export function Slider({
   changed?: boolean
   onChange: (value: string) => void
 }) {
-  const id = useId()
   const number = Number.parseFloat(value)
-  const current = Number.isFinite(number) ? number : min
+  const current = Number.isFinite(number) ? Math.min(Math.max(number, min), max) : min
   const decimals = (step.toString().split(".")[1] ?? "").length
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <Label htmlFor={id} changed={changed}>
-          {label}
-        </Label>
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">{value}</span>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={current}
-        onChange={(event) =>
-          onChange(`${Number(Number(event.target.value).toFixed(decimals))}${unit}`)
-        }
-        className="hk-range"
-      />
-    </div>
+    <TokenSlider
+      value={current}
+      min={min}
+      max={max}
+      step={step}
+      onValueChange={(next) => onChange(`${Number((next as number).toFixed(decimals))}${unit}`)}
+      className="gap-y-1.5"
+    >
+      <SliderLabel className="flex items-center gap-1.5 text-[0.8125rem] font-normal">
+        {label}
+        {changed ? (
+          <span aria-label="edited" className="size-1.5 rounded-full bg-ring" title="Edited" />
+        ) : null}
+      </SliderLabel>
+      <SliderValue className="font-mono text-xs">{() => value}</SliderValue>
+    </TokenSlider>
   )
 }
 

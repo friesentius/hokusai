@@ -13,63 +13,17 @@
 @import "../../../registry/hokusai/ui/tabs.css";
 @import "../../../registry/hokusai/ui/toast.css";
 @import "../../../registry/hokusai/ui/dialog.css";
+@import "../../../registry/hokusai/ui/card.css";
+@import "../../../registry/hokusai/ui/badge.css";
+@import "../../../registry/hokusai/ui/avatar.css";
+@import "../../../registry/hokusai/ui/accordion.css";
+@import "../../../registry/hokusai/ui/slider.css";
+@import "../../../registry/hokusai/ui/toggle-group.css";
 
 @source "../../../registry";
 
-/* Showcase-only styles: the builder's range inputs and the alpha checkerboard. */
+/* Showcase-only styles: the alpha checkerboard behind colour swatches. */
 @layer components {
-  .hk-range {
-    --track: 0.25rem;
-    --thumb: 1rem;
-    width: 100%;
-    height: var(--thumb);
-    appearance: none;
-    background: transparent;
-    cursor: pointer;
-    outline: none;
-  }
-  .hk-range::-webkit-slider-runnable-track {
-    height: var(--track);
-    border-radius: 999px;
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-  .hk-range::-moz-range-track {
-    height: var(--track);
-    border-radius: 999px;
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-  .hk-range::-webkit-slider-thumb {
-    appearance: none;
-    width: var(--thumb);
-    height: var(--thumb);
-    margin-top: calc((var(--track) - var(--thumb)) / 2);
-    border-radius: 999px;
-    border: 1px solid var(--input);
-    background: var(--card);
-    box-shadow: var(--elevation-control);
-    transition: scale var(--motion-fast) var(--motion-ease-standard);
-  }
-  .hk-range::-moz-range-thumb {
-    width: var(--thumb);
-    height: var(--thumb);
-    border-radius: 999px;
-    border: 1px solid var(--input);
-    background: var(--card);
-    box-shadow: var(--elevation-control);
-  }
-  .hk-range:active::-webkit-slider-thumb {
-    scale: 1.1;
-  }
-  .hk-range:focus-visible::-webkit-slider-thumb {
-    outline: var(--focus-width) solid var(--ring);
-    outline-offset: var(--focus-offset);
-  }
-  .hk-range:focus-visible::-moz-range-thumb {
-    outline: var(--focus-width) solid var(--ring);
-    outline-offset: var(--focus-offset);
-  }
   .hk-checker {
     background-color: #fff;
     background-image:

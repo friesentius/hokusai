@@ -80,7 +80,11 @@ export function useBuilder(): Builder {
     // Only a choice that differs from the visitor's own setting goes in a shareable link.
     if (reducedMotion === prefersReducedMotion()) params.delete("motion")
     else params.set("motion", reducedMotion ? "reduced" : "full")
-    window.history.replaceState(null, "", `${window.location.pathname}?${params}`)
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?${params}${window.location.hash}`,
+    )
   }, [base, mode, theme, reducedMotion])
 
   const selectPreset = useCallback(

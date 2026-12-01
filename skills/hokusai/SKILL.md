@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -68,16 +68,16 @@ npx shadcn@latest add @hokusai/preset-ember
 
 **Surfaces and elevation**
 
-- Page: `bg-background`. Grouped content: a card, `rounded-xl border bg-card text-card-foreground shadow-raised`.
-- Choose a shadow by role: `shadow-raised` for cards, `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`, and Hokusai's floating components carry `shadow-popover`, which is `shadow-overlay` unless `--popover-shadow` says otherwise.
+- Page: `bg-background`. Grouped content: a `Card` (below), never a hand-made `div` with a border and shadow.
+- Choose a shadow by role: `shadow-raised` for raised panels that are not a Card (Cards carry `shadow-card`), `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`, and Hokusai's floating components carry `shadow-popover`, which is `shadow-overlay` unless `--popover-shadow` says otherwise.
 - Every surface has a 1px border (`border` uses `--border` by default). Elevation is border plus shadow, never glow.
 - Do not nest cards. Inside a card, divide with `border-t` or `border-b` and keep the card's padding.
 
 **Radius**
 
 - Components use their own tokens (`rounded-button`, `rounded-input`, `rounded-dialog`). Leave them alone.
-- Layout: `rounded-xl` for cards and panels, `rounded-lg` for wells and tiles inside them, `rounded-md` for small chips.
-- `rounded-pill` for badges, avatars and progress tracks: round in rounded presets, square in square ones. Never `rounded-full` for those.
+- Layout: `rounded-xl` for panels that are not a Card, `rounded-lg` for wells and tiles inside a card, `rounded-md` for small chips.
+- `rounded-pill` for progress tracks and other pill shapes you draw yourself: round in rounded presets, square in square ones. Never `rounded-full` for those. Badges and avatars carry `rounded-badge` and `rounded-avatar`.
 - Nested corners: an inner radius is one step smaller than the outer one.
 
 **Spacing and density**
@@ -109,7 +109,7 @@ npx shadcn@latest add @hokusai/preset-ember
   - `motion-press`: pressable surfaces that are not a Button.
 - The patterns key off Base UI's `data-starting-style` and `data-ending-style`, so use them on Base UI parts. On your own element, set `data-starting-style` on mount and remove it on the next frame.
 - Use transitions, not keyframes. A transition reverses from wherever it is when interrupted; a keyframe animation jumps.
-- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left` of anything in the flow of the page; only an absolutely positioned part that nothing else wraps around, such as the tab indicator, may change size as it moves.
+- Animate `opacity`, `scale`, `translate`, colours and shadows. Never animate `width`, `height`, `top` or `left` of anything in the flow of the page; only an absolutely positioned part that nothing else wraps around, such as the tab indicator, may change size as it moves. The one exception is a disclosure whose height is its state, the Accordion panel: it opens to Base UI's measured `--accordion-panel-height`, and reduced motion makes it jump while its text still fades.
 - No motion on page load, no loops and no attention-seeking effects in product UI.
 - Reduced motion is built in: the tokens drop scale, travel and press squash and keep fades. For bespoke motion that travels, add `motion-reduce:` variants and the same with `in-data-[motion=reduced]:`, so a subtree marked `data-motion="reduced"` follows too.
 
@@ -185,6 +185,40 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `type` is `success`, `error` or `warning` for a status mark in that colour, or leave it out. Titles say what happened in a few words; the description adds the one detail that matters.
   - `toast.promise(save(), { loading: { title: "Sending to press" }, success: { type: "success", title: "Sent to press" }, error: { type: "error", title: "Could not send" } })` turns one toast through the states.
   - The stack sits at the bottom end, three at a time; it fans out on hover or F6 and pauses while open. Swipe down or toward the edge to dismiss. Enter, exit, stacking and swipe come from the motion tokens; reduced motion keeps only the fades.
+- **Card** (`@/components/ui/card`): `Card` (`variant`: `default | interactive`; `size`: `default | sm`; `render`), `CardHeader`, `CardTitle` (an `h3`; `render={<h2 />}` for another level), `CardDescription`, `CardAction`, `CardContent`, `CardFooter`. Use it for every group of related content on a page: a form, a list, a summary, a settings group.
+  - `<Card><CardHeader><CardTitle>Studio team</CardTitle><CardDescription>4 members</CardDescription><CardAction><Button variant="outline" size="sm">Invite</Button></CardAction></CardHeader><CardContent>…</CardContent><CardFooter className="border-t">…</CardFooter></Card>`. The parts share the card's inline padding and `gap-6` (`gap-4` at `size="sm"`), so do not add your own `p-6`.
+  - A full-width list or table goes straight inside the Card, between the header and the footer, with `border-y` and rows that keep `px-6` themselves.
+  - `variant="interactive"` makes the whole card one link: `<Card variant="interactive" render={<a href="/runs/autumn" />}>`. (A `<button>` may hold only phrasing content, so render a button card's title and text as `<span>`s.) It lifts by the press offset with the overlay shadow on hover and presses like any pressable surface. Keep other buttons and links out of it; a card with several actions stays a plain Card with a button in its footer.
+  - `--card-radius` and `--card-shadow` restyle every card.
+- **Badge** (`@/components/ui/badge`): `variant` is `default | secondary | outline | destructive | success | warning`; `render` makes it a link. Use it for a short status, a count or a category next to what it describes, never as a button.
+  - Status: `success` (shipped, approved, healthy), `warning` (needs attention, running low), `destructive` (failed, overdue). They are solid fills with their own foreground, so they keep contrast in every preset; do not tint them yourself (`bg-success/15 text-success` fails contrast).
+  - Neutral: `secondary` for tags and counts, `outline` for quiet categories, `default` (primary) for the one thing that should stand out, such as "New".
+  - One or two words in sentence case ("On press", "3 warnings"). An icon goes first and sizes itself: `<Badge variant="warning"><TriangleAlertIcon aria-hidden />2 warnings</Badge>`.
+  - In a card header it goes in `CardAction`. `--badge-radius` restyles every badge; it is a pill by default.
+- **Avatar** (`@/components/ui/avatar`): `Avatar` (`size`: `sm | default | lg`), `AvatarImage` (`src`, `alt`), `AvatarFallback` (`delay`), `AvatarGroup` (`size`), `AvatarGroupCount`. Use it for a person or an organisation next to their name, and a group for who is on something.
+  - `<Avatar><AvatarImage src={member.photo} alt="" /><AvatarFallback>RO</AvatarFallback></Avatar>`. Always give a fallback: two initials. The image fades in once loaded; until then, or if it fails, the initials show. `alt=""` when the name is written beside it, the name otherwise.
+  - `default` (`size-9`) sits beside a two-line name in a list row; `sm` beside a single line or in a dense table; `lg` heads a profile.
+  - `<AvatarGroup size="sm"><Avatar>…</Avatar><Avatar>…</Avatar><AvatarGroupCount>+3</AvatarGroupCount></AvatarGroup>`: up to four avatars, then the count. Each avatar is cut out of the one before by a ring in the surface colour; it follows a Card or a popover by itself, and `className="[--avatar-surface:var(--muted)]"` sets it for any other surface. Label the group (`aria-label="Ren Okada, Ana Ferreira and 3 others"`) when nothing beside it names them.
+  - `--avatar-radius` restyles every avatar: round in rounded presets, square in square ones.
+- **Accordion** (`@/components/ui/accordion`): `Accordion` (`multiple`, `defaultValue`, `value`, `onValueChange`; `variant`: `default | contained`), `AccordionItem` (`value`, `disabled`), `AccordionTrigger`, `AccordionContent`. Use it for sections a reader opens one at a time: questions and answers, a preflight report, advanced settings. Content everyone needs stays on the page; switching between views of one thing takes Tabs.
+  - `<Accordion defaultValue={["colour"]}><AccordionItem value="colour"><AccordionTrigger>Colour</AccordionTrigger><AccordionContent>…</AccordionContent></AccordionItem>…</Accordion>`. The value is always an array, even for one open item.
+  - One item opens at a time by default, and opening another closes it; `multiple` lets several stay open, which suits a checklist the reader works through.
+  - `default` divides rows with rules and takes no padding, so it sits inside a `CardContent` or a page column; `contained` draws its own bordered box with `--accordion-radius` corners, for an accordion on its own on the page.
+  - Each trigger is a button inside an `h3`. Put a short status beside its text with a Badge: `<AccordionTrigger><span className="flex flex-1 items-center gap-2">Fonts<Badge variant="success">Embedded</Badge></span></AccordionTrigger>`.
+  - Tab moves between the headings; Enter or Space opens or closes one. `<AccordionItem disabled>` keeps a heading visible but shut.
+- **Slider** (`@/components/ui/slider`): `Slider` (`defaultValue`, `value`, `onValueChange`, `onValueCommitted`, `min`, `max`, `step`, `largeStep`, `format`, `disabled`, `orientation`, `thumbLabels`), `SliderLabel`, `SliderValue`. Use it to pick a value or a range where the rough position matters more than the exact figure: paper weight, a price range, a zoom level. An exact figure the user knows (copies, a price) takes an Input.
+  - One value: `<Field><Slider defaultValue={70} max={100} step={5}><SliderLabel>Ink density</SliderLabel><SliderValue /></Slider><FieldDescription>…</FieldDescription></Field>`. The label sits at the inline start of a row above the rail and the value at its end.
+  - A range: pass an array, one value per thumb, and name each thumb: `<Slider defaultValue={[90, 170]} min={60} max={300} step={10} thumbLabels={["Lightest", "Heaviest"]}>`. `SliderValue` shows "90 – 170".
+  - Units and formats: `format={{ style: "unit", unit: "percent" }}`, or children on `SliderValue`: `<SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>`.
+  - Label it with `SliderLabel` inside the Slider, not `FieldLabel`; the Field still adds the description, the error and the invalid state.
+  - Arrow keys step, Page Up and Page Down take `largeStep`, Home and End jump to the ends; under a right-to-left `DirectionProvider` the rail fills from the right. A click or key glides the thumb there; dragging follows the pointer exactly. The thumb presses like a switch thumb.
+  - The rail is outlined in `control`, the range fills with primary, and `--slider-radius` rounds the rail, range and thumb: round in rounded presets, square in square ones.
+- **Toggle group** (`@/components/ui/toggle-group`): `ToggleGroup` (`defaultValue`, `value`, `onValueChange`, `multiple`, `orientation`, `disabled`; `variant`: `default | outline`; `size`: `sm | default | lg`) and `ToggleGroupItem` (`value`, `disabled`). Use it for buttons that stay pressed: a view switch (list or grid), filters that combine, text formatting in a toolbar. A value a form submits takes a RadioGroup or Checkboxes, and switching panels of content takes Tabs.
+  - One at a time: `<ToggleGroup defaultValue={["list"]} aria-label="View"><ToggleGroupItem value="list"><ListIcon aria-hidden />List</ToggleGroupItem><ToggleGroupItem value="grid">…</ToggleGroupItem></ToggleGroup>`. The value is always an array. Pressing the pressed one clears it; control the value and ignore an empty change to keep one always on.
+  - Several: `multiple`, for filters such as finishes or formatting.
+  - Icon only: the toggle is square; give it an `aria-label`, and a Tooltip when the icon is not obvious. Name the group with `aria-label`.
+  - `default` is a segmented control on a muted track, the same as the segmented TabsList, for a compact switch inside a card or toolbar. `outline` joins outlined buttons and fills a pressed one with primary, as a ticked checkbox fills, for filters where the pressed state must stand out.
+  - Arrow keys move between toggles (they follow the reading direction under a `DirectionProvider`), Space or Enter presses one, and each toggle presses like a button. `--toggle-group-radius` sets the corners; unset, it follows `--tabs-radius`.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

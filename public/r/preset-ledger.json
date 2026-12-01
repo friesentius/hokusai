@@ -115,7 +115,14 @@
       "--tabs-radius": "initial",
       "--dialog-radius": "initial",
       "--dialog-shadow": "initial",
-      "--dialog-width": "initial"
+      "--dialog-width": "initial",
+      "--card-radius": "initial",
+      "--card-shadow": "initial",
+      "--badge-radius": "initial",
+      "--avatar-radius": "initial",
+      "--accordion-radius": "initial",
+      "--slider-radius": "initial",
+      "--toggle-group-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

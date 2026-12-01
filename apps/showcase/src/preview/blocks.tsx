@@ -3,6 +3,10 @@ import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ArchiveIcon,
   ArrowRightIcon,
+  BoldIcon,
+  CalendarDaysIcon,
+  CheckIcon,
+  ClockIcon,
   ChevronDownIcon,
   CopyIcon,
   DownloadIcon,
@@ -10,18 +14,50 @@ import {
   SendIcon,
   SlidersHorizontalIcon,
   InfoIcon,
+  ItalicIcon,
+  LayoutGridIcon,
+  ListIcon,
   ListFilterIcon,
   Maximize2Icon,
   PlusIcon,
   RotateCwIcon,
   SearchIcon,
   Share2Icon,
+  TextAlignCenterIcon,
+  TextAlignEndIcon,
+  TextAlignStartIcon,
   Trash2Icon,
+  TriangleAlertIcon,
+  UnderlineIcon,
+  XIcon,
   ZoomInIcon,
   ZoomOutIcon,
 } from "lucide-react"
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import {
   Field,
@@ -67,10 +103,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
@@ -80,14 +118,17 @@ import {
   PreviewPopoverContent,
   PreviewSelectContent,
   PreviewTooltipContent,
-  SectionHeading,
-  Surface,
 } from "./kit.tsx"
+import { useBlockTitles } from "./page.ts"
 import { PortalContext } from "./portal.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
 
+/**
+ * One component's examples in a card. On the component's own page, the page
+ * heading names it, so the card keeps only the note on how to try it.
+ */
 function Block({
   id,
   title,
@@ -99,14 +140,15 @@ function Block({
   note: string
   children: ReactNode
 }) {
+  const titled = useBlockTitles()
   return (
-    <Surface id={id} className="flex scroll-mt-6 flex-col">
-      <div className="flex flex-col gap-1 border-b px-6 py-4">
-        <h3 className="type-heading text-base leading-tight">{title}</h3>
-        <p className="text-[0.8125rem] text-muted-foreground">{note}</p>
-      </div>
-      <div className="p-6">{children}</div>
-    </Surface>
+    <Card id={id} className="scroll-mt-6 gap-0 py-0">
+      <CardHeader className="gap-1 border-b py-4">
+        {titled ? <CardTitle className="text-base">{title}</CardTitle> : null}
+        <CardDescription className="text-[0.8125rem]">{note}</CardDescription>
+      </CardHeader>
+      <CardContent className="py-6">{children}</CardContent>
+    </Card>
   )
 }
 
@@ -119,7 +161,7 @@ function Example({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function ButtonsBlock() {
+export function ButtonsBlock() {
   return (
     <Block
       id="component-button"
@@ -190,7 +232,7 @@ function ButtonsBlock() {
   )
 }
 
-function InputsBlock() {
+export function InputsBlock() {
   return (
     <Block
       id="component-input"
@@ -222,7 +264,7 @@ function InputsBlock() {
   )
 }
 
-function FieldBlock() {
+export function FieldBlock() {
   return (
     <Block
       id="component-field"
@@ -257,7 +299,7 @@ function FieldBlock() {
   )
 }
 
-function TextareaBlock() {
+export function TextareaBlock() {
   return (
     <Block
       id="component-textarea"
@@ -294,7 +336,7 @@ const finishes = [
   { value: "shrink-wrap", label: "Shrink-wrap each copy" },
 ]
 
-function CheckboxBlock() {
+export function CheckboxBlock() {
   const [chosen, setChosen] = useState(["spot-uv"])
   return (
     <Block
@@ -360,7 +402,7 @@ const stocks = [
   { value: "gmund", label: "Gmund Bier 150 gsm", note: "Out of stock until January." },
 ]
 
-function RadioBlock() {
+export function RadioBlock() {
   return (
     <Block
       id="component-radio-group"
@@ -439,7 +481,7 @@ function SwitchRow({
   )
 }
 
-function SwitchBlock() {
+export function SwitchBlock() {
   return (
     <Block
       id="component-switch"
@@ -550,7 +592,7 @@ const destinations = [
   "United States",
 ].map((name) => ({ value: name.toLowerCase().replaceAll(" ", "-"), label: name }))
 
-function SelectBlock() {
+export function SelectBlock() {
   return (
     <Block
       id="component-select"
@@ -650,7 +692,7 @@ const proofStatuses = [
   { value: "changes", label: "Changes requested" },
 ]
 
-function PopoverBlock() {
+export function PopoverBlock() {
   const [statuses, setStatuses] = useState(["waiting", "changes"])
   return (
     <Block
@@ -770,7 +812,7 @@ const tooltipSides: Array<{ side: TooltipContentProps["side"]; label: string; ti
   { side: "inline-end", label: "End", tip: "Opens at the end" },
 ]
 
-function TooltipBlock() {
+export function TooltipBlock() {
   return (
     <Block
       id="component-tooltip"
@@ -891,7 +933,7 @@ function ProofActions({ label = "Proof 3" }: { label?: string }) {
   )
 }
 
-function MenuBlock() {
+export function MenuBlock() {
   const [marks, setMarks] = useState({ crop: true, bleed: true, comments: false })
   const [pages, setPages] = useState("spreads")
   return (
@@ -994,7 +1036,7 @@ const settingsTabs = [
   { value: "presses", label: "Print shops", body: "Hokuto Offset, and Kanagawa Letterpress." },
 ]
 
-function TabsBlock() {
+export function TabsBlock() {
   return (
     <Block
       id="component-tabs"
@@ -1096,7 +1138,7 @@ const toastExamples: Array<{ label: string; variant: "outline" | "secondary"; sh
     },
   ]
 
-function ToastBlock() {
+export function ToastBlock() {
   return (
     <Block
       id="component-toast"
@@ -1129,7 +1171,613 @@ function ToastBlock() {
   )
 }
 
-function DialogBlock() {
+/**
+ * A component demo whose examples are cards themselves, so it is not wrapped
+ * in a Block card: cards are never nested.
+ */
+function OpenBlock({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string
+  title: string
+  note: string
+  children: ReactNode
+}) {
+  const titled = useBlockTitles()
+  return (
+    <section
+      id={id}
+      aria-label={titled ? undefined : title}
+      aria-labelledby={titled ? `${id}-title` : undefined}
+      className="flex scroll-mt-6 flex-col gap-4"
+    >
+      <div className="flex flex-col gap-1">
+        {titled ? (
+          <h3 id={`${id}-title`} className="type-heading text-base leading-tight">
+            {title}
+          </h3>
+        ) : null}
+        <p className="text-[0.8125rem] text-muted-foreground">{note}</p>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+const projects = [
+  {
+    name: "Spring lookbook",
+    detail: "48 pages, 1,500 copies",
+    status: "Shipped",
+    tone: "success",
+    people: ["Mika Tanaka", "Sol Bianchi"],
+  },
+  {
+    name: "Autumn catalogue",
+    detail: "96 pages, 2,400 copies",
+    status: "On press",
+    tone: "secondary",
+    people: ["Mika Tanaka", "Ren Okada", "Ana Ferreira", "Sol Bianchi", "Kai Mori"],
+  },
+  {
+    name: "Coastal atlas",
+    detail: "212 pages, 800 copies",
+    status: "Proofing",
+    tone: "warning",
+    people: ["Ana Ferreira", "Ren Okada", "Kai Mori"],
+  },
+] as const
+
+function initialsOf(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+}
+
+const listFormat = new Intl.ListFormat("en", { type: "conjunction" })
+
+/** Up to four avatars, or three and a count of the rest. */
+function People({ names, size }: { names: readonly string[]; size?: "sm" | "default" | "lg" }) {
+  const shown = names.length > 4 ? names.slice(0, 3) : names
+  const rest = names.length - shown.length
+  return (
+    <AvatarGroup
+      size={size}
+      aria-label={
+        names.length > 0
+          ? listFormat.format(rest > 0 ? [...shown, `${rest} others`] : shown)
+          : undefined
+      }
+    >
+      {shown.map((name) => (
+        <Avatar key={name} aria-hidden>
+          <AvatarFallback>{initialsOf(name)}</AvatarFallback>
+        </Avatar>
+      ))}
+      {rest > 0 ? <AvatarGroupCount aria-hidden>+{rest}</AvatarGroupCount> : null}
+    </AvatarGroup>
+  )
+}
+
+export function CardBlock() {
+  return (
+    <OpenBlock
+      id="component-card"
+      title="Card"
+      note="A raised surface with a header, an action, content and a footer. Hover and press an interactive card to feel the preset; Tab reaches it like any button."
+    >
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Proof 4 is ready</CardTitle>
+            <CardDescription>Autumn catalogue, uploaded by Hokuto Offset at 9:40.</CardDescription>
+            <CardAction>
+              <Button variant="ghost" size="icon-sm" aria-label="Download proof 4">
+                <DownloadIcon aria-hidden />
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent className="text-sm text-pretty text-muted-foreground">
+            The cover now matches proof 3. Pages 40 to 47 were re-ripped with the corrected spot
+            colour.
+          </CardContent>
+          <CardFooter className="justify-end border-t">
+            <Button variant="outline">Request changes</Button>
+            <Button>Approve proof</Button>
+          </CardFooter>
+        </Card>
+        <div className="grid grid-cols-3 gap-4">
+          {[
+            ["Copies", "2,400"],
+            ["Printed", "68%"],
+            ["Ships", "Dec 14"],
+          ].map(([label, value]) => (
+            <Card key={label} size="sm">
+              <CardHeader>
+                <CardDescription className="text-[0.8125rem]">{label}</CardDescription>
+                <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
+              </CardHeader>
+            </Card>
+          ))}
+          <Card size="sm" className="col-span-3">
+            <CardHeader>
+              <CardTitle className="text-base">Small</CardTitle>
+              <CardDescription>
+                size=&quot;sm&quot; tightens the padding and the gaps for tiles and side panels.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {projects.map((project) => (
+          <Card
+            key={project.name}
+            variant="interactive"
+            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The card supplies the text.
+            render={<a href={`#run-${project.name.toLowerCase().replace(/ /g, "-")}`} />}
+            onClick={(event) => {
+              event.preventDefault()
+              toast.add({ title: `Opening ${project.name}`, description: project.detail })
+            }}
+          >
+            <CardHeader>
+              <CardTitle>{project.name}</CardTitle>
+              <CardDescription>{project.detail}</CardDescription>
+            </CardHeader>
+            <CardFooter className="justify-between">
+              <People names={project.people} size="sm" />
+              <Badge variant={project.tone}>{project.status}</Badge>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+      <RightToLeft>
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Right to left</CardTitle>
+            <CardDescription>
+              The action sits at the inline end and the text starts at the right
+            </CardDescription>
+            <CardAction>
+              <Button variant="outline" size="sm">
+                Share
+              </Button>
+            </CardAction>
+          </CardHeader>
+        </Card>
+      </RightToLeft>
+    </OpenBlock>
+  )
+}
+
+const badgeVariants = [
+  ["default", "New"],
+  ["secondary", "12 proofs"],
+  ["outline", "Offset"],
+  ["success", "Shipped"],
+  ["warning", "Running low"],
+  ["destructive", "Overdue"],
+] as const
+
+const paperTags = ["Munken Pure", "Arena Natural", "Gmund Bier"]
+
+export function BadgeBlock() {
+  return (
+    <Block
+      id="component-badge"
+      title="Badge"
+      note="A short status, count or category. Status colours are solid fills that keep contrast in every preset; tags can be links."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Variants">
+          {badgeVariants.map(([variant, label]) => (
+            <Badge key={variant} variant={variant}>
+              {label}
+            </Badge>
+          ))}
+        </Example>
+        <Example label="With an icon">
+          <Badge variant="success">
+            <CheckIcon aria-hidden />
+            Approved
+          </Badge>
+          <Badge variant="warning">
+            <TriangleAlertIcon aria-hidden />2 warnings
+          </Badge>
+          <Badge variant="destructive">
+            <XIcon aria-hidden />
+            Failed
+          </Badge>
+          <Badge variant="secondary">
+            <ClockIcon aria-hidden />
+            Due Friday
+          </Badge>
+        </Example>
+        <Example label="Links: hover one, or Tab to it">
+          {paperTags.map((paper) => (
+            <Badge
+              key={paper}
+              variant="outline"
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The badge supplies the text.
+              render={<a href={`#paper-${paper.toLowerCase().replace(/ /g, "-")}`} />}
+              onClick={(event) => event.preventDefault()}
+            >
+              {paper}
+            </Badge>
+          ))}
+        </Example>
+        <Example label="A count beside a label">
+          <Button variant="outline">
+            Comments
+            <Badge variant="secondary" className="tabular-nums">
+              4
+            </Badge>
+          </Button>
+          <span className="flex items-center gap-2 text-sm">
+            Proof 4<Badge>New</Badge>
+          </span>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const printShops = [
+  { name: "Hokuto Offset", src: "avatars/hokuto-offset.svg", note: "Offset litho, Kamakura" },
+  { name: "Kanagawa Freight", src: "avatars/kanagawa-freight.svg", note: "Pallets and parcels" },
+  { name: "Kamakura Bindery", src: "avatars/kamakura-bindery.svg", note: "Sewn and perfect bound" },
+  {
+    name: "Enoshima Letterpress",
+    src: "avatars/enoshima-letterpress.svg",
+    note: "No logo on file",
+  },
+]
+
+export function AvatarBlock() {
+  return (
+    <Block
+      id="component-avatar"
+      title="Avatar"
+      note="A picture that fades in once loaded, with initials while it loads or if it fails. Groups overlap along the reading direction."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Sizes: sm, default and lg">
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <Avatar key={size} size={size}>
+              <AvatarFallback>MT</AvatarFallback>
+            </Avatar>
+          ))}
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <Avatar key={size} size={size}>
+              <AvatarImage src={printShops[0]?.src} alt="Hokuto Offset" />
+              <AvatarFallback>HO</AvatarFallback>
+            </Avatar>
+          ))}
+        </Example>
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">
+            Images, and the initials when the last one fails to load
+          </span>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {printShops.map((shop) => (
+              <li key={shop.name} className="flex items-center gap-3">
+                <Avatar>
+                  <AvatarImage src={shop.src} alt="" />
+                  <AvatarFallback>{initialsOf(shop.name)}</AvatarFallback>
+                </Avatar>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-medium">{shop.name}</span>
+                  <span className="truncate text-[0.8125rem] text-muted-foreground">
+                    {shop.note}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Example label="Groups, with a count of the rest">
+          <People names={projects[1].people} size="sm" />
+          <People names={projects[2].people} />
+          <People names={projects[1].people} size="lg" />
+        </Example>
+        <Example label="On a muted well, and right to left">
+          <div className="rounded-lg bg-muted p-3">
+            <AvatarGroup
+              className="[--avatar-surface:var(--muted)]"
+              aria-label="Ren Okada and Ana Ferreira"
+            >
+              <Avatar aria-hidden>
+                <AvatarFallback>RO</AvatarFallback>
+              </Avatar>
+              <Avatar aria-hidden>
+                <AvatarFallback>AF</AvatarFallback>
+              </Avatar>
+            </AvatarGroup>
+          </div>
+          <RightToLeft>
+            <People names={projects[1].people} />
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const questions = [
+  {
+    value: "proof",
+    question: "How long does a proof take?",
+    answer:
+      "A digital proof is ready within a working day. A printed proof on the final paper takes three, and ships with the job ticket.",
+  },
+  {
+    value: "changes",
+    question: "Can I change files after approving a proof?",
+    answer:
+      "Until the plates are made, yes. Upload the new files and approve the next proof; the press slot stays yours for two days.",
+  },
+  {
+    value: "paper",
+    question: "Which papers can Hokuto Offset print on?",
+    answer:
+      "Uncoated and coated stocks from 80 to 350 gsm, including Munken Pure, Arena Natural and Gmund Bier.",
+  },
+]
+
+/** Without end punctuation, which an English line in a right-to-left block shows at its start. */
+const rightToLeftSections = [
+  {
+    value: "timing",
+    question: "Proof timing",
+    answer: "Digital in a working day, printed in three",
+  },
+  { value: "changes", question: "Changes after approval", answer: "Until the plates are made" },
+]
+
+export function AccordionBlock() {
+  return (
+    <Block
+      id="component-accordion"
+      title="Accordion"
+      note="Headings that open a panel to its height while its text fades in. Tab between headings; Enter or Space opens one."
+    >
+      <div className="flex flex-col gap-7">
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">One at a time</span>
+          <Accordion defaultValue={["proof"]}>
+            {questions.map((item) => (
+              <AccordionItem key={item.value} value={item.value}>
+                <AccordionTrigger>{item.question}</AccordionTrigger>
+                <AccordionContent>{item.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">
+            Several open, contained, with a disabled heading
+          </span>
+          <Accordion multiple variant="contained" defaultValue={["inks", "binding"]}>
+            <AccordionItem value="inks">
+              <AccordionTrigger>Inks</AccordionTrigger>
+              <AccordionContent>
+                CMYK with one Pantone 7621 C spot for the cover title.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="binding">
+              <AccordionTrigger>Binding</AccordionTrigger>
+              <AccordionContent>
+                Section sewn, 96 pages in six signatures of sixteen.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="varnish" disabled>
+              <AccordionTrigger>Varnish (not available on uncoated paper)</AccordionTrigger>
+              <AccordionContent>Spot gloss varnish on the cover.</AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+        <div className="flex flex-col gap-3">
+          <span className="text-xs text-muted-foreground">Right to left</span>
+          <RightToLeft>
+            <Accordion defaultValue={["timing"]}>
+              {rightToLeftSections.map((item) => (
+                <AccordionItem key={item.value} value={item.value}>
+                  <AccordionTrigger>{item.question}</AccordionTrigger>
+                  <AccordionContent>{item.answer}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </RightToLeft>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+export function SliderBlock() {
+  return (
+    <Block
+      id="component-slider"
+      title="Slider"
+      note="One value or a range. Click or use the arrow keys and the thumb glides there; drag and it follows the pointer. Page Up and Down take big steps, Home and End jump to the ends."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex flex-col gap-7">
+          <Field>
+            <Slider defaultValue={70} step={5} format={{ style: "unit", unit: "percent" }}>
+              <SliderLabel>Ink density</SliderLabel>
+              <SliderValue />
+            </Slider>
+            <FieldDescription>How much ink the press lays down on uncoated stock.</FieldDescription>
+          </Field>
+          <Field>
+            <Slider
+              defaultValue={[90, 170]}
+              min={60}
+              max={300}
+              step={10}
+              largeStep={50}
+              thumbLabels={["Lightest paper", "Heaviest paper"]}
+            >
+              <SliderLabel>Paper weight</SliderLabel>
+              <SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>
+            </Slider>
+          </Field>
+          <Field disabled>
+            <Slider defaultValue={3}>
+              <SliderLabel>Bleed (set by the print shop)</SliderLabel>
+              <SliderValue>{(values) => `${values[0]} mm`}</SliderValue>
+            </Slider>
+          </Field>
+          <Field invalid>
+            <Slider defaultValue={15} max={40}>
+              <SliderLabel>Spine margin</SliderLabel>
+              <SliderValue>{(values) => `${values[0]} mm`}</SliderValue>
+            </Slider>
+            <FieldError>Leave at least 18 mm for a sewn binding.</FieldError>
+          </Field>
+          <RightToLeft>
+            <Slider defaultValue={[20, 60]} thumbLabels={["From", "To"]}>
+              <SliderLabel>Right to left</SliderLabel>
+              <SliderValue />
+            </Slider>
+          </RightToLeft>
+        </div>
+        <Slider
+          defaultValue={60}
+          orientation="vertical"
+          thumbLabels={["Zoom"]}
+          className="justify-items-center sm:border-s sm:ps-8"
+        >
+          <SliderValue className="col-start-1 justify-self-center">
+            {(values) => `${values[0]}%`}
+          </SliderValue>
+        </Slider>
+      </div>
+    </Block>
+  )
+}
+
+const formatting = [
+  { value: "bold", label: "Bold", icon: BoldIcon },
+  { value: "italic", label: "Italic", icon: ItalicIcon },
+  { value: "underline", label: "Underline", icon: UnderlineIcon },
+]
+
+const alignments = [
+  { value: "start", label: "Align to the start", icon: TextAlignStartIcon },
+  { value: "center", label: "Centre", icon: TextAlignCenterIcon },
+  { value: "end", label: "Align to the end", icon: TextAlignEndIcon },
+]
+
+export function ToggleGroupBlock() {
+  const [view, setView] = useState(["list"])
+  return (
+    <Block
+      id="component-toggle-group"
+      title="Toggle group"
+      note="Buttons that stay pressed, one at a time or several. Arrow keys move between them; Space or Enter presses one."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="One at a time, segmented, always one on">
+          <ToggleGroup
+            value={view}
+            onValueChange={(next) => next.length > 0 && setView(next)}
+            aria-label="View"
+          >
+            <ToggleGroupItem value="list">
+              <ListIcon aria-hidden />
+              List
+            </ToggleGroupItem>
+            <ToggleGroupItem value="grid">
+              <LayoutGridIcon aria-hidden />
+              Grid
+            </ToggleGroupItem>
+            <ToggleGroupItem value="calendar">
+              <CalendarDaysIcon aria-hidden />
+              Calendar
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </Example>
+        <Example label="Several, outlined, with a disabled toggle">
+          <ToggleGroup
+            multiple
+            variant="outline"
+            defaultValue={["matt", "silk"]}
+            aria-label="Cover finish"
+          >
+            <ToggleGroupItem value="matt">Matt</ToggleGroupItem>
+            <ToggleGroupItem value="silk">Silk</ToggleGroupItem>
+            <ToggleGroupItem value="gloss">Gloss</ToggleGroupItem>
+            <ToggleGroupItem value="foil" disabled>
+              Foil
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </Example>
+        <Example label="Icons, in a toolbar, with tooltips">
+          <ToggleGroup multiple size="sm" defaultValue={["bold"]} aria-label="Text style">
+            {formatting.map((item) => (
+              <Tooltip key={item.value}>
+                <TooltipTrigger
+                  render={<ToggleGroupItem value={item.value} aria-label={item.label} />}
+                >
+                  <item.icon aria-hidden />
+                </TooltipTrigger>
+                <PreviewTooltipContent>{item.label}</PreviewTooltipContent>
+              </Tooltip>
+            ))}
+          </ToggleGroup>
+          <ToggleGroup variant="outline" size="sm" defaultValue={["start"]} aria-label="Alignment">
+            {alignments.map((item) => (
+              <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label}>
+                <item.icon aria-hidden />
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </Example>
+        <Example label="Sizes: sm, default and lg">
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <ToggleGroup
+              key={size}
+              size={size}
+              defaultValue={["a4"]}
+              aria-label={`Page size, ${size}`}
+            >
+              <ToggleGroupItem value="a4">A4</ToggleGroupItem>
+              <ToggleGroupItem value="a5">A5</ToggleGroupItem>
+            </ToggleGroup>
+          ))}
+        </Example>
+        <Example label="Vertical, and right to left">
+          <ToggleGroup
+            orientation="vertical"
+            variant="outline"
+            defaultValue={["proof"]}
+            aria-label="Stage"
+          >
+            <ToggleGroupItem value="proof">Proof</ToggleGroupItem>
+            <ToggleGroupItem value="press">On press</ToggleGroupItem>
+            <ToggleGroupItem value="shipped">Shipped</ToggleGroupItem>
+          </ToggleGroup>
+          <RightToLeft>
+            <ToggleGroup variant="outline" defaultValue={["email"]} aria-label="Send proofs by">
+              <ToggleGroupItem value="email">Email</ToggleGroupItem>
+              <ToggleGroupItem value="post">Post</ToggleGroupItem>
+              <ToggleGroupItem value="courier">Courier</ToggleGroupItem>
+            </ToggleGroup>
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function DialogBlock() {
   return (
     <Block
       id="component-dialog"
@@ -1156,34 +1804,5 @@ function DialogBlock() {
         </dl>
       </div>
     </Block>
-  )
-}
-
-export function ComponentsSection() {
-  return (
-    <section aria-labelledby="components">
-      <SectionHeading id="components" eyebrow="Components" title="Built Hokusai's way">
-        Base UI handles behaviour and accessibility. Every colour, radius, shadow, duration and
-        curve comes from a token, so the preset changes how they look and how they move.
-      </SectionHeading>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <div className="xl:col-span-2">
-          <ButtonsBlock />
-        </div>
-        <InputsBlock />
-        <FieldBlock />
-        <TextareaBlock />
-        <CheckboxBlock />
-        <RadioBlock />
-        <SwitchBlock />
-        <SelectBlock />
-        <DialogBlock />
-        <PopoverBlock />
-        <TooltipBlock />
-        <MenuBlock />
-        <TabsBlock />
-        <ToastBlock />
-      </div>
-    </section>
   )
 }

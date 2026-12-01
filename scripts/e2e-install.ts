@@ -162,6 +162,7 @@ const components = [
   "badge",
   "avatar",
   "accordion",
+  "slider",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -195,6 +196,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Toaster, toast } from "@/components/ui/toast"
@@ -233,6 +235,12 @@ export default function App() {
           <Field>
             <FieldLabel>Bio</FieldLabel>
             <Textarea defaultValue="Mathematician and writer." />
+          </Field>
+          <Field>
+            <Slider defaultValue={[90, 170]} min={60} max={300} step={10} thumbLabels={["Lightest", "Heaviest"]}>
+              <SliderLabel>Paper weight</SliderLabel>
+              <SliderValue />
+            </Slider>
           </Field>
           <Accordion>
             <AccordionItem value="privacy">

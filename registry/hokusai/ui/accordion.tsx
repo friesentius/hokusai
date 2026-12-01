@@ -96,7 +96,9 @@ function AccordionContent({
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
       className={cn(
-        "h-(--accordion-panel-height) overflow-hidden text-sm text-muted-foreground",
+        // Clipped while it opens and closes, but not so tightly that it cuts off the
+        // focus ring of a field inside it.
+        "h-(--accordion-panel-height) overflow-clip text-sm text-muted-foreground [overflow-clip-margin:calc(var(--focus-width)+var(--focus-offset))]",
         "transition-[height,opacity] duration-base ease-enter data-ending-style:duration-fast data-ending-style:ease-exit",
         "data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0",
         "in-data-[motion=reduced]:transition-[opacity] motion-reduce:transition-[opacity]",

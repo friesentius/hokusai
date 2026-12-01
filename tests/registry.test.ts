@@ -167,6 +167,28 @@ describe.each(["checkbox", "radio-group", "switch"])(
   },
 )
 
+describe("the slider item in a project whose tokens predate the control colour", () => {
+  const mapping = "  --color-control: var(--control);\n"
+  const entry = sourceItems.find((candidate) => candidate.name === "slider")
+  const installed = entry ? installedWith(entry) : []
+
+  it("outlines the rail in the foreground at 55%", async () => {
+    expect(tokenLayer).toContain(mapping)
+    const css = await compileFor(
+      installed.flatMap((each) => each.files.map((file) => file.path)),
+      installed.flatMap((each) => (each.css ? [each.css] : [])),
+      tokenLayer.replace(mapping, ""),
+    )
+    const outline = utilityDeclarations(parseCss(css)).filter(
+      (decl) => contextOf(decl).includes(".ring-control") && decl.prop === "--tw-ring-color",
+    )
+    expect(outline.map((decl) => decl.value)).toEqual([
+      "var(--control, var(--foreground))",
+      "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))",
+    ])
+  })
+})
+
 describe("cssToRegistry", () => {
   it("splits @theme inline from the rest and keeps nesting", () => {
     const { theme, css } = cssToRegistry(

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Slider as TokenSlider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"
 
 import { alphaOf, hexToOklch, isColor, toHex } from "../color.ts"
@@ -139,31 +140,26 @@ export function Slider({
   changed?: boolean
   onChange: (value: string) => void
 }) {
-  const id = useId()
   const number = Number.parseFloat(value)
-  const current = Number.isFinite(number) ? number : min
+  const current = Number.isFinite(number) ? Math.min(Math.max(number, min), max) : min
   const decimals = (step.toString().split(".")[1] ?? "").length
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <Label htmlFor={id} changed={changed}>
-          {label}
-        </Label>
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">{value}</span>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={current}
-        onChange={(event) =>
-          onChange(`${Number(Number(event.target.value).toFixed(decimals))}${unit}`)
-        }
-        className="hk-range"
-      />
-    </div>
+    <TokenSlider
+      value={current}
+      min={min}
+      max={max}
+      step={step}
+      onValueChange={(next) => onChange(`${Number((next as number).toFixed(decimals))}${unit}`)}
+      className="gap-y-1.5"
+    >
+      <SliderLabel className="flex items-center gap-1.5 text-[0.8125rem] font-normal">
+        {label}
+        {changed ? (
+          <span aria-label="edited" className="size-1.5 rounded-full bg-ring" title="Edited" />
+        ) : null}
+      </SliderLabel>
+      <SliderValue className="font-mono text-xs">{() => value}</SliderValue>
+    </TokenSlider>
   )
 }
 

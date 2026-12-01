@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -206,6 +206,13 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
   - `default` divides rows with rules and takes no padding, so it sits inside a `CardContent` or a page column; `contained` draws its own bordered box with `--accordion-radius` corners, for an accordion on its own on the page.
   - Each trigger is a button inside an `h3`. Put a short status beside its text with a Badge: `<AccordionTrigger><span className="flex flex-1 items-center gap-2">Fonts<Badge variant="success">Embedded</Badge></span></AccordionTrigger>`.
   - Tab moves between the headings; Enter or Space opens or closes one. `<AccordionItem disabled>` keeps a heading visible but shut.
+- **Slider** (`@/components/ui/slider`): `Slider` (`defaultValue`, `value`, `onValueChange`, `onValueCommitted`, `min`, `max`, `step`, `largeStep`, `format`, `disabled`, `orientation`, `thumbLabels`), `SliderLabel`, `SliderValue`. Use it to pick a value or a range where the rough position matters more than the exact figure: paper weight, a price range, a zoom level. An exact figure the user knows (copies, a price) takes an Input.
+  - One value: `<Field><Slider defaultValue={70} max={100} step={5}><SliderLabel>Ink density</SliderLabel><SliderValue /></Slider><FieldDescription>…</FieldDescription></Field>`. The label sits at the inline start of a row above the rail and the value at its end.
+  - A range: pass an array, one value per thumb, and name each thumb: `<Slider defaultValue={[90, 170]} min={60} max={300} step={10} thumbLabels={["Lightest", "Heaviest"]}>`. `SliderValue` shows "90 – 170".
+  - Units and formats: `format={{ style: "unit", unit: "percent" }}`, or children on `SliderValue`: `<SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>`.
+  - Label it with `SliderLabel` inside the Slider, not `FieldLabel`; the Field still adds the description, the error and the invalid state.
+  - Arrow keys step, Page Up and Page Down take `largeStep`, Home and End jump to the ends; under a right-to-left `DirectionProvider` the rail fills from the right. A click or key glides the thumb there; dragging follows the pointer exactly. The thumb presses like a switch thumb.
+  - The rail is outlined in `control`, the range fills with primary, and `--slider-radius` rounds the rail, range and thumb: round in rounded presets, square in square ones.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

@@ -69,6 +69,7 @@ import {
 } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
@@ -657,6 +658,73 @@ function PreflightCard() {
   )
 }
 
+const stocks = [
+  { name: "Arena Natural", weight: 90, finish: "Uncoated" },
+  { name: "Freelife Vellum", weight: 100, finish: "Recycled" },
+  { name: "Magno Satin", weight: 115, finish: "Coated" },
+  { name: "Munken Pure", weight: 120, finish: "Uncoated" },
+  { name: "Gmund Bier", weight: 140, finish: "Recycled" },
+  { name: "Olin Rough", weight: 150, finish: "Uncoated" },
+  { name: "Magno Gloss", weight: 170, finish: "Coated" },
+  { name: "Arena Rough", weight: 240, finish: "Uncoated" },
+  { name: "Materica Kraft", weight: 300, finish: "Recycled" },
+]
+
+function PaperFinderCard() {
+  const [weights, setWeights] = useState<readonly number[]>([90, 170])
+  const [low = 0, high = 0] = weights
+  const matches = stocks.filter((stock) => stock.weight >= low && stock.weight <= high)
+  return (
+    <Card id="context-papers" className="scroll-mt-6 gap-4 pb-0">
+      <CardHeader>
+        <CardTitle>Find a paper</CardTitle>
+        <CardDescription>Stocks Hokuto Offset keeps in the press room.</CardDescription>
+        <CardAction>
+          <Badge variant="secondary" className="tabular-nums">
+            {matches.length} {matches.length === 1 ? "paper" : "papers"}
+          </Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5 pt-2">
+        <Slider
+          value={weights}
+          onValueChange={(value) => setWeights(value as number[])}
+          min={60}
+          max={300}
+          step={10}
+          largeStep={50}
+          minStepsBetweenValues={1}
+          thumbLabels={["Lightest", "Heaviest"]}
+        >
+          <SliderLabel>Weight</SliderLabel>
+          <SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>
+        </Slider>
+      </CardContent>
+      <ul aria-label="Matching papers" className="flex flex-col border-t">
+        {matches.map((stock) => (
+          <li
+            key={`${stock.name}-${stock.weight}`}
+            className="flex items-center gap-3 border-b px-6 py-2.5 text-sm last:border-b-0"
+          >
+            <span className="flex-1 font-medium">{stock.name}</span>
+            <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
+              {stock.weight} gsm
+            </span>
+            <Badge variant="outline" className="w-20">
+              {stock.finish}
+            </Badge>
+          </li>
+        ))}
+        {matches.length === 0 ? (
+          <li className="px-6 py-4 text-sm text-muted-foreground">
+            No stock in that range. Hokuto Offset can order one in.
+          </li>
+        ) : null}
+      </ul>
+    </Card>
+  )
+}
+
 export function InContextSection() {
   return (
     <section aria-labelledby="in-context">
@@ -672,6 +740,7 @@ export function InContextSection() {
         <ReprintCard />
         <NotificationsCard />
         <PreflightCard />
+        <PaperFinderCard />
       </div>
     </section>
   )

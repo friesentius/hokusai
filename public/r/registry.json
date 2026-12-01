@@ -179,7 +179,8 @@
           "--card-shadow": "initial",
           "--badge-radius": "initial",
           "--avatar-radius": "initial",
-          "--accordion-radius": "initial"
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -470,7 +471,8 @@
           "--card-shadow": "initial",
           "--badge-radius": "initial",
           "--avatar-radius": "initial",
-          "--accordion-radius": "initial"
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -764,7 +766,8 @@
           "--card-shadow": "initial",
           "--badge-radius": "initial",
           "--avatar-radius": "initial",
-          "--accordion-radius": "initial"
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -993,7 +996,8 @@
           "--card-shadow": "initial",
           "--badge-radius": "initial",
           "--avatar-radius": "initial",
-          "--accordion-radius": "initial"
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1121,7 +1125,8 @@
           "--card-shadow": "initial",
           "--badge-radius": "initial",
           "--avatar-radius": "initial",
-          "--accordion-radius": "initial"
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1252,7 +1257,8 @@
           "--card-shadow": "initial",
           "--badge-radius": "initial",
           "--avatar-radius": "initial",
-          "--accordion-radius": "initial"
+          "--accordion-radius": "initial",
+          "--slider-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1751,6 +1757,31 @@
         "theme": {
           "radius-accordion": "var(--accordion-radius, calc(var(--radius) * 1.4))",
           "radius-accordion-trigger": "max(0px, calc(var(--accordion-radius, calc(var(--radius) * 1.4)) - var(--spacing) * 2))"
+        }
+      }
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Base UI slider for one value or a range, with a label and value row, a control-outlined rail and a token-driven press.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-slider": "var(--slider-radius, calc(var(--radius) * 9999))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
         }
       }
     },

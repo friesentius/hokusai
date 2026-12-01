@@ -115,7 +115,8 @@
       "--card-shadow": "initial",
       "--badge-radius": "initial",
       "--avatar-radius": "initial",
-      "--accordion-radius": "initial"
+      "--accordion-radius": "initial",
+      "--slider-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",

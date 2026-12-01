@@ -230,6 +230,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/accordion.css",
   },
   {
+    name: "slider",
+    type: "registry:ui",
+    title: "Slider",
+    description:
+      "Base UI slider for one value or a range, with a label and value row, a control-outlined rail and a token-driven press.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/slider.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/slider.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

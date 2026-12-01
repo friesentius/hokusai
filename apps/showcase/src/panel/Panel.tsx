@@ -376,6 +376,8 @@ export function Panel({ builder }: { builder: Builder }) {
               "card-shadow",
               "badge-radius",
               "avatar-radius",
+              "accordion-radius",
+              "slider-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -507,6 +509,15 @@ export function Panel({ builder }: { builder: Builder }) {
                 times the radius above, like a card.
               </p>
             </div>
+            <Corners
+              builder={builder}
+              token="slider-radius"
+              title="Sliders"
+              unset="pill"
+              radius="calc(var(--radius) * 0.4)"
+              labels={{ pill: "Round" }}
+              note="The rail, the filled range and the thumb. Round follows the radius above: square when it is zero."
+            />
           </Section>
 
           <Section

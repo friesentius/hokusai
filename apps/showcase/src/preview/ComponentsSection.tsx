@@ -94,6 +94,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
@@ -1575,6 +1576,70 @@ function AccordionBlock() {
   )
 }
 
+function SliderBlock() {
+  return (
+    <Block
+      id="component-slider"
+      title="Slider"
+      note="One value or a range. Click or use the arrow keys and the thumb glides there; drag and it follows the pointer. Page Up and Down take big steps, Home and End jump to the ends."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex flex-col gap-7">
+          <Field>
+            <Slider defaultValue={70} step={5} format={{ style: "unit", unit: "percent" }}>
+              <SliderLabel>Ink density</SliderLabel>
+              <SliderValue />
+            </Slider>
+            <FieldDescription>How much ink the press lays down on uncoated stock.</FieldDescription>
+          </Field>
+          <Field>
+            <Slider
+              defaultValue={[90, 170]}
+              min={60}
+              max={300}
+              step={10}
+              largeStep={50}
+              thumbLabels={["Lightest paper", "Heaviest paper"]}
+            >
+              <SliderLabel>Paper weight</SliderLabel>
+              <SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>
+            </Slider>
+          </Field>
+          <Field disabled>
+            <Slider defaultValue={3}>
+              <SliderLabel>Bleed (set by the print shop)</SliderLabel>
+              <SliderValue>{(values) => `${values[0]} mm`}</SliderValue>
+            </Slider>
+          </Field>
+          <Field invalid>
+            <Slider defaultValue={15} max={40}>
+              <SliderLabel>Spine margin</SliderLabel>
+              <SliderValue>{(values) => `${values[0]} mm`}</SliderValue>
+            </Slider>
+            <FieldError>Leave at least 18 mm for a sewn binding.</FieldError>
+          </Field>
+          <RightToLeft>
+            <Slider defaultValue={[20, 60]} thumbLabels={["From", "To"]}>
+              <SliderLabel>Right to left</SliderLabel>
+              <SliderValue />
+            </Slider>
+          </RightToLeft>
+        </div>
+        <Slider
+          defaultValue={60}
+          orientation="vertical"
+          thumbLabels={["Zoom"]}
+          className="justify-items-center sm:border-s sm:ps-8"
+        >
+          <SliderValue className="col-start-1 justify-self-center">
+            {(values) => `${values[0]}%`}
+          </SliderValue>
+        </Slider>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -1622,6 +1687,7 @@ export function ComponentsSection() {
         <BadgeBlock />
         <AvatarBlock />
         <AccordionBlock />
+        <SliderBlock />
         <InputsBlock />
         <FieldBlock />
         <TextareaBlock />

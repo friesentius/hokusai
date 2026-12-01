@@ -28,11 +28,12 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
-import { appliedFor } from "./support/applied.ts"
+import { appliedFor, styleFor } from "./support/applied.ts"
 import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
 describe("Card", () => {
-  it("groups a titled, described surface with an action, content and a footer", () => {
+  it("groups a titled, described surface with an action, content and a footer", async () => {
+    const style = await styleFor(["registry/hokusai/ui/card.tsx"])
     render(
       <Card aria-labelledby="proof-title">
         <CardHeader>
@@ -52,10 +53,16 @@ describe("Card", () => {
     const card = title.closest("[data-slot=card]")
     expect(card).toHaveAttribute("data-variant", "default")
     expect(card).toHaveAttribute("data-size", "default")
-    expect(card).toHaveClass("rounded-card", "bg-card", "text-card-foreground", "shadow-card")
-    expect(card).not.toHaveClass("focus-ring", "motion-press")
+    const surface = style(card!)
+    expect(surface["border-radius"]).toContain("var(--card-radius,")
+    expect(surface["background-color"]).toBe("var(--card)")
+    expect(surface.color).toBe("var(--card-foreground)")
+    expect(surface["--tw-shadow"]).toContain("var(--card-shadow,")
+    expect(surface.cursor).toBeUndefined()
+    expect(style(card!, ":focus-visible")).toEqual({})
+    expect(card).not.toHaveClass("motion-press")
     expect(title).toHaveAttribute("data-slot", "card-title")
-    expect(title).toHaveClass("type-heading")
+    expect(style(title)["font-family"]).toBe("var(--typeface-heading)")
     expect(screen.getByText("Uploaded by Hokuto Offset at 9:40.")).toHaveAttribute(
       "data-slot",
       "card-description",
@@ -64,7 +71,9 @@ describe("Card", () => {
       "data-slot",
       "card-action",
     )
-    expect(screen.getByText("The cover now matches proof 3.")).toHaveClass("px-6")
+    expect(style(screen.getByText("The cover now matches proof 3."))["padding-inline"]).toBe(
+      "calc(var(--spacing) * 6)",
+    )
     expect(screen.getByRole("button", { name: "Approve proof" }).parentElement).toHaveAttribute(
       "data-slot",
       "card-footer",
@@ -99,6 +108,7 @@ describe("Card", () => {
   })
 
   it("is one focusable target when interactive, rendered as a link", async () => {
+    const style = await styleFor(["registry/hokusai/ui/card.tsx"])
     const opened: string[] = []
     render(
       <Card
@@ -119,7 +129,9 @@ describe("Card", () => {
     const link = screen.getByRole("link", { name: /Autumn catalogue/ })
     expect(link).toHaveAttribute("data-slot", "card")
     expect(link).toHaveAttribute("data-variant", "interactive")
-    expect(link).toHaveClass("focus-ring", "motion-press", "cursor-pointer")
+    expect(style(link).cursor).toBe("pointer")
+    expect(style(link, ":focus-visible").outline).toBe("var(--focus-width) solid var(--ring)")
+    expect(link).toHaveClass("motion-press")
     await userEvent.tab()
     expect(link).toHaveFocus()
     await userEvent.keyboard("{Enter}")
@@ -147,19 +159,48 @@ describe("Card", () => {
     expect(hovered(screen.getByText("Coastal atlas"))).toEqual({})
   })
 
-  it("tightens its padding and gaps at size sm", () => {
+  it("tightens its padding and gaps at size sm", async () => {
+    const style = await styleFor(["registry/hokusai/ui/card.tsx"])
     render(
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>Copies</CardTitle>
-        </CardHeader>
-        <CardContent>2,400</CardContent>
-      </Card>,
+      <>
+        <Card size="sm">
+          <CardHeader>
+            <CardTitle>Copies</CardTitle>
+          </CardHeader>
+          <CardContent>2,400</CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Sheets</CardTitle>
+          </CardHeader>
+          <CardContent>9,600</CardContent>
+        </Card>
+      </>,
     )
-    const card = screen.getByText("2,400").parentElement
-    expect(card).toHaveAttribute("data-size", "sm")
-    expect(card).toHaveClass("data-[size=sm]:py-4", "data-[size=sm]:gap-4")
-    expect(screen.getByText("2,400")).toHaveClass("group-data-[size=sm]/card:px-4")
+    const spacing = (text: string) => {
+      const content = screen.getByText(text)
+      const card = style(content.parentElement!)
+      return {
+        block: card["padding-block"],
+        gap: card.gap,
+        content: style(content)["padding-inline"],
+      }
+    }
+    const header = (title: string) =>
+      style(screen.getByText(title).parentElement!)["padding-inline"]
+    expect(screen.getByText("2,400").parentElement).toHaveAttribute("data-size", "sm")
+    expect(spacing("2,400")).toEqual({
+      block: "calc(var(--spacing) * 4)",
+      gap: "calc(var(--spacing) * 4)",
+      content: "calc(var(--spacing) * 4)",
+    })
+    expect(header("Copies")).toBe("calc(var(--spacing) * 4)")
+    expect(spacing("9,600")).toEqual({
+      block: "calc(var(--spacing) * 6)",
+      gap: "calc(var(--spacing) * 6)",
+      content: "calc(var(--spacing) * 6)",
+    })
+    expect(header("Sheets")).toBe("calc(var(--spacing) * 6)")
   })
 
   it("lets a className override the token default", () => {
@@ -176,19 +217,24 @@ describe("Card", () => {
 
 describe("Badge", () => {
   it.each([
-    ["default", "bg-primary", "text-primary-foreground"],
-    ["secondary", "bg-secondary", "text-secondary-foreground"],
-    ["outline", "border-border", "text-foreground"],
-    ["success", "bg-success", "text-success-foreground"],
-    ["warning", "bg-warning", "text-warning-foreground"],
-    ["destructive", "bg-destructive", "text-destructive-foreground"],
-  ] as const)("pairs the %s fill with its foreground", (variant, fill, text) => {
+    ["default", "var(--primary)", "var(--primary-foreground)"],
+    ["secondary", "var(--secondary)", "var(--secondary-foreground)"],
+    ["outline", undefined, "var(--foreground)"],
+    ["success", "var(--success)", "var(--success-foreground)"],
+    ["warning", "var(--warning)", "var(--warning-foreground)"],
+    ["destructive", "var(--destructive)", "var(--destructive-foreground)"],
+  ] as const)("pairs the %s fill with its foreground", async (variant, fill, text) => {
+    const style = await styleFor(["registry/hokusai/ui/badge.tsx"])
     render(<Badge variant={variant}>Shipped</Badge>)
     const badge = screen.getByText("Shipped")
     expect(badge.tagName).toBe("SPAN")
     expect(badge).toHaveAttribute("data-slot", "badge")
     expect(badge).toHaveAttribute("data-variant", variant)
-    expect(badge).toHaveClass("rounded-badge", fill, text)
+    const applied = style(badge)
+    expect(applied["border-radius"]).toContain("var(--badge-radius,")
+    expect(applied["background-color"]).toBe(fill)
+    expect(applied.color).toBe(text)
+    if (variant === "outline") expect(applied["border-color"]).toBe("var(--border)")
   })
 
   it("is a focusable link that darkens on hover when rendered as one, and static otherwise", async () => {
@@ -204,7 +250,10 @@ describe("Badge", () => {
     )
     const link = screen.getByRole("link", { name: "Shipped" })
     expect(link).toHaveAttribute("data-slot", "badge")
-    expect(link).toHaveClass("focus-ring")
+    expect(applied(link, ":focus-visible")).toContainEqual([
+      "outline",
+      "var(--focus-width) solid var(--ring)",
+    ])
     await userEvent.tab()
     expect(link).toHaveFocus()
     const hoverFill = (element: Element) =>
@@ -240,7 +289,8 @@ describe("Avatar", () => {
     vi.unstubAllGlobals()
   })
 
-  it("shows the initials while the image cannot load", () => {
+  it("shows the initials while the image cannot load", async () => {
+    const style = await styleFor(["registry/hokusai/ui/avatar.tsx"])
     render(
       <Avatar>
         <AvatarImage src="/ren.png" alt="Ren Okada" />
@@ -249,15 +299,21 @@ describe("Avatar", () => {
     )
     const fallback = screen.getByText("RO")
     expect(fallback).toHaveAttribute("data-slot", "avatar-fallback")
-    expect(fallback).toHaveClass("bg-secondary", "text-secondary-foreground")
+    expect(style(fallback)["background-color"]).toBe("var(--secondary)")
+    expect(style(fallback).color).toBe("var(--secondary-foreground)")
     expect(screen.queryByRole("img")).toBeNull()
     const avatar = fallback.parentElement
     expect(avatar).toHaveAttribute("data-slot", "avatar")
     expect(avatar).toHaveAttribute("data-size", "default")
-    expect(avatar).toHaveClass("rounded-avatar", "size-9")
+    expect(style(avatar!)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--avatar-radius,"),
+      width: "calc(var(--spacing) * 9)",
+      height: "calc(var(--spacing) * 9)",
+    })
   })
 
   it("shows the image once it loads, fading in, in place of the initials", async () => {
+    const style = await styleFor(["registry/hokusai/ui/avatar.tsx"])
     imagesLoad()
     render(
       <Avatar size="lg">
@@ -267,12 +323,15 @@ describe("Avatar", () => {
     )
     const image = await screen.findByRole("img", { name: "Hokuto Offset" })
     expect(image).toHaveAttribute("data-slot", "avatar-image")
-    expect(image).toHaveClass("motion-fade", "object-cover")
+    expect(style(image)["object-fit"]).toBe("cover")
+    expect(style(image)["transition-property"]).toBe("opacity")
+    expect(style(image, "[data-starting-style]").opacity).toBe("0")
     expect(screen.queryByText("HO")).toBeNull()
     expect(image.parentElement).toHaveAttribute("data-size", "lg")
   })
 
-  it("groups avatars at one size, named as a group, ending with a count", () => {
+  it("groups avatars at one size, named as a group, ending with a count", async () => {
+    const style = await styleFor(["registry/hokusai/ui/avatar.tsx"])
     render(
       <AvatarGroup size="sm" aria-label="Mika Tanaka, Ren Okada and 3 others">
         <Avatar aria-hidden>
@@ -288,11 +347,16 @@ describe("Avatar", () => {
     expect(group).toHaveAttribute("data-slot", "avatar-group")
     for (const avatar of group.querySelectorAll("[data-slot=avatar]")) {
       expect(avatar).toHaveAttribute("data-size", "sm")
-      expect(avatar).toHaveClass("size-7")
+      expect(style(avatar).width).toBe("calc(var(--spacing) * 7)")
     }
     const count = screen.getByText("+3")
     expect(count).toHaveAttribute("data-slot", "avatar-group-count")
-    expect(count).toHaveClass("size-7", "rounded-avatar", "bg-muted")
+    expect(style(count)).toMatchObject({
+      width: "calc(var(--spacing) * 7)",
+      height: "calc(var(--spacing) * 7)",
+      "border-radius": expect.stringContaining("var(--avatar-radius,"),
+      "background-color": "var(--muted)",
+    })
   })
 
   it("cuts each avatar out of the one before in the colour of the surface it sits on", async () => {
@@ -366,13 +430,15 @@ function heading(name: string) {
 }
 
 describe("Accordion", () => {
-  it("is a list of headings that each control a panel", () => {
+  it("is a list of headings that each control a panel", async () => {
+    const style = await styleFor(["registry/hokusai/ui/accordion.tsx"])
     render(<Questions defaultValue={["proof"]} />)
     const trigger = heading("How long does a proof take?")
     expect(trigger.parentElement?.tagName).toBe("H3")
     expect(trigger).toHaveAttribute("data-slot", "accordion-trigger")
     expect(trigger).toHaveAttribute("aria-expanded", "true")
-    expect(trigger).toHaveClass("focus-ring", "rounded-accordion-trigger")
+    expect(style(trigger)["border-radius"]).toContain("var(--accordion-radius,")
+    expect(style(trigger, ":focus-visible").outline).toBe("var(--focus-width) solid var(--ring)")
     expect(screen.getByText("A digital proof is ready within a working day.")).toBeVisible()
     expect(heading("Can I change files after approving?")).toHaveAttribute("aria-expanded", "false")
     expect(screen.queryByText("Until the plates are made, yes.")).toBeNull()
@@ -429,11 +495,24 @@ describe("Accordion", () => {
     expect(heights).toContain("var(--accordion-panel-height)")
   })
 
-  it("draws its own bordered box when contained", () => {
-    render(<Questions variant="contained" />)
+  it("draws its own bordered box when contained, and insets its headings from the border", async () => {
+    const style = await styleFor(["registry/hokusai/ui/accordion.tsx"])
+    const { unmount } = render(<Questions variant="contained" />)
     const root = heading("Varnish").closest("[data-slot=accordion]")
     expect(root).toHaveAttribute("data-variant", "contained")
-    expect(root).toHaveClass("rounded-accordion", "border", "bg-card")
+    expect(style(root!)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--accordion-radius,"),
+      "border-width": "1px",
+      "background-color": "var(--card)",
+    })
+    expect(style(heading("Varnish"))["padding-inline"]).toBe("calc(var(--spacing) * 4)")
+    unmount()
+
+    render(<Questions />)
+    const plain = style(heading("Varnish").closest("[data-slot=accordion]")!)
+    expect(plain["border-width"]).toBeUndefined()
+    expect(plain["background-color"]).toBeUndefined()
+    expect(style(heading("Varnish"))["padding-inline"]).toBeUndefined()
   })
 
   it("lets a className override the token default", () => {

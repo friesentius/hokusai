@@ -45,7 +45,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem, type ToggleGroupProps } from "@/components/ui/toggle-group"
 import { presets } from "../tokens/presets/index.ts"
 
-import { appliedFor, matches } from "./support/applied.ts"
+import { appliedFor, matches, styleFor } from "./support/applied.ts"
 import {
   compileFor,
   contextOf,
@@ -1225,7 +1225,8 @@ function thumbAround(input: HTMLElement) {
 }
 
 describe("Slider", () => {
-  it("is named by its label and shows its value beside it", () => {
+  it("is named by its label and shows its value beside it", async () => {
+    const style = await styleFor(["registry/hokusai/ui/slider.tsx"])
     render(
       <Field>
         <Slider defaultValue={70} step={5} format={{ style: "unit", unit: "percent" }}>
@@ -1237,17 +1238,22 @@ describe("Slider", () => {
     )
     const input = slider("Ink density")
     expect(input).toHaveAttribute("aria-valuenow", "70")
-    expect(thumbAround(input)).toHaveClass("rounded-slider", "border-primary")
+    expect(style(thumbAround(input))).toMatchObject({
+      "border-radius": expect.stringContaining("var(--slider-radius,"),
+      "border-color": "var(--primary)",
+    })
     const value = screen.getByText("70%")
     expect(value.tagName).toBe("OUTPUT")
     expect(value).toHaveAttribute("data-slot", "slider-value")
     const root = input.closest("[data-slot=slider]")
-    expect(root?.querySelector("[data-slot=slider-track]")).toHaveClass(
-      "rounded-slider",
-      "bg-muted",
-      "ring-control",
+    expect(style(root!.querySelector("[data-slot=slider-track]")!)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--slider-radius,"),
+      "background-color": "var(--muted)",
+      "--tw-ring-color": expect.stringContaining("var(--control,"),
+    })
+    expect(style(root!.querySelector("[data-slot=slider-range]")!)["background-color"]).toBe(
+      "var(--primary)",
     )
-    expect(root?.querySelector("[data-slot=slider-range]")).toHaveClass("bg-primary")
   })
 
   it("steps with the arrow keys, takes large steps with Page keys and jumps with Home and End", async () => {
@@ -1435,23 +1441,28 @@ function toggleNamed(name: string) {
 }
 
 describe("ToggleGroup", () => {
-  it("is a named group of buttons that show whether they are pressed", () => {
+  it("is a named group of buttons that show whether they are pressed", async () => {
+    const style = await styleFor(["registry/hokusai/ui/toggle-group.tsx"])
     render(<Finishes defaultValue={["uncoated"]} />)
     const group = screen.getByRole("group", { name: "Finish" })
     expect(group).toHaveAttribute("data-slot", "toggle-group")
     expect(group).toHaveAttribute("data-variant", "default")
-    expect(group).toHaveClass("rounded-toggle-group", "bg-muted")
+    expect(style(group)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--toggle-group-radius,"),
+      "background-color": "var(--muted)",
+    })
     const uncoated = toggleNamed("Uncoated")
     expect(uncoated).toHaveAttribute("aria-pressed", "true")
     expect(uncoated).toHaveAttribute("data-slot", "toggle-group-item")
-    expect(uncoated).toHaveClass(
-      "rounded-toggle-group-item",
-      "focus-ring",
-      "motion-press",
-      "data-pressed:bg-card",
-      "h-7",
-    )
+    expect(style(uncoated)).toMatchObject({
+      "border-radius": expect.stringContaining("var(--toggle-group-radius,"),
+      "background-color": "var(--card)",
+      height: "calc(var(--spacing) * 7)",
+    })
+    expect(style(uncoated, ":focus-visible").outline).toBe("var(--focus-width) solid var(--ring)")
+    expect(uncoated).toHaveClass("motion-press")
     expect(toggleNamed("Coated")).toHaveAttribute("aria-pressed", "false")
+    expect(style(toggleNamed("Coated"))["background-color"]).toBeUndefined()
   })
 
   it("keeps one pressed at a time, and lets the pressed one be released", async () => {
@@ -1507,7 +1518,7 @@ describe("ToggleGroup", () => {
     render(<Finishes variant="outline" size="sm" defaultValue={["coated"]} />)
     const group = screen.getByRole("group", { name: "Finish" })
     expect(group).toHaveAttribute("data-variant", "outline")
-    expect(group).not.toHaveClass("bg-muted")
+    expect(applied(group).filter(([prop]) => prop === "background-color")).toEqual([])
     const fill = (name: string) =>
       applied(toggleNamed(name))
         .filter(([prop]) => prop === "background-color")
@@ -1522,18 +1533,28 @@ describe("ToggleGroup", () => {
         .at(-1)
     expect(start("Uncoated")).toBe("0")
     expect(start("Coated")).toBe("-1px")
-    expect(toggleNamed("Coated")).toHaveClass("h-8")
+    const height = applied(toggleNamed("Coated"))
+      .filter(([prop]) => prop === "height")
+      .map(([, value]) => value)
+    expect(height).toEqual(["calc(var(--spacing) * 8)"])
   })
 
-  it("squares an icon-only toggle", () => {
+  it("squares an icon-only toggle", async () => {
+    const style = await styleFor(["registry/hokusai/ui/toggle-group.tsx"])
     render(
       <ToggleGroup aria-label="Text style">
         <ToggleGroupItem value="bold" aria-label="Bold">
           <svg aria-hidden />
         </ToggleGroupItem>
+        <ToggleGroupItem value="italic">Italic</ToggleGroupItem>
       </ToggleGroup>,
     )
-    expect(toggleNamed("Bold")).toHaveClass("min-w-7", "[&[aria-label]:has(>svg)]:px-0")
+    expect(style(toggleNamed("Bold"))).toMatchObject({
+      height: "calc(var(--spacing) * 7)",
+      "min-width": "calc(var(--spacing) * 7)",
+      "padding-inline": "0",
+    })
+    expect(style(toggleNamed("Italic"))["padding-inline"]).toBe("calc(var(--spacing) * 2.5)")
   })
 
   it("lets a className override the token default", () => {

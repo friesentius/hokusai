@@ -32,3 +32,13 @@ export async function appliedFor(sources: readonly string[]) {
       })
       .map((decl) => [decl.prop, decl.value])
 }
+
+/**
+ * The value each property ends up with on an element, optionally for a state,
+ * from the given sources' classes: a later declaration wins, as in the cascade.
+ */
+export async function styleFor(sources: readonly string[]) {
+  const applied = await appliedFor(sources)
+  return (element: Element, state = ""): Record<string, string | undefined> =>
+    Object.fromEntries(applied(element, state))
+}

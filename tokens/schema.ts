@@ -1,0 +1,402 @@
+/**
+ * The Hokusai token contract: every token a preset sets, with its group,
+ * kind and meaning. Presets, the registry build, the showcase builder, the
+ * agent skill's token reference and the tests all read this one list.
+ */
+
+export const colorTokens = [
+  "background",
+  "foreground",
+  "card",
+  "card-foreground",
+  "popover",
+  "popover-foreground",
+  "primary",
+  "primary-foreground",
+  "secondary",
+  "secondary-foreground",
+  "muted",
+  "muted-foreground",
+  "accent",
+  "accent-foreground",
+  "destructive",
+  "destructive-foreground",
+  "success",
+  "success-foreground",
+  "warning",
+  "warning-foreground",
+  "border",
+  "input",
+  "ring",
+  "overlay",
+] as const
+
+export const elevationTokens = [
+  "elevation-control",
+  "elevation-raised",
+  "elevation-overlay",
+  "elevation-modal",
+] as const
+
+export const sharedTokens = [
+  "radius",
+  "spacing",
+  "typeface-sans",
+  "typeface-heading",
+  "typeface-mono",
+  "heading-weight",
+  "heading-tracking",
+  "motion-fast",
+  "motion-base",
+  "motion-slow",
+  "motion-ease-standard",
+  "motion-ease-enter",
+  "motion-ease-exit",
+  "motion-pop-scale",
+  "motion-distance",
+  "motion-press-scale",
+  "motion-press-offset",
+  "focus-width",
+  "focus-offset",
+] as const
+
+/**
+ * Component tokens are optional. When unset, each component falls back to the
+ * global token named in its fallback, so a preset only sets the ones it
+ * wants to change.
+ */
+export const componentTokens = [
+  "button-radius",
+  "button-shadow",
+  "button-border",
+  "input-radius",
+  "input-background",
+  "input-shadow",
+  "dialog-radius",
+  "dialog-shadow",
+  "dialog-width",
+] as const
+
+export type ColorToken = (typeof colorTokens)[number]
+export type ElevationToken = (typeof elevationTokens)[number]
+export type ModeToken = ColorToken | ElevationToken
+export type SharedToken = (typeof sharedTokens)[number]
+export type ComponentToken = (typeof componentTokens)[number]
+export type TokenName = ModeToken | SharedToken | ComponentToken
+
+export type TokenGroup =
+  "color" | "elevation" | "radius" | "density" | "typography" | "motion" | "focus" | "component"
+
+export type TokenKind =
+  "color" | "shadow" | "length" | "number" | "duration" | "easing" | "font" | "weight"
+
+export interface TokenDefinition {
+  name: TokenName
+  group: TokenGroup
+  kind: TokenKind
+  /** Whether the value differs between light and dark mode. */
+  perMode: boolean
+  description: string
+  /** For component tokens: what the component uses when the token is unset. */
+  fallback?: string
+}
+
+const color = (name: ColorToken, description: string): TokenDefinition => ({
+  name,
+  group: "color",
+  kind: "color",
+  perMode: true,
+  description,
+})
+
+export const tokens: readonly TokenDefinition[] = [
+  color("background", "Page canvas."),
+  color("foreground", "Default text on the canvas."),
+  color("card", "Raised surfaces that sit in the page: cards, panels, list groups."),
+  color("card-foreground", "Text on card."),
+  color("popover", "Floating surfaces: dialogs, menus, popovers, tooltips."),
+  color("popover-foreground", "Text on popover."),
+  color("primary", "The brand and the one main action on a screen."),
+  color("primary-foreground", "Text and icons on primary."),
+  color("secondary", "Quiet filled actions that sit beside a primary one."),
+  color("secondary-foreground", "Text on secondary."),
+  color("muted", "Subdued fills: wells, disabled fields, table stripes."),
+  color("muted-foreground", "Secondary text: hints, descriptions, metadata."),
+  color("accent", "Interactive highlight: hover, selected and active rows or items."),
+  color("accent-foreground", "Text on accent."),
+  color("destructive", "Irreversible or dangerous actions and error states."),
+  color("destructive-foreground", "Text on destructive."),
+  color("success", "Positive status: saved, healthy, complete."),
+  color("success-foreground", "Text on success."),
+  color("warning", "Cautionary status that needs attention but is not an error."),
+  color("warning-foreground", "Text on warning."),
+  color("border", "Hairlines and outlines of surfaces, dividers."),
+  color("input", "Borders of form fields, a step stronger than border."),
+  color("ring", "Keyboard focus outline."),
+  color("overlay", "Backdrop behind modal surfaces."),
+  {
+    name: "elevation-control",
+    group: "elevation",
+    kind: "shadow",
+    perMode: true,
+    description: "Resting shadow of buttons and fields.",
+  },
+  {
+    name: "elevation-raised",
+    group: "elevation",
+    kind: "shadow",
+    perMode: true,
+    description: "Cards and other surfaces raised off the page.",
+  },
+  {
+    name: "elevation-overlay",
+    group: "elevation",
+    kind: "shadow",
+    perMode: true,
+    description: "Menus, popovers and other floating surfaces.",
+  },
+  {
+    name: "elevation-modal",
+    group: "elevation",
+    kind: "shadow",
+    perMode: true,
+    description: "Dialogs and sheets above a backdrop.",
+  },
+  {
+    name: "radius",
+    group: "radius",
+    kind: "length",
+    perMode: false,
+    description: "Base corner radius. rounded-sm to rounded-4xl scale from it.",
+  },
+  {
+    name: "spacing",
+    group: "density",
+    kind: "length",
+    perMode: false,
+    description:
+      "Density. Tailwind's spacing unit: every padding, gap and control height scales with it.",
+  },
+  {
+    name: "typeface-sans",
+    group: "typography",
+    kind: "font",
+    perMode: false,
+    description: "Body and interface typeface (font-sans).",
+  },
+  {
+    name: "typeface-heading",
+    group: "typography",
+    kind: "font",
+    perMode: false,
+    description: "Heading typeface (font-heading, type-heading).",
+  },
+  {
+    name: "typeface-mono",
+    group: "typography",
+    kind: "font",
+    perMode: false,
+    description: "Code and tabular typeface (font-mono).",
+  },
+  {
+    name: "heading-weight",
+    group: "typography",
+    kind: "weight",
+    perMode: false,
+    description: "Weight of headings and titles.",
+  },
+  {
+    name: "heading-tracking",
+    group: "typography",
+    kind: "length",
+    perMode: false,
+    description: "Letter spacing of headings and titles.",
+  },
+  {
+    name: "motion-fast",
+    group: "motion",
+    kind: "duration",
+    perMode: false,
+    description: "Hover, press and colour changes; every exit.",
+  },
+  {
+    name: "motion-base",
+    group: "motion",
+    kind: "duration",
+    perMode: false,
+    description: "Entrances of popups, dialogs and menus.",
+  },
+  {
+    name: "motion-slow",
+    group: "motion",
+    kind: "duration",
+    perMode: false,
+    description: "Large surfaces that travel: sheets, drawers, page-level reveals.",
+  },
+  {
+    name: "motion-ease-standard",
+    group: "motion",
+    kind: "easing",
+    perMode: false,
+    description: "State changes of things already on screen.",
+  },
+  {
+    name: "motion-ease-enter",
+    group: "motion",
+    kind: "easing",
+    perMode: false,
+    description: "Things arriving: fast start, soft landing.",
+  },
+  {
+    name: "motion-ease-exit",
+    group: "motion",
+    kind: "easing",
+    perMode: false,
+    description: "Things leaving: gentle start, quick finish.",
+  },
+  {
+    name: "motion-pop-scale",
+    group: "motion",
+    kind: "number",
+    perMode: false,
+    description: "Scale a popup grows from (motion-pop). 1 means fade only.",
+  },
+  {
+    name: "motion-distance",
+    group: "motion",
+    kind: "length",
+    perMode: false,
+    description: "Distance a part travels as it enters (motion-rise).",
+  },
+  {
+    name: "motion-press-scale",
+    group: "motion",
+    kind: "number",
+    perMode: false,
+    description: "Scale of a pressed control (motion-press). 1 means no squash.",
+  },
+  {
+    name: "motion-press-offset",
+    group: "motion",
+    kind: "length",
+    perMode: false,
+    description: "How far a pressed control sinks, down and to the right (motion-press).",
+  },
+  {
+    name: "focus-width",
+    group: "focus",
+    kind: "length",
+    perMode: false,
+    description: "Width of the keyboard focus outline.",
+  },
+  {
+    name: "focus-offset",
+    group: "focus",
+    kind: "length",
+    perMode: false,
+    description: "Gap between a control and its focus outline.",
+  },
+  {
+    name: "button-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Corner radius of buttons.",
+    fallback: "calc(var(--radius) * 0.8)",
+  },
+  {
+    name: "button-shadow",
+    group: "component",
+    kind: "shadow",
+    perMode: false,
+    description: "Resting shadow of filled and outline buttons.",
+    fallback: "var(--elevation-control)",
+  },
+  {
+    name: "button-border",
+    group: "component",
+    kind: "color",
+    perMode: false,
+    description: "Border colour of filled buttons (primary, secondary, destructive).",
+    fallback: "transparent",
+  },
+  {
+    name: "input-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Corner radius of text fields.",
+    fallback: "calc(var(--radius) * 0.8)",
+  },
+  {
+    name: "input-background",
+    group: "component",
+    kind: "color",
+    perMode: false,
+    description: "Fill of text fields.",
+    fallback: "transparent",
+  },
+  {
+    name: "input-shadow",
+    group: "component",
+    kind: "shadow",
+    perMode: false,
+    description: "Resting shadow of text fields.",
+    fallback: "var(--elevation-control)",
+  },
+  {
+    name: "dialog-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Corner radius of dialogs.",
+    fallback: "calc(var(--radius) * 1.4)",
+  },
+  {
+    name: "dialog-shadow",
+    group: "component",
+    kind: "shadow",
+    perMode: false,
+    description: "Shadow of dialogs.",
+    fallback: "var(--elevation-modal)",
+  },
+  {
+    name: "dialog-width",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Maximum width of the default dialog.",
+    fallback: "28rem",
+  },
+]
+
+export const tokenByName: ReadonlyMap<TokenName, TokenDefinition> = new Map(
+  tokens.map((token) => [token.name, token]),
+)
+
+/** Text and fill pairs that must reach WCAG AA (4.5:1) in every preset and mode. */
+export const contrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> = [
+  ["foreground", "background"],
+  ["card-foreground", "card"],
+  ["popover-foreground", "popover"],
+  ["primary-foreground", "primary"],
+  ["secondary-foreground", "secondary"],
+  ["muted-foreground", "background"],
+  ["muted-foreground", "card"],
+  ["muted-foreground", "muted"],
+  ["accent-foreground", "accent"],
+  ["destructive-foreground", "destructive"],
+  // Destructive is also text: error messages and quiet destructive actions.
+  ["destructive", "background"],
+  ["destructive", "card"],
+  ["destructive", "popover"],
+  ["success-foreground", "success"],
+  ["warning-foreground", "warning"],
+]
+
+/** Non-text pairs that must reach WCAG 1.4.11 (3:1). */
+export const uiContrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> = [
+  ["ring", "background"],
+  ["ring", "card"],
+  ["ring", "popover"],
+]

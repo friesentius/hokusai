@@ -1,0 +1,278 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hokusai-ledger",
+  "type": "registry:base",
+  "extends": "none",
+  "title": "Hokusai: Ledger",
+  "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "dependencies": [
+    "@fontsource/ibm-plex-sans",
+    "@fontsource-variable/space-grotesk",
+    "@fontsource/ibm-plex-mono"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "config": {
+    "style": "base-nova",
+    "iconLibrary": "lucide",
+    "tailwind": {
+      "baseColor": "neutral",
+      "cssVariables": true
+    },
+    "registries": {
+      "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/{name}.json"
+    }
+  },
+  "files": [],
+  "cssVars": {
+    "theme": {
+      "color-background": "var(--background)",
+      "color-foreground": "var(--foreground)",
+      "color-card": "var(--card)",
+      "color-card-foreground": "var(--card-foreground)",
+      "color-popover": "var(--popover)",
+      "color-popover-foreground": "var(--popover-foreground)",
+      "color-primary": "var(--primary)",
+      "color-primary-foreground": "var(--primary-foreground)",
+      "color-secondary": "var(--secondary)",
+      "color-secondary-foreground": "var(--secondary-foreground)",
+      "color-muted": "var(--muted)",
+      "color-muted-foreground": "var(--muted-foreground)",
+      "color-accent": "var(--accent)",
+      "color-accent-foreground": "var(--accent-foreground)",
+      "color-destructive": "var(--destructive)",
+      "color-destructive-foreground": "var(--destructive-foreground)",
+      "color-success": "var(--success)",
+      "color-success-foreground": "var(--success-foreground)",
+      "color-warning": "var(--warning)",
+      "color-warning-foreground": "var(--warning-foreground)",
+      "color-border": "var(--border)",
+      "color-input": "var(--input)",
+      "color-ring": "var(--ring)",
+      "color-overlay": "var(--overlay)",
+      "radius-sm": "calc(var(--radius) * 0.6)",
+      "radius-md": "calc(var(--radius) * 0.8)",
+      "radius-lg": "var(--radius)",
+      "radius-xl": "calc(var(--radius) * 1.4)",
+      "radius-2xl": "calc(var(--radius) * 1.8)",
+      "radius-3xl": "calc(var(--radius) * 2.2)",
+      "radius-4xl": "calc(var(--radius) * 2.6)",
+      "radius-pill": "calc(var(--radius) * 9999)",
+      "font-sans": "var(--typeface-sans)",
+      "font-heading": "var(--typeface-heading)",
+      "font-mono": "var(--typeface-mono)",
+      "shadow-control": "var(--elevation-control)",
+      "shadow-raised": "var(--elevation-raised)",
+      "shadow-overlay": "var(--elevation-overlay)",
+      "shadow-modal": "var(--elevation-modal)",
+      "ease-standard": "var(--motion-ease-standard)",
+      "ease-enter": "var(--motion-ease-enter)",
+      "ease-exit": "var(--motion-ease-exit)"
+    },
+    "light": {
+      "background": "oklch(0.965 0.008 95)",
+      "foreground": "oklch(0.17 0 0)",
+      "card": "oklch(0.99 0.004 95)",
+      "card-foreground": "oklch(0.17 0 0)",
+      "popover": "oklch(0.99 0.004 95)",
+      "popover-foreground": "oklch(0.17 0 0)",
+      "primary": "oklch(0.91 0.2 122)",
+      "primary-foreground": "oklch(0.17 0 0)",
+      "secondary": "oklch(0.915 0.01 95)",
+      "secondary-foreground": "oklch(0.17 0 0)",
+      "muted": "oklch(0.93 0.008 95)",
+      "muted-foreground": "oklch(0.43 0.01 95)",
+      "accent": "oklch(0.93 0.09 122)",
+      "accent-foreground": "oklch(0.17 0 0)",
+      "destructive": "oklch(0.55 0.22 28)",
+      "destructive-foreground": "oklch(0.99 0.004 95)",
+      "success": "oklch(0.52 0.13 150)",
+      "success-foreground": "oklch(0.99 0.004 95)",
+      "warning": "oklch(0.86 0.16 88)",
+      "warning-foreground": "oklch(0.17 0 0)",
+      "border": "oklch(0.17 0 0)",
+      "input": "oklch(0.17 0 0)",
+      "ring": "oklch(0.5 0.22 264)",
+      "overlay": "oklch(0.17 0 0 / 0.45)"
+    },
+    "dark": {
+      "background": "oklch(0.15 0 0)",
+      "foreground": "oklch(0.95 0.006 95)",
+      "card": "oklch(0.19 0 0)",
+      "card-foreground": "oklch(0.95 0.006 95)",
+      "popover": "oklch(0.2 0 0)",
+      "popover-foreground": "oklch(0.95 0.006 95)",
+      "primary": "oklch(0.91 0.2 122)",
+      "primary-foreground": "oklch(0.17 0 0)",
+      "secondary": "oklch(0.26 0 0)",
+      "secondary-foreground": "oklch(0.95 0.006 95)",
+      "muted": "oklch(0.235 0 0)",
+      "muted-foreground": "oklch(0.74 0.008 95)",
+      "accent": "oklch(0.32 0.07 122)",
+      "accent-foreground": "oklch(0.97 0.01 122)",
+      "destructive": "oklch(0.66 0.21 28)",
+      "destructive-foreground": "oklch(0.17 0 0)",
+      "success": "oklch(0.72 0.15 150)",
+      "success-foreground": "oklch(0.17 0 0)",
+      "warning": "oklch(0.86 0.16 88)",
+      "warning-foreground": "oklch(0.17 0 0)",
+      "border": "oklch(0.84 0.006 95)",
+      "input": "oklch(0.84 0.006 95)",
+      "ring": "oklch(0.72 0.16 264)",
+      "overlay": "oklch(0.05 0 0 / 0.7)"
+    }
+  },
+  "css": {
+    "@import \"@fontsource/ibm-plex-sans/400.css\"": {},
+    "@import \"@fontsource/ibm-plex-sans/500.css\"": {},
+    "@import \"@fontsource/ibm-plex-sans/600.css\"": {},
+    "@import \"@fontsource-variable/space-grotesk\"": {},
+    "@import \"@fontsource/ibm-plex-mono/400.css\"": {},
+    "@import \"@fontsource/ibm-plex-mono/500.css\"": {},
+    ":root": {
+      "--radius": "0rem",
+      "--spacing": "0.24rem",
+      "--typeface-sans": "\"IBM Plex Sans\", ui-sans-serif, system-ui, sans-serif",
+      "--typeface-heading": "\"Space Grotesk Variable\", ui-sans-serif, system-ui, sans-serif",
+      "--typeface-mono": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+      "--heading-weight": "700",
+      "--heading-tracking": "-0.025em",
+      "--motion-fast": "70ms",
+      "--motion-base": "110ms",
+      "--motion-slow": "180ms",
+      "--motion-ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "--motion-ease-enter": "cubic-bezier(0.2, 0, 0, 1)",
+      "--motion-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+      "--motion-pop-scale": "1",
+      "--motion-distance": "0.25rem",
+      "--motion-press-scale": "1",
+      "--motion-press-offset": "2px",
+      "--focus-width": "2px",
+      "--focus-offset": "3px",
+      "--elevation-control": "2px 2px 0 0 oklch(0.17 0 0)",
+      "--elevation-raised": "4px 4px 0 0 oklch(0.17 0 0)",
+      "--elevation-overlay": "4px 4px 0 0 oklch(0.17 0 0)",
+      "--elevation-modal": "8px 8px 0 0 oklch(0.17 0 0)",
+      "--button-radius": "initial",
+      "--button-shadow": "initial",
+      "--button-border": "var(--border)",
+      "--input-radius": "initial",
+      "--input-background": "initial",
+      "--input-shadow": "none",
+      "--dialog-radius": "initial",
+      "--dialog-shadow": "initial",
+      "--dialog-width": "initial"
+    },
+    ".dark": {
+      "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
+      "--elevation-raised": "4px 4px 0 0 oklch(0.84 0.006 95)",
+      "--elevation-overlay": "4px 4px 0 0 oklch(0.84 0.006 95)",
+      "--elevation-modal": "8px 8px 0 0 oklch(0.91 0.2 122)"
+    },
+    "@custom-variant dark (&:is(.dark *))": {},
+    "@utility duration-fast": {
+      "--tw-duration": "var(--motion-fast)",
+      "transition-duration": "var(--motion-fast)"
+    },
+    "@utility duration-base": {
+      "--tw-duration": "var(--motion-base)",
+      "transition-duration": "var(--motion-base)"
+    },
+    "@utility duration-slow": {
+      "--tw-duration": "var(--motion-slow)",
+      "transition-duration": "var(--motion-slow)"
+    },
+    "@utility motion-fade": {
+      "transition-property": "opacity",
+      "transition-duration": "var(--motion-base)",
+      "transition-timing-function": "var(--motion-ease-enter)",
+      "&[data-starting-style], &[data-ending-style]": {
+        "opacity": "0"
+      },
+      "&[data-ending-style]": {
+        "transition-duration": "var(--motion-fast)",
+        "transition-timing-function": "var(--motion-ease-exit)"
+      }
+    },
+    "@utility motion-pop": {
+      "transform-origin": "var(--transform-origin, center)",
+      "transition-property": "opacity, scale, translate",
+      "transition-duration": "var(--motion-base)",
+      "transition-timing-function": "var(--motion-ease-enter)",
+      "&[data-starting-style], &[data-ending-style]": {
+        "opacity": "0",
+        "scale": "var(--motion-pop-scale)"
+      },
+      "&[data-ending-style]": {
+        "transition-duration": "var(--motion-fast)",
+        "transition-timing-function": "var(--motion-ease-exit)"
+      }
+    },
+    "@utility motion-rise": {
+      "transition-property": "opacity, translate",
+      "transition-duration": "var(--motion-base)",
+      "transition-timing-function": "var(--motion-ease-enter)",
+      "&[data-starting-style], &[data-ending-style]": {
+        "opacity": "0",
+        "translate": "0 var(--motion-distance)"
+      },
+      "&[data-ending-style]": {
+        "transition-duration": "var(--motion-fast)",
+        "transition-timing-function": "var(--motion-ease-exit)"
+      }
+    },
+    "@utility motion-press": {
+      "&:active:not(:disabled, [data-disabled])": {
+        "scale": "var(--motion-press-scale)",
+        "translate": "var(--motion-press-offset) var(--motion-press-offset)"
+      }
+    },
+    "@utility focus-ring": {
+      "&:focus-visible": {
+        "outline": "var(--focus-width) solid var(--ring)",
+        "outline-offset": "var(--focus-offset)"
+      }
+    },
+    "@utility type-heading": {
+      "font-family": "var(--typeface-heading)",
+      "font-weight": "var(--heading-weight)",
+      "letter-spacing": "var(--heading-tracking)"
+    },
+    "@media (prefers-reduced-motion: reduce)": {
+      ":root": {
+        "--motion-pop-scale": "1",
+        "--motion-distance": "0px",
+        "--motion-press-scale": "1",
+        "--motion-press-offset": "0px"
+      }
+    },
+    "[data-motion=\"reduced\"]": {
+      "--motion-pop-scale": "1",
+      "--motion-distance": "0px",
+      "--motion-press-scale": "1",
+      "--motion-press-offset": "0px"
+    },
+    "@layer base": {
+      "*, ::after, ::before": {
+        "border-color": "var(--border)",
+        "outline-color": "var(--ring)"
+      },
+      "html": {
+        "font-family": "var(--typeface-sans)",
+        "-webkit-font-smoothing": "antialiased",
+        "-moz-osx-font-smoothing": "grayscale",
+        "text-rendering": "optimizeLegibility"
+      },
+      "body": {
+        "background-color": "var(--background)",
+        "color": "var(--foreground)"
+      },
+      "::selection": {
+        "background-color": "color-mix(in oklab, var(--primary) 22%, transparent)"
+      }
+    }
+  },
+  "docs": "Hokusai is set up with the Ledger preset. Add components with \"npx shadcn@latest add @hokusai/button\", switch presets with \"npx shadcn@latest add @hokusai/preset-<name>\", and give your agent the skill with \"npx shadcn@latest add @hokusai/skill\"."
+}

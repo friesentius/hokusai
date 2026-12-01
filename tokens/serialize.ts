@@ -1,0 +1,82 @@
+/**
+ * Turns a preset into the forms it ships in: a shadcn registry theme item and
+ * a plain stylesheet. Shared by the registry build and the showcase export, so
+ * an exported preset installs exactly like a shipped one.
+ */
+import type { Preset } from "./preset.ts"
+import { colorTokens, componentTokens, elevationTokens } from "./schema.ts"
+
+export type CssObject = { [key: string]: string | CssObject }
+
+export const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json"
+export const AUTHOR = "Hokusai (https://github.com/friesentius/hokusai)"
+
+export interface PresetCss {
+  dependencies: string[]
+  cssVars: { light: Record<string, string>; dark: Record<string, string> }
+  css: CssObject
+}
+
+/** Colours go to cssVars (light and dark); everything else to plain :root and .dark rules. */
+export function presetCss(preset: Preset): PresetCss {
+  const pick = (mode: "light" | "dark") =>
+    Object.fromEntries(colorTokens.map((name) => [name, preset[mode][name]]))
+
+  const root: CssObject = {}
+  for (const [name, value] of Object.entries(preset.shared)) root[`--${name}`] = value
+  for (const name of elevationTokens) root[`--${name}`] = preset.light[name]
+  // Every component token is written, so switching presets never leaves one behind.
+  // "initial" is the guaranteed-invalid value, so the component uses its fallback.
+  for (const name of componentTokens) root[`--${name}`] = preset.components[name] ?? "initial"
+
+  const dark: CssObject = {}
+  for (const name of elevationTokens) dark[`--${name}`] = preset.dark[name]
+
+  const imports: CssObject = {}
+  for (const font of preset.fonts) {
+    for (const entry of font.imports) imports[`@import "${entry}"`] = {}
+  }
+
+  return {
+    dependencies: preset.fonts.map((font) => font.package),
+    cssVars: { light: pick("light"), dark: pick("dark") },
+    css: { ...imports, ":root": root, ".dark": dark },
+  }
+}
+
+/** A registry:theme item that `npx shadcn add` installs over any Hokusai project. */
+export function presetThemeItem(preset: Preset) {
+  const values = presetCss(preset)
+  return {
+    $schema: ITEM_SCHEMA,
+    name: `preset-${preset.name}`,
+    type: "registry:theme",
+    title: `${preset.label} preset`,
+    description: preset.description,
+    author: AUTHOR,
+    dependencies: values.dependencies,
+    files: [],
+    cssVars: values.cssVars,
+    css: values.css,
+  }
+}
+
+/** The preset as a stylesheet to paste over the :root and .dark blocks of a project. */
+export function presetStylesheet(preset: Preset): string {
+  const values = presetCss(preset)
+  const lines: string[] = [`/* Hokusai preset: ${preset.label}. ${preset.description} */`]
+  for (const font of preset.fonts) {
+    for (const entry of font.imports) lines.push(`@import "${entry}";`)
+  }
+  const block = (selector: string, vars: Record<string, string | CssObject>) => {
+    lines.push("", `${selector} {`)
+    for (const [name, value] of Object.entries(vars)) {
+      if (typeof value === "string")
+        lines.push(`  ${name.startsWith("--") ? name : `--${name}`}: ${value};`)
+    }
+    lines.push("}")
+  }
+  block(":root", { ...values.cssVars.light, ...(values.css[":root"] as CssObject) })
+  block(".dark", { ...values.cssVars.dark, ...(values.css[".dark"] as CssObject) })
+  return `${lines.join("\n")}\n`
+}

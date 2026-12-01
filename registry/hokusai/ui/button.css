@@ -1,0 +1,6 @@
+/* Button component tokens. Unset tokens fall back to the global ones. */
+@theme inline {
+  --radius-button: var(--button-radius, calc(var(--radius) * 0.8));
+  --shadow-button: var(--button-shadow, var(--elevation-control));
+  --color-button-border: var(--button-border, transparent);
+}

@@ -1,0 +1,6 @@
+/* Dialog component tokens. Unset tokens fall back to the global ones. */
+@theme inline {
+  --radius-dialog: var(--dialog-radius, calc(var(--radius) * 1.4));
+  --shadow-dialog: var(--dialog-shadow, var(--elevation-modal));
+  --container-dialog: var(--dialog-width, 28rem);
+}

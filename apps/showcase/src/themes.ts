@@ -223,7 +223,5 @@ export function themeNamed(name: string | null): ColorTheme | undefined {
   if (!name) return undefined
   const curated = colorThemes.find((theme) => theme.name === name)
   if (curated) return curated
-  return /^#?[\da-f]{6}$/i.test(name)
-    ? customTheme(name.startsWith("#") ? name : `#${name}`)
-    : undefined
+  return /^[\da-f]{6}$/i.test(name) ? customTheme(`#${name}`) : undefined
 }

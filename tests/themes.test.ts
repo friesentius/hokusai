@@ -113,7 +113,7 @@ describe("theme names", () => {
   it("finds curated themes and custom colours, and nothing else", () => {
     expect(themeNamed("blue")?.label).toBe("Blue")
     expect(themeNamed("3366ff")?.name).toBe("#3366ff")
-    expect(themeNamed("#3366FF")?.name).toBe("#3366ff")
+    expect(themeNamed("#3366ff")).toBeUndefined()
     expect(themeNamed(null)).toBeUndefined()
     expect(themeNamed("chartreuse")).toBeUndefined()
   })

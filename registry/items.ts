@@ -131,6 +131,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/dialog.css",
   },
   {
+    name: "popover",
+    type: "registry:ui",
+    title: "Popover",
+    description:
+      "Base UI popover on Hokusai's shared floating surface: anchored, focus-managed, and grown from its trigger.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/popover.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/popover.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -103,6 +103,8 @@
       "--radio-radius": "initial",
       "--switch-radius": "initial",
       "--switch-press-thumb": "1",
+      "--popover-radius": "initial",
+      "--popover-shadow": "initial",
       "--select-radius": "initial",
       "--select-shadow": "initial",
       "--dialog-radius": "initial",

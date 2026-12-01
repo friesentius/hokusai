@@ -61,6 +61,15 @@ const easingOptions = [
   { label: "Linear", value: easings.linear },
 ]
 
+const overlayShadow = "var(--elevation-overlay)"
+
+const popupShadowOptions = [
+  { label: "Overlay", value: overlayShadow },
+  { label: "Raised", value: "var(--elevation-raised)" },
+  { label: "Modal", value: "var(--elevation-modal)" },
+  { label: "None", value: "none" },
+]
+
 function groupTokens(group: string): TokenName[] {
   return [...tokenByName.values()]
     .filter((token) => token.group === group)
@@ -250,6 +259,43 @@ export function Panel({ builder }: { builder: Builder }) {
               { value: "reduced", label: "Reduced motion" },
             ]}
           />
+        </Section>
+
+        <Section title="Components" count={edited(["popover-radius", "popover-shadow"])}>
+          <div className="flex flex-col gap-4">
+            <h3 className="text-xs font-medium text-muted-foreground">
+              Popovers, menus, tooltips and toasts
+            </h3>
+            <Slider
+              label="Corner radius"
+              value={valueOf("popover-radius") || valueOf("radius")}
+              changed={changed.has("popover-radius")}
+              onChange={(value) => setToken("popover-radius", value)}
+              min={0}
+              max={1.5}
+              step={0.025}
+              unit="rem"
+            />
+            <Select
+              label="Shadow"
+              value={valueOf("popover-shadow") || overlayShadow}
+              changed={changed.has("popover-shadow")}
+              options={popupShadowOptions}
+              onChange={(value) =>
+                setToken(
+                  "popover-shadow",
+                  // Unset is the overlay shadow already, so a preset without the token stays unedited.
+                  value === overlayShadow && builder.base.components["popover-shadow"] === undefined
+                    ? ""
+                    : value,
+                )
+              }
+            />
+            <p className="text-xs/relaxed text-muted-foreground">
+              One floating surface: the select list follows it too. Unset, the corners follow the
+              radius above.
+            </p>
+          </div>
         </Section>
 
         <Section

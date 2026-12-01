@@ -1,5 +1,14 @@
 import { useState, type ReactNode } from "react"
-import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  DownloadIcon,
+  InfoIcon,
+  ListFilterIcon,
+  PlusIcon,
+  SearchIcon,
+  Share2Icon,
+  Trash2Icon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
@@ -14,6 +23,14 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Popover,
+  PopoverClose,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -29,7 +46,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
-import { PreviewSelectContent, SectionHeading, Surface } from "./kit.tsx"
+import { PreviewPopoverContent, PreviewSelectContent, SectionHeading, Surface } from "./kit.tsx"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
@@ -590,6 +607,117 @@ function SelectBlock() {
   )
 }
 
+const proofStatuses = [
+  { value: "waiting", label: "Waiting for approval" },
+  { value: "approved", label: "Approved" },
+  { value: "changes", label: "Changes requested" },
+]
+
+function PopoverBlock() {
+  const [statuses, setStatuses] = useState(["waiting", "changes"])
+  return (
+    <Block
+      id="component-popover"
+      title="Popover"
+      note="Grows from its trigger. Focus moves in and returns on close; Esc or a click outside closes it."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A small form">
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" />}>
+              <Share2Icon aria-hidden />
+              Share proof
+            </PopoverTrigger>
+            <PreviewPopoverContent align="start" className="w-80">
+              <PopoverHeader>
+                <PopoverTitle>Share proof 3</PopoverTitle>
+                <PopoverDescription>
+                  Anyone with the link can view and comment until December 14.
+                </PopoverDescription>
+              </PopoverHeader>
+              <div className="flex gap-2">
+                <Input
+                  aria-label="Proof link"
+                  readOnly
+                  defaultValue="tidewater.press/p/3"
+                  className="font-mono text-xs md:text-xs"
+                />
+                <Button variant="secondary">Copy</Button>
+              </div>
+              <Field orientation="horizontal" className="justify-between border-t pt-3">
+                <FieldLabel>Allow comments</FieldLabel>
+                <Switch defaultChecked />
+              </Field>
+            </PreviewPopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger render={<Button variant="ghost" />}>
+              <ListFilterIcon aria-hidden />
+              Filter
+            </PopoverTrigger>
+            <PreviewPopoverContent align="start" className="w-64">
+              <Field>
+                <Fieldset render={<CheckboxGroup value={statuses} onValueChange={setStatuses} />}>
+                  <FieldsetLegend>Show proofs that are</FieldsetLegend>
+                  {proofStatuses.map((status) => (
+                    <FieldItem key={status.value}>
+                      <Checkbox value={status.value} />
+                      <FieldLabel>{status.label}</FieldLabel>
+                    </FieldItem>
+                  ))}
+                </Fieldset>
+              </Field>
+              <div className="flex justify-end gap-2 border-t pt-3">
+                <Button variant="ghost" size="sm" onClick={() => setStatuses([])}>
+                  Clear
+                </Button>
+                <PopoverClose render={<Button size="sm" />}>Show proofs</PopoverClose>
+              </div>
+            </PreviewPopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger disabled render={<Button variant="outline" disabled />}>
+              Archive
+            </PopoverTrigger>
+          </Popover>
+        </Example>
+        <Example label="An infotip, on hover or focus">
+          <div className="flex items-center gap-1.5 text-sm">
+            <span>Bleed: 3 mm on every edge</span>
+            <Popover>
+              <PopoverTrigger
+                openOnHover
+                delay={150}
+                render={<Button variant="ghost" size="icon-sm" aria-label="About bleed" />}
+              >
+                <InfoIcon aria-hidden />
+              </PopoverTrigger>
+              <PreviewPopoverContent side="top" className="w-64">
+                <PopoverDescription>
+                  Artwork runs 3 mm past the trim, so no white edge shows once the sheets are cut.
+                </PopoverDescription>
+              </PreviewPopoverContent>
+            </Popover>
+          </div>
+        </Example>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
+          {[
+            ["Surface", "bg-popover, rounded-popover, shadow-popover"],
+            ["Shared by", "popover, menu, tooltip, toast, select list"],
+            ["Enter", "motion-pop from the trigger, duration-base"],
+            ["Exit", "duration-fast, ease-exit, reversible"],
+          ].map(([term, value]) => (
+            <div key={term} className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="font-mono text-xs">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Block>
+  )
+}
+
 function DialogBlock() {
   return (
     <Block
@@ -639,6 +767,7 @@ export function ComponentsSection() {
         <SwitchBlock />
         <SelectBlock />
         <DialogBlock />
+        <PopoverBlock />
       </div>
     </section>
   )

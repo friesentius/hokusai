@@ -167,6 +167,8 @@
           "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--switch-press-thumb": "1",
+          "--popover-radius": "initial",
+          "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
           "--dialog-radius": "initial",
@@ -450,6 +452,8 @@
           "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--switch-press-thumb": "1",
+          "--popover-radius": "initial",
+          "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
           "--dialog-radius": "initial",
@@ -736,6 +740,8 @@
           "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--switch-press-thumb": "initial",
+          "--popover-radius": "initial",
+          "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
           "--dialog-radius": "initial",
@@ -957,6 +963,8 @@
           "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--switch-press-thumb": "1",
+          "--popover-radius": "initial",
+          "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
           "--dialog-radius": "initial",
@@ -1077,6 +1085,8 @@
           "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--switch-press-thumb": "1",
+          "--popover-radius": "initial",
+          "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
           "--dialog-radius": "initial",
@@ -1200,6 +1210,8 @@
           "--radio-radius": "initial",
           "--switch-radius": "initial",
           "--switch-press-thumb": "initial",
+          "--popover-radius": "initial",
+          "--popover-shadow": "initial",
           "--select-radius": "initial",
           "--select-shadow": "initial",
           "--dialog-radius": "initial",
@@ -1418,9 +1430,9 @@
           "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
           "shadow-input": "var(--input-shadow, var(--elevation-control))",
           "color-input-background": "var(--input-background, transparent)",
-          "radius-select": "var(--select-radius, var(--radius))",
-          "radius-select-item": "max(0px, calc(var(--select-radius, var(--radius)) - var(--spacing)))",
-          "shadow-select": "var(--select-shadow, var(--elevation-overlay))"
+          "radius-select": "var(--select-radius, var(--popover-radius, var(--radius)))",
+          "radius-select-item": "max(0px, calc(var(--select-radius, var(--popover-radius, var(--radius))) - var(--spacing)))",
+          "shadow-select": "var(--select-shadow, var(--popover-shadow, var(--elevation-overlay)))"
         }
       }
     },
@@ -1469,6 +1481,31 @@
           "radius-dialog": "var(--dialog-radius, calc(var(--radius) * 1.4))",
           "shadow-dialog": "var(--dialog-shadow, var(--elevation-modal))",
           "container-dialog": "var(--dialog-width, 28rem)"
+        }
+      }
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Base UI popover on Hokusai's shared floating surface: anchored, focus-managed, and grown from its trigger.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-popover": "var(--popover-radius, var(--radius))",
+          "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
         }
       }
     },

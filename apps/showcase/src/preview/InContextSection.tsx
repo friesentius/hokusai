@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react"
 import { Progress } from "@base-ui/react/progress"
-import { CalendarIcon, FileTextIcon, MailIcon, PlusIcon } from "lucide-react"
+import { CalendarIcon, FileTextIcon, InfoIcon, MailIcon, PlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -23,6 +23,13 @@ import {
   FieldsetLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
@@ -31,6 +38,7 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   Pill,
   PreviewDialogContent,
+  PreviewPopoverContent,
   PreviewSelectContent,
   SectionHeading,
   Surface,
@@ -252,6 +260,36 @@ const runs = [
   { value: "atlas", label: "Coastal atlas" },
 ]
 
+function PriceBreaks() {
+  return (
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={150}
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Price breaks"
+            className="-my-2 size-6 text-muted-foreground"
+          />
+        }
+      >
+        <InfoIcon aria-hidden />
+      </PopoverTrigger>
+      <PreviewPopoverContent side="top" className="w-64">
+        <PopoverHeader>
+          <PopoverTitle>Price breaks</PopoverTitle>
+          <PopoverDescription>
+            Each copy costs less at 500, 1,000 and 2,500 copies. At 1,200 copies this run is $2.14 a
+            copy.
+          </PopoverDescription>
+        </PopoverHeader>
+      </PreviewPopoverContent>
+    </Popover>
+  )
+}
+
 function ReprintCard() {
   return (
     <Surface id="context-reprint" className="flex scroll-mt-6 flex-col lg:col-span-2">
@@ -298,7 +336,10 @@ function ReprintCard() {
               </Select>
             </Field>
             <Field>
-              <FieldLabel>Copies</FieldLabel>
+              <div className="flex items-center gap-1">
+                <FieldLabel>Copies</FieldLabel>
+                <PriceBreaks />
+              </div>
               <Input defaultValue="1,200" inputMode="numeric" autoComplete="off" />
             </Field>
           </div>

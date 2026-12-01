@@ -1,15 +1,18 @@
 /*
  * Select component tokens. The trigger is a form field, so it reads the
- * Input's tokens; the list is a floating surface with its own corners and
- * shadow. Items sit one spacing unit inside the list, so their corners are
- * that much tighter and stay concentric. Unset tokens fall back to the global
- * ones.
+ * Input's tokens. The list is a floating surface: its corners and shadow
+ * follow the popover tokens shared by every floating surface, unless the
+ * select's own tokens are set. Items sit one spacing unit inside the list, so
+ * their corners are that much tighter and stay concentric. Unset tokens fall
+ * back to the global ones.
  */
 @theme inline {
   --radius-input: var(--input-radius, calc(var(--radius) * 0.8));
   --shadow-input: var(--input-shadow, var(--elevation-control));
   --color-input-background: var(--input-background, transparent);
-  --radius-select: var(--select-radius, var(--radius));
-  --radius-select-item: max(0px, calc(var(--select-radius, var(--radius)) - var(--spacing)));
-  --shadow-select: var(--select-shadow, var(--elevation-overlay));
+  --radius-select: var(--select-radius, var(--popover-radius, var(--radius)));
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-select-item: max(0px, calc(var(--select-radius, var(--popover-radius, var(--radius))) - var(--spacing)));
+  --shadow-select: var(--select-shadow, var(--popover-shadow, var(--elevation-overlay)));
 }

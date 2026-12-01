@@ -19,8 +19,9 @@ const buttonVariants = cva(
         secondary:
           "border-button-border bg-secondary text-secondary-foreground shadow-button hover:bg-secondary/75",
         outline:
-          "border-input bg-card text-foreground shadow-button hover:bg-accent hover:text-accent-foreground",
-        ghost: "border-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
+          "border-input bg-card text-foreground shadow-button hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground",
+        ghost:
+          "border-transparent text-foreground hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground",
         destructive:
           "border-button-border bg-destructive text-destructive-foreground shadow-button hover:bg-destructive/90",
         link: "border-transparent text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground",

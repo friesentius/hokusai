@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog @hokusai/popover
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -69,7 +69,7 @@ npx shadcn@latest add @hokusai/preset-ember
 **Surfaces and elevation**
 
 - Page: `bg-background`. Grouped content: a card, `rounded-xl border bg-card text-card-foreground shadow-raised`.
-- Choose a shadow by role: `shadow-raised` for cards, `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`.
+- Choose a shadow by role: `shadow-raised` for cards, `shadow-overlay` for menus and popovers, `shadow-modal` for dialogs. Controls already carry `shadow-control`, and Hokusai's floating components carry `shadow-popover`, which is `shadow-overlay` unless `--popover-shadow` says otherwise.
 - Every surface has a 1px border (`border` uses `--border` by default). Elevation is border plus shadow, never glow.
 - Do not nest cards. Inside a card, divide with `border-t` or `border-b` and keep the card's padding.
 
@@ -126,12 +126,12 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Customising without forking
 
-| Scope              | How                                                                                                                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                            |
-| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to `DialogContent` and `SelectContent` so portalled popups inherit it. |
-| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                  |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.   |
+| Scope              | How                                                                                                                                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                                                               |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`) so the popups inherit it. |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                                                     |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                      |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
 
@@ -159,6 +159,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 - **Switch** (`@/components/ui/switch`): `checked`, `defaultChecked`, `onCheckedChange`; `size` is `default | sm`. Use it for a setting that takes effect at once (notifications, a preference); a form that waits for submit takes a Checkbox.
   - Settings row: `<Field orientation="horizontal"><FieldContent><FieldLabel>Proof reminders</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>`, with the switch at the end of the row.
   - The thumb slides toward the end of the reading direction, so it flips under `dir="rtl"`. It keeps that short slide under reduced motion, because the position is the state.
+- **Popover** (`@/components/ui/popover`): `Popover`, `PopoverTrigger`, `PopoverContent` (`side`, `align`, `sideOffset`, `container`), `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`. Use it for interactive content anchored to a button: a share link, a quick filter, a short form. Content the user must act on before going on takes a Dialog.
+  - `<Popover><PopoverTrigger render={<Button variant="outline" />}>Share proof</PopoverTrigger><PopoverContent align="start"><PopoverHeader><PopoverTitle>…</PopoverTitle><PopoverDescription>…</PopoverDescription></PopoverHeader>…</PopoverContent></Popover>`. Width is `w-72`; pass `className="w-80"` for more.
+  - Focus moves to the first field when it opens and back to the trigger when it closes; Esc and a click outside close it. A ghost or outline trigger stays highlighted while it is open.
+  - An infotip (an info icon whose content matters) is a popover that also opens on hover: `<PopoverTrigger openOnHover delay={150} render={<Button variant="ghost" size="icon-sm" aria-label="Price breaks" />}>`. Unlike a tooltip, it reaches touch and screen-reader users.
+  - It is the shared floating surface (`bg-popover`, `rounded-popover`, `shadow-popover`, `motion-pop` from the trigger). `--popover-radius` and `--popover-shadow` restyle popovers, menus, tooltips, toasts and the select list together.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

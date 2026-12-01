@@ -153,6 +153,7 @@ const components = [
   "select",
   "field",
   "dialog",
+  "popover",
 ]
 
 const APP_TSX = `import { useState } from "react"
@@ -171,6 +172,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegend } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -256,6 +258,15 @@ export default function App() {
               </DialogContent>
             </Dialog>
             <Button variant="outline">Cancel</Button>
+            <Popover>
+              <PopoverTrigger render={<Button variant="ghost" />}>About</PopoverTrigger>
+              <PopoverContent>
+                <PopoverHeader>
+                  <PopoverTitle>Display name</PopoverTitle>
+                  <PopoverDescription>Shown on every proof you approve.</PopoverDescription>
+                </PopoverHeader>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
       </div>
@@ -304,6 +315,7 @@ try {
   for (const needle of [
     "--radius-button: var(--button-radius",
     "--container-dialog: var(--dialog-width",
+    "--radius-popover: var(--popover-radius",
     "@utility motion-pop",
     "@media (prefers-reduced-motion: reduce)",
     '@import "@fontsource-variable/geist"',

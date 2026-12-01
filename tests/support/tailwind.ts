@@ -4,15 +4,24 @@ import { compile, optimize } from "@tailwindcss/node"
 import { Scanner } from "@tailwindcss/oxide"
 import { parse, type Declaration, type Root } from "postcss"
 
+import { sourceItems } from "../../registry/items.ts"
+
 export const root = path.resolve(import.meta.dirname, "../..")
-export const uiDir = path.join(root, "registry/hokusai/ui")
-export const components = ["button", "input", "dialog"] as const
+
+/** Every shipped component: the registry's ui items, with their sources and token CSS. */
+export const components = sourceItems
+  .filter((item) => item.type === "registry:ui")
+  .map((item) => ({
+    name: item.name,
+    sources: item.files.filter((file) => file.type === "registry:ui").map((file) => file.path),
+    css: item.css,
+  }))
 
 /** The stylesheet a Hokusai project ends up with: Tailwind, the token layer and the component tokens. */
 const stylesheet = [
   '@import "tailwindcss";',
-  '@import "../styles/hokusai.css";',
-  ...components.map((name) => `@import "./${name}.css";`),
+  '@import "./registry/hokusai/styles/hokusai.css";',
+  ...components.flatMap(({ css }) => (css ? [`@import "./${css}";`] : [])),
 ].join("\n")
 
 /**
@@ -20,7 +29,7 @@ const stylesheet = [
  * in the given files (relative to the repository root), as a project build would.
  */
 export async function compileFor(files: readonly string[]): Promise<string> {
-  const compiler = await compile(stylesheet, { base: uiDir, onDependency: () => {} })
+  const compiler = await compile(stylesheet, { base: root, onDependency: () => {} })
   const scanner = new Scanner({
     sources: files.map((file) => ({ base: root, pattern: file, negated: false })),
   })

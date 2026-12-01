@@ -76,12 +76,15 @@ const rules: Array<[string, Rule]> = [
   ],
 ]
 
-describe.each(components)("%s", (name) => {
-  it.each(rules)("emits no %s", async (_rule, breaks) => {
-    const css = parseCss(await compileFor([`registry/hokusai/ui/${name}.tsx`]))
-    const offending = utilityDeclarations(css)
-      .filter(breaks)
-      .map((decl) => `${contextOf(decl).join(" ")} { ${decl.prop}: ${decl.value} }`)
-    expect(offending).toEqual([])
-  })
-})
+describe.each(components.map(({ name, sources }) => [name, sources] as const))(
+  "%s",
+  (_name, sources) => {
+    it.each(rules)("emits no %s", async (_rule, breaks) => {
+      const css = parseCss(await compileFor(sources))
+      const offending = utilityDeclarations(css)
+        .filter(breaks)
+        .map((decl) => `${contextOf(decl).join(" ")} { ${decl.prop}: ${decl.value} }`)
+      expect(offending).toEqual([])
+    })
+  },
+)

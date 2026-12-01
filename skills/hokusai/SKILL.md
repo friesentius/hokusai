@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -38,7 +38,7 @@ npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/dialog
 | ---------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `sumi` (default) | Neutral ink, 0.5rem radius, Geist, crisp expo-out motion                    | Tools, dashboards, anything that should feel precise and quiet   |
 | `ember`          | Warm paper, terracotta, Fraunces headings, pill buttons, soft spring motion | Consumer, editorial, hospitality, anything that should feel warm |
-| `ledger`         | Newsprint, black rules, square corners, hard shadows, brisk motion          | Bold marketing, developer tools with attitude, brutalist briefs  |
+| `ledger`         | Newsprint, hard rules, square corners, hard shadows, brisk motion           | Bold marketing, developer tools with attitude, brutalist briefs  |
 
 Switch an installed project to another preset (every token is replaced, component tokens included):
 
@@ -50,14 +50,15 @@ npx shadcn@latest add @hokusai/preset-ember
 
 - Prefer the showcase's preset builder: change tokens live, then export the registry item or the CSS.
 - By hand: copy the `:root` and `.dark` blocks of the closest preset and change values. Keep every token.
-- Colours are OKLCH. Every text pair must reach 4.5:1, for example `foreground` on `background` and `primary-foreground` on `primary`. `ring` must reach 3:1 against `background`, `card` and `popover`.
+- Colours are OKLCH. Every text pair must reach 4.5:1, for example `foreground` on `background` and `primary-foreground` on `primary`. `ring` must reach 3:1 against `background`, `card` and `popover`, and `control` against those and `muted`.
 - Change the character, not just the hue: radius, density, typefaces, heading weight, elevation and motion are what make a preset feel designed.
 
 ## Token rules
 
 **Colour**
 
-- Use role utilities only: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-accent`, `bg-primary`, `bg-secondary`, `bg-destructive`, `bg-success`, `bg-warning`, `border-border`, `border-input`.
+- Use role utilities only: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-accent`, `bg-primary`, `bg-secondary`, `bg-destructive`, `bg-success`, `bg-warning`, `border-border`, `border-input`, `border-control`.
+- Outlines: `border-border` for surfaces and dividers, `border-input` for text fields, `border-control` for small controls whose outline is the only sign of them (an unticked checkbox, an off switch track, a slider rail). `control` reaches 3:1 on every surface; never draw such a control with `border` or `input`.
 - Never use Tailwind palette colours (`bg-zinc-900`, `text-white`), hex or `rgb()` in UI code.
 - Never use `dark:`. Tokens already carry the mode; a `dark:` override breaks every other preset.
 - Pair each fill with its foreground: `bg-primary text-primary-foreground`, `bg-card text-card-foreground`.
@@ -95,7 +96,7 @@ npx shadcn@latest add @hokusai/preset-ember
 **Focus**
 
 - Every custom interactive element gets `focus-ring`. Never `outline-none` without it.
-- A field in error sets `aria-invalid`; Hokusai turns its border and focus ring destructive.
+- A field in error (`<Field invalid>`, or failed validation) gets `aria-invalid`; Hokusai turns its border and focus ring destructive.
 
 ## Motion rules
 
@@ -116,7 +117,8 @@ npx shadcn@latest add @hokusai/preset-ember
 
 - **One primary action per region.** Pair it with `outline` or `secondary`. Use `ghost` or `link` for tertiary actions.
 - **Dialog footers:** cancel first, the confirm action last, and the confirm button says what it does ("Send invite", "Cancel run", never "OK" or "Submit"). Destructive confirmations use `variant="destructive"`.
-- **Forms:** label above the field (`text-sm font-medium`), hint below in `text-muted-foreground`, and an error replaces the hint in `text-destructive` with `aria-invalid` and `aria-describedby` on the field.
+- **Forms:** every control sits in a `Field`: a label above it (`FieldLabel`, or `SelectLabel` for a Select), an optional `FieldDescription` hint below, and a `FieldError` that takes the hint's place while it shows. Field wires the label, `aria-describedby` and `aria-invalid`, so never hand-wire ids. Group related fields, or the options of a radio or checkbox group, in a `Fieldset` with a `FieldsetLegend`.
+- **Right to left:** Hokusai lays out with logical sides (`ps-`, `pe-`, `start`, `end`), so `dir="rtl"` on the page mirrors it. Also wrap the app in Base UI's `<DirectionProvider direction="rtl">` (`@base-ui/react/direction-provider`) so arrow keys in radio groups and lists follow the reading direction.
 - **Icons:** lucide-react. Buttons size them automatically. Mark decorative icons `aria-hidden`; give icon-only buttons an `aria-label`.
 - **Alignment:** keep one left edge per surface. Rows inside a card share its horizontal padding (`px-6`).
 - **Content:** realistic names, numbers and dates. No lorem ipsum, "Test", "Item 1" or emoji as decoration.
@@ -124,19 +126,39 @@ npx shadcn@latest add @hokusai/preset-ember
 
 ## Customising without forking
 
-| Scope              | How                                                                                                                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                          |
-| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to `DialogContent` so portalled dialogs inherit it.                  |
-| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`. |
+| Scope              | How                                                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Change values in the `:root` and `.dark` blocks of the stylesheet.                                                                                                                            |
+| One subtree        | Set custom properties on a wrapper: `style={{ "--primary": "oklch(0.55 0.2 265)" }}`. Pass that wrapper as `container` to `DialogContent` and `SelectContent` so portalled popups inherit it. |
+| One component type | Set a component token on `:root`, for example `--button-radius: 9999px` or `--input-background: var(--muted)`. Unset means the global token.                                                  |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.   |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
 
 ## Components
 
 - **Button** (`@/components/ui/button`): `variant` is `default | secondary | outline | ghost | destructive | link`; `size` is `sm | default | lg | icon | icon-sm | icon-lg`. For a link that looks like a button: `<Button nativeButton={false} render={<a href="/docs" />}>Docs</Button>`.
-- **Input** (`@/components/ui/input`): a Base UI text field. Use it with a `<label htmlFor>`; set `aria-invalid` for errors.
+- **Field** (`@/components/ui/field`): `Field` (`orientation`: `vertical` for text fields and selects, `horizontal` for a checkbox, radio or switch beside its label), `FieldLabel`, `FieldDescription`, `FieldError`, `FieldContent` (stacks a label and description beside a control), `FieldItem` (one option of a group), `Fieldset`, `FieldsetLegend`.
+  - Errors from your app or server: `<Field invalid>` plus `<FieldError>Enter at least 250 copies.</FieldError>`.
+  - Native constraints (`required`, `type="email"`, `minLength`): one `<FieldError match="valueMissing">` per message; `validationMode="onBlur"` checks when focus leaves, the default checks on submit. Base UI waits for a changed value before reporting `required`.
+  - `<Field disabled>` disables the control and dims its label and description. `name` on the Field names the control for form submission.
+- **Input** (`@/components/ui/input`): a Base UI text field. Put it in a `Field` with a `FieldLabel`; outside a Field, give it a `<label htmlFor>` and set `aria-invalid` for errors.
+- **Textarea** (`@/components/ui/textarea`): multi-line text that grows with its content (`field-sizing: content`, at least three lines). Use it for notes, messages and descriptions; use Input for one line. Put it in a `Field` like an Input; cap the growth with `className="max-h-64"`. It reads the Input's tokens, so `--input-radius` restyles both.
+- **Checkbox** (`@/components/ui/checkbox`): `Checkbox` (`checked`, `defaultChecked`, `indeterminate`, `onCheckedChange`) and `CheckboxGroup`. Use a checkbox for an independent yes or no that takes effect on submit; use a Switch for a setting that applies at once.
+  - One checkbox: `<Field orientation="horizontal"><Checkbox /><FieldLabel>Email me when the run ships</FieldLabel></Field>`. With a hint, wrap the label and `FieldDescription` in `FieldContent`.
+  - A group: `<Field name="finishes"><Fieldset render={<CheckboxGroup defaultValue={["foil"]} />}><FieldsetLegend>Finishing</FieldsetLegend>`, then one `<FieldItem><Checkbox value="foil" /><FieldLabel>Foil title</FieldLabel></FieldItem>` per option.
+  - A "select all" box: control the group (`value`, `onValueChange`), pass every value as `allValues`, and give the first checkbox `parent`. It shows the mixed state by itself.
+- **Radio group** (`@/components/ui/radio-group`): `RadioGroup` (`value`, `defaultValue`, `onValueChange`) and `RadioGroupItem` (`value`). Use it for one choice from two to six visible options; more than that, or a choice that does not need comparing side by side, takes a Select.
+  - Labelled group: `<Field name="stock"><Fieldset render={<RadioGroup defaultValue="munken" />}><FieldsetLegend>Paper stock</FieldsetLegend>`, then one `<FieldItem><RadioGroupItem value="munken" /><FieldLabel>Munken Pure</FieldLabel></FieldItem>` per option. Add a hint by wrapping the label and a `FieldDescription` in `FieldContent`.
+  - Lay short options in a row with `<RadioGroup className="flex-row gap-6" />`. `<FieldItem disabled>` disables one option; arrow keys skip it.
+- **Select** (`@/components/ui/select`): `Select` (`items`, `value`, `defaultValue`, `onValueChange`, `multiple`), `SelectLabel`, `SelectTrigger` (`size`: `default | sm`), `SelectValue` (`placeholder`), `SelectContent`, `SelectItem`, `SelectGroup`, `SelectGroupLabel`, `SelectSeparator`. Use it for one choice from a list too long to show as radios.
+  - In a form: `<Field><Select items={stocks} defaultValue="munken"><SelectLabel>Paper stock</SelectLabel><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{stocks.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent></Select><FieldDescription>…</FieldDescription></Field>`.
+  - Label a select with `SelectLabel` inside `Select`, not `FieldLabel`: clicking it focuses the trigger without opening the list, as a native select does. The Field still adds the description, the error and `aria-invalid`.
+  - Pass `items` (value and label pairs) so the trigger shows the label, not the raw value.
+  - The list opens over the trigger with the chosen item on the value and fades in place. `alignItemWithTrigger={false}` drops it below the trigger and pops it from there, which suits toolbars and filters. It is portalled to `<body>`; pass `container` to keep it inside a themed subtree.
+- **Switch** (`@/components/ui/switch`): `checked`, `defaultChecked`, `onCheckedChange`; `size` is `default | sm`. Use it for a setting that takes effect at once (notifications, a preference); a form that waits for submit takes a Checkbox.
+  - Settings row: `<Field orientation="horizontal"><FieldContent><FieldLabel>Proof reminders</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>`, with the switch at the end of the row.
+  - The thumb slides toward the end of the reading direction, so it flips under `dir="rtl"`. It keeps that short slide under reduced motion, because the position is the state.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.
@@ -147,6 +169,8 @@ Hokusai is growing one component at a time. When you need one it does not have y
 - [ ] Every surface has a role (`background`, `card`, `popover`) and its foreground.
 - [ ] Each region has one primary action and buttons that say what they do.
 - [ ] Every custom interactive element has `focus-ring` and a visible label.
+- [ ] Every form control sits in a `Field`, and errors show through `FieldError`.
+- [ ] Sides are logical (`ps-`, `me-`, `start-`, `end-`), so the screen mirrors under `dir="rtl"`.
 - [ ] Everything that appears or disappears uses a motion pattern.
 - [ ] Spacing follows the rhythm above, with no pixel values.
 - [ ] Check the screen in light and dark, and ideally in a second preset. If it only looks right in one, a value is hard-coded somewhere.

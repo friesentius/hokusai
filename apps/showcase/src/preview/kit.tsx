@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react"
 
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
+import { SelectContent, type SelectContentProps } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 import { usePortalContainer } from "./portal.ts"
@@ -9,6 +10,12 @@ import { usePortalContainer } from "./portal.ts"
 export function PreviewDialogContent(props: DialogContentProps) {
   const container = usePortalContainer()
   return <DialogContent container={container} {...props} />
+}
+
+/** SelectContent portalled into the preview, so the list wears the draft preset. */
+export function PreviewSelectContent(props: SelectContentProps) {
+  const container = usePortalContainer()
+  return <SelectContent container={container} {...props} />
 }
 
 /** A raised surface built from tokens only: what a Card component will standardise. */
@@ -40,38 +47,6 @@ export function SectionHeading({
       </h2>
       {children ? (
         <p className="text-[0.9375rem] text-pretty text-muted-foreground">{children}</p>
-      ) : null}
-    </div>
-  )
-}
-
-export function Field({
-  label,
-  htmlFor,
-  hint,
-  error,
-  children,
-}: {
-  label: string
-  htmlFor: string
-  hint?: string
-  error?: string
-  children: ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={htmlFor} className="text-sm leading-none font-medium">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${htmlFor}-error`} className="text-[0.8125rem] text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${htmlFor}-hint`} className="text-[0.8125rem] text-muted-foreground">
-          {hint}
-        </p>
       ) : null}
     </div>
   )

@@ -8,7 +8,7 @@
       "type": "registry:base",
       "extends": "none",
       "title": "Hokusai",
-      "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+      "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource-variable/geist",
@@ -53,6 +53,7 @@
           "color-warning-foreground": "var(--warning-foreground)",
           "color-border": "var(--border)",
           "color-input": "var(--input)",
+          "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
           "radius-sm": "calc(var(--radius) * 0.6)",
@@ -97,6 +98,7 @@
           "warning-foreground": "oklch(0.3 0.07 60)",
           "border": "oklch(0.915 0.004 260)",
           "input": "oklch(0.87 0.006 260)",
+          "control": "oklch(0.62 0.008 260)",
           "ring": "oklch(0.58 0.17 258)",
           "overlay": "oklch(0.18 0.01 260 / 0.28)"
         },
@@ -123,6 +125,7 @@
           "warning-foreground": "oklch(0.25 0.06 60)",
           "border": "oklch(1 0 0 / 0.09)",
           "input": "oklch(1 0 0 / 0.15)",
+          "control": "oklch(1 0 0 / 0.4)",
           "ring": "oklch(0.68 0.15 258)",
           "overlay": "oklch(0.05 0 0 / 0.6)"
         }
@@ -160,6 +163,12 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
+          "--switch-radius": "initial",
+          "--switch-press-thumb": "1",
+          "--select-radius": "initial",
+          "--select-shadow": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -326,6 +335,7 @@
           "color-warning-foreground": "var(--warning-foreground)",
           "color-border": "var(--border)",
           "color-input": "var(--input)",
+          "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
           "radius-sm": "calc(var(--radius) * 0.6)",
@@ -370,6 +380,7 @@
           "warning-foreground": "oklch(0.3 0.06 55)",
           "border": "oklch(0.895 0.02 72)",
           "input": "oklch(0.845 0.026 66)",
+          "control": "oklch(0.6 0.03 62)",
           "ring": "oklch(0.6 0.15 42)",
           "overlay": "oklch(0.28 0.04 45 / 0.3)"
         },
@@ -396,6 +407,7 @@
           "warning-foreground": "oklch(0.26 0.05 55)",
           "border": "oklch(0.95 0.03 75 / 0.1)",
           "input": "oklch(0.95 0.03 75 / 0.17)",
+          "control": "oklch(0.95 0.03 75 / 0.4)",
           "ring": "oklch(0.74 0.13 48)",
           "overlay": "oklch(0.1 0.02 45 / 0.6)"
         }
@@ -434,6 +446,12 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
+          "--switch-radius": "initial",
+          "--switch-press-thumb": "1",
+          "--select-radius": "initial",
+          "--select-shadow": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -554,7 +572,7 @@
       "type": "registry:base",
       "extends": "none",
       "title": "Hokusai: Ledger",
-      "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+      "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource/ibm-plex-sans",
@@ -600,6 +618,7 @@
           "color-warning-foreground": "var(--warning-foreground)",
           "color-border": "var(--border)",
           "color-input": "var(--input)",
+          "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
           "radius-sm": "calc(var(--radius) * 0.6)",
@@ -644,6 +663,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.17 0 0)",
           "input": "oklch(0.17 0 0)",
+          "control": "oklch(0.17 0 0)",
           "ring": "oklch(0.5 0.22 264)",
           "overlay": "oklch(0.17 0 0 / 0.45)"
         },
@@ -670,6 +690,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.84 0.006 95)",
           "input": "oklch(0.84 0.006 95)",
+          "control": "oklch(0.84 0.006 95)",
           "ring": "oklch(0.72 0.16 264)",
           "overlay": "oklch(0.05 0 0 / 0.7)"
         }
@@ -711,6 +732,12 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "none",
+          "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
+          "--switch-radius": "initial",
+          "--switch-press-thumb": "initial",
+          "--select-radius": "initial",
+          "--select-shadow": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -830,7 +857,7 @@
       "name": "preset-sumi",
       "type": "registry:theme",
       "title": "Sumi preset",
-      "description": "Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+      "description": "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource-variable/geist",
@@ -861,6 +888,7 @@
           "warning-foreground": "oklch(0.3 0.07 60)",
           "border": "oklch(0.915 0.004 260)",
           "input": "oklch(0.87 0.006 260)",
+          "control": "oklch(0.62 0.008 260)",
           "ring": "oklch(0.58 0.17 258)",
           "overlay": "oklch(0.18 0.01 260 / 0.28)"
         },
@@ -887,6 +915,7 @@
           "warning-foreground": "oklch(0.25 0.06 60)",
           "border": "oklch(1 0 0 / 0.09)",
           "input": "oklch(1 0 0 / 0.15)",
+          "control": "oklch(1 0 0 / 0.4)",
           "ring": "oklch(0.68 0.15 258)",
           "overlay": "oklch(0.05 0 0 / 0.6)"
         }
@@ -924,6 +953,12 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
+          "--switch-radius": "initial",
+          "--switch-press-thumb": "1",
+          "--select-radius": "initial",
+          "--select-shadow": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -972,6 +1007,7 @@
           "warning-foreground": "oklch(0.3 0.06 55)",
           "border": "oklch(0.895 0.02 72)",
           "input": "oklch(0.845 0.026 66)",
+          "control": "oklch(0.6 0.03 62)",
           "ring": "oklch(0.6 0.15 42)",
           "overlay": "oklch(0.28 0.04 45 / 0.3)"
         },
@@ -998,6 +1034,7 @@
           "warning-foreground": "oklch(0.26 0.05 55)",
           "border": "oklch(0.95 0.03 75 / 0.1)",
           "input": "oklch(0.95 0.03 75 / 0.17)",
+          "control": "oklch(0.95 0.03 75 / 0.4)",
           "ring": "oklch(0.74 0.13 48)",
           "overlay": "oklch(0.1 0.02 45 / 0.6)"
         }
@@ -1036,6 +1073,12 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "initial",
+          "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
+          "--switch-radius": "initial",
+          "--switch-press-thumb": "1",
+          "--select-radius": "initial",
+          "--select-shadow": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1052,7 +1095,7 @@
       "name": "preset-ledger",
       "type": "registry:theme",
       "title": "Ledger preset",
-      "description": "Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+      "description": "Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "dependencies": [
         "@fontsource/ibm-plex-sans",
@@ -1084,6 +1127,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.17 0 0)",
           "input": "oklch(0.17 0 0)",
+          "control": "oklch(0.17 0 0)",
           "ring": "oklch(0.5 0.22 264)",
           "overlay": "oklch(0.17 0 0 / 0.45)"
         },
@@ -1110,6 +1154,7 @@
           "warning-foreground": "oklch(0.17 0 0)",
           "border": "oklch(0.84 0.006 95)",
           "input": "oklch(0.84 0.006 95)",
+          "control": "oklch(0.84 0.006 95)",
           "ring": "oklch(0.72 0.16 264)",
           "overlay": "oklch(0.05 0 0 / 0.7)"
         }
@@ -1151,6 +1196,12 @@
           "--input-radius": "initial",
           "--input-background": "initial",
           "--input-shadow": "none",
+          "--checkbox-radius": "initial",
+          "--radio-radius": "initial",
+          "--switch-radius": "initial",
+          "--switch-press-thumb": "initial",
+          "--select-radius": "initial",
+          "--select-shadow": "initial",
           "--dialog-radius": "initial",
           "--dialog-shadow": "initial",
           "--dialog-width": "initial"
@@ -1232,6 +1283,166 @@
           "color-input-background": "var(--input-background, transparent)"
         }
       }
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Multi-line Base UI field control that grows with its content and shares the Input's tokens.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Base UI checkbox and checkbox group with ticked, mixed, disabled and invalid states from tokens.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-checkbox": "var(--checkbox-radius, min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25)))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Base UI radio group with arrow-key navigation and round, token-driven radios that fill when chosen.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-radio": "var(--radio-radius, 9999px)",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Base UI switch in two sizes: a field-like track when off, primary when on, with an RTL-aware thumb.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-switch": "var(--switch-radius, calc(var(--radius) * 9999))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Base UI select: a field-like trigger and a token-driven list that opens over the value, with keyboard and typeahead.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)",
+          "radius-select": "var(--select-radius, var(--radius))",
+          "radius-select-item": "max(0px, calc(var(--select-radius, var(--radius)) - var(--spacing)))",
+          "shadow-select": "var(--select-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Base UI field and fieldset: label, description and error wired to any Hokusai control, with validation.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
     },
     {
       "name": "dialog",

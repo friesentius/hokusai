@@ -1,0 +1,14 @@
+/*
+ * Switch component tokens. Off, a switch is a form field, so it reads the
+ * Input's fill and shadow, outlined in the global `control` colour, which
+ * stays 3:1 against every surface. Where a project's tokens predate
+ * `control`, the outline falls back to the foreground at 55%. Its corners
+ * are round in rounded presets and square in square ones, like a pill. Unset
+ * tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-switch: var(--switch-radius, calc(var(--radius) * 9999));
+  --shadow-input: var(--input-shadow, var(--elevation-control));
+  --color-input-background: var(--input-background, transparent);
+  --color-control: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent));
+}

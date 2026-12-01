@@ -61,13 +61,21 @@ const rules: Array<[string, Rule]> = [
   ],
   [
     "stock radii (use component radius tokens)",
-    ({ prop, value }) => radius.test(prop) && !/^var\(--[\w-]+-radius[,)]/.test(value),
+    // A radius may derive from a component token, as an inner corner does from its container's.
+    ({ prop, value }) => radius.test(prop) && !/var\(--[\w-]+-radius[,)]/.test(value),
   ],
   [
     "dark: variants (tokens carry the mode)",
     (decl) =>
       contextOf(decl).some(
         (entry) => /(?:^|[^\w-])\.dark\b/.test(entry) || entry.includes("prefers-color-scheme"),
+      ),
+  ],
+  [
+    "physical sides (use logical ps-, pe-, ms-, me-, start-, end- so RTL mirrors)",
+    ({ prop }) =>
+      /^(?:padding|margin)-(?:left|right)$|^(?:left|right)$|^border-(?:left|right)-width$/.test(
+        prop,
       ),
   ],
   [

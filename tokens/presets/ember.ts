@@ -31,6 +31,7 @@ export const ember = definePreset({
     "warning-foreground": "oklch(0.3 0.06 55)",
     border: "oklch(0.895 0.02 72)",
     input: "oklch(0.845 0.026 66)",
+    control: "oklch(0.6 0.03 62)",
     ring: "oklch(0.6 0.15 42)",
     overlay: "oklch(0.28 0.04 45 / 0.3)",
     "elevation-control": `0 1px 2px 0 ${umber(0.07)}`,
@@ -61,6 +62,7 @@ export const ember = definePreset({
     "warning-foreground": "oklch(0.26 0.05 55)",
     border: "oklch(0.95 0.03 75 / 0.1)",
     input: "oklch(0.95 0.03 75 / 0.17)",
+    control: "oklch(0.95 0.03 75 / 0.4)",
     ring: "oklch(0.74 0.13 48)",
     overlay: "oklch(0.1 0.02 45 / 0.6)",
     "elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -94,5 +96,6 @@ export const ember = definePreset({
   },
   components: {
     "button-radius": "9999px",
+    "switch-press-thumb": "1",
   },
 })

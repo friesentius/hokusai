@@ -2,6 +2,11 @@
 @import "../../../registry/hokusai/styles/hokusai.css";
 @import "../../../registry/hokusai/ui/button.css";
 @import "../../../registry/hokusai/ui/input.css";
+@import "../../../registry/hokusai/ui/textarea.css";
+@import "../../../registry/hokusai/ui/checkbox.css";
+@import "../../../registry/hokusai/ui/radio-group.css";
+@import "../../../registry/hokusai/ui/switch.css";
+@import "../../../registry/hokusai/ui/select.css";
 @import "../../../registry/hokusai/ui/dialog.css";
 
 @source "../../../registry";

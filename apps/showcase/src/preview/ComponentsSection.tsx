@@ -1,18 +1,52 @@
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldItem,
+  FieldLabel,
+  Fieldset,
+  FieldsetLegend,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
-import { Field, SectionHeading, Surface } from "./kit.tsx"
+import { PreviewSelectContent, SectionHeading, Surface } from "./kit.tsx"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
 
-function Block({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+function Block({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string
+  title: string
+  note: string
+  children: ReactNode
+}) {
   return (
-    <Surface className="flex flex-col">
+    <Surface id={id} className="flex scroll-mt-6 flex-col">
       <div className="flex flex-col gap-1 border-b px-6 py-4">
         <h3 className="type-heading text-base leading-tight">{title}</h3>
         <p className="text-[0.8125rem] text-muted-foreground">{note}</p>
@@ -34,6 +68,7 @@ function Example({ label, children }: { label: string; children: ReactNode }) {
 function ButtonsBlock() {
   return (
     <Block
+      id="component-button"
       title="Button"
       note="Six variants in three sizes, with icons, icon-only and disabled. Press one to feel the preset."
     >
@@ -104,28 +139,451 @@ function ButtonsBlock() {
 function InputsBlock() {
   return (
     <Block
+      id="component-input"
       title="Input"
       note="Rest, filled, disabled and invalid. Tab through to see the focus ring."
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="Project name" htmlFor="input-rest" hint="Shown on proofs and invoices.">
-          <Input id="input-rest" placeholder="Spring lookbook" autoComplete="off" />
+        <Field>
+          <FieldLabel>Project name</FieldLabel>
+          <Input placeholder="Spring lookbook" autoComplete="off" />
+          <FieldDescription>Shown on proofs and invoices.</FieldDescription>
         </Field>
-        <Field label="Client" htmlFor="input-filled">
-          <Input id="input-filled" defaultValue="Kanagawa Editions" autoComplete="off" />
+        <Field>
+          <FieldLabel>Client</FieldLabel>
+          <Input defaultValue="Kanagawa Editions" autoComplete="off" />
         </Field>
-        <Field label="Print shop" htmlFor="input-disabled" hint="Set by your studio owner.">
-          <Input id="input-disabled" defaultValue="Hokuto Offset" disabled />
+        <Field disabled>
+          <FieldLabel>Print shop</FieldLabel>
+          <Input defaultValue="Hokuto Offset" />
+          <FieldDescription>Set by your studio owner.</FieldDescription>
         </Field>
-        <Field label="Copies" htmlFor="input-invalid" error="Enter at least 250 copies for offset.">
-          <Input
-            id="input-invalid"
-            defaultValue="120"
-            inputMode="numeric"
-            aria-invalid
-            aria-describedby="input-invalid-error"
-            autoComplete="off"
-          />
+        <Field invalid>
+          <FieldLabel>Copies</FieldLabel>
+          <Input defaultValue="120" inputMode="numeric" autoComplete="off" />
+          <FieldError>Enter at least 250 copies for offset.</FieldError>
+        </Field>
+      </div>
+    </Block>
+  )
+}
+
+function FieldBlock() {
+  return (
+    <Block
+      id="component-field"
+      title="Field"
+      note="Label, description and error, wired by Base UI. Type a partial address and tab away to see validation."
+    >
+      <div className="flex flex-col gap-6">
+        <Field validationMode="onBlur">
+          <FieldLabel>Proof recipient</FieldLabel>
+          <Input type="email" required placeholder="ren@tidewater.press" autoComplete="off" />
+          <FieldDescription>We send every proof here for sign-off.</FieldDescription>
+          <FieldError match="valueMissing">Enter an email address for proofs.</FieldError>
+          <FieldError match="typeMismatch">
+            Enter a full address, like ren@tidewater.press.
+          </FieldError>
+        </Field>
+        <Fieldset className="border-t pt-5">
+          <FieldsetLegend>Billing contact</FieldsetLegend>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field>
+              <FieldLabel>First name</FieldLabel>
+              <Input defaultValue="Mika" autoComplete="off" />
+            </Field>
+            <Field>
+              <FieldLabel>Last name</FieldLabel>
+              <Input defaultValue="Tanaka" autoComplete="off" />
+            </Field>
+          </div>
+        </Fieldset>
+      </div>
+    </Block>
+  )
+}
+
+function TextareaBlock() {
+  return (
+    <Block
+      id="component-textarea"
+      title="Textarea"
+      note="Grows with its text and shares the Input's tokens. Type into the first one to watch it grow."
+    >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>Note to the printer</FieldLabel>
+          <Textarea placeholder="Anything the press team should know" />
+          <FieldDescription>Printed on the job ticket.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel>Colophon</FieldLabel>
+          <Textarea defaultValue="Printed by Hokuto Offset on Munken Pure 120 gsm. First edition of 2,400 copies, numbered by hand." />
+        </Field>
+        <Field disabled>
+          <FieldLabel>Approval note</FieldLabel>
+          <Textarea defaultValue="Approved by Ren Okada on proof 3." />
+        </Field>
+        <Field invalid>
+          <FieldLabel>Back cover blurb</FieldLabel>
+          <Textarea defaultValue="Forty years of woodblock prints, gathered from the archive of a small Kanagawa press, reproduced at full size with notes from the printers who cut them." />
+          <FieldError>Keep the blurb under 120 characters.</FieldError>
+        </Field>
+      </div>
+    </Block>
+  )
+}
+
+const finishes = [
+  { value: "spot-uv", label: "Spot UV on the cover" },
+  { value: "foil", label: "Foil-stamped title" },
+  { value: "shrink-wrap", label: "Shrink-wrap each copy" },
+]
+
+function CheckboxBlock() {
+  const [chosen, setChosen] = useState(["spot-uv"])
+  return (
+    <Block
+      id="component-checkbox"
+      title="Checkbox"
+      note="Ticked, mixed, disabled and invalid. The parent box ticks or clears the whole group."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+        <Field>
+          <Fieldset
+            render={
+              <CheckboxGroup
+                value={chosen}
+                onValueChange={setChosen}
+                allValues={finishes.map((finish) => finish.value)}
+              />
+            }
+          >
+            <FieldsetLegend>Finishing</FieldsetLegend>
+            <FieldItem>
+              <Checkbox parent />
+              <FieldLabel>All finishes</FieldLabel>
+            </FieldItem>
+            {finishes.map((finish) => (
+              <FieldItem key={finish.value} className="ps-7">
+                <Checkbox value={finish.value} />
+                <FieldLabel>{finish.label}</FieldLabel>
+              </FieldItem>
+            ))}
+          </Fieldset>
+        </Field>
+        <div className="flex flex-col gap-5">
+          <Field orientation="horizontal">
+            <Checkbox defaultChecked />
+            <FieldContent>
+              <FieldLabel>Email me when the run ships</FieldLabel>
+              <FieldDescription>One email per run, with the tracking link.</FieldDescription>
+            </FieldContent>
+          </Field>
+          <Field orientation="horizontal" disabled>
+            <Checkbox />
+            <FieldContent>
+              <FieldLabel>Rush printing</FieldLabel>
+              <FieldDescription>Not available for runs over 2,000 copies.</FieldDescription>
+            </FieldContent>
+          </Field>
+          <Field orientation="horizontal" invalid>
+            <Checkbox />
+            <FieldContent>
+              <FieldLabel>I approve proof 3 for print</FieldLabel>
+              <FieldError>Approve the proof before the run goes to press.</FieldError>
+            </FieldContent>
+          </Field>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+const stocks = [
+  { value: "munken", label: "Munken Pure 120 gsm", note: "Warm white, uncoated. Our default." },
+  { value: "arena", label: "Arena Natural 100 gsm", note: "Lighter, for long catalogues." },
+  { value: "gmund", label: "Gmund Bier 150 gsm", note: "Out of stock until January." },
+]
+
+function RadioBlock() {
+  return (
+    <Block
+      id="component-radio-group"
+      title="Radio group"
+      note="One choice from a short list. Arrow keys move and choose; the chosen radio fills with primary."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+        <Field>
+          <Fieldset render={<RadioGroup defaultValue="munken" />}>
+            <FieldsetLegend>Paper stock</FieldsetLegend>
+            {stocks.map((stock) => (
+              <FieldItem key={stock.value} disabled={stock.value === "gmund"}>
+                <RadioGroupItem value={stock.value} />
+                <FieldContent>
+                  <FieldLabel>{stock.label}</FieldLabel>
+                  <FieldDescription>{stock.note}</FieldDescription>
+                </FieldContent>
+              </FieldItem>
+            ))}
+          </Fieldset>
+        </Field>
+        <div className="flex flex-col gap-6">
+          <Field>
+            <Fieldset render={<RadioGroup defaultValue="portrait" className="flex-row gap-6" />}>
+              <FieldsetLegend>Orientation</FieldsetLegend>
+              <FieldItem>
+                <RadioGroupItem value="portrait" />
+                <FieldLabel>Portrait</FieldLabel>
+              </FieldItem>
+              <FieldItem>
+                <RadioGroupItem value="landscape" />
+                <FieldLabel>Landscape</FieldLabel>
+              </FieldItem>
+            </Fieldset>
+          </Field>
+          <Field invalid>
+            <Fieldset render={<RadioGroup />}>
+              <FieldsetLegend>Binding</FieldsetLegend>
+              <FieldItem>
+                <RadioGroupItem value="perfect" />
+                <FieldLabel>Perfect bound</FieldLabel>
+              </FieldItem>
+              <FieldItem>
+                <RadioGroupItem value="saddle" />
+                <FieldLabel>Saddle stitched</FieldLabel>
+              </FieldItem>
+            </Fieldset>
+            <FieldError>Choose a binding for 96 pages.</FieldError>
+          </Field>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+function SwitchRow({
+  label,
+  description,
+  children,
+  ...props
+}: {
+  label: string
+  description: ReactNode
+  children: ReactNode
+  disabled?: boolean
+  invalid?: boolean
+}) {
+  return (
+    <Field orientation="horizontal" className="gap-6 py-4 first:pt-0 last:pb-0" {...props}>
+      <FieldContent>
+        <FieldLabel>{label}</FieldLabel>
+        {description}
+      </FieldContent>
+      {children}
+    </Field>
+  )
+}
+
+function SwitchBlock() {
+  return (
+    <Block
+      id="component-switch"
+      title="Switch"
+      note="For settings that apply at once. Off reads as a field, on as primary; the thumb follows the reading direction."
+    >
+      <div className="flex flex-col divide-y">
+        <SwitchRow
+          label="Proof reminders"
+          description={
+            <FieldDescription>Nudge approvers after two days without a reply.</FieldDescription>
+          }
+        >
+          <Switch defaultChecked />
+        </SwitchRow>
+        <SwitchRow
+          label="Weekly press report"
+          description={<FieldDescription>A Monday summary of every run on press.</FieldDescription>}
+        >
+          <Switch />
+        </SwitchRow>
+        <SwitchRow
+          label="Auto-approve reprints"
+          disabled
+          description={<FieldDescription>Only the studio owner can change this.</FieldDescription>}
+        >
+          <Switch defaultChecked />
+        </SwitchRow>
+        <SwitchRow
+          label="Share files with the print shop"
+          invalid
+          description={
+            <FieldError>Turn this on so Hokuto Offset can fetch the print files.</FieldError>
+          }
+        >
+          <Switch />
+        </SwitchRow>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4">
+          <Field orientation="horizontal">
+            <Switch size="sm" defaultChecked />
+            <FieldLabel>Small</FieldLabel>
+          </Field>
+          <Field orientation="horizontal" dir="rtl">
+            <Switch defaultChecked />
+            <FieldLabel>Right to left</FieldLabel>
+          </Field>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+const trimSizes = [
+  {
+    label: "ISO",
+    items: [
+      { value: "a4", label: "A4, 210 × 297 mm" },
+      { value: "a5", label: "A5, 148 × 210 mm" },
+      { value: "a6", label: "A6, 105 × 148 mm" },
+    ],
+  },
+  {
+    label: "North America",
+    items: [
+      { value: "letter", label: "Letter, 8.5 × 11 in" },
+      { value: "trade", label: "Trade, 6 × 9 in" },
+    ],
+  },
+]
+
+const bindings = [
+  { value: "perfect", label: "Perfect bound" },
+  { value: "saddle", label: "Saddle stitched" },
+  { value: "case", label: "Case bound" },
+  { value: "spiral", label: "Spiral bound" },
+]
+
+const sortOrders = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "approver", label: "Approver" },
+]
+
+const destinations = [
+  "Australia",
+  "Austria",
+  "Belgium",
+  "Brazil",
+  "Canada",
+  "Denmark",
+  "Finland",
+  "France",
+  "Germany",
+  "Ireland",
+  "Italy",
+  "Japan",
+  "Mexico",
+  "Netherlands",
+  "New Zealand",
+  "Norway",
+  "Portugal",
+  "Singapore",
+  "South Korea",
+  "Spain",
+  "Sweden",
+  "Switzerland",
+  "United Kingdom",
+  "United States",
+].map((name) => ({ value: name.toLowerCase().replaceAll(" ", "-"), label: name }))
+
+function SelectBlock() {
+  return (
+    <Block
+      id="component-select"
+      title="Select"
+      note="Opens over the value with the chosen item in place. Type to jump, arrows to move, Enter to choose."
+    >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field>
+          <Select items={trimSizes.flatMap((group) => group.items)} defaultValue="a5">
+            <SelectLabel>Trim size</SelectLabel>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              {trimSizes.map((group, index) => (
+                <SelectGroup key={group.label}>
+                  {index > 0 ? <SelectSeparator /> : null}
+                  <SelectGroupLabel>{group.label}</SelectGroupLabel>
+                  {group.items.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+          <FieldDescription>The page size after trimming.</FieldDescription>
+        </Field>
+        <Field>
+          <Select items={destinations}>
+            <SelectLabel>Ship to</SelectLabel>
+            <SelectTrigger>
+              <SelectValue placeholder="Choose a country" />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              {destinations.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+        </Field>
+        <Field disabled>
+          <Select items={[{ value: "hokuto", label: "Hokuto Offset" }]} defaultValue="hokuto">
+            <SelectLabel>Print shop</SelectLabel>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              <SelectItem value="hokuto">Hokuto Offset</SelectItem>
+            </PreviewSelectContent>
+          </Select>
+          <FieldDescription>Set by your studio owner.</FieldDescription>
+        </Field>
+        <Field invalid>
+          <Select items={bindings}>
+            <SelectLabel>Binding</SelectLabel>
+            <SelectTrigger>
+              <SelectValue placeholder="Choose a binding" />
+            </SelectTrigger>
+            <PreviewSelectContent>
+              {bindings.map((item) => (
+                <SelectItem key={item.value} value={item.value} disabled={item.value === "spiral"}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+          <FieldError>Choose a binding before you order a proof.</FieldError>
+        </Field>
+        <Field className="sm:col-span-2">
+          <Select items={sortOrders} defaultValue="newest">
+            <SelectLabel>Sort proofs by</SelectLabel>
+            <SelectTrigger size="sm" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <PreviewSelectContent alignItemWithTrigger={false}>
+              {sortOrders.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </PreviewSelectContent>
+          </Select>
+          <FieldDescription>Small, and opening below the trigger.</FieldDescription>
         </Field>
       </div>
     </Block>
@@ -135,6 +593,7 @@ function InputsBlock() {
 function DialogBlock() {
   return (
     <Block
+      id="component-dialog"
       title="Dialog"
       note="Modal surface, backdrop and motion from tokens. Esc, outside click and focus return come from Base UI."
     >
@@ -173,6 +632,12 @@ export function ComponentsSection() {
           <ButtonsBlock />
         </div>
         <InputsBlock />
+        <FieldBlock />
+        <TextareaBlock />
+        <CheckboxBlock />
+        <RadioBlock />
+        <SwitchBlock />
+        <SelectBlock />
         <DialogBlock />
       </div>
     </section>

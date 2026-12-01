@@ -7,7 +7,8 @@ const ink = (alpha: number) => `oklch(0.22 0.01 260 / ${alpha})`
 export const sumi = definePreset({
   name: "sumi",
   label: "Sumi",
-  description: "Neutral ink on white. Quiet, precise, closest to shadcn/ui.",
+  // Shown in light and dark, so it names no background colour.
+  description: "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
   light: {
     background: "oklch(0.99 0.002 260)",
     foreground: "oklch(0.2 0.008 260)",
@@ -31,6 +32,7 @@ export const sumi = definePreset({
     "warning-foreground": "oklch(0.3 0.07 60)",
     border: "oklch(0.915 0.004 260)",
     input: "oklch(0.87 0.006 260)",
+    control: "oklch(0.62 0.008 260)",
     ring: "oklch(0.58 0.17 258)",
     overlay: "oklch(0.18 0.01 260 / 0.28)",
     "elevation-control": `0 1px 2px 0 ${ink(0.05)}`,
@@ -61,6 +63,7 @@ export const sumi = definePreset({
     "warning-foreground": "oklch(0.25 0.06 60)",
     border: "oklch(1 0 0 / 0.09)",
     input: "oklch(1 0 0 / 0.15)",
+    control: "oklch(1 0 0 / 0.4)",
     ring: "oklch(0.68 0.15 258)",
     overlay: "oklch(0.05 0 0 / 0.6)",
     "elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -89,5 +92,7 @@ export const sumi = definePreset({
     "focus-width": "2px",
     "focus-offset": "2px",
   },
-  components: {},
+  components: {
+    "switch-press-thumb": "1",
+  },
 })

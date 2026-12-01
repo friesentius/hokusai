@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs"
+import path from "node:path"
+
 import { converter, parse, wcagContrast, type Color } from "culori"
 import { describe, expect, it } from "vitest"
 
@@ -11,7 +14,8 @@ import {
   uiContrastPairs,
   type ColorToken,
 } from "../tokens/schema.ts"
-import { compileFor, fallbacksOf, parseCss } from "./support/tailwind.ts"
+import { cssToRegistry } from "../scripts/lib/css-to-registry.ts"
+import { compileFor, components, fallbacksOf, parseCss, root } from "./support/tailwind.ts"
 
 const squash = (value: string) => value.replace(/\s+/g, "")
 
@@ -68,6 +72,15 @@ describe.each(presets.map((preset) => [preset.name, preset] as const))(
         },
       )
 
+      it.each((["background", "card", "popover", "muted"] as const).map((fill) => [mode, fill]))(
+        "%s: the control fallback, foreground at 55%%, against %s reaches 3:1",
+        (_mode, fill) => {
+          const fallback = { ...color("foreground"), alpha: 0.55 }
+          const ratio = wcagContrast(over(fallback, color(fill)), color(fill))
+          expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3)
+        },
+      )
+
       it.each(uiContrastPairs.map(([part, fill]) => [mode, part, fill] as const))(
         "%s: %s against %s reaches 3:1",
         (_mode, part, fill) => {
@@ -91,6 +104,22 @@ describe("token contract", () => {
     for (const token of tokens) {
       const read = values.some((value) => new RegExp(`var\\(--${token.name}[,)]`).test(value))
       expect(read, `--${token.name} is never read`).toBe(true)
+    }
+  })
+
+  it("maps a token shared by several components the same way in each", () => {
+    const mappings = new Map<string, Map<string, string>>()
+    for (const { css } of components) {
+      if (!css) continue
+      const { theme } = cssToRegistry(readFileSync(path.join(root, css), "utf8"), css)
+      for (const [name, value] of Object.entries(theme)) {
+        const seen = mappings.get(name) ?? new Map<string, string>()
+        seen.set(css, value)
+        mappings.set(name, seen)
+      }
+    }
+    for (const [name, seen] of mappings) {
+      expect(new Set(seen.values()).size, `--${name} in ${[...seen.keys()].join(", ")}`).toBe(1)
     }
   })
 

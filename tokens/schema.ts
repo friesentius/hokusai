@@ -27,6 +27,7 @@ export const colorTokens = [
   "warning-foreground",
   "border",
   "input",
+  "control",
   "ring",
   "overlay",
 ] as const
@@ -72,6 +73,12 @@ export const componentTokens = [
   "input-radius",
   "input-background",
   "input-shadow",
+  "checkbox-radius",
+  "radio-radius",
+  "switch-radius",
+  "switch-press-thumb",
+  "select-radius",
+  "select-shadow",
   "dialog-radius",
   "dialog-shadow",
   "dialog-width",
@@ -132,6 +139,10 @@ export const tokens: readonly TokenDefinition[] = [
   color("warning-foreground", "Text on warning."),
   color("border", "Hairlines and outlines of surfaces, dividers."),
   color("input", "Borders of form fields, a step stronger than border."),
+  color(
+    "control",
+    "Outlines of checkboxes, radios and switches while off. Their outline is the only sign of them, so it reaches 3:1 on every surface.",
+  ),
   color("ring", "Keyboard focus outline."),
   color("overlay", "Backdrop behind modal surfaces."),
   {
@@ -325,7 +336,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of text fields.",
+    description: "Corner radius of text fields and select triggers: inputs, textareas and selects.",
     fallback: "calc(var(--radius) * 0.8)",
   },
   {
@@ -333,7 +344,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "color",
     perMode: false,
-    description: "Fill of text fields.",
+    description:
+      "Fill of form fields: inputs, textareas, unticked checkboxes and radios, and switches that are off.",
     fallback: "transparent",
   },
   {
@@ -341,8 +353,62 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "shadow",
     perMode: false,
-    description: "Resting shadow of text fields.",
+    description:
+      "Resting shadow of form fields: inputs, textareas, checkboxes, radios and switches.",
     fallback: "var(--elevation-control)",
+  },
+  {
+    name: "checkbox-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio.",
+    fallback: "min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))",
+  },
+  {
+    name: "radio-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox.",
+    fallback: "9999px",
+  },
+  {
+    name: "switch-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "switch-press-thumb",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put.",
+    fallback: "0",
+  },
+  {
+    name: "select-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of the select list. Its items sit one spacing unit inside, with corners that much tighter.",
+    fallback: "var(--radius)",
+  },
+  {
+    name: "select-shadow",
+    group: "component",
+    kind: "shadow",
+    perMode: false,
+    description: "Shadow of the select list.",
+    fallback: "var(--elevation-overlay)",
   },
   {
     name: "dialog-radius",
@@ -400,4 +466,9 @@ export const uiContrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> =
   ["ring", "background"],
   ["ring", "card"],
   ["ring", "popover"],
+  // An unticked checkbox, radio or off switch is found by its outline alone.
+  ["control", "background"],
+  ["control", "card"],
+  ["control", "popover"],
+  ["control", "muted"],
 ]

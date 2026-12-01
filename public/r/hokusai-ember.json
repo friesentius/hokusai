@@ -50,6 +50,7 @@
       "color-warning-foreground": "var(--warning-foreground)",
       "color-border": "var(--border)",
       "color-input": "var(--input)",
+      "color-control": "var(--control)",
       "color-ring": "var(--ring)",
       "color-overlay": "var(--overlay)",
       "radius-sm": "calc(var(--radius) * 0.6)",
@@ -94,6 +95,7 @@
       "warning-foreground": "oklch(0.3 0.06 55)",
       "border": "oklch(0.895 0.02 72)",
       "input": "oklch(0.845 0.026 66)",
+      "control": "oklch(0.6 0.03 62)",
       "ring": "oklch(0.6 0.15 42)",
       "overlay": "oklch(0.28 0.04 45 / 0.3)"
     },
@@ -120,6 +122,7 @@
       "warning-foreground": "oklch(0.26 0.05 55)",
       "border": "oklch(0.95 0.03 75 / 0.1)",
       "input": "oklch(0.95 0.03 75 / 0.17)",
+      "control": "oklch(0.95 0.03 75 / 0.4)",
       "ring": "oklch(0.74 0.13 48)",
       "overlay": "oklch(0.1 0.02 45 / 0.6)"
     }
@@ -158,6 +161,12 @@
       "--input-radius": "initial",
       "--input-background": "initial",
       "--input-shadow": "initial",
+      "--checkbox-radius": "initial",
+      "--radio-radius": "initial",
+      "--switch-radius": "initial",
+      "--switch-press-thumb": "1",
+      "--select-radius": "initial",
+      "--select-shadow": "initial",
       "--dialog-radius": "initial",
       "--dialog-shadow": "initial",
       "--dialog-width": "initial"

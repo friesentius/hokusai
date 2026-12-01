@@ -142,9 +142,23 @@ function tokenValues(css: string): Record<string, string> {
   return found
 }
 
+/** Every component, added in one command as a user would. */
+const components = [
+  "button",
+  "input",
+  "textarea",
+  "checkbox",
+  "radio-group",
+  "switch",
+  "select",
+  "field",
+  "dialog",
+]
+
 const APP_TSX = `import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogClose,
@@ -155,7 +169,24 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegend } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+
+const languages = [
+  { value: "en", label: "English" },
+  { value: "fr", label: "French" },
+]
 
 export default function App() {
   const [name, setName] = useState("Ada Lovelace")
@@ -165,8 +196,51 @@ export default function App() {
         <h1 className="text-2xl type-heading">Hokusai install check</h1>
         <p className="mt-1 text-sm text-muted-foreground">Installed with the shadcn CLI from the Hokusai registry.</p>
         <div className="mt-6 flex flex-col gap-3">
-          <label className="text-sm font-medium" htmlFor="name">Display name</label>
-          <Input id="name" value={name} onChange={(event) => setName(event.target.value)} />
+          <Field>
+            <FieldLabel>Display name</FieldLabel>
+            <Input value={name} onChange={(event) => setName(event.target.value)} />
+            <FieldDescription>Shown on proofs and invoices.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Bio</FieldLabel>
+            <Textarea defaultValue="Mathematician and writer." />
+          </Field>
+          <Field orientation="horizontal">
+            <Checkbox defaultChecked />
+            <FieldLabel>Show my name on proofs</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <FieldLabel>Email me about new proofs</FieldLabel>
+            <Switch defaultChecked />
+          </Field>
+          <Field>
+            <Select items={languages} defaultValue="en">
+              <SelectLabel>Language</SelectLabel>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {languages.map((language) => (
+                  <SelectItem key={language.value} value={language.value}>
+                    {language.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <Fieldset render={<RadioGroup defaultValue="email" />}>
+              <FieldsetLegend>Contact me by</FieldsetLegend>
+              <FieldItem>
+                <RadioGroupItem value="email" />
+                <FieldLabel>Email</FieldLabel>
+              </FieldItem>
+              <FieldItem>
+                <RadioGroupItem value="phone" />
+                <FieldLabel>Phone</FieldLabel>
+              </FieldItem>
+            </Fieldset>
+          </Field>
           <div className="flex gap-2">
             <Dialog>
               <DialogTrigger render={<Button />}>Save changes</DialogTrigger>
@@ -215,10 +289,10 @@ try {
     "components.json gains the @hokusai registry",
   )
 
-  step("shadcn add @hokusai/button @hokusai/input @hokusai/dialog")
-  await run(shadcn, ["add", "@hokusai/button", "@hokusai/input", "@hokusai/dialog", "--yes"], app)
+  step(`shadcn add ${components.map((name) => `@hokusai/${name}`).join(" ")}`)
+  await run(shadcn, ["add", ...components.map((name) => `@hokusai/${name}`), "--yes"], app)
 
-  for (const name of ["button", "input", "dialog"]) {
+  for (const name of components) {
     const installed = readFileSync(path.join(app, `src/components/ui/${name}.tsx`), "utf8")
     const source = readFileSync(path.join(repo, `registry/hokusai/ui/${name}.tsx`), "utf8")
     assert(installed === source, `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`)

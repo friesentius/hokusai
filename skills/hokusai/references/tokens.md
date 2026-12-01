@@ -32,6 +32,7 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 | `--warning-foreground` | `bg-warning-foreground` `text-warning-foreground` `border-warning-foreground` | Text on warning. |
 | `--border` | `bg-border` `text-border` `border-border` | Hairlines and outlines of surfaces, dividers. |
 | `--input` | `bg-input` `text-input` `border-input` | Borders of form fields, a step stronger than border. |
+| `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off. Their outline is the only sign of them, so it reaches 3:1 on every surface. |
 | `--ring` | `bg-ring` `text-ring` `border-ring` | Keyboard focus outline. |
 | `--overlay` | `bg-overlay` `text-overlay` `border-overlay` | Backdrop behind modal surfaces. |
 
@@ -109,9 +110,15 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--button-radius` | `rounded-button` | `calc(var(--radius) * 0.8)` | Corner radius of buttons. |
 | `--button-shadow` | `shadow-button` | `var(--elevation-control)` | Resting shadow of filled and outline buttons. |
 | `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive). |
-| `--input-radius` | `rounded-input` | `calc(var(--radius) * 0.8)` | Corner radius of text fields. |
-| `--input-background` | `bg-input-background` | `transparent` | Fill of text fields. |
-| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of text fields. |
+| `--input-radius` | `rounded-input` | `calc(var(--radius) * 0.8)` | Corner radius of text fields and select triggers: inputs, textareas and selects. |
+| `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, unticked checkboxes and radios, and switches that are off. |
+| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, checkboxes, radios and switches. |
+| `--checkbox-radius` | `rounded-checkbox` | `min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))` | Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio. |
+| `--radio-radius` | `rounded-radio` | `9999px` | Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox. |
+| `--switch-radius` | `rounded-switch` | `calc(var(--radius) * 9999)` | Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones. |
+| `--switch-press-thumb` | `Switch` press | `0` | Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put. |
+| `--select-radius` | `rounded-select` `rounded-select-item` | `var(--radius)` | Corner radius of the select list. Its items sit one spacing unit inside, with corners that much tighter. |
+| `--select-shadow` | `shadow-select` | `var(--elevation-overlay)` | Shadow of the select list. |
 | `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
 | `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |
 | `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |
@@ -120,6 +127,6 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 
 | Preset | Character | Radius | Density | Sans | Heading |
 | --- | --- | --- | --- | --- | --- |
-| `sumi` | Neutral ink on white. Quiet, precise, closest to shadcn/ui. | `0.5rem` | `0.25rem` | Geist Variable | Geist Variable |
+| `sumi` | Untinted neutral ink. Quiet, precise, closest to shadcn/ui. | `0.5rem` | `0.25rem` | Geist Variable | Geist Variable |
 | `ember` | Warm paper and terracotta. Serif headings, pill buttons, soft springy motion. | `0.875rem` | `0.26rem` | Instrument Sans Variable | Fraunces Variable |
-| `ledger` | Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight. | `0rem` | `0.24rem` | IBM Plex Sans | Space Grotesk Variable |
+| `ledger` | Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight. | `0rem` | `0.24rem` | IBM Plex Sans | Space Grotesk Variable |

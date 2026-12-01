@@ -4,7 +4,7 @@
   "type": "registry:base",
   "extends": "none",
   "title": "Hokusai: Ledger",
-  "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and black rules. Square corners, hard shadows, brisk motion, acid highlight.",
+  "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "dependencies": [
     "@fontsource/ibm-plex-sans",
@@ -50,6 +50,7 @@
       "color-warning-foreground": "var(--warning-foreground)",
       "color-border": "var(--border)",
       "color-input": "var(--input)",
+      "color-control": "var(--control)",
       "color-ring": "var(--ring)",
       "color-overlay": "var(--overlay)",
       "radius-sm": "calc(var(--radius) * 0.6)",
@@ -94,6 +95,7 @@
       "warning-foreground": "oklch(0.17 0 0)",
       "border": "oklch(0.17 0 0)",
       "input": "oklch(0.17 0 0)",
+      "control": "oklch(0.17 0 0)",
       "ring": "oklch(0.5 0.22 264)",
       "overlay": "oklch(0.17 0 0 / 0.45)"
     },
@@ -120,6 +122,7 @@
       "warning-foreground": "oklch(0.17 0 0)",
       "border": "oklch(0.84 0.006 95)",
       "input": "oklch(0.84 0.006 95)",
+      "control": "oklch(0.84 0.006 95)",
       "ring": "oklch(0.72 0.16 264)",
       "overlay": "oklch(0.05 0 0 / 0.7)"
     }
@@ -161,6 +164,12 @@
       "--input-radius": "initial",
       "--input-background": "initial",
       "--input-shadow": "none",
+      "--checkbox-radius": "initial",
+      "--radio-radius": "initial",
+      "--switch-radius": "initial",
+      "--switch-press-thumb": "initial",
+      "--select-radius": "initial",
+      "--select-shadow": "initial",
       "--dialog-radius": "initial",
       "--dialog-shadow": "initial",
       "--dialog-width": "initial"

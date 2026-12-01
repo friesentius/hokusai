@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import path from "node:path"
 
 import { compile, optimize } from "@tailwindcss/node"
@@ -17,19 +18,38 @@ export const components = sourceItems
     css: item.css,
   }))
 
+const allComponentCss = components.flatMap(({ css }) => (css ? [css] : []))
+
+/** The token layer the base item installs: the colour roles, motion, focus and base styles. */
+export const tokenLayer = readFileSync(
+  path.join(root, "registry/hokusai/styles/hokusai.css"),
+  "utf8",
+)
+
 /** The stylesheet a Hokusai project ends up with: Tailwind, the token layer and the component tokens. */
-const stylesheet = [
-  '@import "tailwindcss";',
-  '@import "./registry/hokusai/styles/hokusai.css";',
-  ...components.flatMap(({ css }) => (css ? [`@import "./${css}";`] : [])),
-].join("\n")
+const stylesheet = (componentCss: readonly string[], layer: string) =>
+  [
+    '@import "tailwindcss";',
+    layer,
+    ...componentCss.map((css) => readFileSync(path.join(root, css), "utf8")),
+  ].join("\n")
 
 /**
  * Compiles the Hokusai stylesheet with Tailwind for the classes Tailwind finds
  * in the given files (relative to the repository root), as a project build would.
+ * By default the stylesheet holds every component's tokens; pass `componentCss`
+ * to compile as a project that installed only some components, and `layer` to
+ * compile against a token layer other than the current one.
  */
-export async function compileFor(files: readonly string[]): Promise<string> {
-  const compiler = await compile(stylesheet, { base: root, onDependency: () => {} })
+export async function compileFor(
+  files: readonly string[],
+  componentCss: readonly string[] = allComponentCss,
+  layer: string = tokenLayer,
+): Promise<string> {
+  const compiler = await compile(stylesheet(componentCss, layer), {
+    base: root,
+    onDependency: () => {},
+  })
   const scanner = new Scanner({
     sources: files.map((file) => ({ base: root, pattern: file, negated: false })),
   })

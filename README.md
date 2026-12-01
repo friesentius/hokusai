@@ -20,18 +20,18 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 That one command adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and registers the `@hokusai` namespace in `components.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/field @hokusai/dialog
 ```
 
 Use the `@hokusai/` prefix: a bare `npx shadcn add button` installs shadcn/ui's button instead.
 
 ## Presets
 
-| Preset           | Character                                                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `sumi` (default) | Neutral ink on white. Quiet and precise, closest to shadcn/ui. Geist, 0.5rem radius, crisp expo-out motion.       |
-| `ember`          | Warm paper and terracotta. Fraunces headings, pill buttons, comfortable density, soft springy motion.             |
-| `ledger`         | Newsprint and black rules. Square corners, hard offset shadows, compact density, brisk motion, an acid highlight. |
+| Preset           | Character                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `sumi` (default) | Untinted neutral ink. Quiet and precise, closest to shadcn/ui. Geist, 0.5rem radius, crisp expo-out motion.      |
+| `ember`          | Warm paper and terracotta. Fraunces headings, pill buttons, comfortable density, soft springy motion.            |
+| `ledger`         | Newsprint and hard rules. Square corners, hard offset shadows, compact density, brisk motion, an acid highlight. |
 
 Start a project on another preset by initialising with `hokusai-ember.json` or `hokusai-ledger.json`. Switch an existing project with:
 
@@ -41,16 +41,16 @@ npx shadcn@latest add @hokusai/preset-ember
 
 Switching replaces every token value, component tokens included, so no value from the old preset lingers. Font packages and imports the new preset does not use stay installed; remove them if you like.
 
-To make your own preset, open the showcase's preset builder, change any token while the whole showcase restyles live, and export it. The export is a registry item you install with `npx shadcn@latest add ./preset-<name>.json`, or plain CSS for the `:root` and `.dark` blocks of your stylesheet, plus the font packages to install and their `@import` lines, which go at the top of the stylesheet right after `@import "tailwindcss"`.
+To make your own preset, open the showcase's preset builder, change any token while the whole showcase restyles live, and export it. To try a preset in another colour, pick a colour theme (or any colour) under the preset: it recolours the brand roles (primary, ring, accent and their foregrounds) in light and dark, keeps text and controls at WCAG AA, and the export carries the result. The export is a registry item you install with `npx shadcn@latest add ./preset-<name>.json`, or plain CSS for the `:root` and `.dark` blocks of your stylesheet, plus the font packages to install and their `@import` lines, which go at the top of the stylesheet right after `@import "tailwindcss"`.
 
 ## Customising
 
-| Scope              | How                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                              |
-| One subtree        | Set custom properties on a wrapper element. Pass it to `DialogContent` as `container` so portalled dialogs follow. |
-| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                    |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                   |
+| Scope              | How                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                                                 |
+| One subtree        | Set custom properties on a wrapper element. Pass it as `container` to `DialogContent` and `SelectContent` so portalled popups follow. |
+| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                                       |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                                      |
 
 The full list of tokens, the utilities that read them and the component token fallbacks is in [skills/hokusai/references/tokens.md](skills/hokusai/references/tokens.md).
 

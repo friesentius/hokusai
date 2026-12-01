@@ -55,6 +55,71 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/input.css",
   },
   {
+    name: "textarea",
+    type: "registry:ui",
+    title: "Textarea",
+    description:
+      "Multi-line Base UI field control that grows with its content and shares the Input's tokens.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/textarea.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/textarea.css",
+  },
+  {
+    name: "checkbox",
+    type: "registry:ui",
+    title: "Checkbox",
+    description:
+      "Base UI checkbox and checkbox group with ticked, mixed, disabled and invalid states from tokens.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/checkbox.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/checkbox.css",
+  },
+  {
+    name: "radio-group",
+    type: "registry:ui",
+    title: "Radio group",
+    description:
+      "Base UI radio group with arrow-key navigation and round, token-driven radios that fill when chosen.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/radio-group.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/radio-group.css",
+  },
+  {
+    name: "switch",
+    type: "registry:ui",
+    title: "Switch",
+    description:
+      "Base UI switch in two sizes: a field-like track when off, primary when on, with an RTL-aware thumb.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/switch.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/switch.css",
+  },
+  {
+    name: "select",
+    type: "registry:ui",
+    title: "Select",
+    description:
+      "Base UI select: a field-like trigger and a token-driven list that opens over the value, with keyboard and typeahead.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/select.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/select.css",
+  },
+  {
+    name: "field",
+    type: "registry:ui",
+    title: "Field",
+    description:
+      "Base UI field and fieldset: label, description and error wired to any Hokusai control, with validation.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/field.tsx", type: "registry:ui" }],
+  },
+  {
     name: "dialog",
     type: "registry:ui",
     title: "Dialog",

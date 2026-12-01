@@ -72,6 +72,15 @@ describe.each(presets.map((preset) => [preset.name, preset] as const))(
         },
       )
 
+      it.each((["background", "card", "popover", "muted"] as const).map((fill) => [mode, fill]))(
+        "%s: the control fallback, foreground at 55%%, against %s reaches 3:1",
+        (_mode, fill) => {
+          const fallback = { ...color("foreground"), alpha: 0.55 }
+          const ratio = wcagContrast(over(fallback, color(fill)), color(fill))
+          expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3)
+        },
+      )
+
       it.each(uiContrastPairs.map(([part, fill]) => [mode, part, fill] as const))(
         "%s: %s against %s reaches 3:1",
         (_mode, part, fill) => {

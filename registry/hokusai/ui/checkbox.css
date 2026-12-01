@@ -1,9 +1,11 @@
 /*
  * Checkbox component tokens. Unticked, a checkbox is a form field, so it
- * reads the Input's fill and shadow, outlined in the global `control` colour,
- * which stays 3:1 against every surface. Its corners follow the global radius
- * but stay well short of round, so a checkbox never reads as a radio. Unset
- * tokens fall back to the global ones.
+ * reads the Input's fill and shadow, outlined in the global `control`
+ * colour, which stays 3:1 against every surface. Where a project's tokens
+ * predate `control`, the outline falls back to the foreground at 55%. Its
+ * corners follow the global radius but stay well short of round, so a
+ * checkbox never reads as a radio. Unset tokens fall back to the global
+ * ones.
  */
 @theme inline {
   /* One line, so the installed stylesheet reads it as written. */
@@ -11,4 +13,5 @@
   --radius-checkbox: var(--checkbox-radius, min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25)));
   --shadow-input: var(--input-shadow, var(--elevation-control));
   --color-input-background: var(--input-background, transparent);
+  --color-control: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent));
 }

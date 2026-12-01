@@ -835,15 +835,13 @@ describe("Selection control outlines", () => {
         <Switch aria-label="Proof reminders" defaultChecked />
       </>,
     )
-    expect(outline(screen.getByRole("checkbox", { name: "Foil title" }))).toEqual([
-      "var(--control)",
-    ])
-    expect(outline(screen.getByRole("radio", { name: "Arena Natural" }))).toEqual([
-      "var(--control)",
-    ])
-    expect(outline(screen.getByRole("switch", { name: "Weekly press report" }))).toEqual([
-      "var(--control)",
-    ])
+    const inControl = [
+      "var(--control, var(--foreground))",
+      "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))",
+    ]
+    expect(outline(screen.getByRole("checkbox", { name: "Foil title" }))).toEqual(inControl)
+    expect(outline(screen.getByRole("radio", { name: "Arena Natural" }))).toEqual(inControl)
+    expect(outline(screen.getByRole("switch", { name: "Weekly press report" }))).toEqual(inControl)
     for (const element of [
       screen.getByRole("checkbox", { name: "Spot UV" }),
       screen.getByRole("radio", { name: "Munken Pure" }),

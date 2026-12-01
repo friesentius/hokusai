@@ -22,7 +22,8 @@
     "theme": {
       "radius-radio": "var(--radio-radius, 9999px)",
       "shadow-input": "var(--input-shadow, var(--elevation-control))",
-      "color-input-background": "var(--input-background, transparent)"
+      "color-input-background": "var(--input-background, transparent)",
+      "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
     }
   }
 }

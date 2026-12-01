@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 
+import { parseSync } from "rolldown/utils"
 import { registryItemSchema, registrySchema } from "shadcn/schema"
 import { describe, expect, it } from "vitest"
 
@@ -9,7 +10,13 @@ import { buildAll, DEFAULT_BASE_URL } from "../scripts/lib/build.ts"
 import { cssToRegistry } from "../scripts/lib/css-to-registry.ts"
 import { presets } from "../tokens/presets/index.ts"
 import { componentTokens } from "../tokens/schema.ts"
-import { compileFor } from "./support/tailwind.ts"
+import {
+  compileFor,
+  contextOf,
+  parseCss,
+  tokenLayer,
+  utilityDeclarations,
+} from "./support/tailwind.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
 const outputs = buildAll({ root, baseUrl: DEFAULT_BASE_URL })
@@ -104,8 +111,17 @@ describe.each(
     const packages = new Set(installed.flatMap((each) => each.dependencies ?? []))
     const names = new Set(installed.map((each) => each.name))
     for (const source of sources) {
-      const code = readFileSync(path.join(root, source), "utf8")
-      for (const [, specifier = ""] of code.matchAll(/from "([^"]+)"/g)) {
+      const { module, errors } = parseSync(source, readFileSync(path.join(root, source), "utf8"))
+      expect(errors, source).toEqual([])
+      const specifiers = [
+        ...module.staticImports.map((each) => each.moduleRequest.value),
+        ...module.staticExports.flatMap((each) =>
+          each.entries.flatMap((binding) =>
+            binding.moduleRequest ? [binding.moduleRequest.value] : [],
+          ),
+        ),
+      ]
+      for (const specifier of specifiers) {
         if (specifier === "react") continue
         const local = /^@\/(?:components\/ui|lib)\/(.+)$/.exec(specifier)
         if (local) {
@@ -125,6 +141,31 @@ describe.each(
     expect(await compileFor(sources, own)).toBe(await compileFor(sources))
   })
 })
+
+describe.each(["checkbox", "radio-group", "switch"])(
+  "the %s item in a project whose tokens predate the control colour",
+  (name) => {
+    const mapping = "  --color-control: var(--control);\n"
+    const entry = sourceItems.find((candidate) => candidate.name === name)
+    const installed = entry ? installedWith(entry) : []
+
+    it("outlines the control in the foreground at 55%", async () => {
+      expect(tokenLayer).toContain(mapping)
+      const css = await compileFor(
+        installed.flatMap((each) => each.files.map((file) => file.path)),
+        installed.flatMap((each) => (each.css ? [each.css] : [])),
+        tokenLayer.replace(mapping, ""),
+      )
+      const outline = utilityDeclarations(parseCss(css)).filter((decl) =>
+        contextOf(decl).includes(".border-control"),
+      )
+      expect(outline.map((decl) => `${decl.prop}: ${decl.value}`)).toEqual([
+        "border-color: var(--control, var(--foreground))",
+        "border-color: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))",
+      ])
+    })
+  },
+)
 
 describe("cssToRegistry", () => {
   it("splits @theme inline from the rest and keeps nesting", () => {

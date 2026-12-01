@@ -2,17 +2,35 @@ import type { ReactNode } from "react"
 import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Fieldset,
+  FieldsetLegend,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
-import { Field, SectionHeading, Surface } from "./kit.tsx"
+import { SectionHeading, Surface } from "./kit.tsx"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
 
-function Block({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+function Block({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string
+  title: string
+  note: string
+  children: ReactNode
+}) {
   return (
-    <Surface className="flex flex-col">
+    <Surface id={id} className="flex scroll-mt-6 flex-col">
       <div className="flex flex-col gap-1 border-b px-6 py-4">
         <h3 className="type-heading text-base leading-tight">{title}</h3>
         <p className="text-[0.8125rem] text-muted-foreground">{note}</p>
@@ -34,6 +52,7 @@ function Example({ label, children }: { label: string; children: ReactNode }) {
 function ButtonsBlock() {
   return (
     <Block
+      id="component-button"
       title="Button"
       note="Six variants in three sizes, with icons, icon-only and disabled. Press one to feel the preset."
     >
@@ -104,29 +123,65 @@ function ButtonsBlock() {
 function InputsBlock() {
   return (
     <Block
+      id="component-input"
       title="Input"
       note="Rest, filled, disabled and invalid. Tab through to see the focus ring."
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="Project name" htmlFor="input-rest" hint="Shown on proofs and invoices.">
-          <Input id="input-rest" placeholder="Spring lookbook" autoComplete="off" />
+        <Field>
+          <FieldLabel>Project name</FieldLabel>
+          <Input placeholder="Spring lookbook" autoComplete="off" />
+          <FieldDescription>Shown on proofs and invoices.</FieldDescription>
         </Field>
-        <Field label="Client" htmlFor="input-filled">
-          <Input id="input-filled" defaultValue="Kanagawa Editions" autoComplete="off" />
+        <Field>
+          <FieldLabel>Client</FieldLabel>
+          <Input defaultValue="Kanagawa Editions" autoComplete="off" />
         </Field>
-        <Field label="Print shop" htmlFor="input-disabled" hint="Set by your studio owner.">
-          <Input id="input-disabled" defaultValue="Hokuto Offset" disabled />
+        <Field disabled>
+          <FieldLabel>Print shop</FieldLabel>
+          <Input defaultValue="Hokuto Offset" />
+          <FieldDescription>Set by your studio owner.</FieldDescription>
         </Field>
-        <Field label="Copies" htmlFor="input-invalid" error="Enter at least 250 copies for offset.">
-          <Input
-            id="input-invalid"
-            defaultValue="120"
-            inputMode="numeric"
-            aria-invalid
-            aria-describedby="input-invalid-error"
-            autoComplete="off"
-          />
+        <Field invalid>
+          <FieldLabel>Copies</FieldLabel>
+          <Input defaultValue="120" inputMode="numeric" autoComplete="off" />
+          <FieldError>Enter at least 250 copies for offset.</FieldError>
         </Field>
+      </div>
+    </Block>
+  )
+}
+
+function FieldBlock() {
+  return (
+    <Block
+      id="component-field"
+      title="Field"
+      note="Label, description and error, wired by Base UI. Type a partial address and tab away to see validation."
+    >
+      <div className="flex flex-col gap-6">
+        <Field validationMode="onBlur">
+          <FieldLabel>Proof recipient</FieldLabel>
+          <Input type="email" required placeholder="ren@tidewater.press" autoComplete="off" />
+          <FieldDescription>We send every proof here for sign-off.</FieldDescription>
+          <FieldError match="valueMissing">Enter an email address for proofs.</FieldError>
+          <FieldError match="typeMismatch">
+            Enter a full address, like ren@tidewater.press.
+          </FieldError>
+        </Field>
+        <Fieldset className="border-t pt-5">
+          <FieldsetLegend>Billing contact</FieldsetLegend>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field>
+              <FieldLabel>First name</FieldLabel>
+              <Input defaultValue="Mika" autoComplete="off" />
+            </Field>
+            <Field>
+              <FieldLabel>Last name</FieldLabel>
+              <Input defaultValue="Tanaka" autoComplete="off" />
+            </Field>
+          </div>
+        </Fieldset>
       </div>
     </Block>
   )
@@ -135,6 +190,7 @@ function InputsBlock() {
 function DialogBlock() {
   return (
     <Block
+      id="component-dialog"
       title="Dialog"
       note="Modal surface, backdrop and motion from tokens. Esc, outside click and focus return come from Base UI."
     >
@@ -173,6 +229,7 @@ export function ComponentsSection() {
           <ButtonsBlock />
         </div>
         <InputsBlock />
+        <FieldBlock />
         <DialogBlock />
       </div>
     </section>

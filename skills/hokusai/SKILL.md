@@ -26,7 +26,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/dialog
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/field @hokusai/dialog
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
@@ -95,7 +95,7 @@ npx shadcn@latest add @hokusai/preset-ember
 **Focus**
 
 - Every custom interactive element gets `focus-ring`. Never `outline-none` without it.
-- A field in error sets `aria-invalid`; Hokusai turns its border and focus ring destructive.
+- A field in error (`<Field invalid>`, or failed validation) gets `aria-invalid`; Hokusai turns its border and focus ring destructive.
 
 ## Motion rules
 
@@ -116,7 +116,7 @@ npx shadcn@latest add @hokusai/preset-ember
 
 - **One primary action per region.** Pair it with `outline` or `secondary`. Use `ghost` or `link` for tertiary actions.
 - **Dialog footers:** cancel first, the confirm action last, and the confirm button says what it does ("Send invite", "Cancel run", never "OK" or "Submit"). Destructive confirmations use `variant="destructive"`.
-- **Forms:** label above the field (`text-sm font-medium`), hint below in `text-muted-foreground`, and an error replaces the hint in `text-destructive` with `aria-invalid` and `aria-describedby` on the field.
+- **Forms:** every control sits in a `Field`: `FieldLabel` above it, an optional `FieldDescription` hint below, and a `FieldError` that takes the hint's place while it shows. Field wires the label, `aria-describedby` and `aria-invalid`, so never hand-wire ids. Group related fields, or the options of a radio or checkbox group, in a `Fieldset` with a `FieldsetLegend`.
 - **Icons:** lucide-react. Buttons size them automatically. Mark decorative icons `aria-hidden`; give icon-only buttons an `aria-label`.
 - **Alignment:** keep one left edge per surface. Rows inside a card share its horizontal padding (`px-6`).
 - **Content:** realistic names, numbers and dates. No lorem ipsum, "Test", "Item 1" or emoji as decoration.
@@ -136,7 +136,11 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 ## Components
 
 - **Button** (`@/components/ui/button`): `variant` is `default | secondary | outline | ghost | destructive | link`; `size` is `sm | default | lg | icon | icon-sm | icon-lg`. For a link that looks like a button: `<Button nativeButton={false} render={<a href="/docs" />}>Docs</Button>`.
-- **Input** (`@/components/ui/input`): a Base UI text field. Use it with a `<label htmlFor>`; set `aria-invalid` for errors.
+- **Field** (`@/components/ui/field`): `Field` (`orientation`: `vertical` for text fields and selects, `horizontal` for a checkbox, radio or switch beside its label), `FieldLabel`, `FieldDescription`, `FieldError`, `FieldContent` (stacks a label and description beside a control), `FieldItem` (one option of a group), `Fieldset`, `FieldsetLegend`.
+  - Errors from your app or server: `<Field invalid>` plus `<FieldError>Enter at least 250 copies.</FieldError>`.
+  - Native constraints (`required`, `type="email"`, `minLength`): one `<FieldError match="valueMissing">` per message; `validationMode="onBlur"` checks when focus leaves, the default checks on submit. Base UI waits for a changed value before reporting `required`.
+  - `<Field disabled>` disables the control and dims its label and description. `name` on the Field names the control for form submission.
+- **Input** (`@/components/ui/input`): a Base UI text field. Put it in a `Field` with a `FieldLabel`; outside a Field, give it a `<label htmlFor>` and set `aria-invalid` for errors.
 - **Dialog** (`@/components/ui/dialog`): `Dialog`, `DialogTrigger`, `DialogContent` (`showCloseButton`, `container`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`. Triggers and closes take a `render` prop: `<DialogTrigger render={<Button variant="outline" />}>Invite</DialogTrigger>`.
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.

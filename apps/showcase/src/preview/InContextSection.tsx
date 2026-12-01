@@ -12,9 +12,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
-import { Field, Pill, PreviewDialogContent, SectionHeading, Surface } from "./kit.tsx"
+import { Pill, PreviewDialogContent, SectionHeading, Surface } from "./kit.tsx"
 
 const team = [
   { name: "Mika Tanaka", email: "mika@tidewater.press", role: "Owner" },
@@ -38,21 +39,13 @@ function SignInCard() {
         <p className="text-sm text-muted-foreground">Sign in to manage your print runs.</p>
       </div>
       <form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
-        <Field label="Email" htmlFor="signin-email">
-          <Input
-            id="signin-email"
-            type="email"
-            defaultValue="mika@tidewater.press"
-            autoComplete="off"
-          />
+        <Field>
+          <FieldLabel>Email</FieldLabel>
+          <Input type="email" defaultValue="mika@tidewater.press" autoComplete="off" />
         </Field>
-        <Field label="Password" htmlFor="signin-password">
-          <Input
-            id="signin-password"
-            type="password"
-            defaultValue="hokusai-wave"
-            autoComplete="off"
-          />
+        <Field>
+          <FieldLabel>Password</FieldLabel>
+          <Input type="password" defaultValue="hokusai-wave" autoComplete="off" />
         </Field>
         <Button type="submit" className="mt-1 w-full">
           Sign in
@@ -92,18 +85,20 @@ export function InviteDialog({
           className="flex flex-col gap-4"
           onSubmit={(event) => event.preventDefault()}
         >
-          <Field label="Email address" htmlFor="invite-email" hint="Use their work address.">
+          <Field>
+            <FieldLabel>Email address</FieldLabel>
             <Input
-              id="invite-email"
               type="email"
               placeholder="name@studio.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="off"
             />
+            <FieldDescription>Use their work address.</FieldDescription>
           </Field>
-          <Field label="Personal note" htmlFor="invite-note">
-            <Input id="invite-note" placeholder="Optional" autoComplete="off" />
+          <Field>
+            <FieldLabel>Personal note</FieldLabel>
+            <Input placeholder="Optional" autoComplete="off" />
           </Field>
         </form>
         <DialogFooter>

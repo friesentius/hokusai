@@ -17,19 +17,27 @@ export const components = sourceItems
     css: item.css,
   }))
 
+const allComponentCss = components.flatMap(({ css }) => (css ? [css] : []))
+
 /** The stylesheet a Hokusai project ends up with: Tailwind, the token layer and the component tokens. */
-const stylesheet = [
-  '@import "tailwindcss";',
-  '@import "./registry/hokusai/styles/hokusai.css";',
-  ...components.flatMap(({ css }) => (css ? [`@import "./${css}";`] : [])),
-].join("\n")
+const stylesheet = (componentCss: readonly string[]) =>
+  [
+    '@import "tailwindcss";',
+    '@import "./registry/hokusai/styles/hokusai.css";',
+    ...componentCss.map((css) => `@import "./${css}";`),
+  ].join("\n")
 
 /**
  * Compiles the Hokusai stylesheet with Tailwind for the classes Tailwind finds
  * in the given files (relative to the repository root), as a project build would.
+ * By default the stylesheet holds every component's tokens; pass `componentCss`
+ * to compile as a project that installed only some components.
  */
-export async function compileFor(files: readonly string[]): Promise<string> {
-  const compiler = await compile(stylesheet, { base: root, onDependency: () => {} })
+export async function compileFor(
+  files: readonly string[],
+  componentCss: readonly string[] = allComponentCss,
+): Promise<string> {
+  const compiler = await compile(stylesheet(componentCss), { base: root, onDependency: () => {} })
   const scanner = new Scanner({
     sources: files.map((file) => ({ base: root, pattern: file, negated: false })),
   })

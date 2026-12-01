@@ -142,6 +142,9 @@ function tokenValues(css: string): Record<string, string> {
   return found
 }
 
+/** Every component, added in one command as a user would. */
+const components = ["button", "input", "field", "dialog"]
+
 const APP_TSX = `import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -155,6 +158,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 export default function App() {
@@ -165,8 +169,11 @@ export default function App() {
         <h1 className="text-2xl type-heading">Hokusai install check</h1>
         <p className="mt-1 text-sm text-muted-foreground">Installed with the shadcn CLI from the Hokusai registry.</p>
         <div className="mt-6 flex flex-col gap-3">
-          <label className="text-sm font-medium" htmlFor="name">Display name</label>
-          <Input id="name" value={name} onChange={(event) => setName(event.target.value)} />
+          <Field>
+            <FieldLabel>Display name</FieldLabel>
+            <Input value={name} onChange={(event) => setName(event.target.value)} />
+            <FieldDescription>Shown on proofs and invoices.</FieldDescription>
+          </Field>
           <div className="flex gap-2">
             <Dialog>
               <DialogTrigger render={<Button />}>Save changes</DialogTrigger>
@@ -215,10 +222,10 @@ try {
     "components.json gains the @hokusai registry",
   )
 
-  step("shadcn add @hokusai/button @hokusai/input @hokusai/dialog")
-  await run(shadcn, ["add", "@hokusai/button", "@hokusai/input", "@hokusai/dialog", "--yes"], app)
+  step(`shadcn add ${components.map((name) => `@hokusai/${name}`).join(" ")}`)
+  await run(shadcn, ["add", ...components.map((name) => `@hokusai/${name}`), "--yes"], app)
 
-  for (const name of ["button", "input", "dialog"]) {
+  for (const name of components) {
     const installed = readFileSync(path.join(app, `src/components/ui/${name}.tsx`), "utf8")
     const source = readFileSync(path.join(repo, `registry/hokusai/ui/${name}.tsx`), "utf8")
     assert(installed === source, `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`)

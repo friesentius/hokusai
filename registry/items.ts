@@ -55,6 +55,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/input.css",
   },
   {
+    name: "field",
+    type: "registry:ui",
+    title: "Field",
+    description:
+      "Base UI field and fieldset: label, description and error wired to any Hokusai control, with validation.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/field.tsx", type: "registry:ui" }],
+  },
+  {
     name: "dialog",
     type: "registry:ui",
     title: "Dialog",

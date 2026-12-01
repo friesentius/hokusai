@@ -45,38 +45,6 @@ export function SectionHeading({
   )
 }
 
-export function Field({
-  label,
-  htmlFor,
-  hint,
-  error,
-  children,
-}: {
-  label: string
-  htmlFor: string
-  hint?: string
-  error?: string
-  children: ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={htmlFor} className="text-sm leading-none font-medium">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${htmlFor}-error`} className="text-[0.8125rem] text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${htmlFor}-hint`} className="text-[0.8125rem] text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  )
-}
-
 const tones = {
   neutral: "bg-secondary text-secondary-foreground",
   success: "bg-success text-success-foreground",

@@ -45,12 +45,12 @@ To make your own preset, open the showcase's preset builder, change any token wh
 
 ## Customising
 
-| Scope              | How                                                                                                                                                                                                                  |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                                                                                                                                |
-| One subtree        | Set custom properties on a wrapper element. Pass it as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent`, `Toaster`) so the popups follow. |
-| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                                                                                                                      |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                                                                                                                     |
+| Scope              | How                                                                                                                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                                                                                                                                                     |
+| One subtree        | Set custom properties on a wrapper element. Pass it as `container` to every part that portals (`DialogContent`, `SelectContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`, `Toaster`) so the popups follow. |
+| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                                                                                                                                           |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                                                                                                                                          |
 
 The full list of tokens, the utilities that read them and the component token fallbacks is in [skills/hokusai/references/tokens.md](skills/hokusai/references/tokens.md).
 

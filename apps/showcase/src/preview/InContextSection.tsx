@@ -3,6 +3,7 @@ import { Progress } from "@base-ui/react/progress"
 import { CalendarIcon, FileTextIcon, MailIcon, PlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogClose,
@@ -12,10 +13,28 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldItem,
+  FieldLabel,
+  Fieldset,
+  FieldsetLegend,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
 
-import { Pill, PreviewDialogContent, SectionHeading, Surface } from "./kit.tsx"
+import {
+  Pill,
+  PreviewDialogContent,
+  PreviewSelectContent,
+  SectionHeading,
+  Surface,
+} from "./kit.tsx"
 
 const team = [
   { name: "Mika Tanaka", email: "mika@tidewater.press", role: "Owner" },
@@ -221,17 +240,161 @@ function PrintRunCard() {
   )
 }
 
+const papers = [
+  { value: "munken", label: "Munken Pure" },
+  { value: "arena", label: "Arena Natural" },
+  { value: "gmund", label: "Gmund Bier" },
+]
+
+const runs = [
+  { value: "spring", label: "Spring lookbook" },
+  { value: "autumn", label: "Autumn catalogue" },
+  { value: "atlas", label: "Coastal atlas" },
+]
+
+function ReprintCard() {
+  return (
+    <Surface className="flex flex-col lg:col-span-2">
+      <div className="flex flex-col gap-1.5 p-6 pb-0">
+        <h3 className="type-heading text-xl leading-tight">Order a reprint</h3>
+        <p className="text-sm text-muted-foreground">
+          Same files, new run. Proofs go to Ren Okada for approval.
+        </p>
+      </div>
+      <form
+        className="grid grid-cols-1 gap-x-8 gap-y-5 p-6 sm:grid-cols-2"
+        onSubmit={(event) => event.preventDefault()}
+      >
+        <div className="flex flex-col gap-5">
+          <Field>
+            <Select items={runs} defaultValue="autumn">
+              <SelectLabel>Run</SelectLabel>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <PreviewSelectContent>
+                {runs.map((run) => (
+                  <SelectItem key={run.value} value={run.value}>
+                    {run.label}
+                  </SelectItem>
+                ))}
+              </PreviewSelectContent>
+            </Select>
+          </Field>
+          <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
+            <Field>
+              <Select items={papers} defaultValue="munken">
+                <SelectLabel>Paper</SelectLabel>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <PreviewSelectContent>
+                  {papers.map((paper) => (
+                    <SelectItem key={paper.value} value={paper.value}>
+                      {paper.label}
+                    </SelectItem>
+                  ))}
+                </PreviewSelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel>Copies</FieldLabel>
+              <Input defaultValue="1,200" inputMode="numeric" autoComplete="off" />
+            </Field>
+          </div>
+          <Field>
+            <FieldLabel>Note to the printer</FieldLabel>
+            <Textarea defaultValue="Match the cover colour to proof 3, not the first run." />
+          </Field>
+        </div>
+        <div className="flex flex-col gap-5">
+          <Field>
+            <Fieldset render={<RadioGroup defaultValue="standard" />}>
+              <FieldsetLegend>Turnaround</FieldsetLegend>
+              <FieldItem>
+                <RadioGroupItem value="standard" />
+                <FieldContent>
+                  <FieldLabel>Standard</FieldLabel>
+                  <FieldDescription>Ships in 10 working days.</FieldDescription>
+                </FieldContent>
+              </FieldItem>
+              <FieldItem>
+                <RadioGroupItem value="rush" />
+                <FieldContent>
+                  <FieldLabel>Rush</FieldLabel>
+                  <FieldDescription>Ships in 4 working days, 30% surcharge.</FieldDescription>
+                </FieldContent>
+              </FieldItem>
+            </Fieldset>
+          </Field>
+          <Field orientation="horizontal">
+            <Checkbox defaultChecked />
+            <FieldLabel>Keep the spot UV cover</FieldLabel>
+          </Field>
+          <Field orientation="horizontal" className="justify-between border-t pt-5">
+            <FieldContent>
+              <FieldLabel>Email me at each stage</FieldLabel>
+              <FieldDescription>Proof ready, on press and shipped.</FieldDescription>
+            </FieldContent>
+            <Switch defaultChecked />
+          </Field>
+        </div>
+        <div className="flex justify-end gap-2 border-t pt-5 sm:col-span-2">
+          <Button type="button" variant="outline">
+            Save draft
+          </Button>
+          <Button type="submit">Order proof</Button>
+        </div>
+      </form>
+    </Surface>
+  )
+}
+
+function NotificationsCard() {
+  return (
+    <Surface className="flex flex-col">
+      <div className="flex flex-col gap-1.5 p-6 pb-4">
+        <h3 className="type-heading text-xl leading-tight">Studio alerts</h3>
+        <p className="text-sm text-muted-foreground">They apply as soon as you switch them.</p>
+      </div>
+      <div className="flex flex-col border-t">
+        {[
+          ["Proof uploaded", "When a printer sends a new proof.", true],
+          ["Comment mentions", "When someone mentions you on a proof.", true],
+          ["Run delayed", "When a press slot moves.", false],
+          ["Weekly digest", "Every Monday at 9:00.", false],
+        ].map(([label, description, on]) => (
+          <Field
+            key={label as string}
+            orientation="horizontal"
+            className="justify-between gap-6 border-b px-6 py-4 last:border-b-0"
+          >
+            <FieldContent>
+              <FieldLabel>{label}</FieldLabel>
+              <FieldDescription>{description}</FieldDescription>
+            </FieldContent>
+            <Switch defaultChecked={on as boolean} />
+          </Field>
+        ))}
+      </div>
+    </Surface>
+  )
+}
+
 export function InContextSection() {
   return (
     <section aria-labelledby="in-context">
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
-        A sign-in form, a team list and a production card, built only from tokens and the Hokusai
-        Button, Input and Dialog. Open the invite or the cancel action to see the dialog.
+        A sign-in form, a team list, a production card, a reprint order and alert settings, built
+        only from tokens and Hokusai components. Open the invite or the cancel action to see the
+        dialog.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />
         <TeamCard />
         <PrintRunCard />
+        <ReprintCard />
+        <NotificationsCard />
       </div>
     </section>
   )

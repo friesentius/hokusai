@@ -7,8 +7,10 @@
  * primary, ring) rather than literal colours, so every preset and colour
  * theme shows a genuinely multi-hue band, not a single tinted sweep. The
  * gradient repeats every 8rem with the same colour (destructive) opening
- * and closing the period, so panning background-position-x by exactly one
- * period (8rem, `--rainbow-button-to`, flipped in sign under RTL the same
+ * and closing the period, and the background is tiled at exactly that
+ * period (`background-size: 8rem 100%`), so tiles always meet on the same
+ * colour whatever the button's width. Panning background-position-x by
+ * exactly one period (8rem, `--rainbow-button-to`, flipped in sign under RTL the same
  * way Shimmer Button flips its sweep) loops with no visible seam; the
  * `from` step pins this one segment to linear so the flow holds a constant
  * speed instead of lurching, the same deliberate exception Marquee and

@@ -36,6 +36,7 @@ function AuroraText({ className, children, ...props }: AuroraTextProps) {
         "[--aurora-text-primary:color-mix(in_oklab,var(--primary)_40%,var(--foreground))]",
         "[--aurora-text-ring:color-mix(in_oklab,var(--ring)_40%,var(--foreground))]",
         "bg-[repeating-linear-gradient(90deg,var(--aurora-text-destructive)_0rem,var(--aurora-text-warning)_1.6rem,var(--aurora-text-success)_3.2rem,var(--aurora-text-primary)_4.8rem,var(--aurora-text-ring)_6.4rem,var(--aurora-text-destructive)_8rem)]",
+        "bg-size-[8rem_100%]",
         "[--aurora-text-to:-8rem] rtl:[--aurora-text-to:8rem]",
         "animate-[hokusai-aurora-text-flow_calc(var(--motion-slow)*12)_var(--motion-ease-standard)_infinite]",
         "in-data-[motion=reduced]:animate-none motion-reduce:animate-none",

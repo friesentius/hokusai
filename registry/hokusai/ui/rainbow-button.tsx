@@ -28,6 +28,7 @@ function RainbowButton({ className, ...props }: RainbowButtonProps) {
         "before:[mask-image:linear-gradient(black,black),linear-gradient(black,black)]",
         "before:[mask-composite:exclude] before:[mask-clip:padding-box,border-box]",
         "before:bg-[repeating-linear-gradient(90deg,var(--destructive)_0rem,var(--warning)_1.6rem,var(--success)_3.2rem,var(--primary)_4.8rem,var(--ring)_6.4rem,var(--destructive)_8rem)]",
+        "before:bg-size-[8rem_100%]",
         "before:[--rainbow-button-to:-8rem] rtl:before:[--rainbow-button-to:8rem]",
         "before:animate-[hokusai-rainbow-button-flow_calc(var(--motion-slow)*10)_var(--motion-ease-standard)_infinite]",
         "in-data-[motion=reduced]:before:animate-none motion-reduce:before:animate-none",

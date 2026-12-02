@@ -181,6 +181,53 @@ describe("StreamingText", () => {
     expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
   })
 
+  it("keeps the per-tick step roughly constant under a sustained fast arrival rate, not an uneven, bursty catch-up", () => {
+    const { container, rerender } = render(<StreamingText text="" />)
+    let current = ""
+    const deltas: number[] = []
+    let prevRevealed = 0
+    for (let i = 0; i < 24; i++) {
+      current += "x".repeat(6)
+      rerender(<StreamingText text={current} />)
+      act(() => {
+        vi.advanceTimersByTime(30)
+      })
+      const revealed = opacities(container).filter((opacity) => opacity === "1").length
+      deltas.push(revealed - prevRevealed)
+      prevRevealed = revealed
+    }
+    // Once settled into steady state (the back half), every step should be
+    // close to the arrival rate (6/tick) rather than swinging between a
+    // trickle and a big dump, the shape a countdown shared across many
+    // small bursts produces.
+    const steadyState = deltas.slice(-8)
+    for (const delta of steadyState) {
+      expect(delta).toBeGreaterThanOrEqual(3)
+      expect(delta).toBeLessThanOrEqual(8)
+    }
+  })
+
+  it("derives its tick period from --motion-fast, so the preset builder's own Fast slider changes the pace", () => {
+    // --motion-fast: 4ms gives a 1ms tick period; 12 ticks bounds the catch-up.
+    const { container } = render(
+      <StreamingText text="abcdef" style={{ "--motion-fast": "4ms" } as React.CSSProperties} />,
+    )
+    act(() => {
+      vi.advanceTimersByTime(14)
+    })
+    expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
+  })
+
+  it("reveals on arrival when --motion-fast is explicitly zero, instead of falling back to a default", () => {
+    const { container } = render(
+      <StreamingText text="abcdef" style={{ "--motion-fast": "0ms" } as React.CSSProperties} />,
+    )
+    act(() => {
+      vi.advanceTimersByTime(5)
+    })
+    expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
+  })
+
   it("keeps the backlog small during an ordinary trickle of small appends, rather than pinning a fixed lag", () => {
     const { container, rerender } = render(<StreamingText text="a" />)
     let current = "a"

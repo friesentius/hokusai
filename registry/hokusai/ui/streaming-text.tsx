@@ -39,17 +39,23 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | null | undefined>) {
 /** However large a single backlog, revealing the rest of it never takes more ticks than this. */
 const MAX_CATCH_UP_STEPS = 12
 
+/** Default tick period when `--motion-fast` fails to parse. */
+const DEFAULT_TICK_INTERVAL_MS = 30
+
 /**
- * How often a tick reconsiders the backlog. Deliberately not `--motion-fast`:
- * that token times each grapheme's own CSS fade instead (`duration-fast`),
- * and a tick period tied to it would let a steady trickle of small appends
- * permanently pin the backlog near `MAX_CATCH_UP_STEPS` worth of lag, since
- * every append would re-arm the budget before it had a chance to shrink. A
- * short, fixed period keeps the catch-up math bounded in wall-clock time
- * regardless, while staying frequent enough that ordinary arrival reveals
- * one grapheme at a time rather than visibly batching.
+ * The tick period is a quarter of `--motion-fast` rather than the token
+ * itself, which instead times each grapheme's own CSS fade (`duration-fast`)
+ * - a quarter keeps the loop reconsidering the backlog often enough that an
+ * ordinary trickle of appends reveals close to one grapheme per tick, rather
+ * than one grapheme per full fade.
  */
-const TICK_INTERVAL_MS = 30
+const TICK_INTERVAL_FRACTION = 4
+
+function tickIntervalMs(host: Element) {
+  const raw = Number.parseFloat(getComputedStyle(host).getPropertyValue("--motion-fast"))
+  if (Number.isNaN(raw)) return DEFAULT_TICK_INTERVAL_MS
+  return Math.max(0, raw / TICK_INTERVAL_FRACTION)
+}
 
 /**
  * Text that reveals grapheme by grapheme as it arrives, for a response
@@ -60,33 +66,39 @@ const TICK_INTERVAL_MS = 30
  * so the settled text still lays out and wraps like the same string written
  * as plain text, and stays part of the same text run as its neighbours for
  * shaping, rather than the atomic, shaping-opaque box an `inline-block`
- * would make of it. Each grapheme fades in on its own CSS opacity
+ * would make of it (confirmed against Arabic's contextual letter joining,
+ * not only Latin text). Each grapheme fades in on its own CSS opacity
  * transition (`duration-fast ease-enter`) rather than a keyframe with a
  * scheduled delay, so revealing one doesn't depend on which batch it
  * arrived in: a single `revealedCount` advances toward the current grapheme
- * count on a self-scheduling timer at a fixed period - see
- * `TICK_INTERVAL_MS` - that stops once nothing is left to reveal instead of
- * polling forever, and wakes back up the moment more text arrives. Reduced
- * motion, checked fresh every tick, both the OS preference and the preset
- * builder's own toggle, jumps the rest of the way in one step. `text` is
- * meant to grow across renders as more of the response arrives: an append
- * is detected with a plain string prefix check against the previous value,
- * not a grapheme-array comparison, since a later-arriving combining mark
- * can merge into the previous render's last grapheme cluster and change how
- * the shared prefix itself segments; `revealedCount` carries over so the
- * reveal continues from where it left off instead of restarting. Anything
- * else (a shorter value, or one that doesn't extend the old one) restarts
- * it, remounting the animated layer under a fresh key so an already-settled
- * grapheme doesn't visibly fade from the OLD text into the NEW one sharing
- * its position, which a reused, merely-restyled DOM node would do. However
- * large a single backlog gets - a long string passed whole on mount, say -
- * revealing the rest of it is capped at a bounded number of ticks rather
- * than one grapheme per tick, so it catches up in a moment instead of
- * taking as long as the string is; that countdown resets only on a true
- * restart (and whenever it fully catches up), so an ordinary trickle of
- * small appends - the common case - keeps revealing close to one grapheme
- * per tick rather than inheriting a stale budget sized for a much larger
- * burst. The animated spans are `aria-hidden`; a visually hidden span
+ * count on a self-scheduling timer, a quarter of `--motion-fast` apart (see
+ * `tickIntervalMs`) - the fade itself still times off the token directly
+ * through `duration-fast`, but reconsidering the backlog on a shorter period
+ * keeps an ordinary trickle of appends revealing close to one grapheme per
+ * tick instead of one per full fade. The loop stops once nothing is left to
+ * reveal instead of polling forever, and wakes back up the moment more text
+ * arrives. Reduced motion, checked fresh every tick, both the OS preference
+ * and the preset builder's own toggle, jumps the rest of the way in one
+ * step. `text` is meant to grow across renders as more of the response
+ * arrives: an append is detected with a plain string prefix check against
+ * the previous value, not a grapheme-array comparison, since a
+ * later-arriving combining mark can merge into the previous render's last
+ * grapheme cluster and change how the shared prefix itself segments;
+ * `revealedCount` carries over so the reveal continues from where it left
+ * off instead of restarting. Anything else (a shorter value, or one that
+ * doesn't extend the old one) restarts it, remounting the animated layer
+ * under a fresh key so an already-settled grapheme doesn't visibly fade
+ * from the OLD text into the NEW one sharing its position, which a reused,
+ * merely-restyled DOM node would do. However large a single backlog gets -
+ * a long string passed whole on mount, say - revealing the rest of it is
+ * capped at a bounded number of ticks rather than one grapheme per tick, so
+ * it catches up in a moment instead of taking as long as the string is;
+ * that countdown resets on every fresh burst (an append or a restart) as
+ * well as whenever it fully catches up, so a steady arrival rate settles
+ * into a roughly constant step proportional to that rate - never an
+ * ever-growing backlog, and never the uneven, bursty catch-up a countdown
+ * shared across many small bursts would produce. The animated spans are
+ * `aria-hidden`; a visually hidden span
  * alongside them always holds the current, complete `text`, updated the
  * moment the prop is, rather than fragment by fragment - an `aria-live`
  * region here would announce each grapheme insertion on its own, so that
@@ -120,20 +132,21 @@ function StreamingText({ text, className, ref, ...props }: StreamingTextProps) {
     }
   }
 
-  React.useEffect(() => {
+  // Layout effects, not passive ones: they run synchronously after the
+  // commit that changed `graphemes`/`revealedCount`, so no timer tick
+  // scheduled for that same moment can run in between and read a stale ref.
+  React.useLayoutEffect(() => {
     graphemesRef.current = graphemes
+    // A fresh burst - an append or a restart - gets its own full budget,
+    // so an ordinary trickle of small appends (the common case) keeps
+    // revealing close to one grapheme per tick instead of inheriting a
+    // countdown a much larger burst had already spent most of.
+    ticksLeftRef.current = MAX_CATCH_UP_STEPS
   }, [graphemes])
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     revealedRef.current = revealedCount
   }, [revealedCount])
-
-  // Runs once per restart, not per render: restartGeneration is a trigger,
-  // not a value this reads.
-  React.useEffect(() => {
-    ticksLeftRef.current = MAX_CATCH_UP_STEPS
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [restartGeneration])
 
   // Mounts once: the loop drives itself with plain `window.setTimeout`
   // rather than through React's own render cycle, so it keeps a steady,
@@ -165,7 +178,7 @@ function StreamingText({ text, className, ref, ...props }: StreamingTextProps) {
       }
       timerRef.current =
         revealedRef.current < graphemesRef.current.length
-          ? window.setTimeout(tick, TICK_INTERVAL_MS)
+          ? window.setTimeout(tick, tickIntervalMs(host))
           : null
     }
 

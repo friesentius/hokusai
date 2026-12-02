@@ -20,6 +20,7 @@ import {
   ProgressBlock,
   RadioBlock,
   SelectBlock,
+  SeparatorBlock,
   SheetBlock,
   SkeletonBlock,
   SliderBlock,
@@ -32,7 +33,7 @@ import {
   TooltipBlock,
 } from "./blocks.tsx"
 
-export const groups = ["Actions", "Forms", "Overlays", "Display"] as const
+export const groups = ["Actions", "Forms", "Navigation", "Overlays", "Display", "Effects"] as const
 
 export type Group = (typeof groups)[number]
 
@@ -43,6 +44,7 @@ export const batches: Record<number, string> = {
   2: "Batch 2",
   3: "Batch 3",
   4: "Batch 4",
+  5: "Batch 5",
 }
 
 export interface Entry {
@@ -271,6 +273,14 @@ export const catalogue: readonly Entry[] = [
     batch: 2,
     Demo: TabsBlock,
   },
+  {
+    slug: "separator",
+    title: "Separator",
+    summary: "A hairline that divides unrelated content.",
+    group: "Display",
+    batch: 5,
+    Demo: SeparatorBlock,
+  },
 ]
 
 /** The most recent batch: the one the "New" page and badges show. */
@@ -278,14 +288,19 @@ export const latestBatch = Math.max(...catalogue.map((entry) => entry.batch))
 
 export const latestName = batches[latestBatch] ?? `Batch ${latestBatch}`
 
+const byRegistryOrder = (a: Entry, b: Entry) =>
+  sourceItems.findIndex((item) => item.name === a.slug) -
+  sourceItems.findIndex((item) => item.name === b.slug)
+
 /** The newest batch's components, in the order the registry lists them. */
 export const latest = catalogue
-  .filter((entry) => entry.batch === latestBatch)
-  .toSorted(
-    (a, b) =>
-      sourceItems.findIndex((item) => item.name === a.slug) -
-      sourceItems.findIndex((item) => item.name === b.slug),
-  )
+  .filter((entry) => entry.batch === latestBatch && entry.group !== "Effects")
+  .toSorted(byRegistryOrder)
+
+/** The newest batch's effects, in the order the registry lists them. */
+export const latestEffects = catalogue
+  .filter((entry) => entry.batch === latestBatch && entry.group === "Effects")
+  .toSorted(byRegistryOrder)
 
 /** Where a component came from, for its page's eyebrow. */
 export function provenance(entry: Entry): string {
@@ -303,6 +318,9 @@ export const pages: Array<{ route: Route; label: string }> = [
   { route: { page: "overview" }, label: "Overview" },
   { route: { page: "components" }, label: "Components" },
   { route: { page: "new" }, label: `New in ${latestName.toLowerCase()}` },
+  ...(latestEffects.length > 0
+    ? [{ route: { page: "new-effects" } as Route, label: `Effects in ${latestName.toLowerCase()}` }]
+    : []),
   { route: { page: "foundations" }, label: "Foundations" },
 ]
 

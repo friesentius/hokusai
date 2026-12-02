@@ -9,6 +9,7 @@ export type Route =
   | { page: "components" }
   | { page: "component"; slug: string }
   | { page: "new" }
+  | { page: "new-effects" }
   | { page: "foundations" }
 
 export function parseRoute(hash: string): Route {
@@ -16,6 +17,7 @@ export function parseRoute(hash: string): Route {
   const [first, second] = parts
   if (first === "components" && second) return { page: "component", slug: second }
   if (first === "components") return { page: "components" }
+  if (first === "new-effects") return { page: "new-effects" }
   if (first === "new") return { page: "new" }
   if (first === "foundations") return { page: "foundations" }
   return { page: "overview" }

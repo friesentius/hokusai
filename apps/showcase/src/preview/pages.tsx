@@ -12,6 +12,7 @@ import {
   groups,
   latest,
   latestBatch,
+  latestEffects,
   latestName,
   provenance,
   type Entry,
@@ -133,15 +134,28 @@ function ComponentPage({ entry }: { entry: Entry }) {
   )
 }
 
-function NewInBatch() {
+function NewInBatch({
+  kind,
+  entries,
+}: {
+  kind: "components" | "effects"
+  entries: readonly Entry[]
+}) {
   return (
     <section aria-labelledby="new">
-      <SectionHeading id="new" eyebrow={`New in ${latestName.toLowerCase()}`} title="What's new">
-        The components this batch adds, each in every preset, mode and colour theme you pick in the
+      <SectionHeading
+        id="new"
+        eyebrow={`New ${kind} in ${latestName.toLowerCase()}`}
+        title="What's new"
+      >
+        The {kind} this batch adds, each in every preset, mode and colour theme you pick in the
         panel. Open one on its own page from its name.
       </SectionHeading>
-      <ul aria-label="Components in this batch" className="-mt-2 mb-8 flex flex-wrap gap-2">
-        {latest.map((entry) => (
+      <ul
+        aria-label={`${kind === "effects" ? "Effects" : "Components"} in this batch`}
+        className="-mt-2 mb-8 flex flex-wrap gap-2"
+      >
+        {entries.map((entry) => (
           <li key={entry.slug}>
             <Badge
               variant="outline"
@@ -155,7 +169,7 @@ function NewInBatch() {
         ))}
       </ul>
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        {latest.map((entry) => (
+        {entries.map((entry) => (
           <div key={entry.slug} className={cn(entry.wide && "xl:col-span-2")}>
             <entry.Demo />
           </div>
@@ -177,7 +191,9 @@ export function Page({ route, builder }: { route: Route; builder: Builder }) {
       return entry ? <ComponentPage entry={entry} /> : <ComponentsIndex />
     }
     case "new":
-      return <NewInBatch />
+      return <NewInBatch kind="components" entries={latest} />
+    case "new-effects":
+      return <NewInBatch kind="effects" entries={latestEffects} />
     case "foundations":
       return <FoundationsSection builder={builder} />
   }

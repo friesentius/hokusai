@@ -156,6 +156,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { Separator } from "@/components/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -1473,6 +1474,35 @@ export function BadgeBlock() {
           <span className="flex items-center gap-2 text-sm">
             Proof 4<Badge>New</Badge>
           </span>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function SeparatorBlock() {
+  return (
+    <Block
+      id="component-separator"
+      title="Separator"
+      note="A hairline that divides unrelated content. In --border, so it follows the preset's border colour."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Horizontal, between sections">
+          <div className="flex w-full flex-col gap-4">
+            <p className="text-sm text-foreground">Shipping address</p>
+            <Separator />
+            <p className="text-sm text-foreground">Billing address</p>
+          </div>
+        </Example>
+        <Example label="Vertical, inline">
+          <div className="flex h-5 items-center gap-4 text-sm text-muted-foreground">
+            <span>Blog</span>
+            <Separator orientation="vertical" />
+            <span>Docs</span>
+            <Separator orientation="vertical" />
+            <span>Source</span>
+          </div>
         </Example>
       </div>
     </Block>

@@ -317,6 +317,15 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/skeleton.css",
   },
   {
+    name: "separator",
+    type: "registry:ui",
+    title: "Separator",
+    description: "A Base UI hairline that divides unrelated content, in the border colour.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/separator.tsx", type: "registry:ui" }],
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -487,7 +487,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description:
-      "Width of sheets at the inline start or end. On a narrow screen they leave three spacing units of the page showing.",
+      "Width of sheets at the inline start or end. On a narrow screen they leave twelve spacing units of the page showing; top and bottom sheets leave the same height.",
     fallback: "24rem",
   },
   {

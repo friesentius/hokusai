@@ -125,7 +125,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--dialog-radius` | `rounded-dialog` `rounded-alert-dialog-media` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs and alert dialogs. An alert dialog's icon tile is round in rounded presets and square in square ones. |
 | `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs and alert dialogs. |
 | `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog and of alert dialogs. |
-| `--sheet-width` | `max-w-sheet` | `24rem` | Width of sheets at the inline start or end. On a narrow screen they leave three spacing units of the page showing. |
+| `--sheet-width` | `max-w-sheet` | `24rem` | Width of sheets at the inline start or end. On a narrow screen they leave twelve spacing units of the page showing; top and bottom sheets leave the same height. |
 | `--sheet-radius` | `rounded-sheet` `rounded-sheet-edge` | `var(--dialog-radius, calc(var(--radius) * 1.4))` | Corner radius of sheets on the side facing the page. Unset, it follows the dialogs. |
 | `--sheet-inset` | `inset-sheet-inset` `rounded-sheet-edge` | `0px` | Gap between a sheet and the edge of the screen. 0 sits flush, rounded only on the side facing the page; a gap floats the sheet with every corner rounded. |
 | `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. A table at the top or foot of a card clips its rows to these corners. |

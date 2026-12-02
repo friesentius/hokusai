@@ -19,9 +19,9 @@ type InteractiveHoverButtonProps = Omit<ButtonProps, "className"> & { className?
  * `disabled:` class, so hover can never trigger it there. On `outline` and
  * `ghost` specifically, the reveal is invisible on pointer hover, since both
  * already swap to this same `bg-accent` natively; it still shows on keyboard
- * focus for both. In Sumi specifically, `secondary` and `accent` sit close
- * enough together that the reveal on `secondary` reads subtly too; Ember and
- * Ledger show it clearly on `secondary` as well.
+ * focus for both. In Sumi specifically, `secondary` and `accent` are close
+ * enough that the reveal on `secondary` is not visible there either; Ember
+ * and Ledger's own `secondary`/`accent` gap is wide enough that it shows.
  */
 function InteractiveHoverButton({ className, children, ...props }: InteractiveHoverButtonProps) {
   return (

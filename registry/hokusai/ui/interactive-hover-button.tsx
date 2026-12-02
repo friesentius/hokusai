@@ -21,17 +21,7 @@ type InteractiveHoverButtonProps = Omit<ButtonProps, "className"> & { className?
  * already swap to this same `bg-accent` natively; it still shows on keyboard
  * focus for both. In Sumi specifically, `secondary` and `accent` sit close
  * enough together that the reveal on `secondary` reads subtly too; Ember and
- * Ledger show it clearly on every variant. The fill sits behind the label
- * through DOM order, not a negative `z-index`: Chromium can paint a negative
- * `z-index` descendant behind its own parent's `box-shadow` rather than in
- * front of it, and every Button variant has one (`shadow-button`). The label
- * is wrapped in its own `relative` span instead, which promotes it to the
- * same positioned-descendant stacking tier as the fill; placed after the
- * fill in the markup, it wins that tier by DOM order and reads on top. That
- * span repeats Button's own `inline-flex items-center gap-2` so an icon and
- * text inside it still align and space the same way; an icon passed as a
- * child is no longer Button's own direct child, though, so Button's
- * `has-[>svg]:px-3` tighter padding does not kick in for one here.
+ * Ledger show it clearly on every variant.
  */
 function InteractiveHoverButton({ className, children, ...props }: InteractiveHoverButtonProps) {
   return (
@@ -49,7 +39,7 @@ function InteractiveHoverButton({ className, children, ...props }: InteractiveHo
       <span
         aria-hidden
         className={cn(
-          "absolute inset-0 bg-accent",
+          "absolute inset-0 -z-10 bg-accent",
           "[clip-path:circle(0%_at_var(--interactive-hover-button-x)_top_50%)]",
           "transition-[clip-path] duration-fast ease-standard",
           "group-hover/interactive-hover-button:[clip-path:circle(150%_at_var(--interactive-hover-button-x)_top_50%)]",
@@ -57,7 +47,7 @@ function InteractiveHoverButton({ className, children, ...props }: InteractiveHo
           "in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
         )}
       />
-      <span className="relative inline-flex items-center gap-2">{children}</span>
+      {children}
     </Button>
   )
 }

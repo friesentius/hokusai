@@ -2802,7 +2802,7 @@
       "name": "interactive-hover-button",
       "type": "registry:ui",
       "title": "Interactive hover button",
-      "description": "A Button with a small dot beside its label that blooms into a soft tinted wash on hover or focus.",
+      "description": "A Button with a soft tinted wash that blooms from beside its label on hover or focus.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {
@@ -2813,12 +2813,7 @@
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
-      ],
-      "cssVars": {
-        "theme": {
-          "radius-badge": "var(--badge-radius, calc(var(--radius) * 9999))"
-        }
-      }
+      ]
     },
     {
       "name": "text-animate",

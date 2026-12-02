@@ -1,9 +1,0 @@
-/*
- * Interactive hover button component tokens. The dot reuses Badge's own
- * pill radius (redeclared here, the same way Carousel's nav buttons do)
- * rather than a literal rounded-full, so it stays round in rounded presets
- * and square in square ones like every other pill-shaped control.
- */
-@theme inline {
-  --radius-badge: var(--badge-radius, calc(var(--radius) * 9999));
-}

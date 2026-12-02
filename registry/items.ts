@@ -604,10 +604,9 @@ export const sourceItems: SourceItem[] = [
     type: "registry:ui",
     title: "Interactive hover button",
     description:
-      "A Button with a small dot beside its label that blooms into a soft tinted wash on hover or focus.",
+      "A Button with a soft tinted wash that blooms from beside its label on hover or focus.",
     registryDependencies: ["utils", "button"],
     files: [{ path: "registry/hokusai/ui/interactive-hover-button.tsx", type: "registry:ui" }],
-    css: "registry/hokusai/ui/interactive-hover-button.css",
   },
   {
     name: "text-animate",

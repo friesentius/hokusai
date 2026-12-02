@@ -3849,7 +3849,7 @@ export function InteractiveHoverButtonBlock() {
     <Block
       id="component-interactive-hover-button"
       title="Interactive hover button"
-      note="A Button with a small dot beside its label that blooms into a soft tinted wash on hover or focus, a livelier affordance than a flat colour change."
+      note="A Button with a soft tinted wash that blooms from beside its label on hover or focus, a livelier affordance than a flat colour change."
     >
       <div className="flex flex-wrap items-center gap-4">
         <InteractiveHoverButton>Get started</InteractiveHoverButton>

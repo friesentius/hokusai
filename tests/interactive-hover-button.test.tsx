@@ -10,13 +10,23 @@ describe("InteractiveHoverButton", () => {
     expect(button).toHaveAttribute("data-variant", "secondary")
   })
 
-  it("blooms its dot on hover and keyboard focus", () => {
+  it("blooms its wash on hover and keyboard focus", () => {
     render(<InteractiveHoverButton>Get started</InteractiveHoverButton>)
     const button = screen.getByRole("button", { name: "Get started" })
-    const dot = button.querySelector("[aria-hidden]")
-    expect(dot).toHaveClass(
-      "group-hover/interactive-hover-button:scale-[14]",
-      "group-focus-visible/interactive-hover-button:scale-[14]",
+    const wash = button.querySelector("[aria-hidden]")
+    expect(wash).toHaveClass(
+      "group-hover/interactive-hover-button:[clip-path:circle(150%_at_var(--interactive-hover-button-glow-x)_top_50%)]",
+      "group-focus-visible/interactive-hover-button:[clip-path:circle(150%_at_var(--interactive-hover-button-glow-x)_top_50%)]",
+    )
+  })
+
+  it("drops the bloom's travel under reduced motion", () => {
+    render(<InteractiveHoverButton>Get started</InteractiveHoverButton>)
+    const button = screen.getByRole("button", { name: "Get started" })
+    const wash = button.querySelector("[aria-hidden]")
+    expect(wash).toHaveClass(
+      "motion-reduce:transition-none",
+      "in-data-[motion=reduced]:transition-none",
     )
   })
 

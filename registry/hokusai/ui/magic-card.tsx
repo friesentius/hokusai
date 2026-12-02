@@ -71,7 +71,7 @@ function MagicCard({ className, children, ...props }: MagicCardProps) {
             "[mask-composite:exclude] [mask-clip:padding-box,border-box]",
             "[--magic-card-glow-size:var(--magic-card-size,40cqw)] group-focus-within/magic-card:[--magic-card-glow-size:200cqw] group-hover/magic-card:[--magic-card-glow-size:var(--magic-card-size,40cqw)]",
             "[background-image:radial-gradient(circle_var(--magic-card-glow-size)_at_var(--magic-card-x,50%)_var(--magic-card-y,50%),var(--primary),transparent_70%)]",
-            "transition-opacity duration-fast ease-standard",
+            "transition-opacity duration-base ease-standard",
             "group-focus-within/magic-card:opacity-100 group-hover/magic-card:opacity-100",
             "in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
           )}

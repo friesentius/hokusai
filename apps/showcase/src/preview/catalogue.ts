@@ -40,6 +40,7 @@ import {
   MarqueeBlock,
   RainbowButtonBlock,
   ResizableBlock,
+  RetroGridBlock,
   ScrollAreaBlock,
   SelectBlock,
   SeparatorBlock,
@@ -507,6 +508,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: AuroraTextBlock,
+  },
+  {
+    slug: "retro-grid",
+    title: "Retro grid",
+    summary: "A grid of lines tilted into the distance, scrolling forward on a loop.",
+    group: "Effects",
+    batch: 5,
+    Demo: RetroGridBlock,
   },
 ]
 

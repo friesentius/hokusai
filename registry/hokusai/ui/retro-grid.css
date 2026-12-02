@@ -1,0 +1,21 @@
+/*
+ * Retro grid component tokens. The grid is two tiled linear-gradients (one
+ * ruled horizontally, one vertically, both from the border token) at a
+ * fixed 4rem tile, tilted into the distance with perspective + rotateX. The
+ * tile repeats exactly every 4rem, so panning background-position-y by
+ * exactly one tile (4rem) loops with no visible seam; the `from` step pins
+ * this one segment to linear so the scroll holds a constant speed instead
+ * of lurching, the same deliberate exception Marquee, Border Beam, Rainbow
+ * Button and Aurora Text all make.
+ */
+@theme inline {
+  @keyframes hokusai-retro-grid-scroll {
+    from {
+      animation-timing-function: linear;
+      background-position-y: 0rem;
+    }
+    to {
+      background-position-y: 4rem;
+    }
+  }
+}

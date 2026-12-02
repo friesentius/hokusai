@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "retro-grid",
+  "type": "registry:ui",
+  "title": "Retro grid",
+  "description": "A grid of lines tilted into the distance, scrolling forward on a loop, for a hero backdrop.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/retro-grid.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\ntype RetroGridProps = Omit<ComponentProps<\"div\">, \"className\"> & { className?: string }\n\n/**\n * A grid of lines tilted into the distance, scrolling forward on a loop, for\n * a hero or landing section's backdrop. Decorative and `aria-hidden`; drop\n * it inside a `relative` container as the first child, with the real\n * content after it. Fades toward the horizon via a mask rather than a\n * literal colour stop. The grid lines are drawn from the border token, so\n * they stay in step with whatever border colour the preset or a colour\n * theme sets. Tilting a grid of lines has no reading-direction meaning, so\n * it does not mirror under RTL, the same reasoning as Border Beam's lap.\n * Reduced motion holds the grid still: a static tilted grid still reads as\n * an intentional backdrop, not a broken one.\n */\nfunction RetroGrid({ className, ...props }: RetroGridProps) {\n  return (\n    <div\n      data-slot=\"retro-grid\"\n      aria-hidden\n      className={cn(\n        \"pointer-events-none absolute inset-0 overflow-hidden\",\n        \"[mask-image:linear-gradient(to_bottom,transparent,black_30%,black)]\",\n        \"[perspective:1000px]\",\n        className,\n      )}\n      {...props}\n    >\n      <div\n        className={cn(\n          \"absolute inset-0 origin-top [transform:rotateX(65deg)]\",\n          \"bg-[length:4rem_4rem]\",\n          \"bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)]\",\n          \"animate-[hokusai-retro-grid-scroll_calc(var(--motion-slow)*8)_var(--motion-ease-standard)_infinite]\",\n          \"in-data-[motion=reduced]:animate-none motion-reduce:animate-none\",\n        )}\n      />\n    </div>\n  )\n}\n\nexport { RetroGrid, type RetroGridProps }\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {}
+  },
+  "css": {
+    "@keyframes hokusai-retro-grid-scroll": {
+      "from": {
+        "animation-timing-function": "linear",
+        "background-position-y": "0rem"
+      },
+      "to": {
+        "background-position-y": "4rem"
+      }
+    }
+  }
+}

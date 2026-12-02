@@ -68,6 +68,7 @@ import { Button } from "@/components/ui/button"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { RainbowButton } from "@/components/ui/rainbow-button"
 import { AuroraText } from "@/components/ui/aurora-text"
+import { RetroGrid } from "@/components/ui/retro-grid"
 import {
   Card,
   CardAction,
@@ -3806,6 +3807,21 @@ export function AuroraTextBlock() {
       <p className="font-heading text-3xl font-semibold">
         <AuroraText>Ship something beautiful</AuroraText>
       </p>
+    </Block>
+  )
+}
+
+export function RetroGridBlock() {
+  return (
+    <Block
+      id="component-retro-grid"
+      title="Retro grid"
+      note="A grid of lines tilted into the distance, scrolling forward on a loop, for a hero or landing section's backdrop. Reduced motion holds the grid still."
+    >
+      <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
+        <RetroGrid />
+        <p className="relative font-heading text-2xl font-semibold">Welcome to the future</p>
+      </div>
     </Block>
   )
 }

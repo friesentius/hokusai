@@ -70,7 +70,7 @@ function ScrollAreaThumb({ className, ...props }: ScrollAreaThumbProps) {
   return (
     <ScrollAreaPrimitive.Thumb
       data-slot="scroll-area-thumb"
-      className={cn("rounded-scroll-area-thumb flex-1 bg-control", className)}
+      className={cn("flex-1 rounded-scroll-area-thumb bg-control", className)}
       {...props}
     />
   )

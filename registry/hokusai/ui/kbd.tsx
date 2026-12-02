@@ -14,7 +14,7 @@ function Kbd({ className, ...props }: KbdProps) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "rounded-kbd inline-flex h-5.5 min-w-5.5 items-center justify-center border border-b-2 bg-muted px-1.5 font-mono text-[0.6875rem] text-muted-foreground",
+        "inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-kbd border border-b-2 bg-muted px-1.5 font-mono text-[0.6875rem] text-muted-foreground",
         className,
       )}
       {...props}

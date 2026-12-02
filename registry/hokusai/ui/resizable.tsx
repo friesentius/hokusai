@@ -198,19 +198,24 @@ function ResizableHandle({
       const rtl = horizontal && getComputedStyle(event.currentTarget).direction === "rtl"
       const target = event.currentTarget
       target.setPointerCapture(event.pointerId)
+      const previousUserSelect = document.body.style.userSelect
+      document.body.style.userSelect = "none"
 
       const handleMove = (moveEvent: PointerEvent) => {
         const clientPos = horizontal ? moveEvent.clientX : moveEvent.clientY
         const deltaPx = rtl ? startClient - clientPos : clientPos - startClient
         applyBefore(startBefore + (deltaPx / extent) * 100)
       }
-      const handleUp = (upEvent: PointerEvent) => {
+      const stop = (upEvent: PointerEvent) => {
         target.releasePointerCapture(upEvent.pointerId)
         target.removeEventListener("pointermove", handleMove)
-        target.removeEventListener("pointerup", handleUp)
+        target.removeEventListener("pointerup", stop)
+        target.removeEventListener("pointercancel", stop)
+        document.body.style.userSelect = previousUserSelect
       }
       target.addEventListener("pointermove", handleMove)
-      target.addEventListener("pointerup", handleUp)
+      target.addEventListener("pointerup", stop)
+      target.addEventListener("pointercancel", stop)
     },
     [onPointerDown, horizontal, before, groupRef, applyBefore],
   )
@@ -239,8 +244,20 @@ function ResizableHandle({
     [onKeyDown, horizontal, before, beforeIndex, minSizes, maxSizes, applyBefore],
   )
 
-  const min = beforeIndex !== undefined ? (minSizes[beforeIndex] ?? 0) : 0
-  const max = beforeIndex !== undefined ? (maxSizes[beforeIndex] ?? 100) : 100
+  // The before panel's reachable range: its own limits, further narrowed by
+  // what the after panel's limits leave it, since the pair's total is fixed.
+  let min = 0
+  let max = 100
+  if (
+    beforeIndex !== undefined &&
+    afterIndex !== undefined &&
+    before !== undefined &&
+    after !== undefined
+  ) {
+    const total = before + after
+    min = Math.max(minSizes[beforeIndex] ?? 10, total - (maxSizes[afterIndex] ?? 90))
+    max = Math.min(maxSizes[beforeIndex] ?? 90, total - (minSizes[afterIndex] ?? 10))
+  }
   const GripIcon = horizontal ? GripVerticalIcon : GripHorizontalIcon
 
   return (
@@ -258,7 +275,7 @@ function ResizableHandle({
         "relative flex shrink-0 touch-none items-center justify-center bg-border focus-ring outline-none",
         horizontal ? "w-px cursor-col-resize" : "h-px cursor-row-resize",
         "after:absolute after:content-['']",
-        horizontal ? "after:-inset-x-1.5" : "after:-inset-y-1.5",
+        horizontal ? "after:-inset-x-1.5 after:inset-y-0" : "after:inset-x-0 after:-inset-y-1.5",
         className,
       )}
       onPointerDown={handlePointerDown}
@@ -268,7 +285,7 @@ function ResizableHandle({
       {withHandle && (
         <div
           className={cn(
-            "rounded-kbd z-10 flex items-center justify-center border bg-border",
+            "z-10 flex items-center justify-center rounded-kbd border bg-border",
             horizontal ? "h-4 w-3" : "h-3 w-4",
           )}
         >

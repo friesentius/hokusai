@@ -175,7 +175,7 @@ function Sidebar({
       data-collapsed={collapsed ? "" : undefined}
       inert={collapsed && collapsible === "offcanvas" ? true : undefined}
       className={cn(
-        "group/sidebar sticky top-0 flex h-svh flex-col overflow-hidden bg-card text-card-foreground",
+        "group/sidebar sticky top-0 h-svh overflow-hidden bg-card text-card-foreground",
         "transition-[width] duration-base ease-standard in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
         side === "inline-start" && "border-e",
         side === "inline-end" && "order-last border-s",
@@ -186,7 +186,12 @@ function Sidebar({
       )}
       {...props}
     >
-      {children}
+      {/* Fixed at the full width when offcanvas, so it clips away rather than reflows as the aside's width animates to zero. */}
+      <div
+        className={cn("flex h-full flex-col", collapsible === "offcanvas" ? "w-sidebar" : "w-full")}
+      >
+        {children}
+      </div>
     </aside>
   )
 }
@@ -287,7 +292,11 @@ function SidebarGroupLabel({ className, ...props }: WithClassName<React.Componen
 
 function SidebarMenu({ className, ...props }: WithClassName<React.ComponentProps<"ul">>) {
   return (
-    <ul data-slot="sidebar-menu" className={cn("flex flex-col gap-0.5", className)} {...props} />
+    <ul
+      data-slot="sidebar-menu"
+      className={cn("flex flex-col gap-0.5 group-data-collapsed/sidebar:items-center", className)}
+      {...props}
+    />
   )
 }
 

@@ -74,21 +74,28 @@ describe("Carousel", () => {
     expect(screen.getByRole("group", { name: "3 of 3" })).toHaveTextContent("Page three")
   })
 
-  it("disables Previous at the first slide and enables it once another slide is current", () => {
+  it("disables Previous at the first slide, but keeps it focusable, and enables it once another slide is current", () => {
     render(<Gallery />)
-    expect(screen.getByRole("button", { name: "Previous slide" })).toBeDisabled()
-    expect(screen.getByRole("button", { name: "Next slide" })).not.toBeDisabled()
+    const previous = screen.getByRole("button", { name: "Previous slide" })
+    expect(previous).toHaveAttribute("aria-disabled", "true")
+    expect(previous).not.toHaveAttribute("disabled")
+    expect(screen.getByRole("button", { name: "Next slide" })).toHaveAttribute(
+      "aria-disabled",
+      "false",
+    )
 
     const observer = FakeIntersectionObserver.instances[0]!
     act(() => observer.fire(screen.getByTestId("slide-1"), true, 1))
-    expect(screen.getByRole("button", { name: "Previous slide" })).not.toBeDisabled()
+    expect(previous).toHaveAttribute("aria-disabled", "false")
   })
 
-  it("disables Next once the last slide is current", () => {
+  it("disables Next once the last slide is current, but keeps it focusable", () => {
     render(<Gallery />)
     const observer = FakeIntersectionObserver.instances[0]!
     act(() => observer.fire(screen.getByTestId("slide-2"), true, 1))
-    expect(screen.getByRole("button", { name: "Next slide" })).toBeDisabled()
+    const next = screen.getByRole("button", { name: "Next slide" })
+    expect(next).toHaveAttribute("aria-disabled", "true")
+    expect(next).not.toHaveAttribute("disabled")
   })
 
   it("scrolls the next slide into view on click, without forcing smooth scrolling in script", async () => {

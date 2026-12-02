@@ -135,6 +135,7 @@ function CarouselContent({
         data-slot="carousel-content"
         className={cn(
           "flex snap-x snap-mandatory overflow-x-auto scroll-smooth in-data-[motion=reduced]:scroll-auto motion-reduce:scroll-auto",
+          "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           className,
         )}
         {...props}
@@ -164,6 +165,7 @@ function CarouselPrevious({ className, onClick, ...props }: CarouselNavButtonPro
       variant="outline"
       size="icon-sm"
       disabled={current <= 0}
+      focusableWhenDisabled
       className={cn("absolute start-2 top-1/2 -translate-y-1/2 rounded-badge", className)}
       onClick={(event) => {
         onClick?.(event)
@@ -186,6 +188,7 @@ function CarouselNext({ className, onClick, ...props }: CarouselNavButtonProps) 
       variant="outline"
       size="icon-sm"
       disabled={current >= slideCount - 1}
+      focusableWhenDisabled
       className={cn("absolute end-2 top-1/2 -translate-y-1/2 rounded-badge", className)}
       onClick={(event) => {
         onClick?.(event)

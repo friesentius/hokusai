@@ -397,8 +397,9 @@ function Calendar(props: CalendarProps) {
         </thead>
         <tbody
           ref={bodyRef}
-          // The slide's timing: the base duration on the standard curve, read when a month changes.
-          className="transition-none [transition-duration:var(--motion-base)] ease-standard"
+          // The slide's timing, read when a month changes: the standard curve over the base
+          // duration, or none at all unless --calendar-month-motion turns it on.
+          className="transition-none [transition-duration:calc(var(--motion-base)*var(--calendar-month-motion,0))] ease-standard"
         >
           {weeks.map((week) => (
             <tr key={dateKey(week[0]!)}>

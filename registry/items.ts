@@ -343,6 +343,15 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/breadcrumb.tsx", type: "registry:ui" }],
   },
   {
+    name: "pagination",
+    type: "registry:ui",
+    title: "Pagination",
+    description: "Page links for a run too long for one screen, in Button's own classes.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/pagination.tsx", type: "registry:ui" }],
+  },
+  {
     name: "collapsible",
     type: "registry:ui",
     title: "Collapsible",

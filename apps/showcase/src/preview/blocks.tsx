@@ -71,6 +71,15 @@ import {
 } from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
+import {
   Combobox,
   ComboboxChip,
   ComboboxChips,
@@ -1542,6 +1551,58 @@ const scrollNames = [
   "Oiso Bindery",
   "Ninomiya Freight",
 ]
+
+export function PaginationBlock() {
+  return (
+    <Block
+      id="component-pagination"
+      title="Pagination"
+      note="Page links for a run too long for one screen, built on Button. The label beside each arrow hides on a narrow screen."
+    >
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="#page-3" onClick={(event) => event.preventDefault()} />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-1" onClick={(event) => event.preventDefault()}>
+              1
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationEllipsis />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-3" onClick={(event) => event.preventDefault()}>
+              3
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-4" isActive onClick={(event) => event.preventDefault()}>
+              4
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-5" onClick={(event) => event.preventDefault()}>
+              5
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationEllipsis />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-12" onClick={(event) => event.preventDefault()}>
+              12
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="#page-5" onClick={(event) => event.preventDefault()} />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </Block>
+  )
+}
 
 export function BreadcrumbBlock() {
   return (

@@ -19,6 +19,7 @@ import {
   FieldBlock,
   InputsBlock,
   MenuBlock,
+  PaginationBlock,
   PopoverBlock,
   ProgressBlock,
   RadioBlock,
@@ -294,6 +295,14 @@ export const catalogue: readonly Entry[] = [
     group: "Navigation",
     batch: 5,
     Demo: BreadcrumbBlock,
+  },
+  {
+    slug: "pagination",
+    title: "Pagination",
+    summary: "Page links for a run too long for one screen.",
+    group: "Navigation",
+    batch: 5,
+    Demo: PaginationBlock,
   },
   {
     slug: "collapsible",

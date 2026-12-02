@@ -197,6 +197,14 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import {
+  EmptyState,
+  EmptyStateContent,
+  EmptyStateDescription,
+  EmptyStateHeader,
+  EmptyStateMedia,
+  EmptyStateTitle,
+} from "@/components/ui/empty-state"
+import {
   Drawer,
   DrawerClose,
   DrawerDescription,
@@ -1991,6 +1999,32 @@ export function CollapsibleBlock() {
           </p>
         </CollapsibleContent>
       </Collapsible>
+    </Block>
+  )
+}
+
+export function EmptyStateBlock() {
+  return (
+    <Block
+      id="component-empty-state"
+      title="Empty state"
+      note="A placeholder for a list, table or search with nothing in it, so the space never reads as broken."
+    >
+      <EmptyState className="w-full">
+        <EmptyStateHeader>
+          <EmptyStateMedia>
+            <SearchIcon aria-hidden />
+          </EmptyStateMedia>
+          <EmptyStateTitle>No proofs match "Hokuto"</EmptyStateTitle>
+          <EmptyStateDescription>
+            Try a different studio name, or clear the filter to see every proof.
+          </EmptyStateDescription>
+        </EmptyStateHeader>
+        <EmptyStateContent>
+          <Button variant="outline">Clear filter</Button>
+          <Button>New proof</Button>
+        </EmptyStateContent>
+      </EmptyState>
     </Block>
   )
 }

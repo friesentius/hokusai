@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "A placeholder for a list, table or search with nothing in it: an icon, a title, a description and the action that fills it.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/empty-state.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/**\n * A placeholder for a list, table or search with nothing in it: an icon,\n * a title, a short description and the action that fills it. Reuses the\n * avatar's radius for its icon tile, as a tile of the same visual weight.\n */\nfunction EmptyState({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"empty-state\"\n      className={cn(\n        \"flex flex-col items-center justify-center gap-6 rounded-card border border-dashed px-6 py-16 text-center\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\n/** Groups the media, title and description above the content. */\nfunction EmptyStateHeader({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"empty-state-header\"\n      className={cn(\"flex flex-col items-center gap-3\", className)}\n      {...props}\n    />\n  )\n}\n\n/** An icon tile above the title. Pass an icon from lucide-react as its child. */\nfunction EmptyStateMedia({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"empty-state-media\"\n      className={cn(\n        \"flex size-12 items-center justify-center rounded-avatar bg-muted text-muted-foreground [&_svg]:size-6\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction EmptyStateTitle({ className, ...props }: React.ComponentProps<\"h3\">) {\n  return (\n    // oxlint-disable-next-line jsx-a11y/heading-has-content -- The caller supplies the title text.\n    <h3\n      data-slot=\"empty-state-title\"\n      className={cn(\"type-heading text-base leading-snug\", className)}\n      {...props}\n    />\n  )\n}\n\nfunction EmptyStateDescription({ className, ...props }: React.ComponentProps<\"p\">) {\n  return (\n    <p\n      data-slot=\"empty-state-description\"\n      className={cn(\"max-w-sm text-sm text-pretty text-muted-foreground\", className)}\n      {...props}\n    />\n  )\n}\n\n/** The action or actions that fill the empty state, below the description. */\nfunction EmptyStateContent({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"empty-state-content\"\n      className={cn(\"flex flex-wrap items-center justify-center gap-2\", className)}\n      {...props}\n    />\n  )\n}\n\nexport {\n  EmptyState,\n  EmptyStateContent,\n  EmptyStateDescription,\n  EmptyStateHeader,\n  EmptyStateMedia,\n  EmptyStateTitle,\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ]
+}

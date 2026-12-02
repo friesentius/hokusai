@@ -18,6 +18,7 @@ import {
   ContextMenuBlock,
   DialogBlock,
   DrawerBlock,
+  EmptyStateBlock,
   FieldBlock,
   HoverCardBlock,
   InputsBlock,
@@ -366,6 +367,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: CollapsibleBlock,
+  },
+  {
+    slug: "empty-state",
+    title: "Empty state",
+    summary: "A placeholder for a list, table or search with nothing in it.",
+    group: "Display",
+    batch: 5,
+    Demo: EmptyStateBlock,
   },
   {
     slug: "scroll-area",

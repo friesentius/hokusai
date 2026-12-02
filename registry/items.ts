@@ -423,6 +423,15 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/collapsible.tsx", type: "registry:ui" }],
   },
   {
+    name: "empty-state",
+    type: "registry:ui",
+    title: "Empty state",
+    description:
+      "A placeholder for a list, table or search with nothing in it: an icon, a title, a description and the action that fills it.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/empty-state.tsx", type: "registry:ui" }],
+  },
+  {
     name: "scroll-area",
     type: "registry:ui",
     title: "Scroll area",

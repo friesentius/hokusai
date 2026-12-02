@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { NumberTicker } from "@/components/ui/number-ticker"
@@ -75,18 +75,30 @@ describe("NumberTicker", () => {
   })
 
   it("always exposes the final, formatted value to assistive tech", () => {
-    render(<NumberTicker value={2847} />)
-    expect(screen.getByText("2,847")).toBeInTheDocument()
+    const { container } = render(<NumberTicker value={2847} />)
+    expect(container.querySelector(".sr-only")).toHaveTextContent("2,847")
   })
 
   it("formats decimal places with the requested precision", () => {
-    render(<NumberTicker value={98.6} decimalPlaces={1} />)
-    expect(screen.getByText("98.6")).toBeInTheDocument()
+    const { container } = render(<NumberTicker value={98.6} decimalPlaces={1} />)
+    expect(container.querySelector(".sr-only")).toHaveTextContent("98.6")
+  })
+
+  it("reserves the width of whichever of the start or final text is wider, not just the final one", () => {
+    const { container } = render(<NumberTicker value={0} startValue={120} />)
+    const sizer = container.querySelector(".invisible")
+    expect(sizer).toHaveTextContent("120")
+  })
+
+  it("forwards a consumer ref to the host alongside its own internal one", () => {
+    const outerRef = { current: null as HTMLSpanElement | null }
+    render(<NumberTicker value={100} ref={outerRef} />)
+    expect(outerRef.current).toHaveAttribute("data-slot", "number-ticker")
   })
 
   it("does not animate until the host scrolls into view", () => {
     const { container } = render(<NumberTicker value={100} />)
-    const visible = container.querySelector("[aria-hidden]")!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
     expect(visible.textContent?.trim()).toBe("0")
     expect(FakeIntersectionObserver.instances).toHaveLength(1)
   })
@@ -95,7 +107,7 @@ describe("NumberTicker", () => {
     vi.useFakeTimers()
     const { container } = render(<NumberTicker value={100} />)
     const host = container.querySelector('[data-slot="number-ticker"]')!
-    const visible = container.querySelector("[aria-hidden]")!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
     const observer = FakeIntersectionObserver.instances[0]!
 
     act(() => observer.fire(host, true, 1))
@@ -121,7 +133,7 @@ describe("NumberTicker", () => {
       <NumberTicker value={100} style={{ "--motion-slow": "10ms" } as React.CSSProperties} />,
     )
     const host = container.querySelector('[data-slot="number-ticker"]')!
-    const visible = container.querySelector("[aria-hidden]")!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
     const observer = FakeIntersectionObserver.instances[0]!
 
     act(() => observer.fire(host, true, 1))
@@ -136,7 +148,7 @@ describe("NumberTicker", () => {
     vi.useFakeTimers()
     const { container } = render(<NumberTicker value={100} />)
     const host = container.querySelector('[data-slot="number-ticker"]')!
-    const visible = container.querySelector("[aria-hidden]")!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
     const observer = FakeIntersectionObserver.instances[0]!
 
     act(() => observer.fire(host, true, 1))
@@ -155,7 +167,7 @@ describe("NumberTicker", () => {
       </div>,
     )
     const host = container.querySelector('[data-slot="number-ticker"]')!
-    const visible = container.querySelector("[aria-hidden]")!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
     const observer = FakeIntersectionObserver.instances[0]!
 
     act(() => observer.fire(host, true, 1))
@@ -170,7 +182,7 @@ describe("NumberTicker", () => {
     vi.useFakeTimers()
     const { container } = render(<NumberTicker value={100} />)
     const host = container.querySelector('[data-slot="number-ticker"]')!
-    const visible = container.querySelector("[aria-hidden]")!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
     const observer = FakeIntersectionObserver.instances[0]!
 
     act(() => observer.fire(host, true, 1))
@@ -201,10 +213,26 @@ describe("NumberTicker", () => {
     expect(cancelSpy).toHaveBeenCalled()
   })
 
+  it("settles immediately when --motion-slow is explicitly zero, instead of falling back to a default", () => {
+    vi.useFakeTimers()
+    const { container } = render(
+      <NumberTicker value={100} style={{ "--motion-slow": "0ms" } as React.CSSProperties} />,
+    )
+    const host = container.querySelector('[data-slot="number-ticker"]')!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
+    const observer = FakeIntersectionObserver.instances[0]!
+
+    act(() => observer.fire(host, true, 1))
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(visible.textContent?.trim()).toBe("100")
+  })
+
   it("does not animate at all when value equals startValue", () => {
     vi.useFakeTimers()
     const { container } = render(<NumberTicker value={5} startValue={5} />)
-    const visible = container.querySelector("[aria-hidden]")!
+    const visible = container.querySelector('[data-slot="number-ticker-value"]')!
     expect(visible.textContent?.trim()).toBe("5")
     expect(FakeIntersectionObserver.instances).toHaveLength(0)
   })

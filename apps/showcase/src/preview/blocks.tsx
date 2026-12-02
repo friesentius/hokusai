@@ -197,6 +197,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Calendar } from "@/components/ui/calendar"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { DatePicker } from "@/components/ui/date-picker"
 import {
   EmptyState,
   EmptyStateContent,
@@ -239,7 +240,7 @@ import {
   PreviewTooltipContent,
 } from "./kit.tsx"
 import { useBlockTitles } from "./page.ts"
-import { PortalContext } from "./portal.ts"
+import { PortalContext, usePortalContainer } from "./portal.ts"
 import { useSorted } from "./sort.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
@@ -1832,6 +1833,23 @@ export function CalendarBlock() {
       note="A month grid for choosing one date: the arrow keys move a day at a time and flip the month at its edges, Page Up and Page Down move a month."
     >
       <Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 12)} />
+    </Block>
+  )
+}
+
+export function DatePickerBlock() {
+  const container = usePortalContainer()
+  return (
+    <Block
+      id="component-date-picker"
+      title="Date picker"
+      note="A button that opens a Calendar in a Popover, closing on a pick. Free text that only suggests takes an Input instead."
+    >
+      <DatePicker
+        container={container}
+        defaultValue={new Date(2026, 2, 12)}
+        placeholder="Delivery date"
+      />
     </Block>
   )
 }

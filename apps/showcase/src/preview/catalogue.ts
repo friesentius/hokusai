@@ -17,6 +17,7 @@ import {
   CheckboxBlock,
   ComboboxBlock,
   ContextMenuBlock,
+  DatePickerBlock,
   DialogBlock,
   DrawerBlock,
   EmptyStateBlock,
@@ -327,6 +328,14 @@ export const catalogue: readonly Entry[] = [
     group: "Forms",
     batch: 5,
     Demo: CalendarBlock,
+  },
+  {
+    slug: "date-picker",
+    title: "Date picker",
+    summary: "A button that opens a calendar in a popover.",
+    group: "Forms",
+    batch: 5,
+    Demo: DatePickerBlock,
   },
   {
     slug: "drawer",

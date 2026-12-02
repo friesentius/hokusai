@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-picker",
+  "type": "registry:ui",
+  "title": "Date picker",
+  "description": "A Button that opens a Calendar in a Popover, closing on a pick, with a hidden input for a plain form.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/date-picker.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { CalendarIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Calendar, type CalendarProps } from \"@/components/ui/calendar\"\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n  type PopoverContentProps,\n} from \"@/components/ui/popover\"\nimport { cn } from \"@/lib/utils\"\n\n/** Reads a value that may be controlled, falling back to its own state when it is not. */\nfunction useControllable<T>(\n  value: T | undefined,\n  defaultValue: T,\n  onChange: ((next: T) => void) | undefined,\n): [T, (next: T) => void] {\n  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)\n  const current = value ?? uncontrolled\n  const setValue = React.useCallback(\n    (next: T) => {\n      if (value === undefined) setUncontrolled(next)\n      onChange?.(next)\n    },\n    [value, onChange],\n  )\n  return [current, setValue]\n}\n\nfunction toISODate(date: Date): string {\n  const year = date.getFullYear().toString().padStart(4, \"0\")\n  const month = (date.getMonth() + 1).toString().padStart(2, \"0\")\n  const day = date.getDate().toString().padStart(2, \"0\")\n  return `${year}-${month}-${day}`\n}\n\ninterface DatePickerProps extends Pick<\n  CalendarProps,\n  \"min\" | \"max\" | \"disabled\" | \"locale\" | \"weekStartsOn\"\n> {\n  className?: string\n  /** The chosen date. Omit for an uncontrolled picker. */\n  value?: Date\n  defaultValue?: Date\n  onValueChange?: (date: Date) => void\n  placeholder?: string\n  /** A hidden input's name, so a plain form submit carries the date as `YYYY-MM-DD`. */\n  name?: string\n  /** Element the calendar popup is portalled into. Defaults to document.body. */\n  container?: PopoverContentProps[\"container\"]\n  \"aria-label\"?: string\n}\n\n/**\n * A Button that opens a Calendar in a Popover, and closes on a pick. Give it\n * a `name` to carry the date into a plain form, as a hidden `YYYY-MM-DD`\n * input; there is no typed date to parse, the calendar is the only way in.\n * Pair an Input beside it where free text matters too, such as a search\n * that also takes a date range.\n */\nfunction DatePicker({\n  className,\n  value: valueProp,\n  defaultValue,\n  onValueChange,\n  min,\n  max,\n  disabled,\n  locale = \"en-US\",\n  weekStartsOn,\n  placeholder = \"Pick a date\",\n  name,\n  container,\n  \"aria-label\": ariaLabel,\n}: DatePickerProps) {\n  const [open, setOpen] = React.useState(false)\n  const [value, setValue] = useControllable<Date | undefined>(valueProp, defaultValue, (next) => {\n    if (next) onValueChange?.(next)\n  })\n\n  const labelFormat = React.useMemo(\n    () => new Intl.DateTimeFormat(locale, { dateStyle: \"long\" }),\n    [locale],\n  )\n\n  return (\n    <Popover open={open} onOpenChange={setOpen}>\n      <PopoverTrigger\n        render={\n          <Button\n            variant=\"outline\"\n            aria-label={ariaLabel}\n            className={cn(\n              \"w-56 justify-start gap-2 font-normal\",\n              !value && \"text-muted-foreground\",\n              className,\n            )}\n          />\n        }\n      >\n        <CalendarIcon aria-hidden className=\"shrink-0\" />\n        <span className=\"truncate\">{value ? labelFormat.format(value) : placeholder}</span>\n      </PopoverTrigger>\n      <PopoverContent container={container} align=\"start\" className=\"w-auto p-3\">\n        <Calendar\n          value={value}\n          min={min}\n          max={max}\n          disabled={disabled}\n          locale={locale}\n          weekStartsOn={weekStartsOn}\n          onValueChange={(date) => {\n            setValue(date)\n            setOpen(false)\n          }}\n        />\n      </PopoverContent>\n      {name && <input type=\"hidden\" name={name} value={value ? toISODate(value) : \"\"} />}\n    </Popover>\n  )\n}\n\nexport { DatePicker, type DatePickerProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/calendar.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/popover.json"
+  ]
+}

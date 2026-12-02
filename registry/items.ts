@@ -417,6 +417,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/calendar.tsx", type: "registry:ui" }],
   },
   {
+    name: "date-picker",
+    type: "registry:ui",
+    title: "Date picker",
+    description:
+      "A Button that opens a Calendar in a Popover, closing on a pick, with a hidden input for a plain form.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button", "calendar", "popover"],
+    files: [{ path: "registry/hokusai/ui/date-picker.tsx", type: "registry:ui" }],
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

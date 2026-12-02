@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   Carousel,
@@ -8,6 +8,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  useCarousel,
 } from "@/components/ui/carousel"
 
 function Gallery() {
@@ -52,5 +53,131 @@ describe("Carousel", () => {
     await user.click(screen.getByRole("button", { name: "Next slide" }))
     expect(scrollIntoView).toHaveBeenCalledWith({ inline: "start", block: "nearest" })
     expect(scrollIntoView.mock.calls[0]![0]).not.toHaveProperty("behavior")
+  })
+
+  it("exposes navMotion as a data attribute on each button", () => {
+    render(
+      <Carousel aria-label="Proof pages">
+        <CarouselContent>
+          <CarouselItem>Page one</CarouselItem>
+          <CarouselItem>Page two</CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious navMotion="nudge" />
+        <CarouselNext navMotion="plain" />
+      </Carousel>,
+    )
+    expect(screen.getByRole("button", { name: "Previous slide" })).toHaveAttribute(
+      "data-nav-motion",
+      "nudge",
+    )
+    expect(screen.getByRole("button", { name: "Next slide" })).toHaveAttribute(
+      "data-nav-motion",
+      "plain",
+    )
+  })
+})
+
+/**
+ * Always-enabled test-only buttons calling the context's own scrollPrev/scrollNext, the same
+ * functions CarouselPrevious/CarouselNext call. `current` never advances in jsdom (there is no
+ * real scrolling, so `scroll` never fires), which would leave Previous permanently disabled and
+ * unable to exercise a step back after any Next; these sidestep that without touching the race
+ * condition itself, which lives entirely in scrollPrev/scrollNext/scrollToIndex.
+ */
+function RawControls() {
+  const { scrollPrev, scrollNext } = useCarousel()
+  return (
+    <>
+      <button type="button" onClick={scrollPrev}>
+        Raw previous
+      </button>
+      <button type="button" onClick={scrollNext}>
+        Raw next
+      </button>
+    </>
+  )
+}
+
+function RawGallery() {
+  return (
+    <Carousel aria-label="Proof pages">
+      <CarouselContent>
+        <CarouselItem>Page one</CarouselItem>
+        <CarouselItem>Page two</CarouselItem>
+        <CarouselItem>Page three</CarouselItem>
+      </CarouselContent>
+      <RawControls />
+    </Carousel>
+  )
+}
+
+/** Labels the element scrollIntoView's `this` targeted each call. */
+function targetsSeen(scrollIntoView: ReturnType<typeof vi.fn>) {
+  return scrollIntoView.mock.instances.map((target) =>
+    (target as HTMLElement).getAttribute("aria-label"),
+  )
+}
+
+describe("Carousel rapid clicks", () => {
+  // jsdom has no ResizeObserver, which also gates the pointerdown/wheel listeners that give a
+  // drag or a wheel scroll back the pending slide a button click set, so it is stood in for
+  // here even though nothing in these tests depends on its own callback ever firing.
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+  })
+
+  it("steps to a different slide on each of two quick clicks, since jsdom never fires a scroll event to update current", async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
+    render(<Gallery />)
+
+    const next = screen.getByRole("button", { name: "Next slide" })
+    await user.click(next)
+    await user.click(next)
+    expect(targetsSeen(scrollIntoView)).toEqual(["2 of 3", "3 of 3"])
+  })
+
+  it("clamps at the last slide instead of leaving a later click stuck past it", async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
+    render(<RawGallery />)
+
+    const next = screen.getByRole("button", { name: "Raw next" })
+    await user.click(next)
+    await user.click(next)
+    // A third click lands on the clamped target the second one already reached, so it never
+    // scrolls and nothing would otherwise clear the pending index it set. If it stuck, the
+    // next step back would read from it (index 2) rather than from current (frozen at 0,
+    // since jsdom never fires scroll), landing on "2 of 3" instead of "1 of 3".
+    await user.click(next)
+    await user.click(screen.getByRole("button", { name: "Raw previous" }))
+    expect(targetsSeen(scrollIntoView)).toEqual(["2 of 3", "3 of 3", "3 of 3", "1 of 3"])
+  })
+
+  it("gives up the pending slide to a real drag, so the next click reads from current again", async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
+    render(<RawGallery />)
+    const track = document.querySelector('[data-slot="carousel-content"]')!
+
+    const next = screen.getByRole("button", { name: "Raw next" })
+    await user.click(next)
+    await user.click(next)
+    // A drag starting mid-flight takes the track somewhere the buttons never requested, so
+    // whatever slide they were last headed toward no longer describes where it ends up.
+    track.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+    await user.click(screen.getByRole("button", { name: "Raw previous" }))
+    // current is still frozen at 0 (jsdom fires no scroll event), so Previous from there, not
+    // from the pending third slide, steps back to nothing lower and targets the first slide.
+    expect(targetsSeen(scrollIntoView).at(-1)).toBe("1 of 3")
   })
 })

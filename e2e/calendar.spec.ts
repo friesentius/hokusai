@@ -165,7 +165,8 @@ test.describe("Calendar month change", () => {
       () => {
         const body = document.querySelectorAll('[data-slot="calendar"] tbody')[3]!
         const { translate, opacity } = getComputedStyle(body)
-        const offset = translate === "none" ? 0 : Number.parseFloat(translate.split(/\s+/)[1] ?? "0")
+        const offset =
+          translate === "none" ? 0 : Number.parseFloat(translate.split(/\s+/)[1] ?? "0")
         return [offset, Number(opacity)] as const
       },
       async () => {
@@ -215,11 +216,12 @@ test.describe("Calendar month change", () => {
     expect(Math.max(...column(sliding, 0))).toBeGreaterThan(4)
   })
 
-  test("follows the panel's Month change axis, once Month change is Animated", async ({
-    page,
-  }) => {
+  test("follows the panel's Month change axis, once Month change is Animated", async ({ page }) => {
     const { following } = await calendars(page)
-    const motionControl = page.getByRole("radiogroup", { name: "Calendar month change", exact: true })
+    const motionControl = page.getByRole("radiogroup", {
+      name: "Calendar month change",
+      exact: true,
+    })
     if (!(await motionControl.isVisible()))
       await page.getByRole("button", { name: /^Components/ }).click()
     await motionControl.getByRole("radio", { name: "Animated" }).click()

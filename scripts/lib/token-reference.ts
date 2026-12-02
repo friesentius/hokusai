@@ -101,6 +101,7 @@ const usage: Partial<Record<string, string>> = {
   "calendar-month-motion": "`Calendar` month slide, `Calendar` and `DatePicker` `monthMotion`",
   "calendar-month-motion-axis":
     "`Calendar` month slide axis, `Calendar` and `DatePicker` `monthMotionAxis`",
+  "carousel-nav-motion": "`CarouselPrevious` and `CarouselNext` nudge, their own `navMotion`",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":
     "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",

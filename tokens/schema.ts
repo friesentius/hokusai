@@ -110,6 +110,7 @@ export const componentTokens = [
   "loading-state-radius",
   "calendar-month-motion",
   "calendar-month-motion-axis",
+  "carousel-nav-motion",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -710,6 +711,15 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description:
       "Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one.",
+    fallback: "0",
+  },
+  {
+    name: "carousel-nav-motion",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Whether CarouselPrevious and CarouselNext also nudge a short distance in the direction they point, on hover and on press, on top of Button's own plain press: 0 plain, 1 adds the nudge. Reduced motion always drops it. A carousel nav button's own `navMotion` sets it for one.",
     fallback: "0",
   },
 ]

@@ -2433,7 +2433,7 @@ export function CarouselBlock() {
     <Block
       id="component-carousel"
       title="Carousel"
-      note="A region of slides the reader scrolls or steps through one at a time, with no autoplay. Drag it, or use the arrow buttons."
+      note='A region of slides the reader scrolls or steps through one at a time, with no autoplay. Drag it, or use the arrow buttons. navMotion="nudge" also slides a button toward the slide it leads to, on hover and on press.'
     >
       <Example label="A proof's pages">
         <Carousel aria-label="Proof pages" className="w-full max-w-md">
@@ -2465,6 +2465,22 @@ export function CarouselBlock() {
           </CarouselContent>
           <CarouselPrevious />
           <CarouselNext />
+        </Carousel>
+      </Example>
+      <Example label='navMotion="nudge"'>
+        <Carousel aria-label="Proof pages, nudging buttons" className="w-full max-w-md">
+          <CarouselContent>
+            {proofPages.map((page) => (
+              <CarouselItem
+                key={page}
+                className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+              >
+                {page}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious navMotion="nudge" />
+          <CarouselNext navMotion="nudge" />
         </Carousel>
       </Example>
     </Block>

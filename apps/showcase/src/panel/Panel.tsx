@@ -315,7 +315,7 @@ export function Panel({ builder }: { builder: Builder }) {
           <Section
             value="motion"
             title="Motion"
-            count={edited([...groupTokens("motion"), "switch-press-thumb"])}
+            count={edited([...groupTokens("motion"), "switch-press-thumb", "carousel-nav-motion"])}
           >
             {slider("motion-fast", "Fast", { min: 0, max: 400, step: 10, unit: "ms" })}
             {slider("motion-base", "Base", { min: 0, max: 600, step: 10, unit: "ms" })}
@@ -374,6 +374,32 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 Which part of a switch squashes and sinks when pressed, by the press scale and
                 offset above.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label changed={changed.has("carousel-nav-motion")}>Carousel buttons</Label>
+              <Segmented
+                label="Carousel buttons"
+                value={Number(valueOf("carousel-nav-motion") || 0) > 0 ? "nudge" : "plain"}
+                onChange={(value) =>
+                  setToken(
+                    "carousel-nav-motion",
+                    value === "nudge"
+                      ? "1"
+                      : // Unset is plain already, so a preset without the token stays unedited.
+                        builder.base.components["carousel-nav-motion"] === undefined
+                        ? ""
+                        : "0",
+                  )
+                }
+                options={[
+                  { value: "plain", label: "Plain" },
+                  { value: "nudge", label: "Nudge" },
+                ]}
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                Nudge also slides a Carousel's Previous and Next buttons a short distance in the
+                direction they point, on hover and on press, on top of the plain button press.
               </p>
             </div>
             <Segmented
@@ -779,9 +805,7 @@ export function Panel({ builder }: { builder: Builder }) {
                 swaps the month at once. A calendar&apos;s own monthMotion setting wins over this.
               </p>
               <div className="flex flex-col gap-2">
-                <Label changed={changed.has("calendar-month-motion-axis")}>
-                  Month change axis
-                </Label>
+                <Label changed={changed.has("calendar-month-motion-axis")}>Month change axis</Label>
                 <Segmented
                   label="Calendar month change axis"
                   value={

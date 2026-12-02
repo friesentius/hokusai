@@ -150,6 +150,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--loading-state-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones. |
 | `--calendar-month-motion` | `Calendar` month slide, `Calendar` and `DatePicker` `monthMotion` | `0` | Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one. |
 | `--calendar-month-motion-axis` | `Calendar` month slide axis, `Calendar` and `DatePicker` `monthMotionAxis` | `0` | Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one. |
+| `--carousel-nav-motion` | `CarouselPrevious` and `CarouselNext` nudge, their own `navMotion` | `0` | Whether CarouselPrevious and CarouselNext also nudge a short distance in the direction they point, on hover and on press, on top of Button's own plain press: 0 plain, 1 adds the nudge. Reduced motion always drops it. A carousel nav button's own `navMotion` sets it for one. |
 
 ## Presets
 

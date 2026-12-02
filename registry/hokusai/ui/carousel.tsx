@@ -34,23 +34,44 @@ interface CarouselProps extends WithClassName<React.ComponentProps<"div">> {
 /**
  * A region of slides the reader scrolls or steps through one at a time with
  * CarouselPrevious and CarouselNext. There is no autoplay: it only goes where
- * a drag, a scroll or a button sends it.
+ * a drag, a scroll or a button sends it. A button pressed again before its
+ * own smooth scroll settles steps from the slide it was already headed
+ * toward, not the one last reported, so three quick clicks land three slides
+ * on; a drag or a wheel scroll takes that back over for whatever comes next.
  */
 function Carousel({ className, children, "aria-label": ariaLabel, ...props }: CarouselProps) {
   const trackRef = React.useRef<HTMLDivElement>(null)
   const [slideCount, setSlideCount] = React.useState(0)
   const [{ current, atEnd }, setPosition] = React.useState({ current: 0, atEnd: false })
+  // The index a click just sent the track toward, kept so a second click arriving before the
+  // first's smooth scroll settles steps from where the track is headed, not from `current`,
+  // which only updates once the scroll event fires and can lag the whole way to the target.
+  const pendingRef = React.useRef<number | null>(null)
 
-  const scrollToIndex = React.useCallback((index: number) => {
-    const track = trackRef.current
-    if (!track) return
-    const target = track.children[index]
-    if (target instanceof HTMLElement) {
-      target.scrollIntoView({ inline: "start", block: "nearest" })
-    }
-  }, [])
-  const scrollPrev = React.useCallback(() => scrollToIndex(current - 1), [current, scrollToIndex])
-  const scrollNext = React.useCallback(() => scrollToIndex(current + 1), [current, scrollToIndex])
+  const scrollToIndex = React.useCallback(
+    (index: number) => {
+      const track = trackRef.current
+      if (!track) return
+      const last = track.children.length - 1
+      const clamped = Math.max(0, Math.min(index, last))
+      const target = track.children[clamped]
+      if (target instanceof HTMLElement) {
+        target.scrollIntoView({ inline: "start", block: "nearest" })
+      }
+      // Clamped onto the same index the track is already at (or headed to) means this call
+      // scrolls nowhere, so no `scroll`/`scrollend` will ever arrive to clear it again.
+      pendingRef.current = clamped === (pendingRef.current ?? current) ? null : clamped
+    },
+    [current],
+  )
+  const scrollPrev = React.useCallback(
+    () => scrollToIndex((pendingRef.current ?? current) - 1),
+    [current, scrollToIndex],
+  )
+  const scrollNext = React.useCallback(
+    () => scrollToIndex((pendingRef.current ?? current) + 1),
+    [current, scrollToIndex],
+  )
 
   React.useEffect(() => {
     const track = trackRef.current
@@ -70,12 +91,23 @@ function Carousel({ className, children, "aria-label": ariaLabel, ...props }: Ca
         atEnd: Math.abs(track.scrollLeft) >= track.scrollWidth - track.clientWidth - 1,
       })
     }
+    // A drag or a wheel scroll bypasses the buttons entirely, so whatever index they were
+    // last headed toward no longer describes where the track is going.
+    const clearPending = () => {
+      pendingRef.current = null
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(track)
     track.addEventListener("scroll", measure, { passive: true })
+    track.addEventListener("scrollend", clearPending)
+    track.addEventListener("pointerdown", clearPending)
+    track.addEventListener("wheel", clearPending, { passive: true })
     return () => {
       observer.disconnect()
       track.removeEventListener("scroll", measure)
+      track.removeEventListener("scrollend", clearPending)
+      track.removeEventListener("pointerdown", clearPending)
+      track.removeEventListener("wheel", clearPending)
     }
   }, [slideCount])
 
@@ -164,19 +196,47 @@ function CarouselContent({
   )
 }
 
-type CarouselNavButtonProps = Omit<ButtonProps, "children">
+type CarouselNavMotion = "plain" | "nudge"
 
-/** Steps to the previous slide. Disabled at the start. */
-function CarouselPrevious({ className, onClick, ...props }: CarouselNavButtonProps) {
+interface CarouselNavButtonProps extends Omit<ButtonProps, "children"> {
+  /**
+   * Whether the button also nudges a short distance in the direction it
+   * points, on hover and on press, on top of Button's own plain press.
+   * Unset, it follows --carousel-nav-motion, which is plain unless the
+   * preset says otherwise. Reduced motion always drops the nudge.
+   */
+  navMotion?: CarouselNavMotion
+}
+
+/**
+ * Steps to the previous slide. Disabled at the start. With `navMotion="nudge"`
+ * (or --carousel-nav-motion: 1) it also nudges toward the start on hover and
+ * press, mirrored under rtl like its own arrow.
+ */
+function CarouselPrevious({ className, navMotion, onClick, ...props }: CarouselNavButtonProps) {
   const { current, scrollPrev } = useCarousel()
   return (
     <Button
       data-slot="carousel-previous"
+      data-nav-motion={navMotion}
       variant="outline"
       size="icon-sm"
       disabled={current <= 0}
       focusableWhenDisabled
-      className={cn("absolute start-2 top-1/2 -translate-y-1/2 rounded-badge", className)}
+      className={cn(
+        "absolute start-2 top-1/2 -translate-y-1/2 rounded-badge",
+        "data-[nav-motion=nudge]:[--carousel-nav-motion:1] data-[nav-motion=plain]:[--carousel-nav-motion:0]",
+        "[--carousel-nav-sign:-1] rtl:[--carousel-nav-sign:1]",
+        // A travel distance, not just its transition, so it is zeroed outright rather than
+        // merely made instant, the same way --motion-distance and --motion-press-offset are.
+        "[--carousel-nav-live:var(--carousel-nav-motion,0)]",
+        "in-data-[motion=reduced]:[--carousel-nav-live:0] motion-reduce:[--carousel-nav-live:0]",
+        "transition-[translate] duration-fast ease-standard",
+        "hover:translate-x-[calc(0.25rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
+        "active:translate-x-[calc(0.5rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
+        "in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
+        className,
+      )}
       onClick={(event) => {
         onClick?.(event)
         scrollPrev()
@@ -189,17 +249,35 @@ function CarouselPrevious({ className, onClick, ...props }: CarouselNavButtonPro
   )
 }
 
-/** Steps to the next slide. Disabled once the track can scroll no further. */
-function CarouselNext({ className, onClick, ...props }: CarouselNavButtonProps) {
+/**
+ * Steps to the next slide. Disabled once the track can scroll no further.
+ * With `navMotion="nudge"` (or --carousel-nav-motion: 1) it also nudges
+ * toward the end on hover and press, mirrored under rtl like its own arrow.
+ */
+function CarouselNext({ className, navMotion, onClick, ...props }: CarouselNavButtonProps) {
   const { atEnd, scrollNext } = useCarousel()
   return (
     <Button
       data-slot="carousel-next"
+      data-nav-motion={navMotion}
       variant="outline"
       size="icon-sm"
       disabled={atEnd}
       focusableWhenDisabled
-      className={cn("absolute end-2 top-1/2 -translate-y-1/2 rounded-badge", className)}
+      className={cn(
+        "absolute end-2 top-1/2 -translate-y-1/2 rounded-badge",
+        "data-[nav-motion=nudge]:[--carousel-nav-motion:1] data-[nav-motion=plain]:[--carousel-nav-motion:0]",
+        "[--carousel-nav-sign:1] rtl:[--carousel-nav-sign:-1]",
+        // A travel distance, not just its transition, so it is zeroed outright rather than
+        // merely made instant, the same way --motion-distance and --motion-press-offset are.
+        "[--carousel-nav-live:var(--carousel-nav-motion,0)]",
+        "in-data-[motion=reduced]:[--carousel-nav-live:0] motion-reduce:[--carousel-nav-live:0]",
+        "transition-[translate] duration-fast ease-standard",
+        "hover:translate-x-[calc(0.25rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
+        "active:translate-x-[calc(0.5rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
+        "in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
+        className,
+      )}
       onClick={(event) => {
         onClick?.(event)
         scrollNext()
@@ -222,6 +300,7 @@ export {
   type CarouselContentProps,
   type CarouselItemProps,
   type CarouselNavButtonProps,
+  type CarouselNavMotion,
   type CarouselProps,
 }
 

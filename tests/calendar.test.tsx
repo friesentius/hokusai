@@ -274,7 +274,9 @@ describe("Calendar month motion", () => {
   it("follows --calendar-month-motion-axis when the calendar does not say", async () => {
     render(
       <div
-        style={{ "--calendar-month-motion": "1", "--calendar-month-motion-axis": "1" } as CSSProperties}
+        style={
+          { "--calendar-month-motion": "1", "--calendar-month-motion-axis": "1" } as CSSProperties
+        }
       >
         <Calendar defaultMonth={march} />
       </div>,
@@ -285,7 +287,9 @@ describe("Calendar month motion", () => {
   it("lets its own monthMotionAxis win over --calendar-month-motion-axis", async () => {
     render(
       <div
-        style={{ "--calendar-month-motion": "1", "--calendar-month-motion-axis": "1" } as CSSProperties}
+        style={
+          { "--calendar-month-motion": "1", "--calendar-month-motion-axis": "1" } as CSSProperties
+        }
       >
         <Calendar monthMotionAxis="horizontal" defaultMonth={march} />
       </div>,

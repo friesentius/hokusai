@@ -199,7 +199,8 @@
           "--bento-grid-row": "initial",
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
-          "--calendar-month-motion-axis": "initial"
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -510,7 +511,8 @@
           "--bento-grid-row": "initial",
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
-          "--calendar-month-motion-axis": "initial"
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -824,7 +826,8 @@
           "--bento-grid-row": "initial",
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
-          "--calendar-month-motion-axis": "initial"
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1073,7 +1076,8 @@
           "--bento-grid-row": "initial",
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
-          "--calendar-month-motion-axis": "initial"
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1221,7 +1225,8 @@
           "--bento-grid-row": "initial",
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
-          "--calendar-month-motion-axis": "initial"
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1372,7 +1377,8 @@
           "--bento-grid-row": "initial",
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
-          "--calendar-month-motion-axis": "initial"
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

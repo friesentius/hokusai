@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test"
 
-import { openComponent } from "./helpers.ts"
+import { openComponent, reduceMotion } from "./helpers.ts"
 
 const previous = (carousel: Locator) => carousel.getByRole("button", { name: "Previous slide" })
 const next = (carousel: Locator) => carousel.getByRole("button", { name: "Next slide" })
@@ -53,3 +53,73 @@ for (const [which, index] of [
     await expect(next(carousel)).toHaveAttribute("aria-disabled", "false")
   })
 }
+
+test.describe("rapid clicks, under normal motion", () => {
+  test("Next three times in a row still reaches the last slide", async ({ page }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    const button = next(carousel)
+    await button.click()
+    await button.click()
+    await button.click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("4 of 4")
+    await expect(button).toHaveAttribute("aria-disabled", "true")
+  })
+
+  test("Previous after reaching the end still steps back, two at a time", async ({ page }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(1)
+    const nextButton = next(carousel)
+    await nextButton.click()
+    await nextButton.click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("3 of 4")
+    await expect(nextButton).toHaveAttribute("aria-disabled", "true")
+
+    await previous(carousel).click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
+  })
+})
+
+test.describe("nav button motion", () => {
+  test("Next nudges toward the end only when navMotion is nudge, not the plain demo", async ({
+    page,
+  }) => {
+    await openComponent(page, "carousel")
+    const plain = next(page.locator('[data-slot="carousel"]').nth(0))
+    const nudging = next(page.locator('[data-slot="carousel"]').nth(2))
+
+    const plainBefore = await plain.evaluate((el) => el.getBoundingClientRect().left)
+    await plain.hover()
+    const plainAfter = await plain.evaluate((el) => el.getBoundingClientRect().left)
+    expect(plainAfter).toBeCloseTo(plainBefore, 0)
+
+    const nudgeBefore = await nudging.evaluate((el) => el.getBoundingClientRect().left)
+    await nudging.hover()
+    await expect
+      .poll(() => nudging.evaluate((el) => el.getBoundingClientRect().left))
+      .toBeGreaterThan(nudgeBefore + 1)
+  })
+
+  test("Previous nudges toward the start when navMotion is nudge", async ({ page }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(2)
+    // Previous starts disabled at the first slide, so move on first to enable it.
+    await next(carousel).click()
+    const button = previous(carousel)
+    const before = await button.evaluate((el) => el.getBoundingClientRect().left)
+    await button.hover()
+    await expect
+      .poll(() => button.evaluate((el) => el.getBoundingClientRect().left))
+      .toBeLessThan(before - 1)
+  })
+
+  test("drops the nudge under reduced motion", async ({ page }) => {
+    await reduceMotion(page)
+    await openComponent(page, "carousel")
+    const button = next(page.locator('[data-slot="carousel"]').nth(2))
+    const before = await button.evaluate((el) => el.getBoundingClientRect().left)
+    await button.hover()
+    const after = await button.evaluate((el) => el.getBoundingClientRect().left)
+    expect(after).toBeCloseTo(before, 0)
+  })
+})

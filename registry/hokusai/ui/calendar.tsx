@@ -377,7 +377,7 @@ function Calendar(props: CalendarProps) {
       className={cn(
         "w-fit",
         "data-[month-motion=animated]:[--calendar-month-motion:1] data-[month-motion=instant]:[--calendar-month-motion:0]",
-        "data-[month-motion-axis=vertical]:[--calendar-month-motion-axis:1] data-[month-motion-axis=horizontal]:[--calendar-month-motion-axis:0]",
+        "data-[month-motion-axis=horizontal]:[--calendar-month-motion-axis:0] data-[month-motion-axis=vertical]:[--calendar-month-motion-axis:1]",
         className,
       )}
     >
@@ -432,7 +432,7 @@ function Calendar(props: CalendarProps) {
           // is read straight from --calendar-month-motion-axis in JS (monthAxisVertical); this
           // custom property only mirrors that resolved value for CSS-side consumers, the same
           // contract every other token in the schema keeps with the compiled stylesheet.
-          className="transition-none [transition-duration:calc(var(--motion-base)*var(--calendar-month-motion,0))] [--calendar-month-slide-axis:var(--calendar-month-motion-axis,0)] ease-standard"
+          className="transition-none [transition-duration:calc(var(--motion-base)*var(--calendar-month-motion,0))] ease-standard [--calendar-month-slide-axis:var(--calendar-month-motion-axis,0)]"
         >
           {weeks.map((week) => (
             <tr key={dateKey(week[0]!)}>

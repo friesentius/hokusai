@@ -11,44 +11,64 @@ type InteractiveHoverButtonProps = Omit<ButtonProps, "className"> & { className?
  * held to 4.5:1 in every preset, mode and custom colour theme by
  * `tests/themes.test.ts`. The circle is a `clip-path` revealed from beside
  * the label, scaling with the button's own box at any width, and flips
- * origin under RTL. The button clips that circle with its own `clip-path`
- * too, matching the button's own radius, rather than `overflow-hidden`:
- * Chromium antialiases an `overflow-hidden` corner and a child's `clip-path`
- * corner along very slightly different curves, which left a sliver of the
- * button's own background peeking through between the two right at the
- * corner once the circle had grown past it. Sharing one clip-path mechanism
- * for both removes the seam. That clip-path is outset by the focus ring's
- * own width and offset (zero past either), so it only ever trims the
- * button's corners, never the ring drawn just outside them. The reveal is a
- * transition triggered by
- * `:hover`/`:focus-visible`, not a loop, so the component-rules loop checks
- * do not apply to it, but hokusai.css's reduced-motion policy still removes
- * this travel, dropping the transition so the fill snaps straight to its end
- * state. A disabled button already ignores pointer events via Button's own
- * `disabled:` class, so hover can never trigger it there. On `outline` and
- * `ghost` specifically, the reveal is invisible on pointer hover, since both
- * already swap to this same `bg-accent` natively; it still shows on keyboard
- * focus for both. On `secondary`, visibility depends on how far apart the
- * preset's own `secondary` and `accent` sit: in Sumi they differ by a
- * thousandth of chroma at the same lightness in both modes, so the reveal
- * is not visible there (and, since the fill is opaque, `secondary` then has
- * no visible hover feedback at all); Ember and Ledger's own gap is wider and
- * shows. A colour theme recolours `accent` toward the theme's own hue
- * without touching `secondary`, which widens that gap further on a preset
- * whose `accent` already carries some chroma (Ledger, clearly; Ember, more
- * gently) - but not on Sumi, whose `accent` starts close to grey, so a hue
- * change alone still reads as no change at all.
+ * origin under RTL, clipped by the button's own `overflow-hidden`. On
+ * `default`, `secondary` and `destructive`, the button's own background also
+ * swaps to `bg-accent`, matching the circle, but only once the circle has
+ * had its full `duration-fast` to finish growing (held at zero duration
+ * itself, so it snaps rather than fades in behind the now-settled circle).
+ * Without that swap, the button's own background stays a different opaque
+ * colour under the circle for as long as the hover or focus lasts: right at
+ * the curved corner, both layers are antialiased against the same curve,
+ * so a pixel only half inside it paints each colour at that same partial
+ * coverage, leaving a visible sliver of the button's own colour under the
+ * circle's edge even once fully grown. Matching the background to the
+ * circle turns that sliver into the same colour over itself, no longer
+ * visible. A brief version of it can still show while the circle is partway
+ * through growing, before the delay has elapsed; a flat colour change would
+ * not have this seam at all, so it is the cost of the growing circle, not a
+ * bug to chase further. `outline` and `ghost` already swap their own
+ * background to this same `bg-accent` on hover natively, with no delay and
+ * so no seam, so this does not touch them, and the circle over them is
+ * invisible on pointer hover for the same reason; it still shows on
+ * keyboard focus for both. `link` has no opaque background of its own to
+ * match, so it is left alone too. On `secondary`, visibility of the circle
+ * itself depends on how far apart the preset's own `secondary` and `accent`
+ * sit: in Sumi they differ by a thousandth of chroma at the same lightness
+ * in both modes, so the reveal is not visible there (and, since the fill is
+ * opaque, `secondary` then has no visible hover feedback at all); Ember and
+ * Ledger's own gap is wider and shows. A colour theme recolours `accent`
+ * toward the theme's own hue without touching `secondary`, which widens
+ * that gap further on a preset whose `accent` already carries some chroma
+ * (Ledger, clearly; Ember, more gently) - but not on Sumi, whose `accent`
+ * starts close to grey, so a hue change alone still reads as no change at
+ * all. The reveal is a transition triggered by `:hover`/`:focus-visible`,
+ * not a loop, so the component-rules loop checks do not apply to it, but
+ * hokusai.css's reduced-motion policy still removes this travel: both the
+ * circle and the background swap snap straight to their end state, with no
+ * delay and so no seam-while-growing either. A disabled button already
+ * ignores pointer events via Button's own `disabled:` class, so hover can
+ * never trigger it there.
  */
 function InteractiveHoverButton({ className, children, ...props }: InteractiveHoverButtonProps) {
   return (
     <Button
       data-slot="interactive-hover-button"
       className={cn(
-        "group/interactive-hover-button relative isolate",
-        "[clip-path:inset(calc(-1_*_(var(--focus-width)_+_var(--focus-offset)))_round_calc(var(--button-radius,_calc(var(--radius)_*_0.8))_+_var(--focus-width)_+_var(--focus-offset)))]",
+        "group/interactive-hover-button relative isolate overflow-hidden",
         "hover:text-accent-foreground focus-visible:text-accent-foreground",
         "[--interactive-hover-button-x:left_0%]",
         "rtl:[--interactive-hover-button-x:right_0%]",
+        "[--interactive-hover-button-delay:var(--motion-fast)]",
+        "[--interactive-hover-button-pop:0s]",
+        "in-data-[motion=reduced]:[--interactive-hover-button-delay:0s]",
+        "motion-reduce:[--interactive-hover-button-delay:0s]",
+        // Mirrors Button's own transition list (button.tsx:
+        // "transition-[color,background-color,border-color,box-shadow,scale,translate]"),
+        // so every property but background-color keeps its usual duration-fast.
+        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:hover:bg-accent",
+        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:focus-visible:bg-accent",
+        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:hover:[transition:color_var(--motion-fast)_var(--motion-ease-standard),background-color_var(--interactive-hover-button-pop)_var(--interactive-hover-button-delay),border-color_var(--motion-fast)_var(--motion-ease-standard),box-shadow_var(--motion-fast)_var(--motion-ease-standard),scale_var(--motion-fast)_var(--motion-ease-standard),translate_var(--motion-fast)_var(--motion-ease-standard)]",
+        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:focus-visible:[transition:color_var(--motion-fast)_var(--motion-ease-standard),background-color_var(--interactive-hover-button-pop)_var(--interactive-hover-button-delay),border-color_var(--motion-fast)_var(--motion-ease-standard),box-shadow_var(--motion-fast)_var(--motion-ease-standard),scale_var(--motion-fast)_var(--motion-ease-standard),translate_var(--motion-fast)_var(--motion-ease-standard)]",
         className,
       )}
       {...props}

@@ -7,6 +7,7 @@ import {
   AccordionBlock,
   AlertDialogBlock,
   AspectRatioBlock,
+  AuroraTextBlock,
   BreadcrumbBlock,
   CalendarBlock,
   CarouselBlock,
@@ -498,6 +499,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: RainbowButtonBlock,
+  },
+  {
+    slug: "aurora-text",
+    title: "Aurora text",
+    summary: "Text coloured by a slow-moving aurora of hue, for a headline accent.",
+    group: "Effects",
+    batch: 5,
+    Demo: AuroraTextBlock,
   },
 ]
 

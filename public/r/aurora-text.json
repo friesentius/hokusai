@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "aurora-text",
+  "type": "registry:ui",
+  "title": "Aurora text",
+  "description": "Text coloured by a slow-moving aurora of hue, for a headline accent.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/aurora-text.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\ntype AuroraTextProps = Omit<ComponentProps<\"span\">, \"className\"> & { className?: string }\n\n/**\n * Text coloured by a slow-moving aurora of hue, for a headline accent that\n * wants more presence than a flat colour. Built from the status and action\n * tokens (destructive, warning, success, primary, ring), the same palette\n * Rainbow Button uses, so every preset and colour theme reads as genuinely\n * multi-hue rather than a tint of one colour. Meant for a short accent\n * phrase, not a paragraph: the gradient reads clearly at display size, not\n * at body text size. Reduced motion freezes the gradient rather than\n * removing it - the text's own colour comes entirely from the gradient\n * showing through `background-clip: text`, so there is no plain colour to\n * fall back to.\n */\nfunction AuroraText({ className, children, ...props }: AuroraTextProps) {\n  return (\n    <span\n      data-slot=\"aurora-text\"\n      className={cn(\n        \"bg-clip-text text-transparent\",\n        \"bg-[repeating-linear-gradient(90deg,var(--destructive)_0rem,var(--warning)_1.6rem,var(--success)_3.2rem,var(--primary)_4.8rem,var(--ring)_6.4rem,var(--destructive)_8rem)]\",\n        \"animate-[hokusai-aurora-text-flow_calc(var(--motion-slow)*12)_var(--motion-ease-standard)_infinite]\",\n        \"in-data-[motion=reduced]:animate-none motion-reduce:animate-none\",\n        className,\n      )}\n      {...props}\n    >\n      {children}\n    </span>\n  )\n}\n\nexport { AuroraText, type AuroraTextProps }\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {}
+  },
+  "css": {
+    "@keyframes hokusai-aurora-text-flow": {
+      "from": {
+        "animation-timing-function": "linear",
+        "background-position-x": "0rem"
+      },
+      "to": {
+        "background-position-x": "-8rem"
+      }
+    }
+  }
+}

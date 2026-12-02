@@ -67,6 +67,7 @@ import { BorderBeam } from "@/components/ui/border-beam"
 import { Button } from "@/components/ui/button"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { RainbowButton } from "@/components/ui/rainbow-button"
+import { AuroraText } from "@/components/ui/aurora-text"
 import {
   Card,
   CardAction,
@@ -3791,6 +3792,20 @@ export function RainbowButtonBlock() {
         <RainbowButton variant="outline">Download catalogue</RainbowButton>
         <RainbowButton disabled>Sold out</RainbowButton>
       </div>
+    </Block>
+  )
+}
+
+export function AuroraTextBlock() {
+  return (
+    <Block
+      id="component-aurora-text"
+      title="Aurora text"
+      note="Text coloured by a slow-moving aurora of hue, for a headline accent. Reduced motion freezes the gradient."
+    >
+      <p className="font-heading text-3xl font-semibold">
+        <AuroraText>Ship something beautiful</AuroraText>
+      </p>
     </Block>
   )
 }

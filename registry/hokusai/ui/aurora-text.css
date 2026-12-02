@@ -1,0 +1,23 @@
+/*
+ * Aurora text component tokens. A repeating multi-hue gradient flows behind
+ * the text, visible only through `background-clip: text`, built from the
+ * status and action tokens (destructive, warning, success, primary, ring)
+ * rather than literal colours, matching Rainbow Button's own palette so the
+ * two effects read as one family. The gradient repeats every 8rem with the
+ * same colour (destructive) opening and closing the period, so panning
+ * background-position-x by exactly one period (8rem) loops with no visible
+ * seam; the `from` step pins this one segment to linear so the flow holds a
+ * constant speed instead of lurching, the same deliberate exception Marquee,
+ * Border Beam and Rainbow Button make.
+ */
+@theme inline {
+  @keyframes hokusai-aurora-text-flow {
+    from {
+      animation-timing-function: linear;
+      background-position-x: 0rem;
+    }
+    to {
+      background-position-x: -8rem;
+    }
+  }
+}

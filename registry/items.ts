@@ -571,6 +571,15 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/rainbow-button.css",
   },
   {
+    name: "aurora-text",
+    type: "registry:ui",
+    title: "Aurora text",
+    description: "Text coloured by a slow-moving aurora of hue, for a headline accent.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/aurora-text.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/aurora-text.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

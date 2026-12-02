@@ -2710,6 +2710,36 @@
       }
     },
     {
+      "name": "aurora-text",
+      "type": "registry:ui",
+      "title": "Aurora text",
+      "description": "Text coloured by a slow-moving aurora of hue, for a headline accent.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/aurora-text.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-aurora-text-flow": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "0rem"
+          },
+          "to": {
+            "background-position-x": "-8rem"
+          }
+        }
+      }
+    },
+    {
       "name": "skill",
       "type": "registry:item",
       "title": "Hokusai agent skill",

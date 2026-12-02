@@ -16,18 +16,11 @@ type RetroGridProps = Omit<ComponentProps<"div">, "className"> & { className?: s
  * an intentional backdrop, not a broken one.
  *
  * The outer element is declared a size container so the perspective wrapper
- * can set its perspective in `cqh`, scaled to this component's own height,
- * rather than a fixed pixel value. A fixed pixel value would only cover a
- * short host by chance and fall short of a tall one, because the rotated
- * plane's rendered height would then be some fraction of that one fixed
- * perspective, and the relationship between the plane's rendered reach and
- * the host's own height is not constant across host sizes. Scaling the
- * perspective (and the plane's own height) proportionally to the host keeps
- * that relationship constant instead: confirmed by measurement, the rotated
- * plane's rendered height comes out to the same ~2.46x the host's own height
- * at 224px, 800px and 1600px hosts alike, so the fix generalises by
- * construction rather than by having found a value that happens to work at
- * one size.
+ * can set its perspective in `cqh` rather than a fixed pixel value, and the
+ * rotated plane's own height is a percentage rather than a fixed length.
+ * Scaling both proportionally to the host keeps the rotated plane's rendered
+ * reach a constant multiple of the host's own height at any size, rather
+ * than a ratio that only happens to work out at one size.
  */
 function RetroGrid({ className, ...props }: RetroGridProps) {
   return (

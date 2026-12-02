@@ -70,6 +70,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
+import { HoverCard, HoverCardTrigger } from "@/components/ui/hover-card"
 import {
   Pagination,
   PaginationContent,
@@ -192,6 +193,7 @@ import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
   PreviewAlertDialogContent,
   PreviewComboboxContent,
+  PreviewHoverCardContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
   PreviewPopoverContent,
@@ -1551,6 +1553,43 @@ const scrollNames = [
   "Oiso Bindery",
   "Ninomiya Freight",
 ]
+
+export function HoverCardBlock() {
+  return (
+    <Block
+      id="component-hover-card"
+      title="Hover card"
+      note="A preview that opens on hover or keyboard focus of a link. Content the reader must act on takes a Popover instead."
+    >
+      <Example label="A print shop's name, linked">
+        <HoverCard>
+          <HoverCardTrigger
+            href="#hokuto-offset"
+            onClick={(event) => event.preventDefault()}
+            className="w-fit text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 focus-ring outline-none hover:decoration-foreground"
+          >
+            Hokuto Offset
+          </HoverCardTrigger>
+          <PreviewHoverCardContent>
+            <div className="flex items-start gap-3">
+              <Avatar>
+                <AvatarImage src="avatars/hokuto-offset.svg" alt="" />
+                <AvatarFallback>HO</AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col gap-1">
+                <p className="font-medium text-popover-foreground">Hokuto Offset</p>
+                <p className="text-[0.8125rem] text-muted-foreground">
+                  Offset litho, Kamakura. Printing with the studio since 2019; current turnaround
+                  nine working days.
+                </p>
+              </div>
+            </div>
+          </PreviewHoverCardContent>
+        </HoverCard>
+      </Example>
+    </Block>
+  )
+}
 
 export function PaginationBlock() {
   return (

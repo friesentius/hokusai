@@ -17,6 +17,7 @@ import {
   ComboboxBlock,
   DialogBlock,
   FieldBlock,
+  HoverCardBlock,
   InputsBlock,
   MenuBlock,
   PaginationBlock,
@@ -295,6 +296,14 @@ export const catalogue: readonly Entry[] = [
     group: "Navigation",
     batch: 5,
     Demo: BreadcrumbBlock,
+  },
+  {
+    slug: "hover-card",
+    title: "Hover card",
+    summary: "A preview that opens on hover or keyboard focus of a link.",
+    group: "Overlays",
+    batch: 5,
+    Demo: HoverCardBlock,
   },
   {
     slug: "pagination",

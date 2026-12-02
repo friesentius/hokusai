@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { AlertDialogContent, type AlertDialogContentProps } from "@/components/ui/alert-dialog"
 import { ComboboxContent, type ComboboxContentProps } from "@/components/ui/combobox"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
+import { HoverCardContent, type HoverCardContentProps } from "@/components/ui/hover-card"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
@@ -39,6 +40,12 @@ export function PreviewComboboxContent(props: ComboboxContentProps) {
 export function PreviewSelectContent(props: SelectContentProps) {
   const container = usePortalContainer()
   return <SelectContent container={container} {...props} />
+}
+
+/** HoverCardContent portalled into the preview, so the card wears the draft preset. */
+export function PreviewHoverCardContent(props: HoverCardContentProps) {
+  const container = usePortalContainer()
+  return <HoverCardContent container={container} {...props} />
 }
 
 /** PopoverContent portalled into the preview, so the popover wears the draft preset. */

@@ -343,6 +343,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/breadcrumb.tsx", type: "registry:ui" }],
   },
   {
+    name: "hover-card",
+    type: "registry:ui",
+    title: "Hover card",
+    description:
+      "A Base UI preview card: a preview that opens on hover or keyboard focus of a link, on the popover surface.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/hover-card.tsx", type: "registry:ui" }],
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

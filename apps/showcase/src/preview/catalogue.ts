@@ -37,6 +37,7 @@ import {
   RadioBlock,
   KbdBlock,
   MarqueeBlock,
+  RainbowButtonBlock,
   ResizableBlock,
   ScrollAreaBlock,
   SelectBlock,
@@ -489,6 +490,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: ShimmerButtonBlock,
+  },
+  {
+    slug: "rainbow-button",
+    title: "Rainbow button",
+    summary: "A Button with a multi-hue band flowing around its border on a loop.",
+    group: "Effects",
+    batch: 5,
+    Demo: RainbowButtonBlock,
   },
 ]
 

@@ -66,6 +66,7 @@ import { Badge } from "@/components/ui/badge"
 import { BorderBeam } from "@/components/ui/border-beam"
 import { Button } from "@/components/ui/button"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
+import { RainbowButton } from "@/components/ui/rainbow-button"
 import {
   Card,
   CardAction,
@@ -3772,6 +3773,23 @@ export function ShimmerButtonBlock() {
         <ShimmerButton variant="secondary">Request a proof</ShimmerButton>
         <ShimmerButton variant="outline">Download catalogue</ShimmerButton>
         <ShimmerButton disabled>Sold out</ShimmerButton>
+      </div>
+    </Block>
+  )
+}
+
+export function RainbowButtonBlock() {
+  return (
+    <Block
+      id="component-rainbow-button"
+      title="Rainbow button"
+      note="A Button with a multi-hue band flowing around its border on a loop, a livelier call to action than Shimmer Button's sweep. Reduced motion freezes the band."
+    >
+      <div className="flex flex-wrap items-center gap-4">
+        <RainbowButton>Get started</RainbowButton>
+        <RainbowButton variant="secondary">Request a proof</RainbowButton>
+        <RainbowButton variant="outline">Download catalogue</RainbowButton>
+        <RainbowButton disabled>Sold out</RainbowButton>
       </div>
     </Block>
   )

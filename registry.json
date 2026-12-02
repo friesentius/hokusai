@@ -2679,6 +2679,37 @@
       }
     },
     {
+      "name": "rainbow-button",
+      "type": "registry:ui",
+      "title": "Rainbow button",
+      "description": "A Button with a multi-hue band flowing around its border on a loop, for a primary call to action.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/rainbow-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-rainbow-button-flow": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "0rem"
+          },
+          "to": {
+            "background-position-x": "-8rem"
+          }
+        }
+      }
+    },
+    {
       "name": "skill",
       "type": "registry:item",
       "title": "Hokusai agent skill",

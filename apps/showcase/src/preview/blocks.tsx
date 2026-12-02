@@ -1917,16 +1917,18 @@ export function ContextMenuBlock() {
             Proof 4, Autumn catalogue
           </ContextMenuTrigger>
           <PreviewContextMenuContent>
-            <MenuGroupLabel>Proof 4</MenuGroupLabel>
-            <MenuItem>
-              <DownloadIcon aria-hidden />
-              Download PDF
-              <MenuShortcut>⌘D</MenuShortcut>
-            </MenuItem>
-            <MenuItem>
-              <CopyIcon aria-hidden />
-              Duplicate
-            </MenuItem>
+            <MenuGroup>
+              <MenuGroupLabel>Proof 4</MenuGroupLabel>
+              <MenuItem>
+                <DownloadIcon aria-hidden />
+                Download PDF
+                <MenuShortcut>⌘D</MenuShortcut>
+              </MenuItem>
+              <MenuItem>
+                <CopyIcon aria-hidden />
+                Duplicate
+              </MenuItem>
+            </MenuGroup>
             <MenuSeparator />
             <MenuItem variant="destructive">
               <Trash2Icon aria-hidden />

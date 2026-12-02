@@ -125,7 +125,9 @@ type SortGlideProps = {
 class SortGlide extends React.Component<SortGlideProps> {
   override getSnapshotBeforeUpdate(): Map<Element, number> | null {
     const body = this.props.body.current
-    return body ? new Map(Array.from(body.rows, (row) => [row, row.offsetTop])) : null
+    return body
+      ? new Map(Array.from(body.rows, (row) => [row, row.offsetTop + currentOffset(row)]))
+      : null
   }
 
   override componentDidUpdate(
@@ -143,7 +145,7 @@ class SortGlide extends React.Component<SortGlideProps> {
       rows.every((row) => tops.has(row))
     if (!resorted || !sortGlides(body)) return
     const moves = rows.flatMap((row) => {
-      const delta = (tops.get(row) ?? 0) + currentOffset(row) - row.offsetTop
+      const delta = (tops.get(row) ?? 0) - row.offsetTop
       return delta === 0 ? [] : [[row, delta] as const]
     })
     for (const [row, delta] of moves) {

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 
 import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 
+import { presets } from "../tokens/presets/index.ts"
+
 import { appliedFor, styleFor } from "./support/applied.ts"
 import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
@@ -89,7 +91,7 @@ describe("Skeleton", () => {
         ["--skeleton-to", "-50%"],
         [
           "animation",
-          "hokusai-skeleton-shimmer calc(var(--motion-slow) * 6) var(--motion-ease-standard) infinite",
+          "hokusai-skeleton-shimmer calc(var(--motion-slow) * 6) var(--motion-ease-standard) infinite var(--skeleton-sweep, normal)",
         ],
       ]),
     )
@@ -114,5 +116,41 @@ describe("Skeleton", () => {
       .map((decl) => contextOf(decl).join(" "))
     expect(stops.filter((context) => context.includes("prefers-reduced-motion"))).toHaveLength(2)
     expect(stops.filter((context) => context.includes('data-motion="reduced"'))).toHaveLength(2)
+  })
+
+  it("sweeps one way unless told to go back and forth, by the preset or one placeholder", async () => {
+    const applied = await appliedFor(sources)
+    const sweepOf = (element: Element) =>
+      applied(element).find(([prop]) => prop === "--skeleton-sweep")?.[1]
+    render(
+      <>
+        <Skeleton data-testid="preset" />
+        <Skeleton data-testid="alternate" sweep="back-and-forth" />
+        <Skeleton data-testid="normal" sweep="one-way" />
+        <SkeletonText data-testid="text" sweep="back-and-forth" />
+        <SkeletonAvatar data-testid="avatar" sweep="back-and-forth" />
+      </>,
+    )
+    // Unset, the animation reads --skeleton-sweep, falling back to one way.
+    expect(sweepOf(screen.getByTestId("preset"))).toBeUndefined()
+    expect(sweepOf(screen.getByTestId("alternate"))).toBe("alternate")
+    expect(sweepOf(screen.getByTestId("normal"))).toBe("normal")
+    expect(sweepOf(screen.getByTestId("avatar"))).toBe("alternate")
+    // A text placeholder sets it once, and its lines inherit it.
+    expect(sweepOf(screen.getByTestId("text"))).toBe("alternate")
+    expect(screen.getByTestId("text")).toHaveAttribute("data-sweep", "back-and-forth")
+  })
+
+  it("turns smoothly at each end going back and forth: the curve eases in and out", () => {
+    // The standard curves of every preset start and end at rest, so an alternate
+    // sweep slows into each turn rather than bouncing off it.
+    for (const preset of presets) {
+      const curve = preset.shared["motion-ease-standard"]
+      const [, y1, , y2] = /cubic-bezier\(([^)]+)\)/
+        .exec(curve)![1]!
+        .split(",")
+        .map((part) => Number(part.trim()))
+      expect([y1, y2], `${preset.name}: ${curve}`).toEqual([0, 1])
+    }
   })
 })

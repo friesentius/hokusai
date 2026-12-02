@@ -1,4 +1,5 @@
 import { MoonIcon, RotateCcwIcon, SunIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 
@@ -155,6 +156,7 @@ function Corners({
   radius,
   labels = {},
   note,
+  children,
 }: {
   builder: Builder
   token: ComponentToken
@@ -164,6 +166,8 @@ function Corners({
   radius: string
   labels?: Partial<Record<Corner, string>>
   note: string
+  /** More settings for the same component, under its corners. */
+  children?: ReactNode
 }) {
   const values: Record<Corner, string> = { pill: "9999px", radius, square: "0px" }
   return (
@@ -184,6 +188,7 @@ function Corners({
           label: labels[value] ?? { pill: "Pill", radius: "Radius", square: "Square" }[value],
         }))}
       />
+      {children}
       <p className="text-xs/relaxed text-muted-foreground">{note}</p>
     </div>
   )
@@ -402,6 +407,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "table-sort-motion",
               "progress-radius",
               "skeleton-radius",
+              "skeleton-sweep",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -665,8 +671,31 @@ export function Panel({ builder }: { builder: Builder }) {
               title="Skeletons"
               unset="radius"
               radius="calc(var(--radius) * 0.6)"
-              note="Placeholder lines and blocks while content loads. Radius follows the radius above. Avatar placeholders keep the avatars' corners."
-            />
+              note="Placeholder lines and blocks while content loads. Radius follows the radius above. Avatar placeholders keep the avatars' corners. One direction sweeps the band across from the start again and again; back and forth sweeps it across and back. Reduced motion keeps it still."
+            >
+              <div className="mt-2 flex flex-col gap-2">
+                <Label changed={changed.has("skeleton-sweep")}>Sweep</Label>
+                <Segmented
+                  label="Skeleton sweep"
+                  value={valueOf("skeleton-sweep").trim() === "alternate" ? "alternate" : "normal"}
+                  onChange={(value) =>
+                    setToken(
+                      "skeleton-sweep",
+                      value === "alternate"
+                        ? "alternate"
+                        : // Unset is one direction already, so a preset without the token stays unedited.
+                          builder.base.components["skeleton-sweep"] === undefined
+                          ? ""
+                          : "normal",
+                    )
+                  }
+                  options={[
+                    { value: "normal", label: "One direction" },
+                    { value: "alternate", label: "Back and forth" },
+                  ]}
+                />
+              </div>
+            </Corners>
           </Section>
 
           <Section

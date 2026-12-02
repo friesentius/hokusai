@@ -96,6 +96,7 @@ const usage: Partial<Record<string, string>> = {
   "slider-radius": "`rounded-slider`",
   "progress-radius": "`rounded-progress`",
   "skeleton-radius": "`rounded-skeleton`",
+  "skeleton-sweep": "`Skeleton` band, `sweep`",
   "table-sort-motion": "`TableRow` re-sort glide, `Table` `sortMotion`",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":

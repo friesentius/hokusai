@@ -99,6 +99,7 @@ export const componentTokens = [
   "progress-radius",
   "skeleton-radius",
   "table-sort-motion",
+  "skeleton-sweep",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -112,7 +113,7 @@ export type TokenGroup =
   "color" | "elevation" | "radius" | "density" | "typography" | "motion" | "focus" | "component"
 
 export type TokenKind =
-  "color" | "shadow" | "length" | "number" | "duration" | "easing" | "font" | "weight"
+  "color" | "shadow" | "length" | "number" | "duration" | "easing" | "font" | "weight" | "keyword"
 
 export interface TokenDefinition {
   name: TokenName
@@ -603,6 +604,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table.",
     fallback: "0",
+  },
+  {
+    name: "skeleton-sweep",
+    group: "component",
+    kind: "keyword",
+    perMode: false,
+    description:
+      "How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder.",
+    fallback: "normal",
   },
 ]
 

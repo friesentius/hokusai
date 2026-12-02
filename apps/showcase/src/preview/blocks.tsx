@@ -2653,7 +2653,7 @@ export function SkeletonBlock() {
     <Block
       id="component-skeleton"
       title="Skeleton"
-      note="Placeholders in the shape of what is coming: lines of text, an avatar, a card. Switch Loaded to swap in the content; with reduced motion the band stops."
+      note="Placeholders in the shape of what is coming: lines of text, an avatar, a card. Switch Loaded to swap in the content. The band sweeps one way or back and forth; with reduced motion it stops."
     >
       <div className="flex flex-col gap-8">
         <Field orientation="horizontal">
@@ -2663,8 +2663,14 @@ export function SkeletonBlock() {
         <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-2">
           <ProofCard loading={loading} />
           <div className="flex flex-col gap-8">
-            <Example label="Text">
+            <Example label="Text, sweeping one way: the Sweep setting in the panel">
               <SkeletonText />
+            </Example>
+            <Example label='sweep="back-and-forth": across and back, with no jump'>
+              <div className="flex w-full items-center gap-3">
+                <SkeletonAvatar sweep="back-and-forth" />
+                <SkeletonText lines={2} sweep="back-and-forth" />
+              </div>
             </Example>
             <Example label="Avatars, in each size">
               <SkeletonAvatar size="sm" />

@@ -184,7 +184,8 @@
       "--table-row-height": "initial",
       "--progress-radius": "initial",
       "--skeleton-radius": "initial",
-      "--table-sort-motion": "initial"
+      "--table-sort-motion": "initial",
+      "--skeleton-sweep": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",

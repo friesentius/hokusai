@@ -189,7 +189,8 @@
       "--table-row-height": "calc(var(--spacing) * 9)",
       "--progress-radius": "initial",
       "--skeleton-radius": "initial",
-      "--table-sort-motion": "initial"
+      "--table-sort-motion": "initial",
+      "--skeleton-sweep": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

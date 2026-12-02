@@ -499,7 +499,7 @@ export const catalogue: readonly Entry[] = [
   {
     slug: "rainbow-button",
     title: "Rainbow button",
-    summary: "A Button with a multi-hue band flowing around its border on a loop.",
+    summary: "A Button with a multi-hue band panning across its border on a loop.",
     group: "Effects",
     batch: 5,
     Demo: RainbowButtonBlock,

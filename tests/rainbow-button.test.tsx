@@ -10,11 +10,20 @@ describe("RainbowButton", () => {
     expect(button).toHaveAttribute("data-variant", "secondary")
   })
 
-  it("flows a multi-hue band around its border on a loop", () => {
+  it("pans a multi-hue band across its border on a loop", () => {
     render(<RainbowButton>Get started</RainbowButton>)
     const button = screen.getByRole("button", { name: "Get started" })
     expect(button).toHaveClass(
       "before:animate-[hokusai-rainbow-button-flow_calc(var(--motion-slow)*10)_var(--motion-ease-standard)_infinite]",
+    )
+  })
+
+  it("flips its pan direction under RTL", () => {
+    render(<RainbowButton>Get started</RainbowButton>)
+    const button = screen.getByRole("button", { name: "Get started" })
+    expect(button).toHaveClass(
+      "before:[--rainbow-button-to:-8rem]",
+      "rtl:before:[--rainbow-button-to:8rem]",
     )
   })
 

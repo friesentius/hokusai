@@ -8,7 +8,9 @@
  * background-position-x by exactly one period (8rem) loops with no visible
  * seam; the `from` step pins this one segment to linear so the flow holds a
  * constant speed instead of lurching, the same deliberate exception Marquee,
- * Border Beam and Rainbow Button make.
+ * Border Beam and Rainbow Button make. `--aurora-text-to` carries the pan's
+ * direction, flipped in sign under RTL the same way Shimmer Button and
+ * Rainbow Button flip their own linear pans.
  */
 @theme inline {
   @keyframes hokusai-aurora-text-flow {
@@ -17,7 +19,7 @@
       background-position-x: 0rem;
     }
     to {
-      background-position-x: -8rem;
+      background-position-x: var(--aurora-text-to);
     }
   }
 }

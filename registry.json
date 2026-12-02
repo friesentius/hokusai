@@ -2704,7 +2704,7 @@
             "background-position-x": "0rem"
           },
           "to": {
-            "background-position-x": "-8rem"
+            "background-position-x": "var(--rainbow-button-to)"
           }
         }
       }
@@ -2734,7 +2734,7 @@
             "background-position-x": "0rem"
           },
           "to": {
-            "background-position-x": "-8rem"
+            "background-position-x": "var(--aurora-text-to)"
           }
         }
       }

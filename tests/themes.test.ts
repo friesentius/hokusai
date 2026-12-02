@@ -118,3 +118,42 @@ describe("theme names", () => {
     expect(themeNamed("chartreuse")).toBeUndefined()
   })
 })
+
+describe("Aurora Text's gradient stops", () => {
+  const toOklab = converter("oklab")
+
+  // Mirrors the component's own `color-mix(in oklab, var(--stop) 40%, var(--foreground))`.
+  function mixedStop(stop: Color, foreground: Color): Color {
+    const a = toOklab(stop)
+    const b = toOklab(foreground)
+    return {
+      mode: "oklab",
+      l: a.l * 0.4 + b.l * 0.6,
+      a: (a.a ?? 0) * 0.4 + (b.a ?? 0) * 0.6,
+      b: (a.b ?? 0) * 0.4 + (b.b ?? 0) * 0.6,
+    }
+  }
+
+  it.each(presets.map((preset) => [preset.name, preset] as const))(
+    "%s keeps every stop at 4.5:1 against background and card, in every colour theme",
+    (_name, preset) => {
+      for (const theme of [undefined, ...themes]) {
+        const themed = theme ? recolor(preset, theme) : preset
+        for (const mode of ["light", "dark"] as const) {
+          const value = (name: ColorToken) => color(themed[mode][name])
+          const foreground = value("foreground")
+          for (const stop of ["destructive", "warning", "success", "primary", "ring"] as const) {
+            const mixed = mixedStop(value(stop), foreground)
+            for (const backdrop of ["background", "card"] as const) {
+              const ratio = wcagContrast(mixed, value(backdrop))
+              expect(
+                ratio,
+                `${mode} ${stop} on ${backdrop}${theme ? ` (${theme.name})` : ""}`,
+              ).toBeGreaterThanOrEqual(4.5)
+            }
+          }
+        }
+      }
+    },
+  )
+})

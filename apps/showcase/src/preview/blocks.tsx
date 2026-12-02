@@ -3788,7 +3788,7 @@ export function RainbowButtonBlock() {
     <Block
       id="component-rainbow-button"
       title="Rainbow button"
-      note="A Button with a multi-hue band flowing around its border on a loop, a livelier call to action than Shimmer Button's sweep. Reduced motion freezes the band."
+      note="A Button with a multi-hue band panning across its border on a loop, a livelier call to action than Shimmer Button's sweep. Reduced motion freezes the band."
     >
       <div className="flex flex-wrap items-center gap-4">
         <RainbowButton>Get started</RainbowButton>

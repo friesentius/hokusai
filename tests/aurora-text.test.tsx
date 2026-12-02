@@ -19,6 +19,22 @@ describe("AuroraText", () => {
     )
   })
 
+  it("mixes every stop toward the foreground token rather than using it raw", () => {
+    render(<AuroraText>Ship something beautiful</AuroraText>)
+    const text = screen.getByText("Ship something beautiful")
+    for (const stop of ["destructive", "warning", "success", "primary", "ring"]) {
+      expect(text).toHaveClass(
+        `[--aurora-text-${stop}:color-mix(in_oklab,var(--${stop})_40%,var(--foreground))]`,
+      )
+    }
+  })
+
+  it("flips its pan direction under RTL", () => {
+    render(<AuroraText>Ship something beautiful</AuroraText>)
+    const text = screen.getByText("Ship something beautiful")
+    expect(text).toHaveClass("[--aurora-text-to:-8rem]", "rtl:[--aurora-text-to:8rem]")
+  })
+
   it("freezes the gradient under reduced motion rather than removing it", () => {
     render(<AuroraText>Ship something beautiful</AuroraText>)
     const text = screen.getByText("Ship something beautiful")

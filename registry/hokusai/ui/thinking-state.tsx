@@ -67,6 +67,11 @@ function ThinkingState({
   ...props
 }: ThinkingStateProps) {
   const [manualOpen, setManualOpen] = React.useState<boolean | null>(null)
+  const [prevWorking, setPrevWorking] = React.useState(working)
+  if (working !== prevWorking) {
+    setPrevWorking(working)
+    setManualOpen(null)
+  }
   const open = manualOpen ?? working
 
   return (

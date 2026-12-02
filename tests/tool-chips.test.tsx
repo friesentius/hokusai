@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { ToolChip, ToolChips } from "@/components/ui/tool-chips"
 
@@ -83,6 +83,35 @@ describe("ToolChips", () => {
       "read_file - Done",
       "run_tests - Running",
     ])
+  })
+
+  it("keeps two calls to the same tool apart as their statuses change", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { container, rerender } = render(
+      <ToolChips
+        chips={[
+          { label: "search", status: "done" },
+          { label: "search", status: "running" },
+        ]}
+      />,
+    )
+    rerender(
+      <ToolChips
+        chips={[
+          { label: "search", status: "done" },
+          { label: "search", status: "done" },
+          { label: "read_file", status: "running" },
+        ]}
+      />,
+    )
+    const chips = [...container.querySelectorAll('[data-slot="tool-chip"]')]
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      "search - Done",
+      "search - Done",
+      "read_file - Running",
+    ])
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
   })
 
   it("wraps in a flex row, since a single chip already carries all of a call's own meaning", () => {

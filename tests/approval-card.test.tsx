@@ -57,6 +57,17 @@ describe("ApprovalCard", () => {
     expect(screen.getByText("Which mix-ins?")).toBeVisible()
   })
 
+  it("leaves a question out of the answers when an option was picked and then skipped", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<ApprovalCard questions={questions} onSubmit={onSubmit} />)
+    await user.click(screen.getByRole("radio", { name: "Three" }))
+    await user.click(screen.getByRole("button", { name: "Skip" }))
+    await user.click(screen.getByRole("checkbox", { name: "Chips" }))
+    await user.click(screen.getByRole("button", { name: "Skip" }))
+    expect(onSubmit).toHaveBeenCalledWith({})
+  })
+
   it("lets a checkbox question take more than one option", async () => {
     const user = userEvent.setup()
     render(<ApprovalCard questions={questions} />)

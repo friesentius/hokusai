@@ -3,12 +3,16 @@ import { describe, expect, it } from "vitest"
 
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid"
 
+import { styleFor } from "./support/applied.ts"
+
 describe("BentoGrid", () => {
-  it("lays out a three-column grid whose rows grow to the row token", () => {
+  it("lays out a three-column grid whose rows grow to the row token, 22rem unset", async () => {
+    const style = await styleFor(["registry/hokusai/ui/bento-grid.tsx"])
     const { container } = render(<BentoGrid>Content</BentoGrid>)
-    const grid = container.querySelector('[data-slot="bento-grid"]')
-    expect(grid).toHaveClass("grid", "grid-cols-3", "gap-4")
-    expect(grid?.className).toMatch(/auto-rows-\[var\(--bento-grid-row,22rem\)\]/)
+    const grid = style(container.querySelector('[data-slot="bento-grid"]')!)
+    expect(grid["display"]).toBe("grid")
+    expect(grid["grid-template-columns"]).toBe("repeat(3, minmax(0, 1fr))")
+    expect(grid["grid-auto-rows"]?.replace(/\s+/g, "")).toBe("var(--bento-grid-row,22rem)")
   })
 
   it("takes a custom className", () => {

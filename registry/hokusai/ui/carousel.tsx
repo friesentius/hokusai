@@ -9,7 +9,8 @@ type WithClassName<P> = Omit<P, "className"> & { className?: string }
 interface CarouselContextValue {
   trackRef: React.RefObject<HTMLDivElement | null>
   current: number
-  slideCount: number
+  /** Whether the track is scrolled as far toward the inline end as it goes. */
+  atEnd: boolean
   setSlideCount: (count: number) => void
   scrollPrev: () => void
   scrollNext: () => void
@@ -37,8 +38,8 @@ interface CarouselProps extends WithClassName<React.ComponentProps<"div">> {
  */
 function Carousel({ className, children, "aria-label": ariaLabel, ...props }: CarouselProps) {
   const trackRef = React.useRef<HTMLDivElement>(null)
-  const [current, setCurrent] = React.useState(0)
   const [slideCount, setSlideCount] = React.useState(0)
+  const [{ current, atEnd }, setPosition] = React.useState({ current: 0, atEnd: false })
 
   const scrollToIndex = React.useCallback((index: number) => {
     const track = trackRef.current
@@ -53,25 +54,34 @@ function Carousel({ className, children, "aria-label": ariaLabel, ...props }: Ca
 
   React.useEffect(() => {
     const track = trackRef.current
-    if (!track || slideCount === 0) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const mostVisible = entries
-          .filter((entry) => entry.isIntersecting)
-          .toSorted((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (!mostVisible) return
-        const index = Array.prototype.indexOf.call(track.children, mostVisible.target)
-        if (index !== -1) setCurrent(index)
-      },
-      { root: track, threshold: 0.6 },
-    )
-    for (const child of track.children) observer.observe(child)
-    return () => observer.disconnect()
+    if (!track || slideCount === 0 || typeof ResizeObserver === "undefined") return
+    // The current slide is the first one whose inline start is at or past the track's, so
+    // with several slides in view it is the one at the start, and the end is where the track
+    // can scroll no further.
+    const measure = () => {
+      const rtl = getComputedStyle(track).direction === "rtl"
+      const box = track.getBoundingClientRect()
+      const index = Array.prototype.findIndex.call(track.children, (slide: Element) => {
+        const edge = slide.getBoundingClientRect()
+        return rtl ? edge.right <= box.right + 1 : edge.left >= box.left - 1
+      })
+      setPosition({
+        current: Math.max(index, 0),
+        atEnd: Math.abs(track.scrollLeft) >= track.scrollWidth - track.clientWidth - 1,
+      })
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(track)
+    track.addEventListener("scroll", measure, { passive: true })
+    return () => {
+      observer.disconnect()
+      track.removeEventListener("scroll", measure)
+    }
   }, [slideCount])
 
   const value = React.useMemo<CarouselContextValue>(
-    () => ({ trackRef, current, slideCount, setSlideCount, scrollPrev, scrollNext }),
-    [current, slideCount, scrollPrev, scrollNext],
+    () => ({ trackRef, current, atEnd, setSlideCount, scrollPrev, scrollNext }),
+    [current, atEnd, scrollPrev, scrollNext],
   )
 
   return (
@@ -179,15 +189,15 @@ function CarouselPrevious({ className, onClick, ...props }: CarouselNavButtonPro
   )
 }
 
-/** Steps to the next slide. Disabled at the end. */
+/** Steps to the next slide. Disabled once the track can scroll no further. */
 function CarouselNext({ className, onClick, ...props }: CarouselNavButtonProps) {
-  const { current, slideCount, scrollNext } = useCarousel()
+  const { atEnd, scrollNext } = useCarousel()
   return (
     <Button
       data-slot="carousel-next"
       variant="outline"
       size="icon-sm"
-      disabled={current >= slideCount - 1}
+      disabled={atEnd}
       focusableWhenDisabled
       className={cn("absolute end-2 top-1/2 -translate-y-1/2 rounded-badge", className)}
       onClick={(event) => {

@@ -42,6 +42,19 @@ describe("ThinkingState", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false")
     rerender(<ThinkingState working={false} steps={steps} />)
     expect(trigger).toHaveAttribute("aria-expanded", "false")
+    rerender(<ThinkingState working steps={steps} />)
+    expect(trigger).toHaveAttribute("aria-expanded", "true")
+  })
+
+  it("lets a trace opened by hand after it settled close again on the next settle", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<ThinkingState working={false} steps={steps} />)
+    const trigger = screen.getByRole("button")
+    await user.click(trigger)
+    expect(trigger).toHaveAttribute("aria-expanded", "true")
+    rerender(<ThinkingState working steps={steps} />)
+    rerender(<ThinkingState working={false} steps={steps} />)
+    expect(trigger).toHaveAttribute("aria-expanded", "false")
   })
 
   it("gives each step its own status icon, not just any svg", () => {

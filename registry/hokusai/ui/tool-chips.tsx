@@ -77,8 +77,10 @@ type ToolChipsProps = Omit<React.ComponentProps<"div">, "children"> & {
 function ToolChips({ chips, className, ...props }: ToolChipsProps) {
   return (
     <div data-slot="tool-chips" className={cn("flex flex-wrap gap-2", className)} {...props}>
-      {chips.map((chip) => (
-        <ToolChip key={chip.label} label={chip.label} status={chip.status} />
+      {chips.map((chip, index) => (
+        // One chip per call, only ever appended, and the same tool may be called twice.
+        // oxlint-disable-next-line react/no-array-index-key
+        <ToolChip key={index} label={chip.label} status={chip.status} />
       ))}
     </div>
   )

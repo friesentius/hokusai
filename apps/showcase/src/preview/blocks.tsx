@@ -2054,6 +2054,16 @@ const paletteCommands: PaletteCommand[] = [
 
 export function CommandPaletteBlock() {
   const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const openOnShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        setOpen(true)
+      }
+    }
+    window.addEventListener("keydown", openOnShortcut)
+    return () => window.removeEventListener("keydown", openOnShortcut)
+  }, [])
   return (
     <Block
       id="component-command-palette"
@@ -2424,6 +2434,22 @@ export function CarouselBlock() {
               <CarouselItem
                 key={page}
                 className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+              >
+                {page}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </Example>
+      <Example label="Two at a time, with a basis-* class">
+        <Carousel aria-label="Proof spreads" className="w-full max-w-md">
+          <CarouselContent className="gap-3">
+            {proofPages.map((page) => (
+              <CarouselItem
+                key={page}
+                className="flex h-32 basis-[calc(50%-0.375rem)] items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
               >
                 {page}
               </CarouselItem>

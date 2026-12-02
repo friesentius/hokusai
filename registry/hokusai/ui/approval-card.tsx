@@ -41,8 +41,9 @@ type ApprovalCardProps = Omit<
  * on. Each question fades in on its own `@starting-style`, a plain
  * CSS entrance a freshly keyed node gets for free, and focus moves to its
  * legend so a screen reader announces it without a second, separate live
- * region. Skip moves on without an answer; on the last question, both
- * Skip and Continue submit whatever has been answered so far.
+ * region. Skip moves on without an answer, dropping any option picked on
+ * that question; on the last question, both Skip and Continue submit
+ * whatever has been answered so far.
  */
 function ApprovalCard({
   className,
@@ -89,7 +90,9 @@ function ApprovalCard({
   }
 
   const skip = () => {
-    if (last) submit(answers)
+    const { [qi]: _skipped, ...kept } = answers
+    setAnswers(kept)
+    if (last) submit(kept)
     else setQi((index) => index + 1)
   }
 

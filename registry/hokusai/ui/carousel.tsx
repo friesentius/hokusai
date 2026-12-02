@@ -18,6 +18,20 @@ interface CarouselContextValue {
 
 const CarouselContext = React.createContext<CarouselContextValue | null>(null)
 
+/**
+ * The index of the first child at or past the track's own inline start, as if the track were
+ * scrolled `shift` further than it is now: `shift = 0` is `measure`'s own live reading, and a
+ * `shift` of however much further the track can scroll finds the real last reachable index,
+ * sharing the exact same rule `measure` uses rather than a second one that can disagree with it.
+ */
+function startIndexAt(children: HTMLCollection, box: DOMRect, rtl: boolean, shift: number): number {
+  const index = Array.prototype.findIndex.call(children, (slide: Element) => {
+    const edge = slide.getBoundingClientRect()
+    return rtl ? edge.right - shift <= box.right + 1 : edge.left - shift >= box.left - 1
+  })
+  return Math.max(index, 0)
+}
+
 function useCarousel(): CarouselContextValue {
   const context = React.useContext(CarouselContext)
   if (!context) {
@@ -53,14 +67,35 @@ function Carousel({ className, children, "aria-label": ariaLabel, ...props }: Ca
       const track = trackRef.current
       if (!track) return
       const last = track.children.length - 1
-      const clamped = Math.max(0, Math.min(index, last))
+      let clamped = Math.max(0, Math.min(index, last))
+      // With several slides in view, the last one or two children's own start can sit past
+      // where the track can actually scroll to (there is no room left to bring them all the
+      // way to the inline start), so clamping on child count alone can target an index the
+      // track can never reach; capping it at the index `measure` would settle on once
+      // scrolled all the way there keeps pendingRef (below) honest about where a scroll will
+      // really end up. `maxScroll` is 0 before layout has run (as in a test with no real
+      // rendering), where every child's own rect is zero too and the two can't be told apart
+      // from the real case where everything already fits - so this only runs once there is
+      // somewhere to scroll to at all.
+      const maxScroll = track.scrollWidth - track.clientWidth
+      if (maxScroll > 0) {
+        const rtl = getComputedStyle(track).direction === "rtl"
+        const box = track.getBoundingClientRect()
+        const shift = maxScroll - Math.abs(track.scrollLeft)
+        clamped = Math.min(clamped, startIndexAt(track.children, box, rtl, shift))
+      }
       const target = track.children[clamped]
       if (target instanceof HTMLElement) {
         target.scrollIntoView({ inline: "start", block: "nearest" })
       }
-      // Clamped onto the same index the track is already at (or headed to) means this call
-      // scrolls nowhere, so no `scroll`/`scrollend` will ever arrive to clear it again.
-      pendingRef.current = clamped === (pendingRef.current ?? current) ? null : clamped
+      // Clamped onto the index the track is already at, or already headed to, means this
+      // particular call scrolls nowhere - but only update pendingRef when it does not, so a
+      // second click landing on the same still-in-flight target leaves that target in place
+      // instead of clearing it early: it is still real, its own `scroll`/`scrollend` is still
+      // coming, and clearing it here would leave a later click computing from a stale
+      // `current` that has not caught up yet.
+      const already = pendingRef.current ?? current
+      if (clamped !== already) pendingRef.current = clamped
     },
     [current],
   )
@@ -82,12 +117,8 @@ function Carousel({ className, children, "aria-label": ariaLabel, ...props }: Ca
     const measure = () => {
       const rtl = getComputedStyle(track).direction === "rtl"
       const box = track.getBoundingClientRect()
-      const index = Array.prototype.findIndex.call(track.children, (slide: Element) => {
-        const edge = slide.getBoundingClientRect()
-        return rtl ? edge.right <= box.right + 1 : edge.left >= box.left - 1
-      })
       setPosition({
-        current: Math.max(index, 0),
+        current: startIndexAt(track.children, box, rtl, 0),
         atEnd: Math.abs(track.scrollLeft) >= track.scrollWidth - track.clientWidth - 1,
       })
     }

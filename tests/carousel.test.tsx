@@ -144,7 +144,7 @@ describe("Carousel rapid clicks", () => {
     expect(targetsSeen(scrollIntoView)).toEqual(["2 of 3", "3 of 3"])
   })
 
-  it("clamps at the last slide instead of leaving a later click stuck past it", async () => {
+  it("keeps the clamped target pending instead of losing it to a stale current", async () => {
     const user = userEvent.setup()
     const scrollIntoView = vi.fn()
     HTMLElement.prototype.scrollIntoView = scrollIntoView
@@ -154,12 +154,14 @@ describe("Carousel rapid clicks", () => {
     await user.click(next)
     await user.click(next)
     // A third click lands on the clamped target the second one already reached, so it never
-    // scrolls and nothing would otherwise clear the pending index it set. If it stuck, the
-    // next step back would read from it (index 2) rather than from current (frozen at 0,
-    // since jsdom never fires scroll), landing on "2 of 3" instead of "1 of 3".
+    // scrolls, but the pending index it set is still real: it is where the track is genuinely
+    // headed, confirmed real or not by a `scroll` event jsdom never fires. Clearing it here
+    // would leave the next click reading from current instead, which in jsdom is frozen at 0
+    // (since jsdom never fires scroll) rather than the 2 a real settle would have reached -
+    // landing two steps back ("1 of 3") instead of one ("2 of 3").
     await user.click(next)
     await user.click(screen.getByRole("button", { name: "Raw previous" }))
-    expect(targetsSeen(scrollIntoView)).toEqual(["2 of 3", "3 of 3", "3 of 3", "1 of 3"])
+    expect(targetsSeen(scrollIntoView)).toEqual(["2 of 3", "3 of 3", "3 of 3", "2 of 3"])
   })
 
   it("gives up the pending slide to a real drag, so the next click reads from current again", async () => {

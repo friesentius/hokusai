@@ -78,6 +78,81 @@ test.describe("rapid clicks, under normal motion", () => {
     await previous(carousel).click()
     await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
   })
+
+  test("Next three times in a row (one past the real end) then Previous, two at a time", async ({
+    page,
+  }) => {
+    // With two slides in view, the real end sits at index 2 ("3 of 4"), one short of
+    // the four-child count a naive clamp would target: a third rapid click, issued
+    // before the second's scroll has settled, asks for an index the track can never
+    // reach. Previous should still step back from the real end, not from that
+    // unreachable, overshot target.
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(1)
+    const nextButton = next(carousel)
+    await nextButton.click()
+    await nextButton.click()
+    await nextButton.click()
+    await previous(carousel).click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
+  })
+
+  test("Next four times in a row (one past the real end) then Previous, one at a time", async ({
+    page,
+  }) => {
+    // One at a time has no basis overshoot (every child's own start is reachable), so the
+    // fourth click is a genuine repeat of the third's already-settled target, the real last
+    // slide. A real browser's current can still be this stale a click behind, the same way
+    // it is in the two-at-a-time case above and in tests/carousel.test.tsx's jsdom proof.
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    const nextButton = next(carousel)
+    await nextButton.click()
+    await nextButton.click()
+    await nextButton.click()
+    await nextButton.click()
+    await previous(carousel).click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("3 of 4")
+  })
+
+  test("Previous twice from the second slide then Next, one at a time", async ({ page }) => {
+    // The floor (index 0) is reachable by every demo, so a second rapid Previous
+    // click, clamped to the same floor the first is already headed toward, should
+    // leave that first click's own in-flight target in place rather than clearing
+    // it early: otherwise a Next right behind it computes from a `current` that
+    // has not caught up yet, and overshoots past the slide it should land back on.
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    const nextButton = next(carousel)
+    const prevButton = previous(carousel)
+    await nextButton.click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
+
+    await prevButton.click()
+    await prevButton.click()
+    await nextButton.click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
+  })
+})
+
+test("CarouselNext and CarouselPrevious mirror Button's own transition-property list", async ({
+  page,
+}) => {
+  await openComponent(page, "button")
+  const plainButton = page.locator('[data-slot="button"]').first()
+  const plainProperty = await plainButton.evaluate(
+    (element) => getComputedStyle(element).transitionProperty,
+  )
+
+  await openComponent(page, "carousel")
+  const carousel = page.locator('[data-slot="carousel"]').first()
+  for (const slot of ["carousel-previous", "carousel-next"]) {
+    const button = carousel.locator(`[data-slot="${slot}"]`)
+    const property = await button.evaluate(
+      (element) => getComputedStyle(element).transitionProperty,
+    )
+    expect(property).toBe(plainProperty)
+  }
 })
 
 test.describe("nav button motion", () => {

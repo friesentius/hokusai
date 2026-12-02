@@ -19,6 +19,7 @@ import {
   PopoverBlock,
   ProgressBlock,
   RadioBlock,
+  KbdBlock,
   SelectBlock,
   SeparatorBlock,
   SheetBlock,
@@ -280,6 +281,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: SeparatorBlock,
+  },
+  {
+    slug: "kbd",
+    title: "Kbd",
+    summary: "A keyboard key or shortcut, beside what it triggers.",
+    group: "Display",
+    batch: 5,
+    Demo: KbdBlock,
   },
 ]
 

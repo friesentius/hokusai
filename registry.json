@@ -189,7 +189,8 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -490,7 +491,8 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -794,7 +796,8 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1033,7 +1036,8 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1171,7 +1175,8 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1312,7 +1317,8 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2074,6 +2080,27 @@
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
       ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A keyboard key or shortcut, in the mono typeface on a raised keycap.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-kbd": "var(--kbd-radius, calc(var(--radius) * 0.5))"
+        }
+      }
     },
     {
       "name": "skill",

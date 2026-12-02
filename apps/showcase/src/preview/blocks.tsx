@@ -156,6 +156,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
@@ -1503,6 +1504,40 @@ export function SeparatorBlock() {
             <Separator orientation="vertical" />
             <span>Source</span>
           </div>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function KbdBlock() {
+  return (
+    <Block
+      id="component-kbd"
+      title="Kbd"
+      note="A keyboard key or shortcut, in the mono typeface on a raised keycap. --kbd-radius squares or rounds it."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A single key">
+          <span className="flex items-center gap-2 text-sm text-foreground">
+            Press <Kbd>Esc</Kbd> to close
+          </span>
+        </Example>
+        <Example label="A chord, in a KbdGroup">
+          <KbdGroup>
+            <Kbd>Ctrl</Kbd>
+            <Kbd>Shift</Kbd>
+            <Kbd>P</Kbd>
+          </KbdGroup>
+        </Example>
+        <Example label="Beside a menu item">
+          <span className="flex w-56 items-center justify-between rounded-md border px-3 py-2 text-sm text-foreground">
+            Command palette
+            <KbdGroup>
+              <Kbd>⌘</Kbd>
+              <Kbd>K</Kbd>
+            </KbdGroup>
+          </span>
         </Example>
       </div>
     </Block>

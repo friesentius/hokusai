@@ -100,6 +100,7 @@ export const componentTokens = [
   "skeleton-radius",
   "table-sort-motion",
   "skeleton-sweep",
+  "kbd-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -613,6 +614,14 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder.",
     fallback: "normal",
+  },
+  {
+    name: "kbd-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap.",
+    fallback: "calc(var(--radius) * 0.5)",
   },
 ]
 

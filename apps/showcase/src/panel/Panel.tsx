@@ -408,6 +408,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "progress-radius",
               "skeleton-radius",
               "skeleton-sweep",
+              "kbd-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -696,6 +697,15 @@ export function Panel({ builder }: { builder: Builder }) {
                 />
               </div>
             </Corners>
+            <Corners
+              builder={builder}
+              token="kbd-radius"
+              title="Keys"
+              unset="radius"
+              radius="calc(var(--radius) * 0.5)"
+              labels={{ radius: "Keycap" }}
+              note="A keyboard key or shortcut. Keycap follows the radius above, a step squarer; pill and square override it."
+            />
           </Section>
 
           <Section

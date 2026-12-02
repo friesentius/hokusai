@@ -326,6 +326,15 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/separator.tsx", type: "registry:ui" }],
   },
   {
+    name: "kbd",
+    type: "registry:ui",
+    title: "Kbd",
+    description: "A keyboard key or shortcut, in the mono typeface on a raised keycap.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/kbd.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/kbd.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

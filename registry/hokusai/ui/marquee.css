@@ -1,19 +1,31 @@
 /*
  * Marquee component tokens. Each copy of the content scrolls the width (or
  * height) of one copy plus the gap to the next, so as one leaves the other
- * arrives flush behind it with no visible seam. Timed from the motion
- * tokens; reduced motion holds the first copy still instead of scrolling.
+ * arrives flush behind it with no visible seam. --marquee-sign flips which
+ * way that is under RTL, where the copies lay out in the opposite physical
+ * direction. Timed from the motion tokens, but at a constant speed: the
+ * `from` step pins this one segment to linear so the loop never lurches,
+ * a deliberate exception to the shorthand's own easing token. Reduced
+ * motion holds the first copy still instead of scrolling.
  */
 @theme inline {
   @keyframes hokusai-marquee-scroll-x {
+    from {
+      animation-timing-function: linear;
+      translate: 0 0;
+    }
     to {
-      translate: calc(-100% - var(--marquee-gap, 1rem)) 0;
+      translate: calc(var(--marquee-sign, 1) * (-100% - var(--marquee-gap, 1rem))) 0;
     }
   }
 
   @keyframes hokusai-marquee-scroll-y {
+    from {
+      animation-timing-function: linear;
+      translate: 0 0;
+    }
     to {
-      translate: 0 calc(-100% - var(--marquee-gap, 1rem));
+      translate: 0 calc(var(--marquee-sign, 1) * (-100% - var(--marquee-gap, 1rem)));
     }
   }
 }

@@ -3733,7 +3733,7 @@ export function MarqueeBlock() {
             ))}
           </Marquee>
         </Example>
-        <Example label="Right to left: scrolls the same way">
+        <Example label="Right to left: the copies lay out the other way, so travel flips too">
           <RightToLeft>
             <Marquee className="w-full">
               {marqueeStocks.map((stock) => (

@@ -2590,13 +2590,21 @@
       },
       "css": {
         "@keyframes hokusai-marquee-scroll-x": {
+          "from": {
+            "animation-timing-function": "linear",
+            "translate": "0 0"
+          },
           "to": {
-            "translate": "calc(-100% - var(--marquee-gap, 1rem)) 0"
+            "translate": "calc(var(--marquee-sign, 1) * (-100% - var(--marquee-gap, 1rem))) 0"
           }
         },
         "@keyframes hokusai-marquee-scroll-y": {
+          "from": {
+            "animation-timing-function": "linear",
+            "translate": "0 0"
+          },
           "to": {
-            "translate": "0 calc(-100% - var(--marquee-gap, 1rem))"
+            "translate": "0 calc(var(--marquee-sign, 1) * (-100% - var(--marquee-gap, 1rem)))"
           }
         }
       }

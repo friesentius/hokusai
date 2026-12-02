@@ -175,11 +175,11 @@ function Sidebar({
       data-collapsed={collapsed ? "" : undefined}
       inert={collapsed && collapsible === "offcanvas" ? true : undefined}
       className={cn(
-        "group/sidebar flex h-svh flex-col overflow-hidden border-e bg-card text-card-foreground",
+        "group/sidebar sticky top-0 flex h-svh flex-col overflow-hidden bg-card text-card-foreground",
         "transition-[width] duration-base ease-standard in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
-        "rtl:border-s rtl:border-e-0",
-        side === "inline-end" && "order-last border-s border-e-0",
-        collapsed && collapsible === "offcanvas" && "w-0 border-e-0",
+        side === "inline-start" && "border-e",
+        side === "inline-end" && "order-last border-s",
+        collapsed && collapsible === "offcanvas" && "w-0 border-s-0 border-e-0",
         collapsed && collapsible === "icon" && "w-12",
         !collapsed && "w-sidebar",
         className,
@@ -195,13 +195,13 @@ interface SidebarTriggerProps extends Omit<React.ComponentProps<typeof Button>, 
 
 /** Toggles the sidebar: the desktop rail above the mobile breakpoint, the Sheet below it. */
 function SidebarTrigger({ className, onClick, ...props }: SidebarTriggerProps) {
-  const { open, toggleSidebar } = useSidebar()
+  const { open, openMobile, isMobile, toggleSidebar } = useSidebar()
   return (
     <Button
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon-sm"
-      aria-expanded={open}
+      aria-expanded={isMobile ? openMobile : open}
       className={cn("shrink-0", className)}
       onClick={(event) => {
         onClick?.(event)
@@ -209,7 +209,7 @@ function SidebarTrigger({ className, onClick, ...props }: SidebarTriggerProps) {
       }}
       {...props}
     >
-      <PanelLeftIcon aria-hidden />
+      <PanelLeftIcon aria-hidden className="rtl:-scale-x-100" />
       <span className="sr-only">Toggle sidebar</span>
     </Button>
   )
@@ -230,7 +230,7 @@ function SidebarHeader({ className, ...props }: WithClassName<React.ComponentPro
   return (
     <div
       data-slot="sidebar-header"
-      className={cn("flex flex-col gap-2 p-2", className)}
+      className={cn("flex flex-col gap-2 p-2 group-data-collapsed/sidebar:px-0", className)}
       {...props}
     />
   )
@@ -242,6 +242,7 @@ function SidebarContent({ className, ...props }: WithClassName<React.ComponentPr
       data-slot="sidebar-content"
       className={cn(
         "flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto p-2",
+        "group-data-collapsed/sidebar:px-0",
         className,
       )}
       {...props}
@@ -253,7 +254,7 @@ function SidebarFooter({ className, ...props }: WithClassName<React.ComponentPro
   return (
     <div
       data-slot="sidebar-footer"
-      className={cn("flex flex-col gap-2 p-2", className)}
+      className={cn("flex flex-col gap-2 p-2 group-data-collapsed/sidebar:px-0", className)}
       {...props}
     />
   )
@@ -263,7 +264,7 @@ function SidebarGroup({ className, ...props }: WithClassName<React.ComponentProp
   return (
     <div
       data-slot="sidebar-group"
-      className={cn("flex flex-col gap-1 p-2", className)}
+      className={cn("flex flex-col gap-1 p-2 group-data-collapsed/sidebar:px-0", className)}
       {...props}
     />
   )

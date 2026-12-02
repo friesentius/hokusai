@@ -1,3 +1,4 @@
+import * as React from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
@@ -111,6 +112,24 @@ describe("ApprovalCard", () => {
     await user.click(screen.getByRole("button", { name: "Start over" }))
     expect(screen.getByText("How many flavors?")).toBeVisible()
     expect(screen.queryByRole("radio", { name: "Three" })).not.toBeChecked()
+  })
+
+  it("moves focus back to the first question's legend after Start over, not off to nowhere", async () => {
+    const user = userEvent.setup()
+    render(<ApprovalCard questions={questions} />)
+    await user.click(screen.getByRole("button", { name: "Skip" }))
+    await user.click(screen.getByRole("button", { name: "Skip" }))
+    await user.click(screen.getByRole("button", { name: "Start over" }))
+    expect(screen.getByText("How many flavors?")).toHaveFocus()
+  })
+
+  it("does not steal focus on mount under StrictMode's double-invoked effects", () => {
+    render(
+      <React.StrictMode>
+        <ApprovalCard questions={questions} />
+      </React.StrictMode>,
+    )
+    expect(document.body).toHaveFocus()
   })
 
   it("takes a custom className on the card", () => {

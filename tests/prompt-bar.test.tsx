@@ -17,7 +17,7 @@ describe("PromptBar", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled()
   })
 
-  it("sends the trimmed text on Enter and clears the field", async () => {
+  it("sends the text on Enter and clears the field", async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
     render(<PromptBar onSubmit={onSubmit} />)
@@ -27,7 +27,16 @@ describe("PromptBar", () => {
     expect(textarea).toHaveValue("")
   })
 
-  it("does not send on Enter when Send is clicked instead, and shares the same handler", async () => {
+  it("trims leading and trailing whitespace from the sent text", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<PromptBar onSubmit={onSubmit} />)
+    const textarea = screen.getByRole("textbox")
+    await user.type(textarea, "  Ship the release notes  {Enter}")
+    expect(onSubmit).toHaveBeenCalledWith("Ship the release notes")
+  })
+
+  it("sends the text when Send is clicked, the same as Enter", async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
     render(<PromptBar onSubmit={onSubmit} />)
@@ -64,6 +73,15 @@ describe("PromptBar", () => {
     fireEvent.change(textarea, { target: { value: "日本語" } })
     fireEvent.keyDown(textarea, { key: "Enter", isComposing: false })
     expect(onSubmit).toHaveBeenCalledWith("日本語")
+  })
+
+  it("does not send an Enter carrying the IME confirmation keyCode, even when isComposing already reads false", () => {
+    const onSubmit = vi.fn()
+    render(<PromptBar onSubmit={onSubmit} />)
+    const textarea = screen.getByRole("textbox")
+    fireEvent.change(textarea, { target: { value: "日本語" } })
+    fireEvent.keyDown(textarea, { key: "Enter", isComposing: false, keyCode: 229 })
+    expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it("returns focus to the textarea after a send", async () => {

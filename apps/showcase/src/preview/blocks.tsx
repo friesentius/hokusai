@@ -4226,7 +4226,10 @@ export function PromptBarBlock() {
       title="Prompt bar"
       note="A message composer: a Textarea that grows with its content and a Send button. Enter sends, Shift+Enter starts a new line, and an Enter that confirms an IME composition does neither."
     >
-      <PromptBar className="max-w-md" onSubmit={() => {}} />
+      <div className="flex flex-col gap-4">
+        <PromptBar className="max-w-md" onSubmit={() => {}} />
+        <PromptBar className="max-w-md" disabled defaultValue="Sending..." />
+      </div>
     </Block>
   )
 }

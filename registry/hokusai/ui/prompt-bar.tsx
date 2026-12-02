@@ -1,9 +1,9 @@
 import * as React from "react"
+import { Field as FieldPrimitive } from "@base-ui/react/field"
 import { ArrowUpIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 
 type PromptBarProps = Omit<React.ComponentProps<"div">, "className" | "children"> & {
@@ -26,7 +26,11 @@ type PromptBarProps = Omit<React.ComponentProps<"div">, "className" | "children"
  * neither: it is read from `isComposing` on the native event, since a
  * composing Enter is the IME's own keystroke, not the person asking to
  * send. Pass `value`/`onValueChange` to drive it yourself; left
- * uncontrolled, it keeps and clears its own text after a send.
+ * uncontrolled, it keeps and clears its own text after a send. The field
+ * is the bordered bar itself, the way Combobox's own field wears Input's
+ * tokens on its wrapper rather than its inner control: the textarea carries
+ * no border, elevation or focus ring of its own, so the whole bar is what
+ * raises and takes the focus ring together, not an inset box inside it.
  */
 function PromptBar({
   className,
@@ -51,13 +55,17 @@ function PromptBar({
 
   const send = () => {
     if (!canSend) return
-    onSubmit?.(value)
+    onSubmit?.(value.trim())
     if (valueProp === undefined) setUncontrolled("")
     textareaRef.current?.focus()
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
+    if (event.key !== "Enter" || event.shiftKey) return
+    // Safari fires the Enter that confirms an IME composition after
+    // compositionend, by which point isComposing already reads false; 229
+    // is that Enter's own keyCode in every browser that still sets one.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
     event.preventDefault()
     send()
   }
@@ -65,22 +73,31 @@ function PromptBar({
   return (
     <div
       data-slot="prompt-bar"
+      data-disabled={disabled ? "" : undefined}
       className={cn(
         "flex w-full flex-col gap-2 rounded-input border border-input bg-input-background p-2 shadow-input",
+        "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
+        "has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-offset) has-[textarea:focus-visible]:outline-ring",
+        "data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:opacity-60",
         className,
       )}
       {...props}
     >
-      <Textarea
-        ref={textareaRef}
-        value={value}
-        onValueChange={setValue}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        disabled={disabled}
-        rows={1}
-        aria-label={placeholder}
-        className="min-h-9 resize-none border-transparent bg-transparent px-1 py-0.5 shadow-none"
+      <FieldPrimitive.Control
+        render={<textarea />}
+        data-slot="prompt-bar-textarea"
+        className="field-sizing-content min-h-9 w-full min-w-0 resize-none border-0 bg-transparent px-1 py-0.5 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
+        // The control renders a textarea, so its props - including the ref - are the textarea's.
+        {...({
+          ref: textareaRef,
+          value,
+          onValueChange: setValue,
+          onKeyDown: handleKeyDown,
+          placeholder,
+          disabled,
+          rows: 1,
+          "aria-label": placeholder,
+        } as unknown as FieldPrimitive.Control.Props)}
       />
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1 text-xs text-muted-foreground">

@@ -57,23 +57,19 @@ function ApprovalCard({
   const [sent, setSent] = React.useState(false)
   const legendRef = React.useRef<HTMLLegendElement>(null)
   const resetRef = React.useRef<HTMLButtonElement>(null)
-  const everMounted = React.useRef(false)
+  const prevRef = React.useRef({ qi, sent })
 
   const last = qi === questions.length - 1
   const current = questions[qi]!
   const selected = answers[qi] ?? []
   const hasAnswer = selected.length > 0
 
-  // qi is a trigger, not read directly - it names which question just
-  // became current, which the legend ref below always points at.
   React.useEffect(() => {
-    if (!everMounted.current) {
-      everMounted.current = true
-      return
-    }
+    const prev = prevRef.current
+    prevRef.current = { qi, sent }
+    if (prev.qi === qi && prev.sent === sent) return
     if (sent) resetRef.current?.focus()
     else legendRef.current?.focus()
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [qi, sent])
 
   const submit = React.useCallback(
@@ -95,7 +91,6 @@ function ApprovalCard({
   }
 
   const reset = () => {
-    everMounted.current = false
     setSent(false)
     setAnswers({})
     setQi(0)

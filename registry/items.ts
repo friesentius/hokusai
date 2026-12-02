@@ -334,6 +334,15 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/aspect-ratio.tsx", type: "registry:ui" }],
   },
   {
+    name: "breadcrumb",
+    type: "registry:ui",
+    title: "Breadcrumb",
+    description: "A trail of the page's ancestors, with an ellipsis for a long one collapsed.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/breadcrumb.tsx", type: "registry:ui" }],
+  },
+  {
     name: "collapsible",
     type: "registry:ui",
     title: "Collapsible",

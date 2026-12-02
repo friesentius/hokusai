@@ -160,6 +160,15 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { AspectRatio } from "@/components/ui/aspect-ratio"
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import {
   ScrollArea,
@@ -1533,6 +1542,82 @@ const scrollNames = [
   "Oiso Bindery",
   "Ninomiya Freight",
 ]
+
+export function BreadcrumbBlock() {
+  return (
+    <Block
+      id="component-breadcrumb"
+      title="Breadcrumb"
+      note="The trail of pages above the one you are on, with an ellipsis for a long one collapsed."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A short trail">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#catalogue" onClick={(event) => event.preventDefault()}>
+                  Catalogue
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#autumn" onClick={(event) => event.preventDefault()}>
+                  Autumn
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Proof 4</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </Example>
+        <Example label="A long trail, collapsed">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#catalogue" onClick={(event) => event.preventDefault()}>
+                  Catalogue
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbEllipsis />
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#autumn" onClick={(event) => event.preventDefault()}>
+                  Autumn
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Proof 4</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </Example>
+        <Example label="Right to left">
+          <DirectionProvider direction="rtl">
+            <Breadcrumb dir="rtl">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="#catalogue" onClick={(event) => event.preventDefault()}>
+                    קטלוג
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>סתיו</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </DirectionProvider>
+        </Example>
+      </div>
+    </Block>
+  )
+}
 
 export function CollapsibleBlock() {
   return (

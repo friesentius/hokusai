@@ -7,6 +7,7 @@ import {
   AccordionBlock,
   AlertDialogBlock,
   AspectRatioBlock,
+  BreadcrumbBlock,
   CollapsibleBlock,
   AvatarBlock,
   BadgeBlock,
@@ -285,6 +286,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: SeparatorBlock,
+  },
+  {
+    slug: "breadcrumb",
+    title: "Breadcrumb",
+    summary: "The trail of pages above the one you are on.",
+    group: "Navigation",
+    batch: 5,
+    Demo: BreadcrumbBlock,
   },
   {
     slug: "collapsible",

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-bar",
+  "type": "registry:ui",
+  "title": "Prompt bar",
+  "description": "A message composer: a Textarea that grows with its content and a Send button.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/prompt-bar.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { ArrowUpIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Kbd, KbdGroup } from \"@/components/ui/kbd\"\nimport { Textarea } from \"@/components/ui/textarea\"\nimport { cn } from \"@/lib/utils\"\n\ntype PromptBarProps = Omit<React.ComponentProps<\"div\">, \"className\" | \"children\"> & {\n  className?: string\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  onSubmit?: (value: string) => void\n  placeholder?: string\n  sendLabel?: string\n  disabled?: boolean\n}\n\n/**\n * A message composer: a Textarea that grows with its content and a Send\n * button, the two bare controls a prompt bar actually needs - no @ sources,\n * slash commands, model picker or dictation. Enter sends and Shift+Enter\n * starts a new line, but an Enter that confirms an IME composition (an\n * east Asian input method's own candidate picker, mid-composition) does\n * neither: it is read from `isComposing` on the native event, since a\n * composing Enter is the IME's own keystroke, not the person asking to\n * send. Pass `value`/`onValueChange` to drive it yourself; left\n * uncontrolled, it keeps and clears its own text after a send.\n */\nfunction PromptBar({\n  className,\n  value: valueProp,\n  defaultValue = \"\",\n  onValueChange,\n  onSubmit,\n  placeholder = \"Message\",\n  sendLabel = \"Send\",\n  disabled,\n  ...props\n}: PromptBarProps) {\n  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)\n  const value = valueProp ?? uncontrolled\n  const textareaRef = React.useRef<HTMLTextAreaElement>(null)\n  const canSend = value.trim().length > 0 && !disabled\n\n  const setValue = (next: string) => {\n    if (valueProp === undefined) setUncontrolled(next)\n    onValueChange?.(next)\n  }\n\n  const send = () => {\n    if (!canSend) return\n    onSubmit?.(value)\n    if (valueProp === undefined) setUncontrolled(\"\")\n    textareaRef.current?.focus()\n  }\n\n  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {\n    if (event.key !== \"Enter\" || event.shiftKey || event.nativeEvent.isComposing) return\n    event.preventDefault()\n    send()\n  }\n\n  return (\n    <div\n      data-slot=\"prompt-bar\"\n      className={cn(\n        \"flex w-full flex-col gap-2 rounded-input border border-input bg-input-background p-2 shadow-input\",\n        className,\n      )}\n      {...props}\n    >\n      <Textarea\n        ref={textareaRef}\n        value={value}\n        onValueChange={setValue}\n        onKeyDown={handleKeyDown}\n        placeholder={placeholder}\n        disabled={disabled}\n        rows={1}\n        aria-label={placeholder}\n        className=\"min-h-9 resize-none border-transparent bg-transparent px-1 py-0.5 shadow-none\"\n      />\n      <div className=\"flex items-center justify-between gap-2\">\n        <span className=\"flex items-center gap-1 text-xs text-muted-foreground\">\n          <Kbd>Enter</Kbd> to send,\n          <KbdGroup>\n            <Kbd>Shift</Kbd>\n            <Kbd>Enter</Kbd>\n          </KbdGroup>\n          for a new line\n        </span>\n        <Button\n          type=\"button\"\n          size=\"icon-sm\"\n          disabled={!canSend}\n          onClick={send}\n          aria-label={sendLabel}\n        >\n          <ArrowUpIcon aria-hidden />\n        </Button>\n      </div>\n    </div>\n  )\n}\n\nexport { PromptBar, type PromptBarProps }\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/textarea.json"
+  ]
+}

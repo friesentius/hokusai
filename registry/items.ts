@@ -703,6 +703,15 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/approval-card.tsx", type: "registry:ui" }],
   },
   {
+    name: "prompt-bar",
+    type: "registry:ui",
+    title: "Prompt bar",
+    description: "A message composer: a Textarea that grows with its content and a Send button.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "button", "kbd", "textarea"],
+    files: [{ path: "registry/hokusai/ui/prompt-bar.tsx", type: "registry:ui" }],
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

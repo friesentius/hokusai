@@ -80,6 +80,7 @@ import { LoadingState } from "@/components/ui/loading-state"
 import { ThinkingState } from "@/components/ui/thinking-state"
 import { TaskRow, TaskRows } from "@/components/ui/task-rows"
 import { ApprovalCard } from "@/components/ui/approval-card"
+import { PromptBar } from "@/components/ui/prompt-bar"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4214,6 +4215,18 @@ export function ApprovalCardBlock() {
           },
         ]}
       />
+    </Block>
+  )
+}
+
+export function PromptBarBlock() {
+  return (
+    <Block
+      id="component-prompt-bar"
+      title="Prompt bar"
+      note="A message composer: a Textarea that grows with its content and a Send button. Enter sends, Shift+Enter starts a new line, and an Enter that confirms an IME composition does neither."
+    >
+      <PromptBar className="max-w-md" onSubmit={() => {}} />
     </Block>
   )
 }

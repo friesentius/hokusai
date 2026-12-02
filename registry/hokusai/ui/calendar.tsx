@@ -89,6 +89,19 @@ function useControllable<T>(
   return [current, setValue]
 }
 
+type CalendarMonthMotion = "instant" | "animated"
+
+/** Whether a calendar's month change should slide: its own monthMotion, else --calendar-month-motion. */
+function monthSlides(body: HTMLElement): boolean {
+  const reduced =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+    body.closest('[data-motion="reduced"]') !== null
+  if (reduced) return false
+  const own = body.closest<HTMLElement>('[data-slot="calendar"]')?.dataset.monthMotion
+  if (own) return own === "animated"
+  return Number(getComputedStyle(body).getPropertyValue("--calendar-month-motion")) > 0
+}
+
 interface CalendarProps {
   className?: string
   /** The selected date, or `undefined` for none. Omit the prop for an uncontrolled calendar. */
@@ -110,6 +123,12 @@ interface CalendarProps {
   locale?: string
   /** The first column of the week: 0 for Sunday, 1 for Monday. */
   weekStartsOn?: 0 | 1
+  /**
+   * Whether the days slide in from the direction of travel when the month
+   * changes. Unset, it follows --calendar-month-motion, which is instant
+   * unless the preset says otherwise.
+   */
+  monthMotion?: CalendarMonthMotion
   "aria-label"?: string
 }
 
@@ -120,6 +139,10 @@ interface CalendarProps {
  * month, and with Shift a year. Pure date arithmetic; it takes no dependency
  * of its own, and reads the Button's variants for its day, today and
  * selected styles. A date range takes two Calendars, or a `min`/`max` pair.
+ * With `monthMotion="animated"` (or --calendar-month-motion: 1) the days
+ * slide in from the inline end on a later month and from the inline start on
+ * an earlier one, at the base duration; a change mid-slide carries on from
+ * where the days are, and reduced motion swaps the month at once.
  */
 function Calendar(props: CalendarProps) {
   const {
@@ -136,11 +159,13 @@ function Calendar(props: CalendarProps) {
     disabled = false,
     locale = "en-US",
     weekStartsOn = 0,
+    monthMotion,
     "aria-label": ariaLabel,
   } = props
   const direction = useDirection()
   const headingId = React.useId()
   const dayRefs = React.useRef(new Map<string, HTMLButtonElement>())
+  const bodyRef = React.useRef<HTMLTableSectionElement>(null)
   const [focusRequest, setFocusRequest] = React.useState<{ day: Date } | null>(null)
 
   const [value, setValue] = useControllable<Date | undefined>(
@@ -195,6 +220,24 @@ function Calendar(props: CalendarProps) {
   React.useEffect(() => {
     if (focusRequest) dayRefs.current.get(dateKey(focusRequest.day))?.focus()
   }, [focusRequest])
+
+  const shownMonth = React.useRef(month)
+  React.useLayoutEffect(() => {
+    const previous = shownMonth.current
+    shownMonth.current = month
+    const body = bodyRef.current
+    if (!body || isSameMonth(previous, month) || !monthSlides(body)) return
+    if (body.getAnimations?.().some((animation) => animation.playState === "running")) return
+    const sign = (isBeforeDay(previous, month) ? 1 : -1) * (direction === "rtl" ? -1 : 1)
+    body.style.transition = "none"
+    body.style.translate = `calc(var(--motion-distance) * ${4 * sign}) 0`
+    body.style.opacity = "0"
+    // Lay the days out where they enter from, then let them transition into place.
+    void body.offsetWidth
+    body.style.transition = ""
+    body.style.translate = ""
+    body.style.opacity = ""
+  }, [month, direction])
 
   function dateIsDisabled(date: Date): boolean {
     if (disabled) return true
@@ -275,7 +318,15 @@ function Calendar(props: CalendarProps) {
   const canGoForward = max === undefined || isBeforeDay(month, startOfMonth(max))
 
   return (
-    <div data-slot="calendar" className={cn("w-fit", className)}>
+    <div
+      data-slot="calendar"
+      data-month-motion={monthMotion}
+      className={cn(
+        "w-fit",
+        "data-[month-motion=animated]:[--calendar-month-motion:1] data-[month-motion=instant]:[--calendar-month-motion:0]",
+        className,
+      )}
+    >
       <div className="flex items-center justify-between px-1 pb-2">
         <button
           type="button"
@@ -320,7 +371,11 @@ function Calendar(props: CalendarProps) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody
+          ref={bodyRef}
+          // The slide takes the base duration, and none at all unless --calendar-month-motion turns it on.
+          className="transition-[translate,opacity] [transition-duration:calc(var(--motion-base)*var(--calendar-month-motion,0))] ease-standard"
+        >
           {weeks.map((week) => (
             <tr key={dateKey(week[0]!)}>
               {week.map((date) => {
@@ -376,4 +431,4 @@ function Calendar(props: CalendarProps) {
   )
 }
 
-export { Calendar, type CalendarProps }
+export { Calendar, type CalendarMonthMotion, type CalendarProps }

@@ -108,6 +108,7 @@ export const componentTokens = [
   "magic-card-size",
   "bento-grid-row",
   "loading-state-radius",
+  "calendar-month-motion",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -691,6 +692,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "calendar-month-motion",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one.",
+    fallback: "0",
   },
 ]
 

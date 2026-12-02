@@ -1,10 +1,31 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { describe, expect, it, vi } from "vitest"
 
 import { Calendar } from "@/components/ui/calendar"
+
+/** The offsets the days' body is laid out at, just before each slide starts, while `change` runs. */
+async function slidesWhile(change: () => Promise<unknown>) {
+  const seen: string[] = []
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      const match = /translate:\s*([^;]+)/.exec(record.oldValue ?? "")
+      if ((record.target as HTMLElement).tagName === "TBODY" && match?.[1]) seen.push(match[1])
+    }
+  })
+  observer.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style"],
+    attributeOldValue: true,
+  })
+  await change()
+  await new Promise((resolve) => setTimeout(resolve))
+  observer.disconnect()
+  return [...new Set(seen)]
+}
 
 function ClearableCalendar() {
   const [date, setDate] = useState<Date | undefined>(undefined)
@@ -19,6 +40,9 @@ function ClearableCalendar() {
 }
 
 const marchFifth = () => screen.getByRole("button", { name: /March 5, 2026$/ }).parentElement
+
+const next = () => userEvent.click(screen.getByRole("button", { name: "Next month" }))
+const previous = () => userEvent.click(screen.getByRole("button", { name: "Previous month" }))
 
 describe("Calendar", () => {
   it("renders a labelled grid of six weeks for the shown month", () => {
@@ -159,5 +183,77 @@ describe("Calendar", () => {
     await user.click(screen.getByRole("button", { name: "Next month" }))
     expect(screen.getByRole("grid", { name: "April 2026" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Next month" })).toHaveFocus()
+  })
+})
+
+describe("Calendar month motion", () => {
+  const march = new Date(2026, 2, 1)
+
+  it("slides the days in from the inline end on a later month and the start on an earlier one", async () => {
+    render(<Calendar monthMotion="animated" defaultMonth={march} />)
+    expect(await slidesWhile(next)).toEqual(["calc(var(--motion-distance) * 4) 0"])
+    expect(screen.getByRole("grid", { name: "April 2026" })).toBeInTheDocument()
+    expect(await slidesWhile(previous)).toEqual(["calc(var(--motion-distance) * -4) 0"])
+    expect(
+      screen.getByRole("grid", { name: "March 2026" }).querySelector("tbody")!.style.translate,
+    ).toBe("")
+  })
+
+  it("mirrors the slide under RTL", async () => {
+    render(
+      <DirectionProvider direction="rtl">
+        <Calendar monthMotion="animated" defaultMonth={march} />
+      </DirectionProvider>,
+    )
+    expect(await slidesWhile(next)).toEqual(["calc(var(--motion-distance) * -4) 0"])
+    expect(await slidesWhile(previous)).toEqual(["calc(var(--motion-distance) * 4) 0"])
+  })
+
+  it("slides when the keyboard crosses a month and keeps focus on the new day", async () => {
+    render(
+      <Calendar monthMotion="animated" defaultMonth={march} defaultValue={new Date(2026, 2, 31)} />,
+    )
+    screen.getByRole("button", { name: /March 31, 2026$/ }).focus()
+    const seen = await slidesWhile(() => userEvent.keyboard("{ArrowRight}"))
+    expect(seen).toEqual(["calc(var(--motion-distance) * 4) 0"])
+    expect(screen.getByRole("button", { name: /April 1, 2026$/ })).toHaveFocus()
+    expect(await slidesWhile(() => userEvent.keyboard("{Shift>}{PageUp}{/Shift}"))).toEqual([
+      "calc(var(--motion-distance) * -4) 0",
+    ])
+    expect(screen.getByRole("button", { name: /April 1, 2025$/ })).toHaveFocus()
+  })
+
+  it("swaps the month at once by default, when instant, and under reduced motion", async () => {
+    const { unmount } = render(<Calendar defaultMonth={march} />)
+    expect(await slidesWhile(next)).toEqual([])
+    unmount()
+    const instant = render(<Calendar monthMotion="instant" defaultMonth={march} />)
+    expect(await slidesWhile(next)).toEqual([])
+    instant.unmount()
+    render(
+      <div data-motion="reduced">
+        <Calendar monthMotion="animated" defaultMonth={march} />
+      </div>,
+    )
+    expect(await slidesWhile(next)).toEqual([])
+    expect(screen.getByRole("grid", { name: "April 2026" })).toBeInTheDocument()
+  })
+
+  it("follows --calendar-month-motion when the calendar does not say", async () => {
+    render(
+      <div style={{ "--calendar-month-motion": "1" } as CSSProperties}>
+        <Calendar defaultMonth={march} />
+      </div>,
+    )
+    expect(await slidesWhile(next)).toHaveLength(1)
+  })
+
+  it("lets its own monthMotion win over --calendar-month-motion", async () => {
+    render(
+      <div style={{ "--calendar-month-motion": "1" } as CSSProperties}>
+        <Calendar monthMotion="instant" defaultMonth={march} />
+      </div>,
+    )
+    expect(await slidesWhile(next)).toEqual([])
   })
 })

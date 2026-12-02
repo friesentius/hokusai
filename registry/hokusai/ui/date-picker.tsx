@@ -43,7 +43,7 @@ function toISODate(date: Date): string {
 
 interface DatePickerProps extends Pick<
   CalendarProps,
-  "min" | "max" | "isDateDisabled" | "disabled" | "locale" | "weekStartsOn"
+  "min" | "max" | "isDateDisabled" | "disabled" | "locale" | "weekStartsOn" | "monthMotion"
 > {
   className?: string
   /** The chosen date, or `undefined` for none. Omit the prop for an uncontrolled picker. */
@@ -64,7 +64,8 @@ interface DatePickerProps extends Pick<
  * a `name` to carry the date into a plain form, as a hidden `YYYY-MM-DD`
  * input; there is no typed date to parse, the calendar is the only way in.
  * Pair an Input beside it where free text matters too, such as a search
- * that also takes a date range.
+ * that also takes a date range. Opening and closing take the Popover's own
+ * motion; `monthMotion` slides the Calendar's month changes as it does there.
  */
 function DatePicker(props: DatePickerProps) {
   const {
@@ -78,6 +79,7 @@ function DatePicker(props: DatePickerProps) {
     disabled = false,
     locale = "en-US",
     weekStartsOn,
+    monthMotion,
     placeholder = "Pick a date",
     name,
     container,
@@ -135,6 +137,7 @@ function DatePicker(props: DatePickerProps) {
           disabled={disabled}
           locale={locale}
           weekStartsOn={weekStartsOn}
+          monthMotion={monthMotion}
           onValueChange={(date) => {
             setValue(date)
             setOpen(false)

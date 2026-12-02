@@ -1983,9 +1983,29 @@ export function CalendarBlock() {
     <Block
       id="component-calendar"
       title="Calendar"
-      note="A month grid for choosing one date: the arrow keys move a day at a time and flip the month at its edges, Page Up and Page Down move a month."
+      note="A month grid for choosing one date: the arrow keys move a day at a time and flip the month at its edges, Page Up and Page Down move a month. With Month change set to Animated in the panel, the days slide in from the direction of travel."
     >
-      <Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 12)} />
+      <div className="flex flex-wrap items-start gap-8">
+        <Example label="Following the panel's Month change">
+          <Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 12)} />
+        </Example>
+        <Example label='monthMotion="animated"'>
+          <Calendar
+            monthMotion="animated"
+            defaultMonth={new Date(2026, 2, 1)}
+            defaultValue={new Date(2026, 2, 12)}
+          />
+        </Example>
+        <Example label='Right to left, with monthMotion="animated"'>
+          <RightToLeft>
+            <Calendar
+              monthMotion="animated"
+              defaultMonth={new Date(2026, 2, 1)}
+              defaultValue={new Date(2026, 2, 12)}
+            />
+          </RightToLeft>
+        </Example>
+      </div>
     </Block>
   )
 }
@@ -1996,13 +2016,26 @@ export function DatePickerBlock() {
     <Block
       id="component-date-picker"
       title="Date picker"
-      note="A button that opens a Calendar in a Popover, closing on a pick. Free text that only suggests takes an Input instead."
+      note="A button that opens a Calendar in a Popover, closing on a pick. Free text that only suggests takes an Input instead. The popover opens with the overlay motion; the month change follows the panel's Month change, or the picker's own monthMotion."
     >
-      <DatePicker
-        container={container}
-        defaultValue={new Date(2026, 2, 12)}
-        placeholder="Delivery date"
-      />
+      <div className="flex flex-wrap items-start gap-8">
+        <Example label="Following the panel's Month change">
+          <DatePicker
+            container={container}
+            defaultValue={new Date(2026, 2, 12)}
+            placeholder="Delivery date"
+          />
+        </Example>
+        <Example label='monthMotion="animated"'>
+          <DatePicker
+            container={container}
+            monthMotion="animated"
+            defaultValue={new Date(2026, 2, 12)}
+            placeholder="Proof due"
+            aria-label="Proof due"
+          />
+        </Example>
+      </div>
     </Block>
   )
 }

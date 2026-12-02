@@ -405,6 +405,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "sheet-inset",
               "table-row-height",
               "table-sort-motion",
+              "calendar-month-motion",
               "progress-radius",
               "skeleton-radius",
               "skeleton-sweep",
@@ -745,6 +746,36 @@ export function Panel({ builder }: { builder: Builder }) {
                 rows on a screen. Animated sorting glides rows to their new places at the base
                 duration; reduced motion re-orders at once. A table&apos;s own density and
                 sortMotion settings win over these.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Calendars</h3>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("calendar-month-motion")}>Month change</Label>
+                <Segmented
+                  label="Calendar month change"
+                  value={Number(valueOf("calendar-month-motion") || 0) > 0 ? "animated" : "instant"}
+                  onChange={(value) =>
+                    setToken(
+                      "calendar-month-motion",
+                      value === "animated"
+                        ? "1"
+                        : // Unset is instant already, so a preset without the token stays unedited.
+                          builder.base.components["calendar-month-motion"] === undefined
+                          ? ""
+                          : "0",
+                    )
+                  }
+                  options={[
+                    { value: "instant", label: "Instant" },
+                    { value: "animated", label: "Animated" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Animated slides a calendar&apos;s days in from the direction of travel at the base
+                duration, in the Calendar and in the Date picker&apos;s popover; reduced motion
+                swaps the month at once. A calendar&apos;s own monthMotion setting wins over this.
               </p>
             </div>
             <Corners

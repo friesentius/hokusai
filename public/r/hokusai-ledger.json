@@ -198,7 +198,8 @@
       "--border-beam-radius": "initial",
       "--magic-card-size": "initial",
       "--bento-grid-row": "initial",
-      "--loading-state-radius": "initial"
+      "--loading-state-radius": "initial",
+      "--calendar-month-motion": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

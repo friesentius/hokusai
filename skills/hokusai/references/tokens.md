@@ -148,6 +148,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--magic-card-size` |  | `40cqw` | Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size. |
 | `--bento-grid-row` |  | `22rem` | Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them. |
 | `--loading-state-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones. |
+| `--calendar-month-motion` | `Calendar` month slide, `Calendar` and `DatePicker` `monthMotion` | `0` | Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one. |
 
 ## Presets
 

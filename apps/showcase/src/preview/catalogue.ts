@@ -593,6 +593,7 @@ export const catalogue: readonly Entry[] = [
     summary: "A grid of feature tiles, each lifting its content and revealing a cta on hover.",
     group: "Effects",
     batch: 5,
+    wide: true,
     Demo: BentoGridBlock,
   },
   {

@@ -412,6 +412,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "scroll-area-radius",
               "drawer-radius",
               "sidebar-width",
+              "border-beam-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -635,6 +636,26 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 The expanded width of a sidebar. Collapsed to icons it narrows to a fixed square
                 regardless of this value.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Border beam</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("border-beam-radius") ||
+                  valueOf("card-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("border-beam-radius")}
+                onChange={(value) => setToken("border-beam-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The corner a travelling border beam turns through. Unset, it follows the card.
               </p>
             </div>
             <div className="flex flex-col gap-4">

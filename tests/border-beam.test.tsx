@@ -18,10 +18,11 @@ describe("BorderBeam", () => {
     expect(sized.querySelector('[data-slot="border-beam"]')).toHaveStyle({ width: "88px" })
   })
 
-  it("traces a rect() path turning through its own radius token", () => {
+  it("traces a rect() path turning through its own radius token's full fallback chain", () => {
     const { container } = render(<BorderBeam />)
-    const beam = container.querySelector('[data-slot="border-beam"]') as HTMLElement
-    expect(beam.style.offsetPath).toBe("rect(0 auto auto 0 round var(--radius-border-beam))")
+    expect(container.querySelector('[data-slot="border-beam"]')).toHaveClass(
+      "[offset-path:rect(0_auto_auto_0_round_var(--border-beam-radius,var(--card-radius,calc(var(--radius)*1.4))))]",
+    )
   })
 
   it("reverses through a custom property folded into the animation shorthand", () => {

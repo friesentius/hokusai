@@ -3745,6 +3745,15 @@ export function MarqueeBlock() {
             </Marquee>
           </RightToLeft>
         </Example>
+        <Example label="Vertical: scrolls upward">
+          <Marquee vertical className="h-40">
+            {marqueeStocks.map((stock) => (
+              <Badge key={stock} variant="secondary" className="shrink-0 text-sm">
+                {stock}
+              </Badge>
+            ))}
+          </Marquee>
+        </Example>
       </div>
     </Block>
   )

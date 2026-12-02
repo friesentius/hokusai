@@ -86,8 +86,17 @@ describe("NumberTicker", () => {
 
   it("reserves the width of whichever of the start or final text is wider, not just the final one", () => {
     const { container } = render(<NumberTicker value={0} startValue={120} />)
-    const sizer = container.querySelector(".invisible")
-    expect(sizer).toHaveTextContent("120")
+    const sizers = container.querySelectorAll(".invisible")
+    expect([...sizers].map((sizer) => sizer.textContent)).toEqual(["120", "0"])
+  })
+
+  it("reserves both endpoints' own rendered width, not a guess from which has more characters", () => {
+    // "-99" (3 characters) and "100" (3 characters) tie on character count,
+    // but a minus sign renders narrower than a digit: reserving by character
+    // count alone, rather than stacking both actual strings, could come up short.
+    const { container } = render(<NumberTicker value={100} startValue={-99} />)
+    const sizers = container.querySelectorAll(".invisible")
+    expect([...sizers].map((sizer) => sizer.textContent)).toEqual(["-99", "100"])
   })
 
   it("forwards a consumer ref to the host alongside its own internal one", () => {

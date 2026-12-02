@@ -50,6 +50,11 @@ describe("StreamingText", () => {
     expect(container.querySelector(".sr-only")).toHaveTextContent("Hello")
   })
 
+  it("does not let the hidden assistive-tech copy duplicate into a text selection", () => {
+    const { container } = render(<StreamingText text="Hello" />)
+    expect(container.querySelector(".sr-only")).toHaveClass("select-none")
+  })
+
   it("does not set its own aria-live region, leaving that to whatever contains it", () => {
     const { container } = render(<StreamingText text="Hello" />)
     const host = container.querySelector('[data-slot="streaming-text"]')!
@@ -102,8 +107,37 @@ describe("StreamingText", () => {
     for (const [index, span] of before.entries()) {
       expect(after[index]).toBe(span)
     }
-    // The three already-revealed graphemes stay revealed; the two new ones start hidden.
-    expect(opacities(container)).toEqual(["1", "1", "1", "0", "0"])
+    // The three already-revealed graphemes stay revealed regardless of how
+    // far the newly-woken loop has already gotten through the new tail.
+    expect(opacities(container).slice(0, 3)).toEqual(["1", "1", "1"])
+  })
+
+  it("treats a combining mark merging into the last already-revealed grapheme as an append, not a restart", () => {
+    // "e" alone is one grapheme; appending a combining acute accent merges it
+    // with the next character into a single cluster ("é" reads as one
+    // grapheme), changing how the shared prefix itself segments.
+    const { container, rerender } = render(<StreamingText text="caf" />)
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    expect(opacities(container)).toEqual(["1", "1", "1"])
+
+    rerender(<StreamingText text={"caf́e"} />)
+    // Still an append (startsWith("caf")): already-revealed graphemes stay revealed.
+    expect(opacities(container).slice(0, 2)).toEqual(["1", "1"])
+  })
+
+  it("treats an emoji gaining a skin-tone modifier as an append, not a restart", () => {
+    const { container, rerender } = render(<StreamingText text="Hi 👍" />)
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    const revealedBefore = opacities(container).filter((o) => o === "1").length
+    expect(revealedBefore).toBeGreaterThan(0)
+
+    rerender(<StreamingText text={"Hi 👍🏽"} />)
+    const after = opacities(container)
+    expect(after.slice(0, revealedBefore)).toEqual(Array(revealedBefore).fill("1"))
   })
 
   it("restarts the reveal when the new value does not extend the old one", () => {
@@ -121,32 +155,55 @@ describe("StreamingText", () => {
       "y",
       "e",
     ])
-    expect(opacities(container).every((opacity) => opacity === "0")).toBe(true)
+    // A fresh countdown, not the old message's completed state leaking over:
+    // at most the loop's immediate wake-up step has landed, never the whole word.
+    const revealed = opacities(container).filter((opacity) => opacity === "1").length
+    expect(revealed).toBeLessThanOrEqual(1)
   })
 
-  it("catches up a large backlog within a bounded number of steps, rather than one grapheme per tick", () => {
+  it("remounts the animated layer on a restart, rather than fading the new text out of an old node", () => {
+    const { container, rerender } = render(<StreamingText text="Hello" />)
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    const before = spans(container)
+    rerender(<StreamingText text="Goodbye" />)
+    const after = spans(container)
+    expect(after.every((span) => !before.includes(span))).toBe(true)
+  })
+
+  it("catches up a large backlog within a bounded number of ticks, rather than one grapheme per tick", () => {
     const { container } = render(<StreamingText text={"x".repeat(500)} />)
     act(() => {
-      vi.advanceTimersByTime(12 * 400)
+      // 12 ticks is the bound; allow a couple extra for scheduling slack.
+      vi.advanceTimersByTime(14 * 30)
     })
     expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
   })
 
-  it("reads its pace from --motion-fast on the host, rather than a fixed number", () => {
-    const { container } = render(
-      <StreamingText text="abcdef" style={{ "--motion-fast": "10ms" } as React.CSSProperties} />,
-    )
+  it("keeps the backlog small during an ordinary trickle of small appends, rather than pinning a fixed lag", () => {
+    const { container, rerender } = render(<StreamingText text="a" />)
+    let current = "a"
+    for (let i = 0; i < 30; i++) {
+      act(() => {
+        vi.advanceTimersByTime(90)
+      })
+      current += "a"
+      rerender(<StreamingText text={current} />)
+    }
     act(() => {
-      vi.advanceTimersByTime(80)
+      vi.advanceTimersByTime(90)
     })
-    expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
+    const opac = opacities(container)
+    const unrevealed = opac.filter((o) => o !== "1").length
+    expect(unrevealed).toBeLessThanOrEqual(3)
   })
 
   it("skips straight to fully revealed when the OS prefers reduced motion", () => {
     stubMatchMedia(true)
     const { container } = render(<StreamingText text="abcdef" />)
     act(() => {
-      vi.advanceTimersByTime(1)
+      vi.advanceTimersByTime(30)
     })
     expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
   })
@@ -159,7 +216,7 @@ describe("StreamingText", () => {
       </div>,
     )
     act(() => {
-      vi.advanceTimersByTime(1)
+      vi.advanceTimersByTime(30)
     })
     expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
   })
@@ -168,7 +225,7 @@ describe("StreamingText", () => {
     const motion = stubMatchMedia(false)
     const { container } = render(<StreamingText text={"x".repeat(50)} />)
     act(() => {
-      vi.advanceTimersByTime(130)
+      vi.advanceTimersByTime(60)
     })
     const midOpacities = opacities(container)
     expect(midOpacities.some((opacity) => opacity === "0")).toBe(true)
@@ -176,14 +233,32 @@ describe("StreamingText", () => {
 
     motion.setMatches(true)
     act(() => {
-      vi.advanceTimersByTime(130)
+      vi.advanceTimersByTime(30)
     })
     expect(opacities(container).every((opacity) => opacity === "1")).toBe(true)
   })
 
+  it("stops its timer once fully revealed, instead of polling forever", () => {
+    render(<StreamingText text="abcdef" />)
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it("revives its timer when an append arrives after settling", () => {
+    const { rerender } = render(<StreamingText text="Hello" />)
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    expect(vi.getTimerCount()).toBe(0)
+    rerender(<StreamingText text="Hello there" />)
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+  })
+
   it("cancels its pending timer on unmount", () => {
     const clearSpy = vi.spyOn(window, "clearTimeout")
-    const { unmount } = render(<StreamingText text="abcdef" />)
+    const { unmount } = render(<StreamingText text={"x".repeat(50)} />)
     unmount()
     expect(clearSpy).toHaveBeenCalled()
   })

@@ -44,11 +44,14 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | null | undefined>) {
  * them always holds the final, formatted `value`, so assistive tech reads
  * the answer once rather than every intermediate frame. A count is monotonic
  * in magnitude between `startValue` and `value`, so the widest it is ever
- * rendered is whichever of those two endpoints formats to more characters;
- * an invisible twin holding that wider text sits in the same grid cell as
- * the visible digits (paired with `tabular-nums`, so a digit changing never
- * shifts the other digits beside it either), reserving that width for the
- * whole count rather than guessing at it with padding characters, which a
+ * rendered is at one of those two endpoints - but not necessarily the one
+ * with more characters, since a minus sign renders narrower than a digit
+ * even under `tabular-nums`: two invisible twins, one holding each endpoint's
+ * formatted text, sit in the same grid cell as the visible digits (paired
+ * with `tabular-nums`, so a digit changing never shifts the other digits
+ * beside it either), reserving the wider of the two's actual rendered width
+ * rather than guessing from character count. This also reserves the whole
+ * count's width rather than guessing at it with padding characters, which a
  * thousands separator or a decimal point - narrower than a digit even under
  * `tabular-nums` - would have thrown off. Duration comes from the
  * `--motion-slow` token, read live off the host at the moment the count
@@ -71,7 +74,6 @@ function NumberTicker({
   const visibleRef = React.useRef<HTMLSpanElement>(null)
   const startText = formatValue(startValue, decimalPlaces)
   const finalText = formatValue(value, decimalPlaces)
-  const widestText = startText.length >= finalText.length ? startText : finalText
 
   React.useEffect(() => {
     const host = hostRef.current
@@ -146,7 +148,10 @@ function NumberTicker({
       {...props}
     >
       <span aria-hidden data-slot="number-ticker-sizer" className="invisible [grid-area:1/1]">
-        {widestText}
+        {startText}
+      </span>
+      <span aria-hidden data-slot="number-ticker-sizer" className="invisible [grid-area:1/1]">
+        {finalText}
       </span>
       <span
         aria-hidden

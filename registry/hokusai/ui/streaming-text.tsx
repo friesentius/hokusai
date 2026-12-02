@@ -36,8 +36,20 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | null | undefined>) {
   }
 }
 
-/** However large a single backlog, revealing the rest of it never takes more steps than this. */
+/** However large a single backlog, revealing the rest of it never takes more ticks than this. */
 const MAX_CATCH_UP_STEPS = 12
+
+/**
+ * How often a tick reconsiders the backlog. Deliberately not `--motion-fast`:
+ * that token times each grapheme's own CSS fade instead (`duration-fast`),
+ * and a tick period tied to it would let a steady trickle of small appends
+ * permanently pin the backlog near `MAX_CATCH_UP_STEPS` worth of lag, since
+ * every append would re-arm the budget before it had a chance to shrink. A
+ * short, fixed period keeps the catch-up math bounded in wall-clock time
+ * regardless, while staying frequent enough that ordinary arrival reveals
+ * one grapheme at a time rather than visibly batching.
+ */
+const TICK_INTERVAL_MS = 30
 
 /**
  * Text that reveals grapheme by grapheme as it arrives, for a response
@@ -45,100 +57,136 @@ const MAX_CATCH_UP_STEPS = 12
  * `.split("")`, so a multi-code-unit grapheme (an emoji, a combining
  * accent) reveals as one piece instead of falling apart - but only for
  * reveal order: every grapheme is a plain `inline` span, not `inline-block`,
- * so the settled text still lays out, wraps, kerns and shapes exactly like
- * the same string written as plain text (an `inline-block` boundary is an
- * atomic box that a text shaping engine won't reach across, breaking
- * ligatures and the contextual joining a connected script like Arabic
- * depends on; a plain `inline` span's content stays part of the same text
- * run as its neighbours). Each grapheme fades in on its own opacity
- * transition rather than a keyframe with a scheduled delay, so revealing
- * one doesn't depend on which batch it arrived in: a single `revealedCount`
- * advances toward the current grapheme count on a timer read live from
- * `--motion-fast`, so the preset builder's own Fast slider changes the
- * pace, and reduced motion - checked every tick, both the OS preference and
- * the preset builder's own toggle - jumps the rest of the way in one step.
- * `text` is meant to grow across renders as more of the response arrives:
- * an append is detected by the new value starting with the old one, and
- * `revealedCount` carries over so the reveal continues from where it left
- * off instead of restarting; anything else (a shorter value, or one that
- * doesn't extend the old one) is treated as a new message and restarts it.
- * However large a single backlog gets - a long string passed whole on
- * mount, say - revealing the rest of it is capped at a bounded number of
- * steps rather than one grapheme per tick, so it catches up in a moment
- * instead of taking as long as the string is. The animated spans are
- * `aria-hidden`; a visually hidden span alongside them always holds the
- * current, complete `text`, updated the moment the prop is, rather than
- * fragment by fragment - an `aria-live` region here would announce each
- * grapheme insertion on its own, so that choice is left to whatever
- * contains this, which knows whether and how its own content should be
- * announced.
+ * so the settled text still lays out and wraps like the same string written
+ * as plain text, and stays part of the same text run as its neighbours for
+ * shaping, rather than the atomic, shaping-opaque box an `inline-block`
+ * would make of it. Each grapheme fades in on its own CSS opacity
+ * transition (`duration-fast ease-enter`) rather than a keyframe with a
+ * scheduled delay, so revealing one doesn't depend on which batch it
+ * arrived in: a single `revealedCount` advances toward the current grapheme
+ * count on a self-scheduling timer at a fixed period - see
+ * `TICK_INTERVAL_MS` - that stops once nothing is left to reveal instead of
+ * polling forever, and wakes back up the moment more text arrives. Reduced
+ * motion, checked fresh every tick, both the OS preference and the preset
+ * builder's own toggle, jumps the rest of the way in one step. `text` is
+ * meant to grow across renders as more of the response arrives: an append
+ * is detected with a plain string prefix check against the previous value,
+ * not a grapheme-array comparison, since a later-arriving combining mark
+ * can merge into the previous render's last grapheme cluster and change how
+ * the shared prefix itself segments; `revealedCount` carries over so the
+ * reveal continues from where it left off instead of restarting. Anything
+ * else (a shorter value, or one that doesn't extend the old one) restarts
+ * it, remounting the animated layer under a fresh key so an already-settled
+ * grapheme doesn't visibly fade from the OLD text into the NEW one sharing
+ * its position, which a reused, merely-restyled DOM node would do. However
+ * large a single backlog gets - a long string passed whole on mount, say -
+ * revealing the rest of it is capped at a bounded number of ticks rather
+ * than one grapheme per tick, so it catches up in a moment instead of
+ * taking as long as the string is; that countdown resets only on a true
+ * restart (and whenever it fully catches up), so an ordinary trickle of
+ * small appends - the common case - keeps revealing close to one grapheme
+ * per tick rather than inheriting a stale budget sized for a much larger
+ * burst. The animated spans are `aria-hidden`; a visually hidden span
+ * alongside them always holds the current, complete `text`, updated the
+ * moment the prop is, rather than fragment by fragment - an `aria-live`
+ * region here would announce each grapheme insertion on its own, so that
+ * choice is left to whatever contains this, which knows whether and how its
+ * own content should be announced. That hidden span is also unselectable,
+ * so copying the visible text doesn't copy it twice over.
  */
 function StreamingText({ text, className, ref, ...props }: StreamingTextProps) {
   const hostRef = React.useRef<HTMLSpanElement>(null)
   const [graphemes, setGraphemes] = React.useState<string[]>(() => graphemesOf(text))
   const [revealedCount, setRevealedCount] = React.useState(0)
   const [prevText, setPrevText] = React.useState(text)
+  const [restartGeneration, setRestartGeneration] = React.useState(0)
+
+  // The self-scheduling loop below reads these, rather than closing over
+  // `graphemes`/`revealedCount` directly, so a single long-lived effect can
+  // see every later render without itself needing to re-run.
   const graphemesRef = React.useRef(graphemes)
-  // Ticks left before every grapheme revealed so far must be fully caught up.
-  // Reset to the full budget whenever a fresh burst of backlog arrives, so a
-  // burst's own latency stays bounded instead of inheriting a countdown a
-  // smaller, older burst had already spent most of.
+  const revealedRef = React.useRef(revealedCount)
   const ticksLeftRef = React.useRef(MAX_CATCH_UP_STEPS)
+  const timerRef = React.useRef<number | null>(null)
+  const tickRef = React.useRef<(() => void) | null>(null)
 
   if (text !== prevText) {
     setPrevText(text)
-    const nextGraphemes = graphemesOf(text)
-    const isAppend =
-      nextGraphemes.length >= graphemes.length &&
-      graphemes.every((grapheme, index) => grapheme === nextGraphemes[index])
-    setGraphemes(nextGraphemes)
-    if (!isAppend) setRevealedCount(0)
+    const isAppend = text.startsWith(prevText)
+    setGraphemes(graphemesOf(text))
+    if (!isAppend) {
+      setRevealedCount(0)
+      setRestartGeneration((generation) => generation + 1)
+    }
   }
 
-  // Mirrors `graphemes` into a ref (read by the ticking effect below, which
-  // mounts once and can't otherwise see later renders) and gives a fresh
-  // burst its own full tick budget - outside render, since refs aren't meant
-  // to be read or written while rendering.
   React.useEffect(() => {
     graphemesRef.current = graphemes
-    ticksLeftRef.current = MAX_CATCH_UP_STEPS
   }, [graphemes])
 
   React.useEffect(() => {
+    revealedRef.current = revealedCount
+  }, [revealedCount])
+
+  // Runs once per restart, not per render: restartGeneration is a trigger,
+  // not a value this reads.
+  React.useEffect(() => {
+    ticksLeftRef.current = MAX_CATCH_UP_STEPS
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [restartGeneration])
+
+  // Mounts once: the loop drives itself with plain `window.setTimeout`
+  // rather than through React's own render cycle, so it keeps a steady,
+  // bounded cadence regardless of how often (or synchronously) the host
+  // re-renders in between.
+  React.useEffect(() => {
     const host = hostRef.current
     if (!host) return
-
     let cancelled = false
-    let timer: number | null = null
 
     const tick = () => {
       if (cancelled) return
-      setRevealedCount((current) => {
-        const total = graphemesRef.current.length
-        if (current >= total) return current
+      const total = graphemesRef.current.length
+      const revealed = revealedRef.current
+      if (revealed < total) {
+        let next: number
         if (prefersReducedMotion(host)) {
+          next = total
           ticksLeftRef.current = MAX_CATCH_UP_STEPS
-          return total
+        } else {
+          const backlog = total - revealed
+          const ticksLeft = Math.max(ticksLeftRef.current, 1)
+          const step = Math.max(1, Math.ceil(backlog / ticksLeft))
+          next = Math.min(revealed + step, total)
+          ticksLeftRef.current = next >= total ? MAX_CATCH_UP_STEPS : ticksLeft - 1
         }
-        const backlog = total - current
-        const ticksLeft = Math.max(ticksLeftRef.current, 1)
-        const step = Math.max(1, Math.ceil(backlog / ticksLeft))
-        const next = Math.min(current + step, total)
-        ticksLeftRef.current = next >= total ? MAX_CATCH_UP_STEPS : ticksLeft - 1
-        return next
-      })
-      const raw = Number.parseFloat(getComputedStyle(host).getPropertyValue("--motion-fast"))
-      const delay = Number.isNaN(raw) || raw <= 0 ? 120 : raw
-      timer = window.setTimeout(tick, delay)
+        revealedRef.current = next
+        setRevealedCount(next)
+      }
+      timerRef.current =
+        revealedRef.current < graphemesRef.current.length
+          ? window.setTimeout(tick, TICK_INTERVAL_MS)
+          : null
     }
 
+    tickRef.current = tick
     tick()
 
     return () => {
       cancelled = true
-      if (timer !== null) window.clearTimeout(timer)
+      tickRef.current = null
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
     }
   }, [])
+
+  // Wakes the loop above when it had gone idle (fully caught up, no timer
+  // pending) and a restart or append then leaves fresh backlog behind.
+  // graphemes/restartGeneration are triggers, not read directly - the loop
+  // reads the live backlog off graphemesRef/revealedRef instead.
+  React.useEffect(() => {
+    if (timerRef.current === null) tickRef.current?.()
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [graphemes, restartGeneration])
 
   return (
     <span
@@ -147,10 +195,10 @@ function StreamingText({ text, className, ref, ...props }: StreamingTextProps) {
       className={cn("inline", className)}
       {...props}
     >
-      <span aria-hidden>
+      <span aria-hidden key={restartGeneration}>
         {graphemes.map((grapheme, index) => (
           <span
-            // Entries are positional and never reorder.
+            // Entries are positional and never reorder within a generation.
             // oxlint-disable-next-line react/no-array-index-key
             key={index}
             style={{ opacity: index < revealedCount ? 1 : 0 }}
@@ -163,7 +211,7 @@ function StreamingText({ text, className, ref, ...props }: StreamingTextProps) {
           </span>
         ))}
       </span>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only select-none">{text}</span>
     </span>
   )
 }

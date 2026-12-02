@@ -105,6 +105,7 @@ export const componentTokens = [
   "drawer-radius",
   "sidebar-width",
   "border-beam-radius",
+  "magic-card-size",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -661,6 +662,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates.",
     fallback: "var(--card-radius, calc(var(--radius) * 1.4))",
+  },
+  {
+    name: "magic-card-size",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size.",
+    fallback: "40cqw",
   },
 ]
 

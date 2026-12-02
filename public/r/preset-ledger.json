@@ -135,7 +135,8 @@
       "--scroll-area-radius": "initial",
       "--drawer-radius": "initial",
       "--sidebar-width": "initial",
-      "--border-beam-radius": "initial"
+      "--border-beam-radius": "initial",
+      "--magic-card-size": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

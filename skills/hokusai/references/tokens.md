@@ -145,6 +145,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--drawer-radius` |  | `var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))` | Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog. |
 | `--sidebar-width` |  | `16rem` | Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square. |
 | `--border-beam-radius` |  | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates. |
+| `--magic-card-size` |  | `40cqw` | Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size. |
 
 ## Presets
 

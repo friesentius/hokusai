@@ -413,6 +413,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "drawer-radius",
               "sidebar-width",
               "border-beam-radius",
+              "magic-card-size",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -656,6 +657,23 @@ export function Panel({ builder }: { builder: Builder }) {
               />
               <p className="text-xs/relaxed text-muted-foreground">
                 The corner a travelling border beam turns through. Unset, it follows the card.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Magic card</h3>
+              <Slider
+                label="Glow size"
+                value={valueOf("magic-card-size") || "40cqw"}
+                changed={changed.has("magic-card-size")}
+                onChange={(value) => setToken("magic-card-size", value)}
+                min={10}
+                max={100}
+                step={1}
+                unit="cqw"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                Radius of the glow that traces a Magic Card's border near the pointer, in cqw so it
+                stays the same proportion of the card at any size.
               </p>
             </div>
             <div className="flex flex-col gap-4">

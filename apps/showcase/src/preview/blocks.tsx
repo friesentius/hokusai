@@ -3985,11 +3985,11 @@ export function MagicCardBlock() {
       title="Magic card"
       note="A Card with a glow that traces its border near the pointer, instead of a flat hover state. Shows on keyboard focus too, centred. Reduced motion drops the fade but keeps the glow tracking the pointer."
     >
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <MagicCard className="w-full">
+      <div className="flex flex-col gap-6">
+        <MagicCard className="w-full max-w-xs">
           <CardHeader>
             <CardTitle>Autumn catalogue</CardTitle>
-            <CardDescription>Proof ready for review</CardDescription>
+            <CardDescription>A narrower card</CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             48 pages, perfect bound.
@@ -3998,13 +3998,13 @@ export function MagicCardBlock() {
             <Button size="sm">View proof</Button>
           </CardFooter>
         </MagicCard>
-        <MagicCard className="w-full sm:col-span-1">
+        <MagicCard className="w-full">
           <CardHeader>
             <CardTitle>Spring catalogue</CardTitle>
-            <CardDescription>Larger card, same glow proportion</CardDescription>
+            <CardDescription>A wider card, same glow proportion</CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            32 pages, saddle stitched, a taller card to show the glow keeping the same proportion
+            32 pages, saddle stitched, a wider card to show the glow keeping the same proportion
             rather than a fixed size.
           </CardContent>
           <CardFooter>

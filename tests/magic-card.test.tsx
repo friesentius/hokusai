@@ -10,17 +10,20 @@ describe("MagicCard", () => {
     expect(card.closest('[data-slot="magic-card"]')).toBeInTheDocument()
   })
 
-  it("is an inline-size container, not a full size container that would collapse its content-based height", () => {
+  it("puts the inline-size container on a wrapper, never on the glow itself (a container query unit can't resolve against its own element) or on the card (which would collapse an unsized flex row)", () => {
     render(<MagicCard>Content</MagicCard>)
-    expect(screen.getByText("Content").closest('[data-slot="magic-card"]')).toHaveClass(
-      "[container-type:inline-size]",
-    )
+    const card = screen.getByText("Content").closest('[data-slot="magic-card"]')!
+    const glow = card.querySelector('[data-slot="magic-card-glow"]')!
+    expect(card).not.toHaveClass("[container-type:inline-size]")
+    expect(glow).not.toHaveClass("[container-type:inline-size]")
+    expect(glow.parentElement).toHaveClass("[container-type:inline-size]")
+    expect(glow.parentElement).toHaveAttribute("aria-hidden")
   })
 
   it("masks the glow to a thin ring at the border", () => {
     render(<MagicCard>Content</MagicCard>)
     const card = screen.getByText("Content").closest('[data-slot="magic-card"]')!
-    const glow = card.querySelector("[aria-hidden]")
+    const glow = card.querySelector('[data-slot="magic-card-glow"]')
     expect(glow).toHaveClass(
       "border-2",
       "border-transparent",
@@ -29,10 +32,19 @@ describe("MagicCard", () => {
     )
   })
 
+  it("sets the gradient through background-image, not the background shorthand, so bg-no-repeat and bg-origin-border aren't reset back to their defaults", () => {
+    render(<MagicCard>Content</MagicCard>)
+    const card = screen.getByText("Content").closest('[data-slot="magic-card"]')!
+    const glow = card.querySelector('[data-slot="magic-card-glow"]')
+    expect(glow).toHaveClass("bg-no-repeat", "bg-origin-border")
+    expect(glow?.className).toMatch(/\[background-image:/)
+    expect(glow?.className).not.toMatch(/\[background:/)
+  })
+
   it("shows the glow on hover and on focus-within, not only on hover", () => {
     render(<MagicCard>Content</MagicCard>)
     const card = screen.getByText("Content").closest('[data-slot="magic-card"]')!
-    const glow = card.querySelector("[aria-hidden]")
+    const glow = card.querySelector('[data-slot="magic-card-glow"]')
     expect(glow).toHaveClass("opacity-0", "group-hover/magic-card:opacity-100")
     expect(glow).toHaveClass("group-focus-within/magic-card:opacity-100")
   })
@@ -40,7 +52,7 @@ describe("MagicCard", () => {
   it("drops the opacity fade under reduced motion, but not the glow itself", () => {
     render(<MagicCard>Content</MagicCard>)
     const card = screen.getByText("Content").closest('[data-slot="magic-card"]')!
-    const glow = card.querySelector("[aria-hidden]")
+    const glow = card.querySelector('[data-slot="magic-card-glow"]')
     expect(glow).toHaveClass(
       "motion-reduce:transition-none",
       "in-data-[motion=reduced]:transition-none",

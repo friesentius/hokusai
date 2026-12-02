@@ -65,6 +65,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { BorderBeam } from "@/components/ui/border-beam"
 import { Button } from "@/components/ui/button"
+import { ShimmerButton } from "@/components/ui/shimmer-button"
 import {
   Card,
   CardAction,
@@ -3754,6 +3755,23 @@ export function MarqueeBlock() {
             ))}
           </Marquee>
         </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function ShimmerButtonBlock() {
+  return (
+    <Block
+      id="component-shimmer-button"
+      title="Shimmer button"
+      note="A Button with a light sweeping across its surface on a loop, for a primary call to action worth a second glance. Reduced motion drops the sweep."
+    >
+      <div className="flex flex-wrap items-center gap-4">
+        <ShimmerButton>Get started</ShimmerButton>
+        <ShimmerButton variant="secondary">Request a proof</ShimmerButton>
+        <ShimmerButton variant="outline">Download catalogue</ShimmerButton>
+        <ShimmerButton disabled>Sold out</ShimmerButton>
       </div>
     </Block>
   )

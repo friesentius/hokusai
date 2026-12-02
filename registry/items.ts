@@ -551,6 +551,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/border-beam.css",
   },
   {
+    name: "shimmer-button",
+    type: "registry:ui",
+    title: "Shimmer button",
+    description:
+      "A Button with a light sweeping across its surface on a loop, for a primary call to action.",
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/shimmer-button.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/shimmer-button.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

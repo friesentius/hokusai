@@ -42,6 +42,7 @@ import {
   SelectBlock,
   SeparatorBlock,
   SheetBlock,
+  ShimmerButtonBlock,
   SidebarBlock,
   SpinnerBlock,
   SkeletonBlock,
@@ -480,6 +481,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: BorderBeamBlock,
+  },
+  {
+    slug: "shimmer-button",
+    title: "Shimmer button",
+    summary: "A Button with a light sweeping across its surface on a loop.",
+    group: "Effects",
+    batch: 5,
+    Demo: ShimmerButtonBlock,
   },
 ]
 

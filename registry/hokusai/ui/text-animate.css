@@ -1,0 +1,23 @@
+/*
+ * Text animate component tokens. Each word rises and fades in from
+ * --motion-distance (the same shared rise token Popover/Dialog/Sheet's own
+ * enter pattern reads), using the shared enter curve - a one-shot entrance,
+ * not a loop, so unlike the batch's continuous effects it needs no linear
+ * `from`-step override: that override exists only to avoid a lurch at a
+ * repeating loop's wraparound, which a single play-through never reaches.
+ * Reduced motion drops straight to the finished, fully visible state via
+ * animate-none, since nothing else sets a static starting opacity for it to
+ * fall back to.
+ */
+@theme inline {
+  @keyframes hokusai-text-animate-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-distance);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

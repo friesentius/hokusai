@@ -71,6 +71,7 @@ import { AuroraText } from "@/components/ui/aurora-text"
 import { RetroGrid } from "@/components/ui/retro-grid"
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button"
+import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
   CardAction,
@@ -3856,6 +3857,20 @@ export function InteractiveHoverButtonBlock() {
         <InteractiveHoverButton variant="outline">Download catalogue</InteractiveHoverButton>
         <InteractiveHoverButton disabled>Sold out</InteractiveHoverButton>
       </div>
+    </Block>
+  )
+}
+
+export function TextAnimateBlock() {
+  return (
+    <Block
+      id="component-text-animate"
+      title="Text animate"
+      note="Text that animates in word by word, each word rising and fading into place with a staggered delay, for a headline or intro line worth a second look on first paint. Reduced motion skips straight to the finished state."
+    >
+      <p className="font-heading text-2xl font-semibold">
+        <TextAnimate>Built for the agents writing your next interface</TextAnimate>
+      </p>
     </Block>
   )
 }

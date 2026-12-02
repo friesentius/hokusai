@@ -610,6 +610,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/interactive-hover-button.css",
   },
   {
+    name: "text-animate",
+    type: "registry:ui",
+    title: "Text animate",
+    description:
+      "Text that animates in word by word, each word rising and fading into place with a staggered delay.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/text-animate.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/text-animate.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

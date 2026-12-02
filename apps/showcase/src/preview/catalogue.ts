@@ -55,6 +55,7 @@ import {
   SwitchBlock,
   TableBlock,
   TabsBlock,
+  TextAnimateBlock,
   TextareaBlock,
   ToastBlock,
   ToggleGroupBlock,
@@ -534,6 +535,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: InteractiveHoverButtonBlock,
+  },
+  {
+    slug: "text-animate",
+    title: "Text animate",
+    summary: "Text that animates in word by word with a staggered rise and fade.",
+    group: "Effects",
+    batch: 5,
+    Demo: TextAnimateBlock,
   },
 ]
 

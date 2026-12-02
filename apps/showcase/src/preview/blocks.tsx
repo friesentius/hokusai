@@ -197,6 +197,14 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Calendar } from "@/components/ui/calendar"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import {
+  CommandPalette,
+  CommandPaletteEmpty,
+  CommandPaletteInput,
+  CommandPaletteItem,
+  CommandPaletteList,
+  CommandPaletteShortcut,
+} from "@/components/ui/command-palette"
 import { DatePicker } from "@/components/ui/date-picker"
 import {
   EmptyState,
@@ -228,6 +236,7 @@ import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
   PreviewAlertDialogContent,
   PreviewComboboxContent,
+  PreviewCommandPaletteContent,
   PreviewContextMenuContent,
   PreviewDrawerContent,
   PreviewHoverCardContent,
@@ -1850,6 +1859,62 @@ export function DatePickerBlock() {
         defaultValue={new Date(2026, 2, 12)}
         placeholder="Delivery date"
       />
+    </Block>
+  )
+}
+
+interface PaletteCommand {
+  value: string
+  label: string
+}
+
+const paletteCommands: PaletteCommand[] = [
+  { value: "new-proof", label: "New proof" },
+  { value: "invite", label: "Invite teammate" },
+  { value: "export", label: "Export run as PDF" },
+  { value: "cancel-run", label: "Cancel run" },
+]
+
+export function CommandPaletteBlock() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Block
+      id="component-command-palette"
+      title="Command palette"
+      note="A Dialog whose body is an always-open, inline Combobox: type to filter, Enter or a click runs the command and closes it."
+    >
+      <Button variant="outline" className="w-56 justify-between" onClick={() => setOpen(true)}>
+        Search commands
+        <KbdGroup>
+          <Kbd>⌘</Kbd>
+          <Kbd>K</Kbd>
+        </KbdGroup>
+      </Button>
+      <CommandPalette open={open} onOpenChange={setOpen}>
+        <PreviewCommandPaletteContent<PaletteCommand>
+          items={paletteCommands}
+          onValueChange={(command) => {
+            if (!command) return
+            toast.add({
+              title: `Running "${command.label}"`,
+              description: "From the command palette.",
+            })
+          }}
+        >
+          <CommandPaletteInput placeholder="Type a command or search…" />
+          <CommandPaletteEmpty>No commands match.</CommandPaletteEmpty>
+          <CommandPaletteList>
+            {(command: PaletteCommand) => (
+              <CommandPaletteItem key={command.value} value={command}>
+                {command.label}
+                <CommandPaletteShortcut>
+                  <Kbd>⏎</Kbd>
+                </CommandPaletteShortcut>
+              </CommandPaletteItem>
+            )}
+          </CommandPaletteList>
+        </PreviewCommandPaletteContent>
+      </CommandPalette>
     </Block>
   )
 }

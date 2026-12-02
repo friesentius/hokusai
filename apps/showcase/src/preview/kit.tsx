@@ -2,6 +2,10 @@ import type { ReactNode } from "react"
 
 import { AlertDialogContent, type AlertDialogContentProps } from "@/components/ui/alert-dialog"
 import { ComboboxContent, type ComboboxContentProps } from "@/components/ui/combobox"
+import {
+  CommandPaletteContent,
+  type CommandPaletteContentProps,
+} from "@/components/ui/command-palette"
 import { ContextMenuContent, type ContextMenuContentProps } from "@/components/ui/context-menu"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { DrawerContent, type DrawerContentProps } from "@/components/ui/drawer"
@@ -37,6 +41,12 @@ export function PreviewSheetContent(props: SheetContentProps) {
 export function PreviewDrawerContent(props: DrawerContentProps) {
   const container = usePortalContainer()
   return <DrawerContent container={container} {...props} />
+}
+
+/** CommandPaletteContent portalled into the preview, so the palette wears the draft preset. */
+export function PreviewCommandPaletteContent<Item>(props: CommandPaletteContentProps<Item>) {
+  const container = usePortalContainer()
+  return <CommandPaletteContent container={container} {...props} />
 }
 
 /** ComboboxContent portalled into the preview, so the list wears the draft preset. */

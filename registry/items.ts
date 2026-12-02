@@ -427,6 +427,17 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/date-picker.tsx", type: "registry:ui" }],
   },
   {
+    name: "command-palette",
+    type: "registry:ui",
+    title: "Command palette",
+    description:
+      "A Dialog whose body is an always-open, inline Combobox: a floating list the reader filters by typing, for commands and search across a whole app.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/command-palette.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/command-palette.css",
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

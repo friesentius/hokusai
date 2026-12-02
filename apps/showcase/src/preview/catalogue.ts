@@ -16,6 +16,7 @@ import {
   CardBlock,
   CheckboxBlock,
   ComboboxBlock,
+  CommandPaletteBlock,
   ContextMenuBlock,
   DatePickerBlock,
   DialogBlock,
@@ -336,6 +337,14 @@ export const catalogue: readonly Entry[] = [
     group: "Forms",
     batch: 5,
     Demo: DatePickerBlock,
+  },
+  {
+    slug: "command-palette",
+    title: "Command palette",
+    summary: "A floating list of commands the reader filters by typing.",
+    group: "Overlays",
+    batch: 5,
+    Demo: CommandPaletteBlock,
   },
   {
     slug: "drawer",

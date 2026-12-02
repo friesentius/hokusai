@@ -2882,22 +2882,7 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
-      ],
-      "cssVars": {
-        "theme": {}
-      },
-      "css": {
-        "@keyframes hokusai-streaming-text-rise": {
-          "from": {
-            "opacity": "0",
-            "translate": "0 var(--motion-distance)"
-          },
-          "to": {
-            "opacity": "1",
-            "translate": "0 0"
-          }
-        }
-      }
+      ]
     },
     {
       "name": "magic-card",

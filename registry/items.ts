@@ -635,7 +635,6 @@ export const sourceItems: SourceItem[] = [
       "Text that reveals grapheme by grapheme as it arrives, for a response streaming in from a model.",
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/streaming-text.tsx", type: "registry:ui" }],
-    css: "registry/hokusai/ui/streaming-text.css",
   },
   {
     name: "magic-card",

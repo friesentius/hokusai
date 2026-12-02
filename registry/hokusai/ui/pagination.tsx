@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
 
-/** The trail itself: a nav landmark, named for assistive technology. */
+/** The page navigation itself: a nav landmark, named for assistive technology. */
 function Pagination({ className, ...props }: WithClassName<ComponentProps<"nav">>) {
   return (
     <nav

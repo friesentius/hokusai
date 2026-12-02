@@ -1,0 +1,11 @@
+/*
+ * Drawer component tokens. Unset, the top-edge radius follows the sheet,
+ * then the dialog. The grip handle shares the same token: thin enough that
+ * its own border-radius clamps to a pill regardless of how square the
+ * preset's corners are.
+ */
+@theme inline {
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-drawer: var(--drawer-radius, var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))));
+}

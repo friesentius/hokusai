@@ -4,6 +4,7 @@ import { AlertDialogContent, type AlertDialogContentProps } from "@/components/u
 import { ComboboxContent, type ComboboxContentProps } from "@/components/ui/combobox"
 import { ContextMenuContent, type ContextMenuContentProps } from "@/components/ui/context-menu"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
+import { DrawerContent, type DrawerContentProps } from "@/components/ui/drawer"
 import { HoverCardContent, type HoverCardContentProps } from "@/components/ui/hover-card"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
 import { NavigationMenuPopup, type NavigationMenuPopupProps } from "@/components/ui/navigation-menu"
@@ -30,6 +31,12 @@ export function PreviewAlertDialogContent(props: AlertDialogContentProps) {
 export function PreviewSheetContent(props: SheetContentProps) {
   const container = usePortalContainer()
   return <SheetContent container={container} {...props} />
+}
+
+/** DrawerContent portalled into the preview, so the drawer wears the draft preset. */
+export function PreviewDrawerContent(props: DrawerContentProps) {
+  const container = usePortalContainer()
+  return <DrawerContent container={container} {...props} />
 }
 
 /** ComboboxContent portalled into the preview, so the list wears the draft preset. */

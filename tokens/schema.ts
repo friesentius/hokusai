@@ -102,6 +102,7 @@ export const componentTokens = [
   "skeleton-sweep",
   "kbd-radius",
   "scroll-area-radius",
+  "drawer-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -632,6 +633,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of a scroll area's thumb: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "drawer-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog.",
+    fallback: "var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))",
   },
 ]
 

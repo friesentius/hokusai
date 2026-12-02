@@ -132,7 +132,8 @@
       "--table-sort-motion": "initial",
       "--skeleton-sweep": "initial",
       "--kbd-radius": "initial",
-      "--scroll-area-radius": "initial"
+      "--scroll-area-radius": "initial",
+      "--drawer-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

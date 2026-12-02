@@ -393,6 +393,17 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/one-time-code-input.tsx", type: "registry:ui" }],
   },
   {
+    name: "drawer",
+    type: "registry:ui",
+    title: "Drawer",
+    description:
+      "Base UI drawer that rises from the bottom and drags back down to dismiss, for a short task or a menu on a touch screen.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/drawer.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/drawer.css",
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

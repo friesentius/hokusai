@@ -191,7 +191,8 @@
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
-          "--scroll-area-radius": "initial"
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -494,7 +495,8 @@
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
-          "--scroll-area-radius": "initial"
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -800,7 +802,8 @@
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
-          "--scroll-area-radius": "initial"
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1041,7 +1044,8 @@
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
-          "--scroll-area-radius": "initial"
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1181,7 +1185,8 @@
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
-          "--scroll-area-radius": "initial"
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1324,7 +1329,8 @@
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
-          "--scroll-area-radius": "initial"
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2220,6 +2226,32 @@
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
       ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Base UI drawer that rises from the bottom and drags back down to dismiss, for a short task or a menu on a touch screen.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-drawer": "var(--drawer-radius, var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))))"
+        }
+      }
     },
     {
       "name": "pagination",

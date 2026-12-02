@@ -17,6 +17,7 @@ import {
   ComboboxBlock,
   ContextMenuBlock,
   DialogBlock,
+  DrawerBlock,
   FieldBlock,
   HoverCardBlock,
   InputsBlock,
@@ -316,6 +317,14 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 5,
     Demo: HoverCardBlock,
+  },
+  {
+    slug: "drawer",
+    title: "Drawer",
+    summary: "A panel that rises from the bottom and drags down to dismiss.",
+    group: "Overlays",
+    batch: 5,
+    Demo: DrawerBlock,
   },
   {
     slug: "one-time-code-input",

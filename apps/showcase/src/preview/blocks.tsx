@@ -197,6 +197,15 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import {
+  Drawer,
+  DrawerClose,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+import {
   ScrollArea,
   ScrollAreaScrollbar,
   ScrollAreaThumb,
@@ -210,6 +219,7 @@ import {
   PreviewAlertDialogContent,
   PreviewComboboxContent,
   PreviewContextMenuContent,
+  PreviewDrawerContent,
   PreviewHoverCardContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
@@ -1800,6 +1810,32 @@ export function HoverCardBlock() {
             </div>
           </PreviewHoverCardContent>
         </HoverCard>
+      </Example>
+    </Block>
+  )
+}
+
+export function DrawerBlock() {
+  return (
+    <Block
+      id="component-drawer"
+      title="Drawer"
+      note="A panel that rises from the bottom and drags back down to dismiss, for a short task or a menu on a touch screen. A panel from any edge opened and closed by a button alone takes a Sheet instead."
+    >
+      <Example label="A shipment's tracking">
+        <Drawer>
+          <DrawerTrigger render={<Button variant="outline" />}>Track shipment</DrawerTrigger>
+          <PreviewDrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Shipment HK-2291</DrawerTitle>
+              <DrawerDescription>Kamakura to Portland, left the dock Tuesday.</DrawerDescription>
+            </DrawerHeader>
+            <DrawerFooter>
+              <DrawerClose render={<Button />}>Done</DrawerClose>
+              <Button variant="outline">Share tracking</Button>
+            </DrawerFooter>
+          </PreviewDrawerContent>
+        </Drawer>
       </Example>
     </Block>
   )

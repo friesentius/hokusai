@@ -410,6 +410,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "skeleton-sweep",
               "kbd-radius",
               "scroll-area-radius",
+              "drawer-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -594,6 +595,28 @@ export function Panel({ builder }: { builder: Builder }) {
                 Panels that slide in from an edge. Flush sits against the edge, rounded on the side
                 facing the page; floating holds it off the edges with every corner rounded. Unset,
                 the corners follow the dialogs.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Drawers</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("drawer-radius") ||
+                  valueOf("sheet-radius") ||
+                  valueOf("dialog-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("drawer-radius")}
+                onChange={(value) => setToken("drawer-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The top edge of a drawer and its drag handle, which stays a pill at any radius.
+                Unset, it follows the sheet, then the dialog.
               </p>
             </div>
             <div className="flex flex-col gap-4">

@@ -142,6 +142,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--skeleton-sweep` | `Skeleton` band, `sweep` | `normal` | How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder. |
 | `--kbd-radius` |  | `calc(var(--radius) * 0.5)` | Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap. |
 | `--scroll-area-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a scroll area's thumb: round in rounded presets, square in square ones. |
+| `--drawer-radius` |  | `var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))` | Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog. |
 
 ## Presets
 

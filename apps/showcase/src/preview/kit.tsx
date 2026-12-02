@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { AlertDialogContent, type AlertDialogContentProps } from "@/components/ui/alert-dialog"
 import { ComboboxContent, type ComboboxContentProps } from "@/components/ui/combobox"
+import { ContextMenuContent, type ContextMenuContentProps } from "@/components/ui/context-menu"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { HoverCardContent, type HoverCardContentProps } from "@/components/ui/hover-card"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
@@ -58,6 +59,12 @@ export function PreviewPopoverContent(props: PopoverContentProps) {
 export function PreviewTooltipContent(props: TooltipContentProps) {
   const container = usePortalContainer()
   return <TooltipContent container={container} {...props} />
+}
+
+/** ContextMenuContent portalled into the preview, so the menu wears the draft preset. */
+export function PreviewContextMenuContent(props: ContextMenuContentProps) {
+  const container = usePortalContainer()
+  return <ContextMenuContent container={container} {...props} />
 }
 
 /** MenuContent portalled into the preview, so the menu wears the draft preset. */

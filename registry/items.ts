@@ -343,6 +343,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/breadcrumb.tsx", type: "registry:ui" }],
   },
   {
+    name: "context-menu",
+    type: "registry:ui",
+    title: "Context menu",
+    description:
+      "A Base UI context menu: a list of actions at the pointer, opened by a right click, sharing Menu's popup and items.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils", "menu"],
+    files: [{ path: "registry/hokusai/ui/context-menu.tsx", type: "registry:ui" }],
+  },
+  {
     name: "hover-card",
     type: "registry:ui",
     title: "Hover card",

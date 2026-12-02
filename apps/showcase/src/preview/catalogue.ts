@@ -15,6 +15,7 @@ import {
   CardBlock,
   CheckboxBlock,
   ComboboxBlock,
+  ContextMenuBlock,
   DialogBlock,
   FieldBlock,
   HoverCardBlock,
@@ -296,6 +297,14 @@ export const catalogue: readonly Entry[] = [
     group: "Navigation",
     batch: 5,
     Demo: BreadcrumbBlock,
+  },
+  {
+    slug: "context-menu",
+    title: "Context menu",
+    summary: "Actions on the element under the pointer, by a right click.",
+    group: "Overlays",
+    batch: 5,
+    Demo: ContextMenuBlock,
   },
   {
     slug: "hover-card",

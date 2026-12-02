@@ -71,6 +71,7 @@ import {
 } from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import { HoverCard, HoverCardTrigger } from "@/components/ui/hover-card"
+import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu"
 import {
   Pagination,
   PaginationContent,
@@ -193,6 +194,7 @@ import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
   PreviewAlertDialogContent,
   PreviewComboboxContent,
+  PreviewContextMenuContent,
   PreviewHoverCardContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
@@ -1553,6 +1555,41 @@ const scrollNames = [
   "Oiso Bindery",
   "Ninomiya Freight",
 ]
+
+export function ContextMenuBlock() {
+  return (
+    <Block
+      id="component-context-menu"
+      title="Context menu"
+      note="Actions on the element under the pointer, opened by a right click or Shift+F10. A button that opens the same actions takes a Menu."
+    >
+      <Example label="Right-click the card">
+        <ContextMenu>
+          <ContextMenuTrigger className="flex h-28 w-64 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
+            Proof 4, Autumn catalogue
+          </ContextMenuTrigger>
+          <PreviewContextMenuContent>
+            <MenuGroupLabel>Proof 4</MenuGroupLabel>
+            <MenuItem>
+              <DownloadIcon aria-hidden />
+              Download PDF
+              <MenuShortcut>⌘D</MenuShortcut>
+            </MenuItem>
+            <MenuItem>
+              <CopyIcon aria-hidden />
+              Duplicate
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem variant="destructive">
+              <Trash2Icon aria-hidden />
+              Delete
+            </MenuItem>
+          </PreviewContextMenuContent>
+        </ContextMenu>
+      </Example>
+    </Block>
+  )
+}
 
 export function HoverCardBlock() {
   return (

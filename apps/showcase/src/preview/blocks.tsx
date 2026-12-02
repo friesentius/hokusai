@@ -72,6 +72,7 @@ import { RetroGrid } from "@/components/ui/retro-grid"
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button"
 import { NumberTicker } from "@/components/ui/number-ticker"
+import { StreamingText } from "@/components/ui/streaming-text"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -3937,6 +3938,41 @@ export function NumberTickerBlock() {
           </p>
         </Example>
       </div>
+    </Block>
+  )
+}
+
+const STREAMING_TEXT_SENTENCE =
+  "Hokusai keeps every surface a token away from the next preset, so a new brand never means a rewrite."
+
+function StreamingTextDemo() {
+  const [text, setText] = useState("")
+
+  useEffect(() => {
+    let shown = 0
+    const id = window.setInterval(() => {
+      shown = Math.min(shown + 3, STREAMING_TEXT_SENTENCE.length)
+      setText(STREAMING_TEXT_SENTENCE.slice(0, shown))
+      if (shown >= STREAMING_TEXT_SENTENCE.length) window.clearInterval(id)
+    }, 90)
+    return () => window.clearInterval(id)
+  }, [])
+
+  return (
+    <p className="text-lg">
+      <StreamingText text={text} />
+    </p>
+  )
+}
+
+export function StreamingTextBlock() {
+  return (
+    <Block
+      id="component-streaming-text"
+      title="Streaming text"
+      note="Text that reveals grapheme by grapheme as it arrives, for a response streaming in from a model. Appending more continues the reveal rather than restarting it. Reduced motion skips straight to the fully revealed state."
+    >
+      <StreamingTextDemo />
     </Block>
   )
 }

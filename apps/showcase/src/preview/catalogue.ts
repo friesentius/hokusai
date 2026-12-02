@@ -49,6 +49,7 @@ import {
   SeparatorBlock,
   SheetBlock,
   ShimmerButtonBlock,
+  StreamingTextBlock,
   SidebarBlock,
   SpinnerBlock,
   SkeletonBlock,
@@ -553,6 +554,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: NumberTickerBlock,
+  },
+  {
+    slug: "streaming-text",
+    title: "Streaming text",
+    summary: "Text that reveals grapheme by grapheme as it arrives, like a model's response.",
+    group: "Effects",
+    batch: 5,
+    Demo: StreamingTextBlock,
   },
 ]
 

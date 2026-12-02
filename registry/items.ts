@@ -628,6 +628,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/number-ticker.tsx", type: "registry:ui" }],
   },
   {
+    name: "streaming-text",
+    type: "registry:ui",
+    title: "Streaming text",
+    description:
+      "Text that reveals grapheme by grapheme as it arrives, for a response streaming in from a model.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/streaming-text.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/streaming-text.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

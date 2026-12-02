@@ -975,7 +975,6 @@ function SignOffCard() {
             variant="ghost"
             size="icon-sm"
             aria-label="Refresh sign-off"
-            disabled={loading}
             onClick={reload}
             className="text-muted-foreground"
           >

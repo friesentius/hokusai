@@ -416,13 +416,15 @@ describe("Table re-sort glide", () => {
     )
   }
 
-  // jsdom has no layout: each row sits 40px below the one before it.
+  // jsdom has no layout: each row sits `pitch` px (40 unless a test changes it) below the one before it.
   const offsetTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop")
+  let pitch = 40
   beforeEach(() => {
+    pitch = 40
     Object.defineProperty(HTMLTableRowElement.prototype, "offsetTop", {
       configurable: true,
       get(this: HTMLTableRowElement) {
-        return [...(this.parentElement?.children ?? [])].indexOf(this) * 40
+        return [...(this.parentElement?.children ?? [])].indexOf(this) * pitch
       },
     })
   })
@@ -441,6 +443,18 @@ describe("Table re-sort glide", () => {
       "Spring lookbook1500: 0px 40px",
     ])
     for (const row of screen.getAllByRole("row")) expect(row.style.translate).toBe("")
+  })
+
+  it("glides from where rows are at the sort, after their height changed without a render", async () => {
+    render(<Runs sortMotion="animated" />)
+    // As when a narrower window wraps a cell's text: rows grow to 64px with no React update.
+    pitch = 64
+    const seen = await glidesWhile(sortByCopies)
+    expect(seen.toSorted()).toEqual([
+      "Autumn catalogue2400: 0px -128px",
+      "Coastal atlas800: 0px 64px",
+      "Spring lookbook1500: 0px 64px",
+    ])
   })
 
   it("re-orders instantly by default, with sortMotion instant, and under reduced motion", async () => {

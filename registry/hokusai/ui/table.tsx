@@ -110,56 +110,70 @@ function currentOffset(row: HTMLElement): number {
   return Number.parseFloat(y) || 0
 }
 
+type SortGlideProps = {
+  body: React.RefObject<HTMLTableSectionElement | null>
+  children: React.ReactNode
+}
+
 /**
  * Rows glide to their new places when the same rows come back in a new order
  * (FLIP): each starts translated back to where it was and transitions to
  * nothing. Rows added or removed, as by a filter, simply appear in place.
+ * Where each row was is read just before React updates the rows, so it
+ * matches what is on screen even if the layout changed since.
  */
-function useSortGlide() {
-  const ref = React.useRef<HTMLTableSectionElement>(null)
-  const last = React.useRef<{ rows: HTMLTableRowElement[]; tops: Map<Element, number> }>({
-    rows: [],
-    tops: new Map(),
-  })
-  React.useLayoutEffect(() => {
-    const body = ref.current
-    if (!body) return
+class SortGlide extends React.Component<SortGlideProps> {
+  override getSnapshotBeforeUpdate(): Map<Element, number> | null {
+    const body = this.props.body.current
+    return body ? new Map(Array.from(body.rows, (row) => [row, row.offsetTop])) : null
+  }
+
+  override componentDidUpdate(
+    _props: SortGlideProps,
+    _state: unknown,
+    tops: Map<Element, number> | null,
+  ) {
+    const body = this.props.body.current
+    if (!body || !tops) return
     const rows = [...body.rows]
-    const previous = last.current
+    const order = [...tops.keys()]
     const resorted =
-      rows.length === previous.rows.length &&
-      rows.some((row, index) => row !== previous.rows[index]) &&
-      rows.every((row) => previous.tops.has(row))
-    if (resorted && sortGlides(body)) {
-      const moves = rows.flatMap((row) => {
-        const delta = (previous.tops.get(row) ?? 0) + currentOffset(row) - row.offsetTop
-        return delta === 0 ? [] : [[row, delta] as const]
-      })
-      for (const [row, delta] of moves) {
-        row.style.transition = "none"
-        row.style.translate = `0 ${delta}px`
-      }
-      // Lay out the rows where they were, then let them transition to their new places.
-      void body.offsetHeight
-      for (const [row] of moves) {
-        row.style.transition = ""
-        row.style.translate = ""
-      }
+      rows.length === order.length &&
+      rows.some((row, index) => row !== order[index]) &&
+      rows.every((row) => tops.has(row))
+    if (!resorted || !sortGlides(body)) return
+    const moves = rows.flatMap((row) => {
+      const delta = (tops.get(row) ?? 0) + currentOffset(row) - row.offsetTop
+      return delta === 0 ? [] : [[row, delta] as const]
+    })
+    for (const [row, delta] of moves) {
+      row.style.transition = "none"
+      row.style.translate = `0 ${delta}px`
     }
-    last.current = { rows, tops: new Map(rows.map((row) => [row, row.offsetTop])) }
-  })
-  return ref
+    // Lay out the rows where they were, then let them transition to their new places.
+    void body.offsetHeight
+    for (const [row] of moves) {
+      row.style.transition = ""
+      row.style.translate = ""
+    }
+  }
+
+  override render() {
+    return this.props.children
+  }
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
-  const ref = useSortGlide()
+  const ref = React.useRef<HTMLTableSectionElement>(null)
   return (
-    <tbody
-      ref={ref}
-      data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
-      {...props}
-    />
+    <SortGlide body={ref}>
+      <tbody
+        ref={ref}
+        data-slot="table-body"
+        className={cn("[&_tr:last-child]:border-0", className)}
+        {...props}
+      />
+    </SortGlide>
   )
 }
 

@@ -120,6 +120,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "@/components/ui/menu"
+import { Menubar, MenubarTrigger } from "@/components/ui/menubar"
 import {
   Popover,
   PopoverClose,
@@ -1555,6 +1556,58 @@ const scrollNames = [
   "Oiso Bindery",
   "Ninomiya Freight",
 ]
+
+export function MenubarBlock() {
+  return (
+    <Block
+      id="component-menubar"
+      title="Menubar"
+      note="A row of menus, like an application's File, Edit, View. Each item is a Menu, sharing its popup and item types."
+    >
+      <Menubar>
+        <Menu>
+          <MenubarTrigger>File</MenubarTrigger>
+          <PreviewMenuContent align="start">
+            <MenuItem>
+              New run
+              <MenuShortcut>⌘N</MenuShortcut>
+            </MenuItem>
+            <MenuItem>
+              Open…
+              <MenuShortcut>⌘O</MenuShortcut>
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem>
+              Export PDF
+              <MenuShortcut>⌘E</MenuShortcut>
+            </MenuItem>
+          </PreviewMenuContent>
+        </Menu>
+        <Menu>
+          <MenubarTrigger>Edit</MenubarTrigger>
+          <PreviewMenuContent align="start">
+            <MenuItem>
+              Undo
+              <MenuShortcut>⌘Z</MenuShortcut>
+            </MenuItem>
+            <MenuItem disabled>
+              Redo
+              <MenuShortcut>⇧⌘Z</MenuShortcut>
+            </MenuItem>
+          </PreviewMenuContent>
+        </Menu>
+        <Menu>
+          <MenubarTrigger>View</MenubarTrigger>
+          <PreviewMenuContent align="start">
+            <MenuItem>Zoom in</MenuItem>
+            <MenuItem>Zoom out</MenuItem>
+            <MenuItem>Actual size</MenuItem>
+          </PreviewMenuContent>
+        </Menu>
+      </Menubar>
+    </Block>
+  )
+}
 
 export function ContextMenuBlock() {
   return (

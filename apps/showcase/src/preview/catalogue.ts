@@ -21,6 +21,7 @@ import {
   HoverCardBlock,
   InputsBlock,
   MenuBlock,
+  MenubarBlock,
   PaginationBlock,
   PopoverBlock,
   ProgressBlock,
@@ -313,6 +314,14 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 5,
     Demo: HoverCardBlock,
+  },
+  {
+    slug: "menubar",
+    title: "Menubar",
+    summary: "A row of menus, like an application's File, Edit, View.",
+    group: "Navigation",
+    batch: 5,
+    Demo: MenubarBlock,
   },
   {
     slug: "pagination",

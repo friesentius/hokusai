@@ -363,6 +363,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/hover-card.tsx", type: "registry:ui" }],
   },
   {
+    name: "menubar",
+    type: "registry:ui",
+    title: "Menubar",
+    description:
+      "A Base UI menubar: a row of menus, like an application's File, Edit, View, sharing Menu's popup and items.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils", "menu"],
+    files: [{ path: "registry/hokusai/ui/menubar.tsx", type: "registry:ui" }],
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

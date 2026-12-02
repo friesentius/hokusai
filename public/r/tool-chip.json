@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tool-chip",
+  "type": "registry:ui",
+  "title": "Tool chip",
+  "description": "A small pill naming one tool call an agent is making, status-first.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/tool-chip.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { CheckIcon, XIcon } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Spinner } from \"@/components/ui/spinner\"\nimport { cn } from \"@/lib/utils\"\n\ntype ToolChipStatus = \"pending\" | \"running\" | \"done\" | \"error\"\n\ntype ToolChipProps = Omit<React.ComponentProps<\"span\">, \"children\"> & {\n  /** The tool's name, such as a function or command being called. */\n  label: string\n  /** Defaults to \"pending\". */\n  status?: ToolChipStatus\n}\n\nconst STATUS_LABEL: Record<ToolChipStatus, string> = {\n  pending: \"Pending\",\n  running: \"Running\",\n  done: \"Done\",\n  error: \"Error\",\n}\n\n/**\n * A small pill naming one tool call an agent is making, status-first: a\n * queued call sits dimmed and waits; a running one carries a `Spinner`,\n * reusing its own reduced-motion handling rather than a second spin\n * animation; `done` and `error` swap that for a check or a cross. The icon\n * alone carries status for sighted users, so a visually hidden suffix\n * names the status in words for assistive tech, since the visible `label`\n * is the tool's name, not its state. Built on `Badge`'s `outline` variant,\n * so it already carries Badge's focus ring and colour tokens; only the\n * icon and a muted, waiting look for `pending` belong to this component.\n */\nfunction ToolChip({ label, status = \"pending\", className, ...props }: ToolChipProps) {\n  return (\n    <Badge\n      data-slot=\"tool-chip\"\n      data-status={status}\n      variant=\"outline\"\n      className={cn(\"gap-1.5 data-[status=pending]:text-muted-foreground\", className)}\n      {...props}\n    >\n      {status === \"done\" ? (\n        <CheckIcon aria-hidden className=\"text-success\" />\n      ) : status === \"error\" ? (\n        <XIcon aria-hidden className=\"text-destructive\" />\n      ) : (\n        <Spinner aria-hidden label=\"\" className={cn(status === \"pending\" && \"opacity-50\")} />\n      )}\n      {label}\n      <span className=\"sr-only\"> - {STATUS_LABEL[status]}</span>\n    </Badge>\n  )\n}\n\nexport { ToolChip, type ToolChipProps, type ToolChipStatus }\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+  ]
+}

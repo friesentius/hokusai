@@ -74,6 +74,7 @@ import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { StreamingText } from "@/components/ui/streaming-text"
 import { MagicCard } from "@/components/ui/magic-card"
+import { ToolChip } from "@/components/ui/tool-chip"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4013,6 +4014,23 @@ export function MagicCardBlock() {
             </Button>
           </CardFooter>
         </MagicCard>
+      </div>
+    </Block>
+  )
+}
+
+export function ToolChipBlock() {
+  return (
+    <Block
+      id="component-tool-chip"
+      title="Tool chip"
+      note="A small pill naming one tool call an agent is making, status-first: a queued call sits dimmed and waits, a running one carries a Spinner, and done or error swap that for a check or a cross."
+    >
+      <div className="flex flex-wrap gap-2">
+        <ToolChip label="read_file" status="pending" />
+        <ToolChip label="run_tests" status="running" />
+        <ToolChip label="web_search" status="done" />
+        <ToolChip label="deploy" status="error" />
       </div>
     </Block>
   )

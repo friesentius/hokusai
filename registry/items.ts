@@ -326,6 +326,17 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/separator.tsx", type: "registry:ui" }],
   },
   {
+    name: "spinner",
+    type: "registry:ui",
+    title: "Spinner",
+    description:
+      "A turning ring for a wait too short to measure, timed from the motion tokens and fading in place under reduced motion.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/spinner.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/spinner.css",
+  },
+  {
     name: "kbd",
     type: "registry:ui",
     title: "Kbd",

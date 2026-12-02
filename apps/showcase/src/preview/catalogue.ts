@@ -23,6 +23,7 @@ import {
   SelectBlock,
   SeparatorBlock,
   SheetBlock,
+  SpinnerBlock,
   SkeletonBlock,
   SliderBlock,
   SwitchBlock,
@@ -281,6 +282,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: SeparatorBlock,
+  },
+  {
+    slug: "spinner",
+    title: "Spinner",
+    summary: "A turning ring for a wait too short to measure.",
+    group: "Display",
+    batch: 5,
+    Demo: SpinnerBlock,
   },
   {
     slug: "kbd",

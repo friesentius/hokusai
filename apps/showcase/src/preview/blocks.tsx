@@ -158,6 +158,7 @@ import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -1504,6 +1505,33 @@ export function SeparatorBlock() {
             <Separator orientation="vertical" />
             <span>Source</span>
           </div>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function SpinnerBlock() {
+  return (
+    <Block
+      id="component-spinner"
+      title="Spinner"
+      note="A turning ring for a wait too short to measure. Reduced motion fades it in place instead of turning."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Alone, labelled for a screen reader">
+          <Spinner />
+        </Example>
+        <Example label="In a button that is sending">
+          <Button disabled>
+            <Spinner className="size-4" />
+            Sending
+          </Button>
+        </Example>
+        <Example label="Over a loading panel">
+          <span className="flex h-24 w-full items-center justify-center rounded-md border text-muted-foreground">
+            <Spinner label="Loading the run" />
+          </span>
         </Example>
       </div>
     </Block>

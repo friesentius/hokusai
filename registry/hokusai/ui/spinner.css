@@ -1,0 +1,18 @@
+/*
+ * Spinner component tokens. The ring turns once every six base durations, on
+ * the standard curve; reduced motion stops the turn and fades the ring in
+ * place instead, on its own keyframe so the component rules allow it.
+ */
+@theme inline {
+  @keyframes hokusai-spinner-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes hokusai-spinner-fade {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}

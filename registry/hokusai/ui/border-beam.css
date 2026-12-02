@@ -1,0 +1,28 @@
+/*
+ * Border beam component tokens. The beam is a small square with
+ * offset-path tracing a rect() the size of its own inset-0 box; a mask
+ * keeps only the sliver that overlaps the actual border visible, so it
+ * reads as a point of light travelling the edge rather than a floating
+ * square. --border-beam-direction reverses it (folded into the one
+ * hokusai-* animation shorthand, matching Skeleton's sweep pattern, since
+ * the component rules allow no other animation-* property). Timed from the
+ * motion tokens, but at a constant speed: the keyframe's own `from` step
+ * pins this one segment to linear so the lap never lurches, a deliberate
+ * exception to the shorthand's own easing token. The lap is a clockwise
+ * trip around a physical rectangle, not a reading-direction concept, so it
+ * does not mirror under RTL. Reduced motion holds it still at the top of
+ * its path instead of travelling.
+ */
+@theme inline {
+  --radius-border-beam: var(--border-beam-radius, var(--card-radius, calc(var(--radius) * 1.4)));
+
+  @keyframes hokusai-border-beam-travel {
+    from {
+      animation-timing-function: linear;
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
+  }
+}

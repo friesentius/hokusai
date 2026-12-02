@@ -193,7 +193,8 @@
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
           "--drawer-radius": "initial",
-          "--sidebar-width": "initial"
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -498,7 +499,8 @@
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
           "--drawer-radius": "initial",
-          "--sidebar-width": "initial"
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -806,7 +808,8 @@
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
           "--drawer-radius": "initial",
-          "--sidebar-width": "initial"
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1049,7 +1052,8 @@
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
           "--drawer-radius": "initial",
-          "--sidebar-width": "initial"
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1191,7 +1195,8 @@
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
           "--drawer-radius": "initial",
-          "--sidebar-width": "initial"
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1336,7 +1341,8 @@
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
           "--drawer-radius": "initial",
-          "--sidebar-width": "initial"
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2605,6 +2611,38 @@
           },
           "to": {
             "translate": "0 calc(var(--marquee-sign, 1) * (-100% - var(--marquee-gap, 1rem)))"
+          }
+        }
+      }
+    },
+    {
+      "name": "border-beam",
+      "type": "registry:ui",
+      "title": "Border beam",
+      "description": "A point of light that travels the border of whatever it sits in, at a constant speed.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/border-beam.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-border-beam": "var(--border-beam-radius, var(--card-radius, calc(var(--radius) * 1.4)))"
+        }
+      },
+      "css": {
+        "@keyframes hokusai-border-beam-travel": {
+          "from": {
+            "animation-timing-function": "linear",
+            "offset-distance": "0%"
+          },
+          "to": {
+            "offset-distance": "100%"
           }
         }
       }

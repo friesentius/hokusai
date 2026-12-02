@@ -129,7 +129,8 @@
       "--kbd-radius": "initial",
       "--scroll-area-radius": "initial",
       "--drawer-radius": "initial",
-      "--sidebar-width": "initial"
+      "--sidebar-width": "initial",
+      "--border-beam-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",

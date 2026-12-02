@@ -541,6 +541,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/marquee.css",
   },
   {
+    name: "border-beam",
+    type: "registry:ui",
+    title: "Border beam",
+    description:
+      "A point of light that travels the border of whatever it sits in, at a constant speed.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/border-beam.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/border-beam.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -104,6 +104,7 @@ export const componentTokens = [
   "scroll-area-radius",
   "drawer-radius",
   "sidebar-width",
+  "border-beam-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -651,6 +652,15 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description: "Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square.",
     fallback: "16rem",
+  },
+  {
+    name: "border-beam-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates.",
+    fallback: "var(--card-radius, calc(var(--radius) * 1.4))",
   },
 ]
 

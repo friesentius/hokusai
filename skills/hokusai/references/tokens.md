@@ -144,6 +144,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--scroll-area-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a scroll area's thumb: round in rounded presets, square in square ones. |
 | `--drawer-radius` |  | `var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))` | Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog. |
 | `--sidebar-width` |  | `16rem` | Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square. |
+| `--border-beam-radius` |  | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates. |
 
 ## Presets
 

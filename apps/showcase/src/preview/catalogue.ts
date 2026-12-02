@@ -13,6 +13,7 @@ import {
   CollapsibleBlock,
   AvatarBlock,
   BadgeBlock,
+  BorderBeamBlock,
   ButtonsBlock,
   CardBlock,
   CheckboxBlock,
@@ -471,6 +472,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: MarqueeBlock,
+  },
+  {
+    slug: "border-beam",
+    title: "Border beam",
+    summary: "A point of light that travels the border of whatever it sits in.",
+    group: "Effects",
+    batch: 5,
+    Demo: BorderBeamBlock,
   },
 ]
 

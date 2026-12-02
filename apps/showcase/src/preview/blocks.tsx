@@ -63,6 +63,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
+import { BorderBeam } from "@/components/ui/border-beam"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -3743,6 +3744,43 @@ export function MarqueeBlock() {
               ))}
             </Marquee>
           </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function BorderBeamBlock() {
+  return (
+    <Block
+      id="component-border-beam"
+      title="Border beam"
+      note="A point of light that travels the border of whatever it sits in, at a constant speed. Reduced motion holds it still."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Example label="On a card">
+          <Card className="relative w-full overflow-hidden">
+            <BorderBeam />
+            <CardHeader>
+              <CardTitle>Autumn catalogue</CardTitle>
+              <CardDescription>Proof ready for review</CardDescription>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground">
+              48 pages, perfect bound.
+            </CardContent>
+          </Card>
+        </Example>
+        <Example label="Reversed, a larger beam">
+          <Card className="relative w-full overflow-hidden">
+            <BorderBeam reverse size={88} />
+            <CardHeader>
+              <CardTitle>Spring catalogue</CardTitle>
+              <CardDescription>Awaiting proof</CardDescription>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground">
+              32 pages, saddle stitched.
+            </CardContent>
+          </Card>
         </Example>
       </div>
     </Block>

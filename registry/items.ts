@@ -693,6 +693,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/task-rows.tsx", type: "registry:ui" }],
   },
   {
+    name: "approval-card",
+    type: "registry:ui",
+    title: "Approval card",
+    description:
+      "One human-in-the-loop question at a time, built on Fieldset with a radio or checkbox group.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "card", "badge", "button", "field", "radio-group", "checkbox"],
+    files: [{ path: "registry/hokusai/ui/approval-card.tsx", type: "registry:ui" }],
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

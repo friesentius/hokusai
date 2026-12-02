@@ -6,6 +6,7 @@ import type { Route } from "../routes.ts"
 import {
   AccordionBlock,
   AlertDialogBlock,
+  ApprovalCardBlock,
   AnimatedGridPatternBlock,
   AspectRatioBlock,
   AuroraTextBlock,
@@ -616,6 +617,15 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: TaskRowsBlock,
+  },
+  {
+    slug: "approval-card",
+    title: "Approval card",
+    summary:
+      "One human-in-the-loop question at a time, built on Fieldset and a radio or checkbox group.",
+    group: "Effects",
+    batch: 5,
+    Demo: ApprovalCardBlock,
   },
 ]
 

@@ -79,6 +79,7 @@ import { BentoCard, BentoGrid } from "@/components/ui/bento-grid"
 import { LoadingState } from "@/components/ui/loading-state"
 import { ThinkingState } from "@/components/ui/thinking-state"
 import { TaskRow, TaskRows } from "@/components/ui/task-rows"
+import { ApprovalCard } from "@/components/ui/approval-card"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4182,6 +4183,37 @@ export function TaskRowsBlock() {
         />
         <TaskRow value="queue" label="Queue next batch" status="pending" />
       </TaskRows>
+    </Block>
+  )
+}
+
+export function ApprovalCardBlock() {
+  return (
+    <Block
+      id="component-approval-card"
+      title="Approval card"
+      note="A human-in-the-loop question, one at a time: Continue is the only way forward, Skip moves on without an answer, and the last question's Continue becomes Send. Each question crossfades in and takes focus, so a screen reader hears it without a separate live region."
+    >
+      <ApprovalCard
+        className="max-w-sm"
+        questions={[
+          {
+            question: "How many flavors should we launch?",
+            type: "radio",
+            options: ["Three (core line)", "Five (full case)", "Just one hero"],
+          },
+          {
+            question: "Which mix-ins should we stock?",
+            type: "check",
+            options: ["Chocolate chips", "Waffle bits", "Sprinkles"],
+          },
+          {
+            question: "Which market do we enter first?",
+            type: "radio",
+            options: ["Food trucks", "Grocery freezers", "Scoop shops"],
+          },
+        ]}
+      />
     </Block>
   )
 }

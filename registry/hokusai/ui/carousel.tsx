@@ -231,10 +231,8 @@ function CarouselPrevious({ className, navMotion, onClick, ...props }: CarouselN
         // merely made instant, the same way --motion-distance and --motion-press-offset are.
         "[--carousel-nav-live:var(--carousel-nav-motion,0)]",
         "in-data-[motion=reduced]:[--carousel-nav-live:0] motion-reduce:[--carousel-nav-live:0]",
-        "transition-[translate] duration-fast ease-standard",
         "hover:translate-x-[calc(0.25rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
         "active:translate-x-[calc(0.5rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
-        "in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
         className,
       )}
       onClick={(event) => {
@@ -272,10 +270,8 @@ function CarouselNext({ className, navMotion, onClick, ...props }: CarouselNavBu
         // merely made instant, the same way --motion-distance and --motion-press-offset are.
         "[--carousel-nav-live:var(--carousel-nav-motion,0)]",
         "in-data-[motion=reduced]:[--carousel-nav-live:0] motion-reduce:[--carousel-nav-live:0]",
-        "transition-[translate] duration-fast ease-standard",
         "hover:translate-x-[calc(0.25rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
         "active:translate-x-[calc(0.5rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
-        "in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
         className,
       )}
       onClick={(event) => {

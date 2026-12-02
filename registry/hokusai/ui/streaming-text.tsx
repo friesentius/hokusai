@@ -97,7 +97,11 @@ function tickIntervalMs(host: Element) {
  * well as whenever it fully catches up, so a steady arrival rate settles
  * into a roughly constant step proportional to that rate - never an
  * ever-growing backlog, and never the uneven, bursty catch-up a countdown
- * shared across many small bursts would produce. The animated spans are
+ * shared across many small bursts would produce. Above one grapheme per
+ * tick, that steady-state lag sits around `MAX_CATCH_UP_STEPS` ticks behind
+ * arrival - three times `--motion-fast` at the default tick fraction - not
+ * the single-grapheme lag an ordinary, slower trickle settles into. The
+ * animated spans are
  * `aria-hidden`; a visually hidden span
  * alongside them always holds the current, complete `text`, updated the
  * moment the prop is, rather than fragment by fragment - an `aria-live`

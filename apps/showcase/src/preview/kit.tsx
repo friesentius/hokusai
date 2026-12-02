@@ -6,6 +6,7 @@ import { ContextMenuContent, type ContextMenuContentProps } from "@/components/u
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
 import { HoverCardContent, type HoverCardContentProps } from "@/components/ui/hover-card"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
+import { NavigationMenuPopup, type NavigationMenuPopupProps } from "@/components/ui/navigation-menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
 import { SheetContent, type SheetContentProps } from "@/components/ui/sheet"
@@ -65,6 +66,12 @@ export function PreviewTooltipContent(props: TooltipContentProps) {
 export function PreviewContextMenuContent(props: ContextMenuContentProps) {
   const container = usePortalContainer()
   return <ContextMenuContent container={container} {...props} />
+}
+
+/** NavigationMenuPopup portalled into the preview, so the menu wears the draft preset. */
+export function PreviewNavigationMenuPopup(props: NavigationMenuPopupProps) {
+  const container = usePortalContainer()
+  return <NavigationMenuPopup container={container} {...props} />
 }
 
 /** MenuContent portalled into the preview, so the menu wears the draft preset. */

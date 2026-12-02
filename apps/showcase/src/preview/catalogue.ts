@@ -22,6 +22,7 @@ import {
   InputsBlock,
   MenuBlock,
   MenubarBlock,
+  NavigationMenuBlock,
   PaginationBlock,
   PopoverBlock,
   ProgressBlock,
@@ -314,6 +315,15 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 5,
     Demo: HoverCardBlock,
+  },
+  {
+    slug: "navigation-menu",
+    title: "Navigation menu",
+    summary: "A site's own navigation, with one shared, resizing popup.",
+    group: "Navigation",
+    batch: 5,
+    wide: true,
+    Demo: NavigationMenuBlock,
   },
   {
     slug: "menubar",

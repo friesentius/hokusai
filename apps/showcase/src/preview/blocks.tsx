@@ -122,6 +122,15 @@ import {
 } from "@/components/ui/menu"
 import { Menubar, MenubarTrigger } from "@/components/ui/menubar"
 import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuLinkTrigger,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu"
+import {
   Popover,
   PopoverClose,
   PopoverDescription,
@@ -199,6 +208,7 @@ import {
   PreviewHoverCardContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
+  PreviewNavigationMenuPopup,
   PreviewPopoverContent,
   PreviewSelectContent,
   PreviewSheetContent,
@@ -1556,6 +1566,73 @@ const scrollNames = [
   "Oiso Bindery",
   "Ninomiya Freight",
 ]
+
+const catalogueLinks = [
+  { title: "Autumn catalogue", note: "This season's run, open for proofs." },
+  { title: "Spring catalogue", note: "Shipped; browse past runs and reprints." },
+]
+
+const companyLinks = [
+  { title: "Print shops", note: "Who prints each run, and their lead times." },
+  { title: "Paper stocks", note: "Every stock the studio carries, by weight." },
+]
+
+export function NavigationMenuBlock() {
+  return (
+    <Block
+      id="component-navigation-menu"
+      title="Navigation menu"
+      note="A site's own navigation, with one shared popup that resizes and cross-fades between items. A single set of actions on a page takes a Menu."
+    >
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Catalogue</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid w-72 grid-cols-1 gap-1">
+                {catalogueLinks.map((item) => (
+                  <li key={item.title}>
+                    <NavigationMenuLink
+                      href={`#${item.title.toLowerCase().replace(/ /g, "-")}`}
+                      onClick={(event) => event.preventDefault()}
+                    >
+                      <p className="text-sm font-medium text-popover-foreground">{item.title}</p>
+                      <p className="text-[0.8125rem] text-muted-foreground">{item.note}</p>
+                    </NavigationMenuLink>
+                  </li>
+                ))}
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Studio</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid w-72 grid-cols-1 gap-1">
+                {companyLinks.map((item) => (
+                  <li key={item.title}>
+                    <NavigationMenuLink
+                      href={`#${item.title.toLowerCase().replace(/ /g, "-")}`}
+                      onClick={(event) => event.preventDefault()}
+                    >
+                      <p className="text-sm font-medium text-popover-foreground">{item.title}</p>
+                      <p className="text-[0.8125rem] text-muted-foreground">{item.note}</p>
+                    </NavigationMenuLink>
+                  </li>
+                ))}
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLinkTrigger href="#pricing" onClick={(event) => event.preventDefault()}>
+              Pricing
+            </NavigationMenuLinkTrigger>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+        <PreviewNavigationMenuPopup />
+      </NavigationMenu>
+    </Block>
+  )
+}
 
 export function MenubarBlock() {
   return (

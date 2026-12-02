@@ -373,6 +373,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/menubar.tsx", type: "registry:ui" }],
   },
   {
+    name: "navigation-menu",
+    type: "registry:ui",
+    title: "Navigation menu",
+    description:
+      "A Base UI navigation menu: a row of links and menus for a site's own navigation, with one shared popup that resizes and cross-fades between items.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/navigation-menu.tsx", type: "registry:ui" }],
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

@@ -106,6 +106,7 @@ export const componentTokens = [
   "sidebar-width",
   "border-beam-radius",
   "magic-card-size",
+  "bento-grid-row",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -671,6 +672,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size.",
     fallback: "40cqw",
+  },
+  {
+    name: "bento-grid-row",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them.",
+    fallback: "22rem",
   },
 ]
 

@@ -195,7 +195,8 @@
           "--drawer-radius": "initial",
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
-          "--magic-card-size": "initial"
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -502,7 +503,8 @@
           "--drawer-radius": "initial",
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
-          "--magic-card-size": "initial"
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -812,7 +814,8 @@
           "--drawer-radius": "initial",
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
-          "--magic-card-size": "initial"
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1057,7 +1060,8 @@
           "--drawer-radius": "initial",
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
-          "--magic-card-size": "initial"
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1201,7 +1205,8 @@
           "--drawer-radius": "initial",
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
-          "--magic-card-size": "initial"
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1348,7 +1353,8 @@
           "--drawer-radius": "initial",
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
-          "--magic-card-size": "initial"
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2920,6 +2926,23 @@
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+      ]
+    },
+    {
+      "name": "bento-grid",
+      "type": "registry:ui",
+      "title": "Bento grid",
+      "description": "A grid of feature tiles built on Card, each lifting its content and revealing a cta on hover or focus-within.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/bento-grid.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json"
       ]
     },
     {

@@ -196,7 +196,8 @@
       "--drawer-radius": "initial",
       "--sidebar-width": "initial",
       "--border-beam-radius": "initial",
-      "--magic-card-size": "initial"
+      "--magic-card-size": "initial",
+      "--bento-grid-row": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

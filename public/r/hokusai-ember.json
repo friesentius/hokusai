@@ -193,7 +193,8 @@
       "--drawer-radius": "initial",
       "--sidebar-width": "initial",
       "--border-beam-radius": "initial",
-      "--magic-card-size": "initial"
+      "--magic-card-size": "initial",
+      "--bento-grid-row": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",

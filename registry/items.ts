@@ -654,6 +654,15 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/tool-chips.tsx", type: "registry:ui" }],
   },
   {
+    name: "bento-grid",
+    type: "registry:ui",
+    title: "Bento grid",
+    description:
+      "A grid of feature tiles built on Card, each lifting its content and revealing a cta on hover or focus-within.",
+    registryDependencies: ["utils", "card"],
+    files: [{ path: "registry/hokusai/ui/bento-grid.tsx", type: "registry:ui" }],
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

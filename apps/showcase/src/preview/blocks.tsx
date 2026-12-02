@@ -75,6 +75,7 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { StreamingText } from "@/components/ui/streaming-text"
 import { MagicCard } from "@/components/ui/magic-card"
 import { ToolChips } from "@/components/ui/tool-chips"
+import { BentoCard, BentoGrid } from "@/components/ui/bento-grid"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4034,6 +4035,59 @@ export function ToolChipsBlock() {
           { label: "deploy", status: "error" },
         ]}
       />
+    </Block>
+  )
+}
+
+export function BentoGridBlock() {
+  return (
+    <Block
+      id="component-bento-grid"
+      title="Bento grid"
+      note="A grid of feature tiles built on Card: each lifts its icon, title and description on hover or focus-within, and reveals a cta the same way - never hidden from the tab order, only unrevealed until then."
+    >
+      <BentoGrid className="grid-cols-1 sm:grid-cols-3">
+        <BentoCard
+          className="col-span-1"
+          icon={<LayoutGridIcon />}
+          title="Layouts"
+          description="A tile spans more of the grid through its own className."
+          cta={
+            <Button
+              variant="link"
+              size="sm"
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
+              render={<a href="#bento-layouts" />}
+            >
+              Learn more
+              <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
+            </Button>
+          }
+        />
+        <BentoCard
+          className="col-span-1"
+          icon={<Share2Icon />}
+          title="Sharing"
+          description="Tab to this tile: the cta reveals on focus-within too."
+          cta={
+            <Button
+              variant="link"
+              size="sm"
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
+              render={<a href="#bento-sharing" />}
+            >
+              Learn more
+              <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
+            </Button>
+          }
+        />
+        <BentoCard
+          className="col-span-1"
+          icon={<ClockIcon />}
+          title="Timing"
+          description="Rows grow to a single token, exposed in the preset builder."
+        />
+      </BentoGrid>
     </Block>
   )
 }

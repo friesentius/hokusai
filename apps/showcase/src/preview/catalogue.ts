@@ -63,6 +63,7 @@ import {
   ToastBlock,
   ToggleGroupBlock,
   ToolChipsBlock,
+  BentoGridBlock,
   TooltipBlock,
 } from "./blocks.tsx"
 
@@ -580,6 +581,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: ToolChipsBlock,
+  },
+  {
+    slug: "bento-grid",
+    title: "Bento grid",
+    summary: "A grid of feature tiles, each lifting its content and revealing a cta on hover.",
+    group: "Effects",
+    batch: 5,
+    Demo: BentoGridBlock,
   },
 ]
 

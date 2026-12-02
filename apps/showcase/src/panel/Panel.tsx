@@ -414,6 +414,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "sidebar-width",
               "border-beam-radius",
               "magic-card-size",
+              "bento-grid-row",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -674,6 +675,23 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 Radius of the glow that traces a Magic Card's border near the pointer, in cqw so it
                 stays the same proportion of the card at any size.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Bento grid</h3>
+              <Slider
+                label="Row height"
+                value={valueOf("bento-grid-row") || "22rem"}
+                changed={changed.has("bento-grid-row")}
+                onChange={(value) => setToken("bento-grid-row", value)}
+                min={10}
+                max={32}
+                step={1}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The height each Bento Grid row grows to fill. A tile spanning several rows grows
+                with them.
               </p>
             </div>
             <div className="flex flex-col gap-4">

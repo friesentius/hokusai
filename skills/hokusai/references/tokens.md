@@ -141,6 +141,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--table-sort-motion` | `TableRow` re-sort glide, `Table` `sortMotion` | `0` | Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table. |
 | `--skeleton-sweep` | `Skeleton` band, `sweep` | `normal` | How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder. |
 | `--kbd-radius` |  | `calc(var(--radius) * 0.5)` | Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap. |
+| `--scroll-area-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a scroll area's thumb: round in rounded presets, square in square ones. |
 
 ## Presets
 

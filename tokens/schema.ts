@@ -101,6 +101,7 @@ export const componentTokens = [
   "table-sort-motion",
   "skeleton-sweep",
   "kbd-radius",
+  "scroll-area-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -622,6 +623,15 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description: "Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap.",
     fallback: "calc(var(--radius) * 0.5)",
+  },
+  {
+    name: "scroll-area-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a scroll area's thumb: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
   },
 ]
 

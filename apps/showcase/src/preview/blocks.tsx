@@ -160,6 +160,12 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { AspectRatio } from "@/components/ui/aspect-ratio"
+import {
+  ScrollArea,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@/components/ui/scroll-area"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -1506,6 +1512,69 @@ export function SeparatorBlock() {
             <Separator orientation="vertical" />
             <span>Source</span>
           </div>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const scrollNames = [
+  "Hokuto Offset",
+  "Kanagawa Freight",
+  "Kamakura Bindery",
+  "Enoshima Letterpress",
+  "Shonan Screen Print",
+  "Zushi Paper Supply",
+  "Odawara Die Cutting",
+  "Hiratsuka Varnish",
+  "Fujisawa Foil Stamping",
+  "Chigasaki Proofing",
+  "Oiso Bindery",
+  "Ninomiya Freight",
+]
+
+export function ScrollAreaBlock() {
+  return (
+    <Block
+      id="component-scroll-area"
+      title="Scroll area"
+      note="A region that scrolls its own content under a thin overlaid scrollbar, which fades in on hover or while scrolling."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Example label="Vertical">
+          <ScrollArea className="h-48 w-56 rounded-md border">
+            <ScrollAreaViewport>
+              <ul className="flex flex-col p-3 text-sm text-foreground">
+                {scrollNames.map((name) => (
+                  <li key={name} className="py-1.5">
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </ScrollAreaViewport>
+            <ScrollAreaScrollbar>
+              <ScrollAreaThumb />
+            </ScrollAreaScrollbar>
+          </ScrollArea>
+        </Example>
+        <Example label="Horizontal">
+          <ScrollArea className="h-48 w-56 rounded-md border">
+            <ScrollAreaViewport>
+              <div className="flex gap-3 p-3">
+                {scrollNames.map((name) => (
+                  <div
+                    key={name}
+                    className="flex h-20 w-28 shrink-0 items-center justify-center rounded-md border bg-muted px-2 text-center text-xs text-muted-foreground"
+                  >
+                    {name}
+                  </div>
+                ))}
+              </div>
+            </ScrollAreaViewport>
+            <ScrollAreaScrollbar orientation="horizontal">
+              <ScrollAreaThumb />
+            </ScrollAreaScrollbar>
+          </ScrollArea>
         </Example>
       </div>
     </Block>

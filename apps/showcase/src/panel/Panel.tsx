@@ -409,6 +409,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "skeleton-radius",
               "skeleton-sweep",
               "kbd-radius",
+              "scroll-area-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -705,6 +706,15 @@ export function Panel({ builder }: { builder: Builder }) {
               radius="calc(var(--radius) * 0.5)"
               labels={{ radius: "Keycap" }}
               note="A keyboard key or shortcut. Keycap follows the radius above, a step squarer; pill and square override it."
+            />
+            <Corners
+              builder={builder}
+              token="scroll-area-radius"
+              title="Scroll area thumbs"
+              unset="pill"
+              radius="calc(var(--radius) * 0.4)"
+              labels={{ pill: "Round" }}
+              note="The draggable part of a scrollbar. Round follows the radius above: square when it is zero."
             />
           </Section>
 

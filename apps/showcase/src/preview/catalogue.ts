@@ -21,6 +21,7 @@ import {
   ProgressBlock,
   RadioBlock,
   KbdBlock,
+  ScrollAreaBlock,
   SelectBlock,
   SeparatorBlock,
   SheetBlock,
@@ -283,6 +284,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: SeparatorBlock,
+  },
+  {
+    slug: "scroll-area",
+    title: "Scroll area",
+    summary: "A region that scrolls under a thin overlaid scrollbar.",
+    group: "Display",
+    batch: 5,
+    Demo: ScrollAreaBlock,
   },
   {
     slug: "aspect-ratio",

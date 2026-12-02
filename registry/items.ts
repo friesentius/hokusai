@@ -334,6 +334,17 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/aspect-ratio.tsx", type: "registry:ui" }],
   },
   {
+    name: "scroll-area",
+    type: "registry:ui",
+    title: "Scroll area",
+    description:
+      "A Base UI scroll area: a region that scrolls under a thin overlaid scrollbar instead of the browser's own.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/scroll-area.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/scroll-area.css",
+  },
+  {
     name: "spinner",
     type: "registry:ui",
     title: "Spinner",

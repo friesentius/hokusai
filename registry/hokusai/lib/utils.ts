@@ -41,6 +41,7 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "toggle-group-item",
         "toggle-group-column",
         "kbd",
+        "scroll-area-thumb",
       ],
       container: ["dialog", "sheet"],
       spacing: ["sheet-inset", "table-row", "table-head"],

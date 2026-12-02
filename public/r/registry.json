@@ -190,7 +190,8 @@
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
-          "--kbd-radius": "initial"
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -492,7 +493,8 @@
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
-          "--kbd-radius": "initial"
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -797,7 +799,8 @@
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
-          "--kbd-radius": "initial"
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1037,7 +1040,8 @@
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
-          "--kbd-radius": "initial"
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1176,7 +1180,8 @@
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
-          "--kbd-radius": "initial"
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1318,7 +1323,8 @@
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
           "--skeleton-sweep": "initial",
-          "--kbd-radius": "initial"
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2096,6 +2102,30 @@
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
       ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A Base UI scroll area: a region that scrolls under a thin overlaid scrollbar instead of the browser's own.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-scroll-area-thumb": "var(--scroll-area-radius, calc(var(--radius) * 9999))"
+        }
+      }
     },
     {
       "name": "spinner",

@@ -34,6 +34,7 @@ import {
   ProgressBlock,
   RadioBlock,
   KbdBlock,
+  ResizableBlock,
   ScrollAreaBlock,
   SelectBlock,
   SeparatorBlock,
@@ -420,6 +421,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: ScrollAreaBlock,
+  },
+  {
+    slug: "resizable",
+    title: "Resizable",
+    summary: "Panels that trade space on a dragged handle between them.",
+    group: "Display",
+    batch: 5,
+    Demo: ResizableBlock,
   },
   {
     slug: "aspect-ratio",

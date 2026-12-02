@@ -1,0 +1,3 @@
+@theme inline {
+  --radius-kbd: var(--kbd-radius, calc(var(--radius) * 0.5));
+}

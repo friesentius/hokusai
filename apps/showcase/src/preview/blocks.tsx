@@ -149,6 +149,7 @@ import {
 } from "@/components/ui/popover"
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 import {
   Select,
   SelectGroup,
@@ -2256,6 +2257,59 @@ export function ScrollAreaBlock() {
               <ScrollAreaThumb />
             </ScrollAreaScrollbar>
           </ScrollArea>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function ResizableBlock() {
+  return (
+    <Block
+      id="component-resizable"
+      title="Resizable"
+      note="Panels that trade space on a dragged or keyboard-moved handle between them. Drag a handle, or focus it and use the arrow keys, Home or End."
+    >
+      <div className="flex flex-col gap-6">
+        <Example label="Side by side">
+          <ResizablePanelGroup
+            direction="horizontal"
+            className="h-48 w-full max-w-md rounded-md border"
+          >
+            <ResizablePanel
+              defaultSize={35}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Sidebar
+            </ResizablePanel>
+            <ResizableHandle withHandle aria-label="Resize sidebar" />
+            <ResizablePanel
+              defaultSize={65}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Content
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </Example>
+        <Example label="Stacked">
+          <ResizablePanelGroup
+            direction="vertical"
+            className="h-48 w-full max-w-md rounded-md border"
+          >
+            <ResizablePanel
+              defaultSize={40}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Preview
+            </ResizablePanel>
+            <ResizableHandle withHandle aria-label="Resize preview" />
+            <ResizablePanel
+              defaultSize={60}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Console
+            </ResizablePanel>
+          </ResizablePanelGroup>
         </Example>
       </div>
     </Block>

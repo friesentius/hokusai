@@ -489,6 +489,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/scroll-area.css",
   },
   {
+    name: "resizable",
+    type: "registry:ui",
+    title: "Resizable",
+    description:
+      "Panels side by side or stacked that trade space on a dragged or keyboard-moved handle between them.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/resizable.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/resizable.css",
+  },
+  {
     name: "spinner",
     type: "registry:ui",
     title: "Spinner",

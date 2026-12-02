@@ -159,6 +159,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
+import { AspectRatio } from "@/components/ui/aspect-ratio"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -1505,6 +1506,40 @@ export function SeparatorBlock() {
             <Separator orientation="vertical" />
             <span>Source</span>
           </div>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function AspectRatioBlock() {
+  return (
+    <Block
+      id="component-aspect-ratio"
+      title="Aspect ratio"
+      note="Holds a shape for an image, a video or an embed while it loads, so nothing jumps."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <Example label="Widescreen, 16∶9">
+          <AspectRatio ratio={16 / 9} className="w-full overflow-hidden rounded-md border">
+            <div className="flex items-center justify-center bg-muted text-xs text-muted-foreground">
+              16∶9
+            </div>
+          </AspectRatio>
+        </Example>
+        <Example label="Square, 1∶1">
+          <AspectRatio ratio={1} className="w-full overflow-hidden rounded-md border">
+            <div className="flex items-center justify-center bg-muted text-xs text-muted-foreground">
+              1∶1
+            </div>
+          </AspectRatio>
+        </Example>
+        <Example label="Portrait, 3∶4">
+          <AspectRatio ratio={3 / 4} className="w-full overflow-hidden rounded-md border">
+            <div className="flex items-center justify-center bg-muted text-xs text-muted-foreground">
+              3∶4
+            </div>
+          </AspectRatio>
         </Example>
       </div>
     </Block>

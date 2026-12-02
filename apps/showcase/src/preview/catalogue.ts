@@ -6,6 +6,7 @@ import type { Route } from "../routes.ts"
 import {
   AccordionBlock,
   AlertDialogBlock,
+  AspectRatioBlock,
   AvatarBlock,
   BadgeBlock,
   ButtonsBlock,
@@ -282,6 +283,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: SeparatorBlock,
+  },
+  {
+    slug: "aspect-ratio",
+    title: "Aspect ratio",
+    summary: "Holds a shape for an image, a video or an embed.",
+    group: "Display",
+    batch: 5,
+    Demo: AspectRatioBlock,
   },
   {
     slug: "spinner",

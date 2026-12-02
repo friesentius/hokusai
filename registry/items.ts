@@ -326,6 +326,14 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/separator.tsx", type: "registry:ui" }],
   },
   {
+    name: "aspect-ratio",
+    type: "registry:ui",
+    title: "Aspect ratio",
+    description: "Holds a shape for an image, a video or an embed while it loads.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/aspect-ratio.tsx", type: "registry:ui" }],
+  },
+  {
     name: "spinner",
     type: "registry:ui",
     title: "Spinner",

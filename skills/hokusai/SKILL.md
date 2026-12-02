@@ -247,6 +247,8 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 - **Separator** (`@/components/ui/separator`): `orientation` (`horizontal | vertical`). Use it to divide unrelated content: sections of a form, items in an inline list. A heading or a card boundary already divides content; do not add one beside it.
   - `<Separator />` between blocks; `<Separator orientation="vertical" className="h-4" />` between inline items, with a height of its own since a vertical line has no content to size it.
   - It carries `role="separator"` and the orientation for assistive technology, and takes its colour from `--border`, so it follows the preset.
+- **Aspect ratio** (`@/components/ui/aspect-ratio`): `ratio` (width over height; `1`, a square, by default). Use it to hold a shape for an image, a video or an embed that loads later, so the page does not jump.
+  - `<AspectRatio ratio={16 / 9}><img src={photo} alt="" className="size-full object-cover" /></AspectRatio>`. One child fills it; crop a taller or wider image with `object-cover`.
 - **Spinner** (`@/components/ui/spinner`): `label` (read by a screen reader; "Loading" by default). Use it for a wait too short to measure: a button sending, a panel fetching. A wait you can measure takes a Progress; a moment or two of content on its way takes Skeletons in its shape.
   - Alone: `<Spinner label="Loading the run" />`. In a sending button: `<Button disabled><Spinner className="size-4" />Sending</Button>`.
   - It turns once every six base durations on the standard curve; reduced motion fades it in place instead of turning, so there is still a sign of life.

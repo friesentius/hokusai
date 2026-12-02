@@ -2166,7 +2166,13 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
-      ]
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-popover": "var(--popover-radius, var(--radius))",
+          "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
     },
     {
       "name": "menubar",
@@ -2206,7 +2212,14 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
-      ]
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-popover": "var(--popover-radius, var(--radius))",
+          "radius-popover-item": "max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)))",
+          "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
     },
     {
       "name": "one-time-code-input",
@@ -2225,7 +2238,14 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
-      ]
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
     },
     {
       "name": "drawer",
@@ -2249,7 +2269,10 @@
       ],
       "cssVars": {
         "theme": {
-          "radius-drawer": "var(--drawer-radius, var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))))"
+          "radius-drawer": "var(--drawer-radius, var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))))",
+          "shadow-dialog": "var(--dialog-shadow, var(--elevation-modal))",
+          "container-dialog": "var(--dialog-width, 28rem)",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
         }
       }
     },
@@ -2306,7 +2329,13 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
-      ]
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-card": "var(--card-radius, calc(var(--radius) * 1.4))",
+          "radius-avatar": "var(--avatar-radius, calc(var(--radius) * 9999))"
+        }
+      }
     },
     {
       "name": "scroll-area",
@@ -2328,7 +2357,8 @@
       ],
       "cssVars": {
         "theme": {
-          "radius-scroll-area-thumb": "var(--scroll-area-radius, calc(var(--radius) * 9999))"
+          "radius-scroll-area-thumb": "var(--scroll-area-radius, calc(var(--radius) * 9999))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
         }
       }
     },

@@ -361,6 +361,7 @@ export const sourceItems: SourceItem[] = [
     dependencies: ["@base-ui/react"],
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/hover-card.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/hover-card.css",
   },
   {
     name: "menubar",
@@ -381,6 +382,7 @@ export const sourceItems: SourceItem[] = [
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/navigation-menu.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/navigation-menu.css",
   },
   {
     name: "one-time-code-input",
@@ -391,6 +393,7 @@ export const sourceItems: SourceItem[] = [
     dependencies: ["@base-ui/react"],
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/one-time-code-input.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/one-time-code-input.css",
   },
   {
     name: "drawer",
@@ -430,6 +433,7 @@ export const sourceItems: SourceItem[] = [
       "A placeholder for a list, table or search with nothing in it: an icon, a title, a description and the action that fills it.",
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/empty-state.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/empty-state.css",
   },
   {
     name: "scroll-area",

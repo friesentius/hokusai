@@ -67,7 +67,7 @@ function DrawerContent({
         <DrawerPrimitive.Popup
           data-slot="drawer-content"
           className={cn(
-            "rounded-t-drawer flex max-h-[85%] w-full max-w-(--dialog-width) flex-col overflow-y-auto border bg-popover text-sm text-popover-foreground shadow-dialog outline-none",
+            "rounded-t-drawer flex max-h-[85%] w-full max-w-dialog flex-col overflow-y-auto border bg-popover text-sm text-popover-foreground shadow-dialog outline-none",
             "translate-y-(--drawer-swipe-movement-y)",
             "transition-transform duration-slow ease-enter data-ending-style:duration-base data-ending-style:ease-exit",
             "data-ending-style:translate-y-[calc(100%+var(--drawer-swipe-movement-y))] data-starting-style:translate-y-[calc(100%+var(--drawer-swipe-movement-y))]",

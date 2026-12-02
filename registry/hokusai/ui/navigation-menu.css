@@ -1,0 +1,11 @@
+/*
+ * Navigation menu component tokens. Its shared popup is a floating surface,
+ * so it reads the popover tokens every floating surface shares, redeclared
+ * here so it installs on its own without the Menu. Unset tokens fall back
+ * to the global ones.
+ */
+@theme inline {
+  --radius-popover: var(--popover-radius, var(--radius));
+  --radius-popover-item: max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)));
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

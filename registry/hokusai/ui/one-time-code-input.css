@@ -1,0 +1,10 @@
+/*
+ * One-time code input component tokens. Each slot reads the Input's
+ * tokens, redeclared here so it installs on its own without the Input.
+ * Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-input: var(--input-radius, calc(var(--radius) * 0.8));
+  --shadow-input: var(--input-shadow, var(--elevation-control));
+  --color-input-background: var(--input-background, transparent);
+}

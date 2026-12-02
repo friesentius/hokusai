@@ -2,10 +2,17 @@
  * Drawer component tokens. Unset, the top-edge radius follows the sheet,
  * then the dialog. The grip handle shares the same token: thin enough that
  * its own border-radius clamps to a pill regardless of how square the
- * preset's corners are.
+ * preset's corners are. The handle is filled in the global `control`
+ * colour; where a project's tokens predate `control`, it falls back to the
+ * foreground at 55%. A drawer shares the dialog's shadow and width,
+ * redeclared here so the drawer installs on its own without the dialog.
+ * Unset tokens fall back to the global ones.
  */
 @theme inline {
   /* One line, so the installed stylesheet reads it as written. */
   /* prettier-ignore */
   --radius-drawer: var(--drawer-radius, var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))));
+  --shadow-dialog: var(--dialog-shadow, var(--elevation-modal));
+  --container-dialog: var(--dialog-width, 28rem);
+  --color-control: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent));
 }

@@ -20,7 +20,8 @@
   ],
   "cssVars": {
     "theme": {
-      "radius-scroll-area-thumb": "var(--scroll-area-radius, calc(var(--radius) * 9999))"
+      "radius-scroll-area-thumb": "var(--scroll-area-radius, calc(var(--radius) * 9999))",
+      "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
     }
   }
 }

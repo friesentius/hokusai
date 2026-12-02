@@ -590,6 +590,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/retro-grid.css",
   },
   {
+    name: "animated-grid-pattern",
+    type: "registry:ui",
+    title: "Animated grid pattern",
+    description:
+      "A grid of lines with a handful of its squares quietly flashing on their own loop, for a hero backdrop.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/animated-grid-pattern.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/animated-grid-pattern.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

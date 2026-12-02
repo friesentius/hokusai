@@ -69,6 +69,7 @@ import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { RainbowButton } from "@/components/ui/rainbow-button"
 import { AuroraText } from "@/components/ui/aurora-text"
 import { RetroGrid } from "@/components/ui/retro-grid"
+import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
 import {
   Card,
   CardAction,
@@ -3821,6 +3822,21 @@ export function RetroGridBlock() {
       <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
         <RetroGrid />
         <p className="relative font-heading text-2xl font-semibold">Welcome to the future</p>
+      </div>
+    </Block>
+  )
+}
+
+export function AnimatedGridPatternBlock() {
+  return (
+    <Block
+      id="component-animated-grid-pattern"
+      title="Animated grid pattern"
+      note="A grid of lines with a handful of its squares quietly flashing on their own loop, for a hero or landing section's backdrop with more life than a static grid. Reduced motion holds every square still."
+    >
+      <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
+        <AnimatedGridPattern />
+        <p className="relative font-heading text-2xl font-semibold">Always a little alive</p>
       </div>
     </Block>
   )

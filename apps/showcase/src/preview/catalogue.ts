@@ -6,6 +6,7 @@ import type { Route } from "../routes.ts"
 import {
   AccordionBlock,
   AlertDialogBlock,
+  AnimatedGridPatternBlock,
   AspectRatioBlock,
   AuroraTextBlock,
   BreadcrumbBlock,
@@ -516,6 +517,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: RetroGridBlock,
+  },
+  {
+    slug: "animated-grid-pattern",
+    title: "Animated grid pattern",
+    summary: "A grid of lines with a handful of its squares quietly flashing on their own loop.",
+    group: "Effects",
+    batch: 5,
+    Demo: AnimatedGridPatternBlock,
   },
 ]
 

@@ -5,13 +5,14 @@ import { openComponent, reduceMotion } from "./helpers.ts"
 const previous = (carousel: Locator) => carousel.getByRole("button", { name: "Previous slide" })
 const next = (carousel: Locator) => carousel.getByRole("button", { name: "Next slide" })
 
-/** The label of the slide whose inline start sits at the track's, which is where the steps go. */
+/** The label of the slide whose inline start sits at the track's, which is where the steps go, in either direction. */
 function slideAtStart(carousel: Locator) {
   return carousel.evaluate((root) => {
     const track = root.querySelector('[data-slot="carousel-content"]')!
-    const start = track.getBoundingClientRect().left
+    const side = getComputedStyle(track).direction === "rtl" ? "right" : "left"
+    const start = track.getBoundingClientRect()[side]
     const slide = [...track.children].find(
-      (child) => Math.abs(child.getBoundingClientRect().left - start) < 2,
+      (child) => Math.abs(child.getBoundingClientRect()[side] - start) < 2,
     )
     return slide?.getAttribute("aria-label")
   })
@@ -113,6 +114,20 @@ test.describe("rapid clicks, under normal motion", () => {
     await nextButton.click()
     await previous(carousel).click()
     await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("3 of 4")
+  })
+
+  test("Next three times in a row (one past the real end) then Previous, two at a time, right to left", async ({
+    page,
+  }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(1)
+    await carousel.evaluate((element) => element.setAttribute("dir", "rtl"))
+    const nextButton = next(carousel)
+    await nextButton.click()
+    await nextButton.click()
+    await nextButton.click()
+    await previous(carousel).click()
+    await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
   })
 
   test("Previous twice from the second slide then Next, one at a time", async ({ page }) => {

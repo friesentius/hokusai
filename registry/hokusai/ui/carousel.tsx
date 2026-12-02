@@ -27,7 +27,7 @@ const CarouselContext = React.createContext<CarouselContextValue | null>(null)
 function startIndexAt(children: HTMLCollection, box: DOMRect, rtl: boolean, shift: number): number {
   const index = Array.prototype.findIndex.call(children, (slide: Element) => {
     const edge = slide.getBoundingClientRect()
-    return rtl ? edge.right - shift <= box.right + 1 : edge.left - shift >= box.left - 1
+    return rtl ? edge.right + shift <= box.right + 1 : edge.left - shift >= box.left - 1
   })
   return Math.max(index, 0)
 }

@@ -11,7 +11,16 @@ type InteractiveHoverButtonProps = Omit<ButtonProps, "className"> & { className?
  * held to 4.5:1 in every preset, mode and custom colour theme by
  * `tests/themes.test.ts`. The circle is a `clip-path` revealed from beside
  * the label, scaling with the button's own box at any width, and flips
- * origin under RTL. The reveal is a transition triggered by
+ * origin under RTL. The button clips that circle with its own `clip-path`
+ * too, matching the button's own radius, rather than `overflow-hidden`:
+ * Chromium antialiases an `overflow-hidden` corner and a child's `clip-path`
+ * corner along very slightly different curves, which left a sliver of the
+ * button's own background peeking through between the two right at the
+ * corner once the circle had grown past it. Sharing one clip-path mechanism
+ * for both removes the seam. That clip-path is outset by the focus ring's
+ * own width and offset (zero past either), so it only ever trims the
+ * button's corners, never the ring drawn just outside them. The reveal is a
+ * transition triggered by
  * `:hover`/`:focus-visible`, not a loop, so the component-rules loop checks
  * do not apply to it, but hokusai.css's reduced-motion policy still removes
  * this travel, dropping the transition so the fill snaps straight to its end
@@ -35,7 +44,8 @@ function InteractiveHoverButton({ className, children, ...props }: InteractiveHo
     <Button
       data-slot="interactive-hover-button"
       className={cn(
-        "group/interactive-hover-button relative isolate overflow-hidden",
+        "group/interactive-hover-button relative isolate",
+        "[clip-path:inset(calc(-1_*_(var(--focus-width)_+_var(--focus-offset)))_round_calc(var(--button-radius,_calc(var(--radius)_*_0.8))_+_var(--focus-width)_+_var(--focus-offset)))]",
         "hover:text-accent-foreground focus-visible:text-accent-foreground",
         "[--interactive-hover-button-x:left_0%]",
         "rtl:[--interactive-hover-button-x:right_0%]",

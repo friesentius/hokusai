@@ -73,6 +73,7 @@ import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { StreamingText } from "@/components/ui/streaming-text"
+import { MagicCard } from "@/components/ui/magic-card"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -3973,6 +3974,46 @@ export function StreamingTextBlock() {
       note="Text that reveals grapheme by grapheme as it arrives, for a response streaming in from a model. Appending more continues the reveal rather than restarting it. Reduced motion skips straight to the fully revealed state."
     >
       <StreamingTextDemo />
+    </Block>
+  )
+}
+
+export function MagicCardBlock() {
+  return (
+    <Block
+      id="component-magic-card"
+      title="Magic card"
+      note="A Card with a glow that traces its border near the pointer, instead of a flat hover state. Shows on keyboard focus too, centred. Reduced motion drops the fade but keeps the glow tracking the pointer."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <MagicCard className="w-full">
+          <CardHeader>
+            <CardTitle>Autumn catalogue</CardTitle>
+            <CardDescription>Proof ready for review</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            48 pages, perfect bound.
+          </CardContent>
+          <CardFooter>
+            <Button size="sm">View proof</Button>
+          </CardFooter>
+        </MagicCard>
+        <MagicCard className="w-full sm:col-span-1">
+          <CardHeader>
+            <CardTitle>Spring catalogue</CardTitle>
+            <CardDescription>Larger card, same glow proportion</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            32 pages, saddle stitched, a taller card to show the glow keeping the same proportion
+            rather than a fixed size.
+          </CardContent>
+          <CardFooter>
+            <Button size="sm" variant="secondary">
+              Request a proof
+            </Button>
+          </CardFooter>
+        </MagicCard>
+      </div>
     </Block>
   )
 }

@@ -638,6 +638,14 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/streaming-text.css",
   },
   {
+    name: "magic-card",
+    type: "registry:ui",
+    title: "Magic card",
+    description: "A Card with a glow that traces its border near the pointer.",
+    registryDependencies: ["utils", "card"],
+    files: [{ path: "registry/hokusai/ui/magic-card.tsx", type: "registry:ui" }],
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

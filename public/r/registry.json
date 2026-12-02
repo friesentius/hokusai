@@ -2894,6 +2894,23 @@
       }
     },
     {
+      "name": "magic-card",
+      "type": "registry:ui",
+      "title": "Magic card",
+      "description": "A Card with a glow that traces its border near the pointer.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/magic-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json"
+      ]
+    },
+    {
       "name": "skill",
       "type": "registry:item",
       "title": "Hokusai agent skill",

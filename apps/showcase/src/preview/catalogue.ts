@@ -30,6 +30,7 @@ import {
   HoverCardBlock,
   InputsBlock,
   InteractiveHoverButtonBlock,
+  MagicCardBlock,
   MenuBlock,
   MenubarBlock,
   NavigationMenuBlock,
@@ -562,6 +563,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: StreamingTextBlock,
+  },
+  {
+    slug: "magic-card",
+    title: "Magic card",
+    summary: "A Card with a glow that traces its border near the pointer.",
+    group: "Effects",
+    batch: 5,
+    Demo: MagicCardBlock,
   },
 ]
 

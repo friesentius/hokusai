@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magic-card",
+  "type": "registry:ui",
+  "title": "Magic card",
+  "description": "A Card with a glow that traces its border near the pointer.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/magic-card.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { Card, type CardProps } from \"@/components/ui/card\"\nimport { cn } from \"@/lib/utils\"\n\ntype MagicCardProps = Omit<CardProps, \"className\" | \"onPointerMove\"> & { className?: string }\n\nfunction handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {\n  const host = event.currentTarget\n  const rect = host.getBoundingClientRect()\n  host.style.setProperty(\"--magic-card-x\", `${event.clientX - rect.left}px`)\n  host.style.setProperty(\"--magic-card-y\", `${event.clientY - rect.top}px`)\n}\n\n/**\n * A Card with a glow that traces its border near the pointer, instead of a\n * flat hover state. Behaves exactly like Card otherwise (same variants,\n * sizes, header/content/footer slots). The glow is masked to a thin ring at\n * the border, Rainbow Button's own two-layer mask technique, so it never\n * washes over the card's own text and raises no contrast question of its\n * own. Pointer position is written straight to CSS custom properties on the\n * card itself through a ref-free DOM write in the move handler, not React\n * state, so tracking the cursor never triggers a render. The card is\n * declared an inline-size container (not a full size container, which would\n * drop the card's own content-based height) so the glow's own radius\n * (`--magic-card-size`, default `40cqw`) is a proportion of the card's\n * width, staying the same relative size at any card size rather than a\n * fixed radius that only reads right at one. It shows on hover and on\n * `:focus-within`, so tabbing to something\n * inside the card reveals it too, centred by the custom properties' own\n * fallback, since a keyboard has no pointer position to report. It flips\n * under neither direction: pointer coordinates measured relative to the\n * card are already physical, not a reading-direction concept. Reduced\n * motion drops the opacity's fade so it snaps straight to shown or hidden,\n * but keeps the glow itself tracking the pointer live, the same direct,\n * 1:1 manipulation feedback a custom cursor would give, not an autonomous\n * animation.\n */\nfunction MagicCard({ className, children, ...props }: MagicCardProps) {\n  return (\n    <Card\n      data-slot=\"magic-card\"\n      onPointerMove={handlePointerMove}\n      className={cn(\n        \"group/magic-card [container-type:inline-size] relative isolate overflow-hidden\",\n        className,\n      )}\n      {...props}\n    >\n      <span\n        aria-hidden\n        className={cn(\n          \"pointer-events-none absolute inset-0 rounded-card border-2 border-transparent opacity-0\",\n          \"[mask-image:linear-gradient(black,black),linear-gradient(black,black)]\",\n          \"[mask-composite:exclude] [mask-clip:padding-box,border-box]\",\n          \"[background:radial-gradient(circle_var(--magic-card-size,40cqw)_at_var(--magic-card-x,50%)_var(--magic-card-y,50%),var(--primary),transparent_70%)]\",\n          \"transition-opacity duration-fast ease-standard\",\n          \"group-focus-within/magic-card:opacity-100 group-hover/magic-card:opacity-100\",\n          \"in-data-[motion=reduced]:transition-none motion-reduce:transition-none\",\n        )}\n      />\n      {children}\n    </Card>\n  )\n}\n\nexport { MagicCard, type MagicCardProps }\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json"
+  ]
+}

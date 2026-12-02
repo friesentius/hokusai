@@ -29,6 +29,7 @@ import {
   FieldBlock,
   HoverCardBlock,
   InputsBlock,
+  InteractiveHoverButtonBlock,
   MenuBlock,
   MenubarBlock,
   NavigationMenuBlock,
@@ -525,6 +526,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: AnimatedGridPatternBlock,
+  },
+  {
+    slug: "interactive-hover-button",
+    title: "Interactive hover button",
+    summary: "A Button with a small dot beside its label that blooms on hover or focus.",
+    group: "Effects",
+    batch: 5,
+    Demo: InteractiveHoverButtonBlock,
   },
 ]
 

@@ -70,6 +70,7 @@ import { RainbowButton } from "@/components/ui/rainbow-button"
 import { AuroraText } from "@/components/ui/aurora-text"
 import { RetroGrid } from "@/components/ui/retro-grid"
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button"
 import {
   Card,
   CardAction,
@@ -3837,6 +3838,23 @@ export function AnimatedGridPatternBlock() {
       <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
         <AnimatedGridPattern />
         <p className="relative font-heading text-2xl font-semibold">Always a little alive</p>
+      </div>
+    </Block>
+  )
+}
+
+export function InteractiveHoverButtonBlock() {
+  return (
+    <Block
+      id="component-interactive-hover-button"
+      title="Interactive hover button"
+      note="A Button with a small dot beside its label that blooms into a soft tinted wash on hover or focus, a livelier affordance than a flat colour change."
+    >
+      <div className="flex flex-wrap items-center gap-4">
+        <InteractiveHoverButton>Get started</InteractiveHoverButton>
+        <InteractiveHoverButton variant="secondary">Request a proof</InteractiveHoverButton>
+        <InteractiveHoverButton variant="outline">Download catalogue</InteractiveHoverButton>
+        <InteractiveHoverButton disabled>Sold out</InteractiveHoverButton>
       </div>
     </Block>
   )

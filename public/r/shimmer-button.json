@@ -3,7 +3,7 @@
   "name": "shimmer-button",
   "type": "registry:ui",
   "title": "Shimmer button",
-  "description": "A Button with a light sweeping across its surface on a loop, for a primary call to action.",
+  "description": "A Button with a light panning across its border ring on a loop, for a primary call to action.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "files": [
     {

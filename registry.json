@@ -2651,7 +2651,7 @@
       "name": "shimmer-button",
       "type": "registry:ui",
       "title": "Shimmer button",
-      "description": "A Button with a light sweeping across its surface on a loop, for a primary call to action.",
+      "description": "A Button with a light panning across its border ring on a loop, for a primary call to action.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {
@@ -2682,7 +2682,7 @@
       "name": "rainbow-button",
       "type": "registry:ui",
       "title": "Rainbow button",
-      "description": "A Button with a multi-hue band flowing around its border on a loop, for a primary call to action.",
+      "description": "A Button with a multi-hue band panning across its border on a loop, for a primary call to action.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {
@@ -2802,7 +2802,7 @@
       "name": "interactive-hover-button",
       "type": "registry:ui",
       "title": "Interactive hover button",
-      "description": "A Button with a soft tinted wash that blooms from beside its label on hover or focus.",
+      "description": "A Button whose surface fills with the accent colour in a growing circle on hover or focus.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {

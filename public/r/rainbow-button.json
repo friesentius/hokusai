@@ -3,7 +3,7 @@
   "name": "rainbow-button",
   "type": "registry:ui",
   "title": "Rainbow button",
-  "description": "A Button with a multi-hue band flowing around its border on a loop, for a primary call to action.",
+  "description": "A Button with a multi-hue band panning across its border on a loop, for a primary call to action.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "files": [
     {

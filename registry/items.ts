@@ -555,7 +555,7 @@ export const sourceItems: SourceItem[] = [
     type: "registry:ui",
     title: "Shimmer button",
     description:
-      "A Button with a light sweeping across its surface on a loop, for a primary call to action.",
+      "A Button with a light panning across its border ring on a loop, for a primary call to action.",
     registryDependencies: ["utils", "button"],
     files: [{ path: "registry/hokusai/ui/shimmer-button.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/shimmer-button.css",
@@ -565,7 +565,7 @@ export const sourceItems: SourceItem[] = [
     type: "registry:ui",
     title: "Rainbow button",
     description:
-      "A Button with a multi-hue band flowing around its border on a loop, for a primary call to action.",
+      "A Button with a multi-hue band panning across its border on a loop, for a primary call to action.",
     registryDependencies: ["utils", "button"],
     files: [{ path: "registry/hokusai/ui/rainbow-button.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/rainbow-button.css",
@@ -604,7 +604,7 @@ export const sourceItems: SourceItem[] = [
     type: "registry:ui",
     title: "Interactive hover button",
     description:
-      "A Button with a soft tinted wash that blooms from beside its label on hover or focus.",
+      "A Button whose surface fills with the accent colour in a growing circle on hover or focus.",
     registryDependencies: ["utils", "button"],
     files: [{ path: "registry/hokusai/ui/interactive-hover-button.tsx", type: "registry:ui" }],
   },

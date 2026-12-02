@@ -3,13 +3,18 @@ import { cn } from "@/lib/utils"
 
 type AnimatedGridPatternProps = Omit<ComponentProps<"div">, "className"> & { className?: string }
 
+// Left/top are multiples of the grid's own 3rem tile, so every square sits
+// exactly on a tile rather than at an arbitrary offset that happens to look
+// close. Delays are spaced in even sixths of the flash's 3x--motion-slow
+// period (0, 0.5, 1, 1.5, 2, 2.5), not whole multiples of it, so no two
+// squares share a phase.
 const CELLS = [
-  { left: "8%", top: "15%", delay: 0 },
-  { left: "62%", top: "10%", delay: 1 },
-  { left: "35%", top: "55%", delay: 2 },
-  { left: "82%", top: "68%", delay: 3 },
-  { left: "14%", top: "78%", delay: 4 },
-  { left: "55%", top: "38%", delay: 5 },
+  { left: "3rem", top: "3rem", delay: 0 },
+  { left: "24rem", top: "0rem", delay: 0.5 },
+  { left: "12rem", top: "9rem", delay: 1 },
+  { left: "27rem", top: "6rem", delay: 1.5 },
+  { left: "3rem", top: "9rem", delay: 2 },
+  { left: "18rem", top: "3rem", delay: 2.5 },
 ] as const
 
 /**

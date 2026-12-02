@@ -500,6 +500,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/resizable.css",
   },
   {
+    name: "carousel",
+    type: "registry:ui",
+    title: "Carousel",
+    description:
+      "A region of slides the reader scrolls or steps through one at a time, with no autoplay.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/carousel.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/carousel.css",
+  },
+  {
     name: "spinner",
     type: "registry:ui",
     title: "Spinner",

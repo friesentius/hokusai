@@ -9,6 +9,7 @@ import {
   AspectRatioBlock,
   BreadcrumbBlock,
   CalendarBlock,
+  CarouselBlock,
   CollapsibleBlock,
   AvatarBlock,
   BadgeBlock,
@@ -429,6 +430,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: ResizableBlock,
+  },
+  {
+    slug: "carousel",
+    title: "Carousel",
+    summary: "A region of slides stepped through one at a time.",
+    group: "Display",
+    batch: 5,
+    Demo: CarouselBlock,
   },
   {
     slug: "aspect-ratio",

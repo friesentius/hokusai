@@ -1,0 +1,3 @@
+@theme inline {
+  --radius-badge: var(--badge-radius, calc(var(--radius) * 9999));
+}

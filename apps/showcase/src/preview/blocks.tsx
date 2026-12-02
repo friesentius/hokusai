@@ -151,6 +151,13 @@ import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
+import {
   Select,
   SelectGroup,
   SelectGroupLabel,
@@ -2312,6 +2319,40 @@ export function ResizableBlock() {
           </ResizablePanelGroup>
         </Example>
       </div>
+    </Block>
+  )
+}
+
+const proofPages = [
+  "Autumn catalogue cover",
+  "Spread 12, stationery",
+  "Spread 24, binders",
+  "Back cover",
+]
+
+export function CarouselBlock() {
+  return (
+    <Block
+      id="component-carousel"
+      title="Carousel"
+      note="A region of slides the reader scrolls or steps through one at a time, with no autoplay. Drag it, or use the arrow buttons."
+    >
+      <Example label="A proof's pages">
+        <Carousel aria-label="Proof pages" className="w-full max-w-md">
+          <CarouselContent>
+            {proofPages.map((page) => (
+              <CarouselItem
+                key={page}
+                className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+              >
+                {page}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </Example>
     </Block>
   )
 }

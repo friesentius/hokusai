@@ -77,6 +77,7 @@ import { MagicCard } from "@/components/ui/magic-card"
 import { ToolChips } from "@/components/ui/tool-chips"
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid"
 import { LoadingState } from "@/components/ui/loading-state"
+import { ThinkingState } from "@/components/ui/thinking-state"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4103,6 +4104,38 @@ export function LoadingStateBlock() {
       <div className="flex flex-col gap-4">
         <LoadingState label="Thinking" />
         <LoadingState label="Searching the web" />
+      </div>
+    </Block>
+  )
+}
+
+export function ThinkingStateBlock() {
+  return (
+    <Block
+      id="component-thinking-state"
+      title="Thinking state"
+      note="An agent's reasoning trace: a header naming what it is doing, expandable into the steps behind it. Opens automatically while working, settles once it is not, and stays manually toggleable the whole time either way."
+    >
+      <div className="flex flex-col gap-6">
+        <ThinkingState
+          working
+          steps={[
+            { label: "Reading flavor briefs", status: "done" },
+            { label: "Scanning supplier lists", status: "done" },
+            { label: "Comparing tasting notes", status: "active" },
+            { label: "Writing the scoop report", status: "pending" },
+          ]}
+        />
+        <ThinkingState
+          working={false}
+          doneLabel="Thought for 4 seconds"
+          steps={[
+            { label: "Reading flavor briefs", status: "done" },
+            { label: "Scanning supplier lists", status: "done" },
+            { label: "Comparing tasting notes", status: "done" },
+            { label: "Writing the scoop report", status: "done" },
+          ]}
+        />
       </div>
     </Block>
   )

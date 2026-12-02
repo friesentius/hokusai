@@ -673,6 +673,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/loading-state.css",
   },
   {
+    name: "thinking-state",
+    type: "registry:ui",
+    title: "Thinking state",
+    description:
+      "An agent's reasoning trace: a header naming what it is doing, expandable into the steps behind it.",
+    registryDependencies: ["utils", "collapsible", "spinner"],
+    files: [{ path: "registry/hokusai/ui/thinking-state.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/thinking-state.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -26,6 +26,18 @@ describe("LoadingState", () => {
     )
   })
 
+  it("hides the shimmering label from assistive tech, pairing it with an unselectable sr-only twin", () => {
+    render(<LoadingState label="Searching the web" />)
+    const status = screen.getByRole("status")
+    const visible = status.querySelector('[data-slot="loading-state-label"]')!
+    expect(visible).toHaveAttribute("aria-hidden", "true")
+    const twin = [...status.querySelectorAll(".sr-only")].find(
+      (el) => el.textContent === "Searching the web",
+    )
+    expect(twin).toBeDefined()
+    expect(twin).toHaveClass("select-none")
+  })
+
   it("defaults its label to Loading", () => {
     render(<LoadingState />)
     expect(screen.getByRole("status")).toHaveTextContent("Loading")

@@ -65,6 +65,7 @@ import {
   ToolChipsBlock,
   BentoGridBlock,
   LoadingStateBlock,
+  ThinkingStateBlock,
   TooltipBlock,
 } from "./blocks.tsx"
 
@@ -598,6 +599,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: LoadingStateBlock,
+  },
+  {
+    slug: "thinking-state",
+    title: "Thinking state",
+    summary: "An agent's reasoning trace, expandable into the steps behind it.",
+    group: "Effects",
+    batch: 5,
+    Demo: ThinkingStateBlock,
   },
 ]
 

@@ -35,6 +35,12 @@ function useElapsed() {
  * counts up in tabular figures. The grid and the timer are `aria-hidden`:
  * a screen reader hears `label` once, through `<output>`'s own implicit
  * status role, rather than a fresh announcement every time the timer ticks.
+ * The shimmering label is `aria-hidden` too, paired with an unselectable
+ * `sr-only` twin holding the same text - a fully transparent
+ * `background-clip: text` colour, confirmed live, is excluded from the
+ * accessible name the same way a zero-size or `display: none` node would
+ * be, even though it still paints visibly through the gradient, so the
+ * visible text alone would read as empty to a screen reader.
  * Reduced motion freezes the grid at its dim resting opacity and the label
  * at a plain, fully opaque colour instead of sweeping either; the timer
  * keeps counting regardless, since it reports real elapsed time, not an
@@ -69,6 +75,7 @@ function LoadingState({ className, label = "Loading", ...props }: LoadingStatePr
         ))}
       </span>
       <span
+        aria-hidden
         data-slot="loading-state-label"
         className={cn(
           "bg-clip-text text-sm font-medium text-transparent",
@@ -83,6 +90,7 @@ function LoadingState({ className, label = "Loading", ...props }: LoadingStatePr
       >
         {label}
       </span>
+      <span className="sr-only select-none">{label}</span>
       <span
         aria-hidden
         data-slot="loading-state-elapsed"

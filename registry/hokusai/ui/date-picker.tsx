@@ -11,20 +11,25 @@ import {
 } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 
-/** Reads a value that may be controlled, falling back to its own state when it is not. */
+/**
+ * Reads a value that may be controlled, falling back to its own state when it
+ * is not. Whether it is controlled is the caller's to say, so a controlled
+ * value of `undefined` means empty rather than handing control back.
+ */
 function useControllable<T>(
-  value: T | undefined,
+  controlled: boolean,
+  value: T,
   defaultValue: T,
   onChange: ((next: T) => void) | undefined,
 ): [T, (next: T) => void] {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
-  const current = value ?? uncontrolled
+  const current = controlled ? value : uncontrolled
   const setValue = React.useCallback(
     (next: T) => {
-      if (value === undefined) setUncontrolled(next)
+      if (!controlled) setUncontrolled(next)
       onChange?.(next)
     },
-    [value, onChange],
+    [controlled, onChange],
   )
   return [current, setValue]
 }
@@ -41,8 +46,8 @@ interface DatePickerProps extends Pick<
   "min" | "max" | "isDateDisabled" | "disabled" | "locale" | "weekStartsOn"
 > {
   className?: string
-  /** The chosen date. Omit for an uncontrolled picker. */
-  value?: Date
+  /** The chosen date, or `undefined` for none. Omit the prop for an uncontrolled picker. */
+  value?: Date | undefined
   defaultValue?: Date
   onValueChange?: (date: Date) => void
   placeholder?: string
@@ -50,6 +55,7 @@ interface DatePickerProps extends Pick<
   name?: string
   /** Element the calendar popup is portalled into. Defaults to document.body. */
   container?: PopoverContentProps["container"]
+  /** A name for the trigger; it is read before the chosen date, which stays part of the name. */
   "aria-label"?: string
 }
 
@@ -60,26 +66,34 @@ interface DatePickerProps extends Pick<
  * Pair an Input beside it where free text matters too, such as a search
  * that also takes a date range.
  */
-function DatePicker({
-  className,
-  value: valueProp,
-  defaultValue,
-  onValueChange,
-  min,
-  max,
-  isDateDisabled,
-  disabled = false,
-  locale = "en-US",
-  weekStartsOn,
-  placeholder = "Pick a date",
-  name,
-  container,
-  "aria-label": ariaLabel,
-}: DatePickerProps) {
+function DatePicker(props: DatePickerProps) {
+  const {
+    className,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    min,
+    max,
+    isDateDisabled,
+    disabled = false,
+    locale = "en-US",
+    weekStartsOn,
+    placeholder = "Pick a date",
+    name,
+    container,
+    "aria-label": ariaLabel,
+  } = props
+  const labelId = React.useId()
+  const valueId = React.useId()
   const [open, setOpen] = React.useState(false)
-  const [value, setValue] = useControllable<Date | undefined>(valueProp, defaultValue, (next) => {
-    if (next) onValueChange?.(next)
-  })
+  const [value, setValue] = useControllable<Date | undefined>(
+    "value" in props,
+    valueProp,
+    defaultValue,
+    (next) => {
+      if (next) onValueChange?.(next)
+    },
+  )
 
   const labelFormat = React.useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "long" }),
@@ -93,7 +107,7 @@ function DatePicker({
           <Button
             variant="outline"
             disabled={disabled}
-            aria-label={ariaLabel}
+            aria-labelledby={ariaLabel ? `${labelId} ${valueId}` : undefined}
             className={cn(
               "w-56 justify-start gap-2 font-normal",
               !value && "text-muted-foreground",
@@ -103,7 +117,14 @@ function DatePicker({
         }
       >
         <CalendarIcon aria-hidden className="shrink-0" />
-        <span className="truncate">{value ? labelFormat.format(value) : placeholder}</span>
+        {ariaLabel && (
+          <span id={labelId} className="sr-only">
+            {ariaLabel}
+          </span>
+        )}
+        <span id={valueId} className="truncate">
+          {value ? labelFormat.format(value) : placeholder}
+        </span>
       </PopoverTrigger>
       <PopoverContent container={container} align="start" className="w-auto p-3">
         <Calendar

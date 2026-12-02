@@ -1,8 +1,26 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 
 import { DatePicker } from "@/components/ui/date-picker"
+
+function ClearablePicker() {
+  const [date, setDate] = useState<Date | undefined>(undefined)
+  return (
+    <>
+      <DatePicker
+        name="delivery"
+        placeholder="Delivery date"
+        value={date}
+        onValueChange={setDate}
+      />
+      <button type="button" onClick={() => setDate(undefined)}>
+        Clear
+      </button>
+    </>
+  )
+}
 
 describe("DatePicker", () => {
   it("shows the placeholder, then the picked date, and closes on a pick", async () => {
@@ -33,5 +51,23 @@ describe("DatePicker", () => {
     expect(
       document.querySelector<HTMLInputElement>("input[type=hidden][name=delivery]"),
     ).toBeDisabled()
+  })
+
+  it("clears when a controlled value goes back to undefined after a pick", async () => {
+    const user = userEvent.setup()
+    render(<ClearablePicker />)
+    await user.click(screen.getByRole("button", { name: "Delivery date" }))
+    const dialog = await screen.findByRole("dialog")
+    await user.click(dialog.querySelector<HTMLButtonElement>("button[tabindex='0']")!)
+    const input = document.querySelector<HTMLInputElement>("input[type=hidden][name=delivery]")!
+    expect(input.value).not.toBe("")
+    await user.click(screen.getByRole("button", { name: "Clear" }))
+    expect(screen.getByRole("button", { name: "Delivery date" })).toBeInTheDocument()
+    expect(input).toHaveValue("")
+  })
+
+  it("keeps the chosen date in the trigger's name when given an aria-label", () => {
+    render(<DatePicker aria-label="Proof due" defaultValue={new Date(2026, 2, 5)} />)
+    expect(screen.getByRole("button", { name: "Proof due March 5, 2026" })).toBeInTheDocument()
   })
 })

@@ -66,28 +66,33 @@ function buildWeeks(month: Date, weekStartsOn: number): Date[][] {
   return weeks
 }
 
-/** Reads a value that may be controlled, falling back to its own state when it is not. */
+/**
+ * Reads a value that may be controlled, falling back to its own state when it
+ * is not. Whether it is controlled is the caller's to say, so a controlled
+ * value of `undefined` means empty rather than handing control back.
+ */
 function useControllable<T>(
+  controlled: boolean,
   value: T | undefined,
   defaultValue: T | (() => T),
   onChange: ((next: T) => void) | undefined,
 ): [T, (next: T) => void] {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
-  const current = value ?? uncontrolled
+  const current = controlled ? (value as T) : uncontrolled
   const setValue = React.useCallback(
     (next: T) => {
-      if (value === undefined) setUncontrolled(next)
+      if (!controlled) setUncontrolled(next)
       onChange?.(next)
     },
-    [value, onChange],
+    [controlled, onChange],
   )
   return [current, setValue]
 }
 
 interface CalendarProps {
   className?: string
-  /** The selected date. Omit for an uncontrolled calendar. */
-  value?: Date
+  /** The selected date, or `undefined` for none. Omit the prop for an uncontrolled calendar. */
+  value?: Date | undefined
   defaultValue?: Date
   onValueChange?: (date: Date) => void
   /** The month shown, as any date within it. Omit for an uncontrolled calendar. */
@@ -116,31 +121,38 @@ interface CalendarProps {
  * of its own, and reads the Button's variants for its day, today and
  * selected styles. A date range takes two Calendars, or a `min`/`max` pair.
  */
-function Calendar({
-  className,
-  value: valueProp,
-  defaultValue,
-  onValueChange,
-  month: monthProp,
-  defaultMonth,
-  onMonthChange,
-  min,
-  max,
-  isDateDisabled,
-  disabled = false,
-  locale = "en-US",
-  weekStartsOn = 0,
-  "aria-label": ariaLabel,
-}: CalendarProps) {
+function Calendar(props: CalendarProps) {
+  const {
+    className,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    month: monthProp,
+    defaultMonth,
+    onMonthChange,
+    min,
+    max,
+    isDateDisabled,
+    disabled = false,
+    locale = "en-US",
+    weekStartsOn = 0,
+    "aria-label": ariaLabel,
+  } = props
   const direction = useDirection()
   const headingId = React.useId()
   const dayRefs = React.useRef(new Map<string, HTMLButtonElement>())
-  const pendingFocus = React.useRef(false)
+  const [focusRequest, setFocusRequest] = React.useState<{ day: Date } | null>(null)
 
-  const [value, setValue] = useControllable<Date | undefined>(valueProp, defaultValue, (next) => {
-    if (next) onValueChange?.(next)
-  })
+  const [value, setValue] = useControllable<Date | undefined>(
+    "value" in props,
+    valueProp,
+    defaultValue,
+    (next) => {
+      if (next) onValueChange?.(next)
+    },
+  )
   const [month, setMonth] = useControllable(
+    monthProp !== undefined,
     monthProp,
     () => startOfMonth(defaultMonth ?? defaultValue ?? valueProp ?? new Date()),
     onMonthChange,
@@ -181,10 +193,8 @@ function Calendar({
   )
 
   React.useEffect(() => {
-    if (!pendingFocus.current) return
-    pendingFocus.current = false
-    dayRefs.current.get(dateKey(focusedDay))?.focus()
-  }, [focusedDay])
+    if (focusRequest) dayRefs.current.get(dateKey(focusRequest.day))?.focus()
+  }, [focusRequest])
 
   function dateIsDisabled(date: Date): boolean {
     if (disabled) return true
@@ -220,7 +230,7 @@ function Calendar({
 
   function moveFocus(next: Date) {
     const clamped = clampToRange(next)
-    pendingFocus.current = true
+    setFocusRequest({ day: clamped })
     setFocusedDay(clamped)
     if (!isSameMonth(clamped, month)) setMonth(startOfMonth(clamped))
   }

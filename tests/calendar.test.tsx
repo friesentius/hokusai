@@ -1,9 +1,24 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 
 import { Calendar } from "@/components/ui/calendar"
+
+function ClearableCalendar() {
+  const [date, setDate] = useState<Date | undefined>(undefined)
+  return (
+    <>
+      <Calendar defaultMonth={new Date(2026, 2, 1)} value={date} onValueChange={setDate} />
+      <button type="button" onClick={() => setDate(undefined)}>
+        Clear
+      </button>
+    </>
+  )
+}
+
+const marchFifth = () => screen.getByRole("button", { name: /March 5, 2026$/ }).parentElement
 
 describe("Calendar", () => {
   it("renders a labelled grid of six weeks for the shown month", () => {
@@ -123,5 +138,26 @@ describe("Calendar", () => {
     screen.getByRole("button", { name: /March 15, 2026$/ }).focus()
     await user.keyboard("{ArrowLeft}")
     expect(screen.getByRole("button", { name: /March 16, 2026$/ })).toHaveFocus()
+  })
+
+  it("clears the selected day when a controlled value goes back to undefined after a pick", async () => {
+    const user = userEvent.setup()
+    render(<ClearableCalendar />)
+    await user.click(screen.getByRole("button", { name: /March 5, 2026$/ }))
+    expect(marchFifth()).toHaveAttribute("aria-selected", "true")
+    await user.click(screen.getByRole("button", { name: "Clear" }))
+    expect(marchFifth()).toHaveAttribute("aria-selected", "false")
+  })
+
+  it("does not pull focus back into the grid after a keypress that could not move", async () => {
+    const user = userEvent.setup()
+    const first = new Date(2026, 2, 10)
+    render(<Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={first} min={first} />)
+    screen.getByRole("button", { name: /March 10, 2026$/ }).focus()
+    await user.keyboard("{ArrowLeft}{ArrowLeft}")
+    expect(screen.getByRole("button", { name: /March 10, 2026$/ })).toHaveFocus()
+    await user.click(screen.getByRole("button", { name: "Next month" }))
+    expect(screen.getByRole("grid", { name: "April 2026" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Next month" })).toHaveFocus()
   })
 })

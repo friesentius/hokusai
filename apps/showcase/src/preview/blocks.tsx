@@ -3846,12 +3846,18 @@ export function AnimatedGridPatternBlock() {
     <Block
       id="component-animated-grid-pattern"
       title="Animated grid pattern"
-      note="A grid of lines with a handful of its squares quietly flashing on their own loop, for a hero or landing section's backdrop with more life than a static grid. Reduced motion holds every square still."
+      note="A skewed grid of lines fading to its edges, with a few of its squares gently fading in and out at a time, each moving on once it has faded: a hero or landing section's backdrop with more life than a static grid. Reduced motion keeps the grid and lights no squares."
     >
-      <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
+      <div className="relative flex h-96 w-full items-center justify-center overflow-hidden rounded-card border">
         <AnimatedGridPattern />
         <p className="relative font-heading text-2xl font-semibold">Always a little alive</p>
       </div>
+      <Example label="skew={0}, a flat grid">
+        <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
+          <AnimatedGridPattern skew={0} />
+          <p className="relative font-heading text-xl font-semibold">Square to the page</p>
+        </div>
+      </Example>
     </Block>
   )
 }

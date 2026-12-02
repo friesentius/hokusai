@@ -594,10 +594,9 @@ export const sourceItems: SourceItem[] = [
     type: "registry:ui",
     title: "Animated grid pattern",
     description:
-      "A grid of lines with a handful of its squares quietly flashing on their own loop, for a hero backdrop.",
+      "A skewed grid of lines fading to its edges, a few of its squares gently fading in and out at a time, for a hero backdrop.",
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/animated-grid-pattern.tsx", type: "registry:ui" }],
-    css: "registry/hokusai/ui/animated-grid-pattern.css",
   },
   {
     name: "interactive-hover-button",

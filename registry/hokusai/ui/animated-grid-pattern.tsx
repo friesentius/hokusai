@@ -1,76 +1,216 @@
-import type { ComponentProps, CSSProperties } from "react"
+import * as React from "react"
 import { cn } from "@/lib/utils"
 
-type AnimatedGridPatternProps = Omit<ComponentProps<"div">, "className"> & { className?: string }
+type AnimatedGridPatternProps = Omit<React.ComponentProps<"svg">, "className"> & {
+  className?: string
+  /** Width of one grid cell, in pixels. */
+  cellWidth?: number
+  /** Height of one grid cell, in pixels. */
+  cellHeight?: number
+  /** How many squares are lit, or on their way, at any one time. */
+  numSquares?: number
+  /** The opacity a square fades up to, from 0 to 1. */
+  maxOpacity?: number
+  /** Seconds a square takes to fade in, and again to fade out. */
+  duration?: number
+  /** Seconds a square holds at full strength between fading in and out. */
+  repeatDelay?: number
+  /** The grid's vertical skew, in degrees. 0 lays it flat. */
+  skew?: number
+}
 
-// Start/top are percentages of the container, snapped down to the grid's
-// own 3rem tile via the CSS `round()` function. This keeps the layout
-// proportional to the host at any size, unlike a fixed rem offset, which
-// clips off a narrow host and leaves a tall one mostly empty, while still
-// landing every square exactly on a tile rather than an arbitrary offset
-// that happens to look close. Delays are spaced in even sixths of the
-// flash's 3x--motion-slow period (0, 0.5, 1, 1.5, 2, 2.5), not whole
-// multiples of it, so no two squares share a phase.
-const CELLS = [
-  { start: "8%", top: "15%", delay: 0 },
-  { start: "62%", top: "10%", delay: 0.5 },
-  { start: "35%", top: "55%", delay: 1 },
-  { start: "82%", top: "68%", delay: 1.5 },
-  { start: "14%", top: "78%", delay: 2 },
-  { start: "55%", top: "38%", delay: 2.5 },
-] as const
+type Square = { id: number; column: number; row: number; iteration: number }
+
+type Grid = { columns: number; rows: number; squares: Square[] }
+
+function randomCell(columns: number, rows: number): Pick<Square, "column" | "row"> {
+  return {
+    column: Math.floor(Math.random() * columns),
+    row: Math.floor(Math.random() * rows),
+  }
+}
+
+type GridSquareProps = {
+  column: number
+  row: number
+  cellWidth: number
+  cellHeight: number
+  delay: number
+  maxOpacity: number
+  duration: number
+  repeatDelay: number
+  onDone: () => void
+}
+
+/** One square: fades in, holds, fades out on the standard curve, then hands back to be moved somewhere new. */
+function GridSquare({
+  column,
+  row,
+  cellWidth,
+  cellHeight,
+  delay,
+  maxOpacity,
+  duration,
+  repeatDelay,
+  onDone,
+}: GridSquareProps) {
+  const ref = React.useRef<SVGRectElement>(null)
+  const done = React.useRef(onDone)
+  React.useEffect(() => {
+    done.current = onDone
+  })
+  React.useEffect(() => {
+    const square = ref.current
+    if (!square?.animate) return
+    const total = duration * 2 + repeatDelay
+    const curve = getComputedStyle(square).getPropertyValue("--motion-ease-standard").trim()
+    const ease = curve ? { easing: curve } : {}
+    const animation = square.animate(
+      [
+        { opacity: 0, ...ease },
+        { opacity: maxOpacity, offset: duration / total },
+        { opacity: maxOpacity, offset: (duration + repeatDelay) / total, ...ease },
+        { opacity: 0 },
+      ],
+      { duration: total * 1000, delay: delay * 1000 },
+    )
+    animation.onfinish = () => done.current()
+    return () => animation.cancel()
+  }, [delay, maxOpacity, duration, repeatDelay])
+  return (
+    <rect
+      ref={ref}
+      data-slot="animated-grid-pattern-square"
+      opacity={0}
+      stroke="none"
+      width={cellWidth - 1}
+      height={cellHeight - 1}
+      x={column * cellWidth + 1}
+      y={row * cellHeight + 1}
+    />
+  )
+}
 
 /**
- * A grid of lines with a handful of its squares quietly flashing on their
- * own loop, for a hero or landing section's backdrop with more life than a
- * static grid. Decorative and `aria-hidden`; drop it inside a `relative`
- * container as the first child, with the real content after it. The grid
- * lines and flashing squares are both drawn from existing tokens (border,
- * primary), not literal colours. The squares are positioned with
- * `inset-inline-start`, not a physical `left`, so the whole scatter mirrors
- * under RTL along with everything else on the page; the grid lines' own
- * tile anchor flips to the opposite edge under RTL too, so the squares
- * still land on a true tile instead of missing by whatever the host's
- * width isn't a multiple of 3rem. Reduced motion holds every square at its
- * own resting, invisible frame rather than mid-flash, so nothing is left
- * stuck half-lit.
+ * A grid of lines, skewed and fading out toward its edges, with a few of its
+ * squares gently fading in and out at a time, each moving to a new cell once
+ * it has faded: a hero or landing section's backdrop with more life than a
+ * static grid. Decorative and `aria-hidden`; drop it inside a `relative`,
+ * `overflow-hidden` container as the first child, with the real content
+ * after it. Lines are the border token and squares the primary token, never
+ * literal colours. The defaults match Magic UI's own demo: a 12 degree skew
+ * on an oversized pattern so no corner is left empty, 30 squares each fading
+ * up to 10% over 3 seconds, holding a second and fading out again, staggered
+ * 0.1 seconds apart. `skew={0}` lays a flat grid over the container. Under
+ * RTL the whole pattern mirrors, skew included. Reduced motion keeps the
+ * grid and lights no squares.
  */
-function AnimatedGridPattern({ className, ...props }: AnimatedGridPatternProps) {
+function AnimatedGridPattern({
+  className,
+  cellWidth = 40,
+  cellHeight = 40,
+  numSquares = 30,
+  maxOpacity = 0.1,
+  duration = 3,
+  repeatDelay = 1,
+  skew = 12,
+  style,
+  ...props
+}: AnimatedGridPatternProps) {
+  const id = React.useId()
+  const ref = React.useRef<SVGSVGElement>(null)
+  const [grid, setGrid] = React.useState<Grid>({ columns: 0, rows: 0, squares: [] })
+
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
+      const columns = Math.ceil(entry.contentRect.width / cellWidth)
+      const rows = Math.ceil(entry.contentRect.height / cellHeight)
+      setGrid((current) =>
+        current.columns === columns &&
+        current.rows === rows &&
+        current.squares.length === numSquares
+          ? current
+          : {
+              columns,
+              rows,
+              squares: Array.from({ length: columns && rows ? numSquares : 0 }, (_, index) => ({
+                id: index,
+                iteration: 0,
+                ...randomCell(columns, rows),
+              })),
+            },
+      )
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [cellWidth, cellHeight, numSquares])
+
+  const move = React.useCallback(
+    (squareId: number) =>
+      setGrid((current) => ({
+        ...current,
+        squares: current.squares.map((square) =>
+          square.id === squareId
+            ? {
+                ...square,
+                ...randomCell(current.columns, current.rows),
+                iteration: square.iteration + 1,
+              }
+            : square,
+        ),
+      })),
+    [],
+  )
+
   return (
-    <div
+    <svg
+      ref={ref}
       data-slot="animated-grid-pattern"
       aria-hidden
+      style={{ "--animated-grid-pattern-skew": `${skew}deg`, ...style } as React.CSSProperties}
       className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden",
-        "bg-[length:3rem_3rem] bg-left-top rtl:bg-right-top",
-        "bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)]",
+        "pointer-events-none absolute inset-x-0 h-full w-full fill-primary stroke-border",
+        skew === 0 ? "inset-y-0" : "-top-[30%] h-[200%]",
+        "[transform:skewY(var(--animated-grid-pattern-skew))] rtl:-scale-x-100",
+        "[mask-image:radial-gradient(500px_circle_at_center,black,transparent)]",
+        "in-data-[motion=reduced]:[&_[data-slot=animated-grid-pattern-square]]:hidden motion-reduce:[&_[data-slot=animated-grid-pattern-square]]:hidden",
         className,
       )}
       {...props}
     >
-      {CELLS.map((cell, index) => (
-        // The cells are positional and never reorder.
-        // oxlint-disable-next-line react/no-array-index-key
-        <div
-          key={index}
-          style={
-            {
-              "--animated-grid-pattern-start": cell.start,
-              "--animated-grid-pattern-top": cell.top,
-              animationDelay: `calc(var(--motion-slow) * ${cell.delay})`,
-            } as CSSProperties
-          }
-          className={cn(
-            "absolute size-12 opacity-0",
-            "[inset-inline-start:round(down,var(--animated-grid-pattern-start),3rem)]",
-            "[top:round(down,var(--animated-grid-pattern-top),3rem)]",
-            "bg-[color-mix(in_oklab,var(--primary)_25%,transparent)]",
-            "animate-[hokusai-animated-grid-pattern-flash_calc(var(--motion-slow)*3)_var(--motion-ease-standard)_infinite]",
-            "in-data-[motion=reduced]:animate-none motion-reduce:animate-none",
-          )}
-        />
-      ))}
-    </div>
+      <defs>
+        <pattern
+          id={id}
+          width={cellWidth}
+          height={cellHeight}
+          patternUnits="userSpaceOnUse"
+          x={-1}
+          y={-1}
+        >
+          <path d={`M.5 ${cellHeight}V.5H${cellWidth}`} fill="none" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} stroke="none" />
+      <svg x={-1} y={-1} className="overflow-visible">
+        {grid.squares.map((square, index) => (
+          <GridSquare
+            key={`${square.id}-${square.iteration}`}
+            column={square.column}
+            row={square.row}
+            cellWidth={cellWidth}
+            cellHeight={cellHeight}
+            delay={index * 0.1}
+            maxOpacity={maxOpacity}
+            duration={duration}
+            repeatDelay={repeatDelay}
+            onDone={() => move(square.id)}
+          />
+        ))}
+      </svg>
+    </svg>
   )
 }
 

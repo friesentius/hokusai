@@ -24,9 +24,15 @@ const commands: Command[] = [
   { value: "export", label: "Export run as PDF" },
 ]
 
-function Palette({ onValueChange }: { onValueChange?: (command: Command | null) => void }) {
+function Palette({
+  onValueChange,
+  onOpenChange,
+}: {
+  onValueChange?: (command: Command | null) => void
+  onOpenChange?: (open: boolean) => void
+}) {
   return (
-    <CommandPalette>
+    <CommandPalette onOpenChange={onOpenChange}>
       <CommandPaletteTrigger render={<Button variant="outline" />}>
         Search commands
       </CommandPaletteTrigger>
@@ -55,10 +61,11 @@ describe("CommandPalette", () => {
     expect(screen.getAllByRole("option")).toHaveLength(3)
   })
 
-  it("filters as you type, highlights the first match and chooses it with Enter, closing the palette", async () => {
+  it("filters as you type, highlights the first match and chooses it with Enter, closing the palette exactly once", async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
-    render(<Palette onValueChange={onValueChange} />)
+    const onOpenChange = vi.fn()
+    render(<Palette onValueChange={onValueChange} onOpenChange={onOpenChange} />)
     await user.click(screen.getByRole("button", { name: "Search commands" }))
     const input = await screen.findByRole("combobox", { name: "Search commands" })
     await user.type(input, "export")
@@ -66,12 +73,15 @@ describe("CommandPalette", () => {
     expect(screen.getByRole("option", { name: "Export run as PDF" })).toHaveAttribute(
       "data-highlighted",
     )
+    onOpenChange.mockClear()
     await user.keyboard("{Enter}")
     expect(onValueChange).toHaveBeenCalledWith(
       expect.objectContaining({ value: "export" }),
       expect.anything(),
     )
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
   it("shows the empty state when nothing matches", async () => {

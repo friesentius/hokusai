@@ -98,7 +98,9 @@ interface CalendarProps {
   min?: Date
   max?: Date
   /** A date this calendar will not let the reader pick, beyond `min` and `max`. */
-  disabled?: (date: Date) => boolean
+  isDateDisabled?: (date: Date) => boolean
+  /** Disables every day and the month navigation. */
+  disabled?: boolean
   /** A BCP 47 locale for the month heading, the weekday row and each day's label. */
   locale?: string
   /** The first column of the week: 0 for Sunday, 1 for Monday. */
@@ -124,7 +126,8 @@ function Calendar({
   onMonthChange,
   min,
   max,
-  disabled,
+  isDateDisabled,
+  disabled = false,
   locale = "en-US",
   weekStartsOn = 0,
   "aria-label": ariaLabel,
@@ -143,6 +146,15 @@ function Calendar({
     onMonthChange,
   )
   const [focusedDay, setFocusedDay] = React.useState(() => value ?? month)
+  // The roving tab stop: the last focused day if it is still in the shown month, else the
+  // selected day if it is, else the month's first. Recomputed every render so a mismatch
+  // between `focusedDay` and an externally changed `month` never leaves the grid with no
+  // tabbable cell.
+  const activeDay = isSameMonth(focusedDay, month)
+    ? focusedDay
+    : value !== undefined && isSameMonth(value, month)
+      ? value
+      : startOfMonth(month)
 
   const weeks = React.useMemo(() => buildWeeks(month, weekStartsOn), [month, weekStartsOn])
   // Fixed for the life of the calendar: a date picker open across midnight is a rare enough
@@ -174,10 +186,17 @@ function Calendar({
     dayRefs.current.get(dateKey(focusedDay))?.focus()
   }, [focusedDay])
 
-  function isDateDisabled(date: Date): boolean {
+  function dateIsDisabled(date: Date): boolean {
+    if (disabled) return true
     if (min && isBeforeDay(date, min)) return true
     if (max && isAfterDay(date, max)) return true
-    return disabled?.(date) ?? false
+    return isDateDisabled?.(date) ?? false
+  }
+
+  function clampToRange(date: Date): Date {
+    if (min && isBeforeDay(date, min)) return min
+    if (max && isAfterDay(date, max)) return max
+    return date
   }
 
   function commit(date: Date) {
@@ -200,40 +219,41 @@ function Calendar({
   }
 
   function moveFocus(next: Date) {
+    const clamped = clampToRange(next)
     pendingFocus.current = true
-    setFocusedDay(next)
-    if (!isSameMonth(next, month)) setMonth(startOfMonth(next))
+    setFocusedDay(clamped)
+    if (!isSameMonth(clamped, month)) setMonth(startOfMonth(clamped))
   }
 
   function handleGridKeyDown(event: React.KeyboardEvent<HTMLTableElement>) {
     switch (event.key) {
       case "ArrowLeft":
-        moveFocus(addDays(focusedDay, direction === "rtl" ? 1 : -1))
+        moveFocus(addDays(activeDay, direction === "rtl" ? 1 : -1))
         break
       case "ArrowRight":
-        moveFocus(addDays(focusedDay, direction === "rtl" ? -1 : 1))
+        moveFocus(addDays(activeDay, direction === "rtl" ? -1 : 1))
         break
       case "ArrowUp":
-        moveFocus(addDays(focusedDay, -7))
+        moveFocus(addDays(activeDay, -7))
         break
       case "ArrowDown":
-        moveFocus(addDays(focusedDay, 7))
+        moveFocus(addDays(activeDay, 7))
         break
       case "Home":
-        moveFocus(startOfWeek(focusedDay, weekStartsOn))
+        moveFocus(startOfWeek(activeDay, weekStartsOn))
         break
       case "End":
-        moveFocus(addDays(startOfWeek(focusedDay, weekStartsOn), 6))
+        moveFocus(addDays(startOfWeek(activeDay, weekStartsOn), 6))
         break
       case "PageUp":
-        moveFocus(addMonthsClamped(focusedDay, event.shiftKey ? -12 : -1))
+        moveFocus(addMonthsClamped(activeDay, event.shiftKey ? -12 : -1))
         break
       case "PageDown":
-        moveFocus(addMonthsClamped(focusedDay, event.shiftKey ? 12 : 1))
+        moveFocus(addMonthsClamped(activeDay, event.shiftKey ? 12 : 1))
         break
       case "Enter":
       case " ":
-        if (!isDateDisabled(focusedDay)) commit(focusedDay)
+        if (!dateIsDisabled(activeDay)) commit(activeDay)
         break
       default:
         return
@@ -250,7 +270,7 @@ function Calendar({
         <button
           type="button"
           aria-label="Previous month"
-          disabled={!canGoBack}
+          disabled={disabled || !canGoBack}
           onClick={() => goToMonth(addMonthsClamped(month, -1))}
           className={cn(buttonVariants({ variant: "outline", size: "icon-sm" }))}
         >
@@ -262,7 +282,7 @@ function Calendar({
         <button
           type="button"
           aria-label="Next month"
-          disabled={!canGoForward}
+          disabled={disabled || !canGoForward}
           onClick={() => goToMonth(addMonthsClamped(month, 1))}
           className={cn(buttonVariants({ variant: "outline", size: "icon-sm" }))}
         >
@@ -308,7 +328,7 @@ function Calendar({
                 }
                 const selected = value !== undefined && isSameDay(date, value)
                 const isToday = isSameDay(date, today)
-                const isDisabled = isDateDisabled(date)
+                const isDisabled = dateIsDisabled(date)
                 return (
                   <td key={dateKey(date)} aria-selected={selected} className="p-0.5">
                     <button
@@ -317,7 +337,7 @@ function Calendar({
                         else dayRefs.current.delete(dateKey(date))
                       }}
                       type="button"
-                      tabIndex={isSameDay(date, focusedDay) ? 0 : -1}
+                      tabIndex={!disabled && isSameDay(date, activeDay) ? 0 : -1}
                       aria-current={isToday ? "date" : undefined}
                       aria-disabled={isDisabled || undefined}
                       aria-label={dayLabelFormat.format(date)}

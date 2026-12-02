@@ -38,7 +38,7 @@ function toISODate(date: Date): string {
 
 interface DatePickerProps extends Pick<
   CalendarProps,
-  "min" | "max" | "disabled" | "locale" | "weekStartsOn"
+  "min" | "max" | "isDateDisabled" | "disabled" | "locale" | "weekStartsOn"
 > {
   className?: string
   /** The chosen date. Omit for an uncontrolled picker. */
@@ -67,7 +67,8 @@ function DatePicker({
   onValueChange,
   min,
   max,
-  disabled,
+  isDateDisabled,
+  disabled = false,
   locale = "en-US",
   weekStartsOn,
   placeholder = "Pick a date",
@@ -91,6 +92,7 @@ function DatePicker({
         render={
           <Button
             variant="outline"
+            disabled={disabled}
             aria-label={ariaLabel}
             className={cn(
               "w-56 justify-start gap-2 font-normal",
@@ -108,6 +110,7 @@ function DatePicker({
           value={value}
           min={min}
           max={max}
+          isDateDisabled={isDateDisabled}
           disabled={disabled}
           locale={locale}
           weekStartsOn={weekStartsOn}
@@ -117,7 +120,14 @@ function DatePicker({
           }}
         />
       </PopoverContent>
-      {name && <input type="hidden" name={name} value={value ? toISODate(value) : ""} />}
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          disabled={disabled}
+          value={value ? toISODate(value) : ""}
+        />
+      )}
     </Popover>
   )
 }

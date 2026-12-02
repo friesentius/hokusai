@@ -111,10 +111,7 @@ function CommandPaletteContent<Item>({
             open={open}
             onOpenChange={setOpen}
             autoHighlight={autoHighlight}
-            onValueChange={(value, details) => {
-              onValueChange?.(value, details)
-              setOpen(false)
-            }}
+            onValueChange={onValueChange}
             {...props}
           >
             {children}

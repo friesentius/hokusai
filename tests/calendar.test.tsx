@@ -70,6 +70,49 @@ describe("Calendar", () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
+  it("still has exactly one tabbable day when the shown month holds neither the focused nor the selected day", () => {
+    render(<Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 0, 20)} />)
+    const focusable = screen
+      .getAllByRole("button")
+      .filter((button) => button.getAttribute("tabindex") === "0")
+    expect(focusable).toHaveLength(1)
+    expect(focusable[0]).toHaveAccessibleName(/March 1, 2026$/)
+  })
+
+  it("keeps Page Down from walking past max", async () => {
+    const user = userEvent.setup()
+    render(
+      <Calendar
+        defaultMonth={new Date(2026, 2, 1)}
+        defaultValue={new Date(2026, 2, 20)}
+        max={new Date(2026, 2, 25)}
+      />,
+    )
+    screen.getByRole("button", { name: /March 20, 2026$/ }).focus()
+    await user.keyboard("{PageDown}")
+    expect(screen.getByRole("grid", { name: "March 2026" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /March 25, 2026$/ })).toHaveFocus()
+  })
+
+  it("disables every day and the month navigation when disabled", () => {
+    render(
+      <Calendar
+        defaultMonth={new Date(2026, 2, 1)}
+        defaultValue={new Date(2026, 2, 15)}
+        disabled
+      />,
+    )
+    expect(screen.getByRole("button", { name: /March 15, 2026$/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeDisabled()
+    const focusable = screen
+      .getAllByRole("button")
+      .filter((button) => button.getAttribute("tabindex") === "0")
+    expect(focusable).toHaveLength(0)
+  })
+
   it("flips ArrowLeft and ArrowRight under RTL", async () => {
     const user = userEvent.setup()
     render(

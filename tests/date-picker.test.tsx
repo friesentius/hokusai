@@ -26,4 +26,12 @@ describe("DatePicker", () => {
     const input = document.querySelector<HTMLInputElement>("input[type=hidden][name=delivery]")
     expect(input).toHaveValue("2026-03-05")
   })
+
+  it("disables the trigger and the hidden input when disabled", () => {
+    render(<DatePicker name="delivery" placeholder="Delivery date" disabled />)
+    expect(screen.getByRole("button", { name: "Delivery date" })).toBeDisabled()
+    expect(
+      document.querySelector<HTMLInputElement>("input[type=hidden][name=delivery]"),
+    ).toBeDisabled()
+  })
 })

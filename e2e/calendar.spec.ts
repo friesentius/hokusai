@@ -76,22 +76,44 @@ test.describe("Calendar month change", () => {
     await expect(animated.getByRole("grid", { name: "June 2026" })).toBeVisible()
   })
 
-  test("carries on into place, without snapping, when Previous follows Next mid-slide", async ({
+  test("turns to enter from the inline start when Previous follows Next mid-slide, without a visible jump", async ({
     page,
   }) => {
     const { animated } = await calendars(page)
-    const frames = await offsetsWhile(page, async () => {
-      await nextMonth(animated).click()
-      await previousMonth(animated).click()
-    })
-    const offsets = column(frames, 1)
-    const firstMoving = offsets.findIndex((offset) => offset !== 0)
-    expect(firstMoving).toBeGreaterThanOrEqual(0)
-    const settling = offsets.slice(firstMoving)
-    for (let index = 1; index < settling.length; index++) {
-      expect(Math.abs(settling[index]!)).toBeLessThanOrEqual(Math.abs(settling[index - 1]!) + 0.5)
+    // A slower slide, so Previous always lands while Next is still under way.
+    await animated.evaluate((calendar) =>
+      (calendar as HTMLElement).style.setProperty("--motion-base", "1000ms"),
+    )
+    const frames = await recordWhile(
+      page,
+      () => {
+        const body = document.querySelectorAll('[data-slot="calendar"] tbody')[1]!
+        const { translate, opacity } = getComputedStyle(body)
+        return [translate === "none" ? 0 : Number.parseFloat(translate), Number(opacity)] as const
+      },
+      async () => {
+        await nextMonth(animated).click()
+        await page.waitForTimeout(150)
+        await previousMonth(animated).click()
+      },
+      1800,
+    )
+    const moving = frames.filter(([offset]) => offset !== 0)
+    expect(moving.some(([offset]) => offset > 0)).toBe(true)
+    // The last part of the slide comes in from the inline start: left of its place.
+    expect(moving.at(-1)![0]).toBeLessThan(0)
+    expect(frames.at(-1)![0]).toBe(0)
+    // The days cross from the inline end to the start only while all but invisible, never seen.
+    let crossed = false
+    for (let index = 1; index < frames.length; index++) {
+      const [offset, opacity] = frames[index]!
+      const [before, opacityBefore] = frames[index - 1]!
+      if (before > 0 && offset < 0) {
+        crossed = true
+        expect(Math.min(opacity, opacityBefore)).toBeLessThan(0.05)
+      }
     }
-    expect(offsets.at(-1)).toBe(0)
+    expect(crossed).toBe(true)
     await expect(animated.getByRole("grid", { name: "March 2026" })).toBeVisible()
   })
 

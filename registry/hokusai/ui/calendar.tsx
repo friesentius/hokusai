@@ -142,7 +142,8 @@ interface CalendarProps {
  * With `monthMotion="animated"` (or --calendar-month-motion: 1) the days
  * slide in from the inline end on a later month and from the inline start on
  * an earlier one, at the base duration; a change mid-slide carries on from
- * where the days are, and reduced motion swaps the month at once.
+ * where the days are, always ending in the latest move's direction, and
+ * reduced motion swaps the month at once.
  */
 function Calendar(props: CalendarProps) {
   const {
@@ -222,21 +223,44 @@ function Calendar(props: CalendarProps) {
   }, [focusRequest])
 
   const shownMonth = React.useRef(month)
+  const slide = React.useRef<Animation | null>(null)
   React.useLayoutEffect(() => {
     const previous = shownMonth.current
     shownMonth.current = month
     const body = bodyRef.current
-    if (!body || isSameMonth(previous, month) || !monthSlides(body)) return
-    if (body.getAnimations?.().some((animation) => animation.playState === "running")) return
+    if (!body?.animate || isSameMonth(previous, month) || !monthSlides(body)) return
     const sign = (isBeforeDay(previous, month) ? 1 : -1) * (direction === "rtl" ? -1 : 1)
-    body.style.transition = "none"
-    body.style.translate = `calc(var(--motion-distance) * ${4 * sign}) 0`
-    body.style.opacity = "0"
-    // Lay the days out where they enter from, then let them transition into place.
-    void body.offsetWidth
-    body.style.transition = ""
-    body.style.translate = ""
-    body.style.opacity = ""
+    const entry = { translate: `calc(var(--motion-distance) * ${4 * sign}) 0`, opacity: 0 }
+    const style = getComputedStyle(body)
+    const at = { translate: style.translate, opacity: Number(style.opacity) }
+    const interrupted = slide.current?.playState === "running"
+    slide.current?.cancel()
+    const offset = Number.parseFloat(at.translate) || 0
+    // An interrupted slide carries on from where the days are: on to their place if they are
+    // already on the side the new month enters from, else fading out where they are and
+    // entering from the new side while unseen.
+    const ease = style.transitionTimingFunction
+    const keyframes: Keyframe[] = !interrupted
+      ? [
+          { ...entry, easing: ease },
+          { translate: "0 0", opacity: 1 },
+        ]
+      : Math.sign(offset) !== -sign
+        ? [
+            { ...at, easing: ease },
+            { translate: "0 0", opacity: 1 },
+          ]
+        : [
+            at,
+            { translate: at.translate, opacity: 0, offset: 0.25 },
+            { ...entry, offset: 0.25 },
+            { ...entry, offset: 0.35, easing: ease },
+            { translate: "0 0", opacity: 1 },
+          ]
+    const duration = style.transitionDuration
+    slide.current = body.animate(keyframes, {
+      duration: Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000),
+    })
   }, [month, direction])
 
   function dateIsDisabled(date: Date): boolean {
@@ -373,8 +397,8 @@ function Calendar(props: CalendarProps) {
         </thead>
         <tbody
           ref={bodyRef}
-          // The slide takes the base duration, and none at all unless --calendar-month-motion turns it on.
-          className="transition-[translate,opacity] [transition-duration:calc(var(--motion-base)*var(--calendar-month-motion,0))] ease-standard"
+          // The slide's timing: the base duration on the standard curve, read when a month changes.
+          className="transition-none [transition-duration:var(--motion-base)] ease-standard"
         >
           {weeks.map((week) => (
             <tr key={dateKey(week[0]!)}>

@@ -6,25 +6,24 @@ import { describe, expect, it, vi } from "vitest"
 
 import { Calendar } from "@/components/ui/calendar"
 
-/** The offsets the days' body is laid out at, just before each slide starts, while `change` runs. */
+/**
+ * Where the days enter from on each slide started while `change` runs, read from the first
+ * keyframe of each animation the days' body starts. jsdom has no Web Animations, so the
+ * browser's animate() is stood in for, each slide finishing before the next change.
+ */
 async function slidesWhile(change: () => Promise<unknown>) {
   const seen: string[] = []
-  const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      const match = /translate:\s*([^;]+)/.exec(record.oldValue ?? "")
-      if ((record.target as HTMLElement).tagName === "TBODY" && match?.[1]) seen.push(match[1])
-    }
-  })
-  observer.observe(document.body, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["style"],
-    attributeOldValue: true,
-  })
-  await change()
-  await new Promise((resolve) => setTimeout(resolve))
-  observer.disconnect()
-  return [...new Set(seen)]
+  HTMLElement.prototype.animate = function (this: HTMLElement, keyframes: Keyframe[]) {
+    if (this.tagName === "TBODY") seen.push(String(keyframes[0]?.translate))
+    return { playState: "finished", cancel() {} } as unknown as Animation
+  }
+  try {
+    await change()
+    await new Promise((resolve) => setTimeout(resolve))
+  } finally {
+    delete (HTMLElement.prototype as { animate?: unknown }).animate
+  }
+  return seen
 }
 
 function ClearableCalendar() {
@@ -194,9 +193,6 @@ describe("Calendar month motion", () => {
     expect(await slidesWhile(next)).toEqual(["calc(var(--motion-distance) * 4) 0"])
     expect(screen.getByRole("grid", { name: "April 2026" })).toBeInTheDocument()
     expect(await slidesWhile(previous)).toEqual(["calc(var(--motion-distance) * -4) 0"])
-    expect(
-      screen.getByRole("grid", { name: "March 2026" }).querySelector("tbody")!.style.translate,
-    ).toBe("")
   })
 
   it("mirrors the slide under RTL", async () => {

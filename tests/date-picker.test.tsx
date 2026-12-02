@@ -75,22 +75,17 @@ describe("DatePicker", () => {
     const user = userEvent.setup()
     render(<DatePicker monthMotion="animated" defaultValue={new Date(2026, 2, 5)} />)
     await user.click(screen.getByRole("button", { name: "March 5, 2026" }))
-    const dialog = await screen.findByRole("dialog")
-    const body = dialog.querySelector("tbody")!
+    await screen.findByRole("dialog")
     const offsets: string[] = []
-    const observer = new MutationObserver((records) => {
-      for (const record of records) {
-        const match = /translate:\s*([^;]+)/.exec(record.oldValue ?? "")
-        if (match?.[1]) offsets.push(match[1])
-      }
-    })
-    observer.observe(body, {
-      attributes: true,
-      attributeFilter: ["style"],
-      attributeOldValue: true,
-    })
-    await user.click(screen.getByRole("button", { name: "Next month" }))
-    observer.disconnect()
+    HTMLElement.prototype.animate = function (this: HTMLElement, keyframes: Keyframe[]) {
+      if (this.tagName === "TBODY") offsets.push(String(keyframes[0]?.translate))
+      return { playState: "finished", cancel() {} } as unknown as Animation
+    }
+    try {
+      await user.click(screen.getByRole("button", { name: "Next month" }))
+    } finally {
+      delete (HTMLElement.prototype as { animate?: unknown }).animate
+    }
     expect(offsets).toContain("calc(var(--motion-distance) * 4) 0")
   })
 })

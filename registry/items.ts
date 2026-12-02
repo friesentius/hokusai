@@ -645,13 +645,13 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/magic-card.tsx", type: "registry:ui" }],
   },
   {
-    name: "tool-chip",
+    name: "tool-chips",
     type: "registry:ui",
-    title: "Tool chip",
-    description: "A small pill naming one tool call an agent is making, status-first.",
+    title: "Tool chips",
+    description: "A row of small pills naming an agent's tool calls, status-first.",
     dependencies: ["lucide-react"],
     registryDependencies: ["utils", "badge", "spinner"],
-    files: [{ path: "registry/hokusai/ui/tool-chip.tsx", type: "registry:ui" }],
+    files: [{ path: "registry/hokusai/ui/tool-chips.tsx", type: "registry:ui" }],
   },
   {
     name: "skill",

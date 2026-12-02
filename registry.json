@@ -2902,14 +2902,14 @@
       ]
     },
     {
-      "name": "tool-chip",
+      "name": "tool-chips",
       "type": "registry:ui",
-      "title": "Tool chip",
-      "description": "A small pill naming one tool call an agent is making, status-first.",
+      "title": "Tool chips",
+      "description": "A row of small pills naming an agent's tool calls, status-first.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {
-          "path": "registry/hokusai/ui/tool-chip.tsx",
+          "path": "registry/hokusai/ui/tool-chips.tsx",
           "type": "registry:ui"
         }
       ],

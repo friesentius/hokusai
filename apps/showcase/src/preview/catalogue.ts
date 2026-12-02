@@ -62,7 +62,7 @@ import {
   TextareaBlock,
   ToastBlock,
   ToggleGroupBlock,
-  ToolChipBlock,
+  ToolChipsBlock,
   TooltipBlock,
 } from "./blocks.tsx"
 
@@ -574,12 +574,12 @@ export const catalogue: readonly Entry[] = [
     Demo: MagicCardBlock,
   },
   {
-    slug: "tool-chip",
-    title: "Tool chip",
-    summary: "A small pill naming one tool call an agent is making, status-first.",
+    slug: "tool-chips",
+    title: "Tool chips",
+    summary: "A row of small pills naming an agent's tool calls, status-first.",
     group: "Effects",
     batch: 5,
-    Demo: ToolChipBlock,
+    Demo: ToolChipsBlock,
   },
 ]
 

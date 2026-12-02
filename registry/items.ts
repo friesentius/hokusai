@@ -619,6 +619,15 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/text-animate.css",
   },
   {
+    name: "number-ticker",
+    type: "registry:ui",
+    title: "Number ticker",
+    description:
+      "A number that counts up to its value once scrolled into view, instead of appearing already at rest.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/number-ticker.tsx", type: "registry:ui" }],
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

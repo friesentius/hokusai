@@ -71,6 +71,7 @@ import { AuroraText } from "@/components/ui/aurora-text"
 import { RetroGrid } from "@/components/ui/retro-grid"
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button"
+import { NumberTicker } from "@/components/ui/number-ticker"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -3906,6 +3907,34 @@ export function BorderBeamBlock() {
               32 pages, saddle stitched.
             </CardContent>
           </Card>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function NumberTickerBlock() {
+  return (
+    <Block
+      id="component-number-ticker"
+      title="Number ticker"
+      note="A number that counts up to its value once scrolled into view, instead of appearing already at rest. Reduced motion skips straight to the final value."
+    >
+      <div className="flex flex-wrap items-center gap-8">
+        <Example label="Whole number">
+          <p className="font-heading text-4xl font-semibold">
+            <NumberTicker value={2847} />
+          </p>
+        </Example>
+        <Example label="Decimal">
+          <p className="font-heading text-4xl font-semibold">
+            <NumberTicker value={98.6} decimalPlaces={1} />
+          </p>
+        </Example>
+        <Example label="Counting down">
+          <p className="font-heading text-4xl font-semibold">
+            <NumberTicker value={0} startValue={120} />
+          </p>
         </Example>
       </div>
     </Block>

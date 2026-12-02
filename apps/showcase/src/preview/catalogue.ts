@@ -33,6 +33,7 @@ import {
   MenuBlock,
   MenubarBlock,
   NavigationMenuBlock,
+  NumberTickerBlock,
   OneTimeCodeInputBlock,
   PaginationBlock,
   PopoverBlock,
@@ -544,6 +545,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: TextAnimateBlock,
+  },
+  {
+    slug: "number-ticker",
+    title: "Number ticker",
+    summary: "A number that counts up to its value once scrolled into view.",
+    group: "Effects",
+    batch: 5,
+    Demo: NumberTickerBlock,
   },
 ]
 

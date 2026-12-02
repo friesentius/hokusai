@@ -35,6 +35,7 @@ import {
   ProgressBlock,
   RadioBlock,
   KbdBlock,
+  MarqueeBlock,
   ResizableBlock,
   ScrollAreaBlock,
   SelectBlock,
@@ -462,6 +463,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: KbdBlock,
+  },
+  {
+    slug: "marquee",
+    title: "Marquee",
+    summary: "A row of content that scrolls past without end: logos, a ticker.",
+    group: "Effects",
+    batch: 5,
+    Demo: MarqueeBlock,
   },
 ]
 

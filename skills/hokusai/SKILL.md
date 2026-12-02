@@ -324,6 +324,12 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 
 Hokusai is growing one component at a time. When you need one it does not have yet, build it on the Base UI primitive (`@base-ui/react/<part>`) with these rules: tokens only, `data-slot` on every part, `cn()` for `className`, a motion pattern for anything that enters or leaves, `focus-ring` on anything interactive. Do not copy another library's styling.
 
+## Effects
+
+Decorative, ambient pieces, catalogued separately from components. Same token rules apply: a looping animation is on the component's own `hokusai-*` keyframe, timed from the motion tokens, and reduced motion either stops it or fades it, never anything else.
+
+- **Marquee** (`@/components/ui/marquee`): `Marquee` (`reverse`, `vertical`, `pauseOnHover`, `repeat`, default 4). A row (or column, `vertical`) of content that scrolls past without end: logos, short testimonials, a ticker. Give it enough children to fill the track once; `repeat` copies the whole set side by side so the loop has no visible seam, more of them hiding the seam on shorter content. Reduced motion holds the first copy still; every other copy is `aria-hidden` since it is a decorative duplicate.
+
 ## Before you finish
 
 - [ ] No palette colours, hex values, `dark:` variants, numeric durations or stock easings in UI code.

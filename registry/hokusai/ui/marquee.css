@@ -1,0 +1,19 @@
+/*
+ * Marquee component tokens. Each copy of the content scrolls the width (or
+ * height) of one copy plus the gap to the next, so as one leaves the other
+ * arrives flush behind it with no visible seam. Timed from the motion
+ * tokens; reduced motion holds the first copy still instead of scrolling.
+ */
+@theme inline {
+  @keyframes hokusai-marquee-scroll-x {
+    to {
+      translate: calc(-100% - var(--marquee-gap, 1rem)) 0;
+    }
+  }
+
+  @keyframes hokusai-marquee-scroll-y {
+    to {
+      translate: 0 calc(-100% - var(--marquee-gap, 1rem));
+    }
+  }
+}

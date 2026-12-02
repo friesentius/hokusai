@@ -208,6 +208,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Marquee } from "@/components/ui/marquee"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { AspectRatio } from "@/components/ui/aspect-ratio"
@@ -3699,6 +3700,50 @@ export function SkeletonBlock() {
             </Example>
           </div>
         </div>
+      </div>
+    </Block>
+  )
+}
+
+const marqueeStocks = ["Munken Pure", "Colorplan", "Conqueror", "Mohawk", "Arena", "Tintoretto"]
+
+export function MarqueeBlock() {
+  return (
+    <Block
+      id="component-marquee"
+      title="Marquee"
+      note="A row of content that scrolls past without end: logos, short testimonials, a ticker. Reduced motion holds it still."
+    >
+      <div className="flex flex-col gap-6">
+        <Example label="Paper stocks, pausing on hover">
+          <Marquee pauseOnHover className="w-full">
+            {marqueeStocks.map((stock) => (
+              <Badge key={stock} variant="secondary" className="shrink-0 text-sm">
+                {stock}
+              </Badge>
+            ))}
+          </Marquee>
+        </Example>
+        <Example label="Reversed">
+          <Marquee reverse className="w-full">
+            {marqueeStocks.map((stock) => (
+              <Badge key={stock} variant="outline" className="shrink-0 text-sm">
+                {stock}
+              </Badge>
+            ))}
+          </Marquee>
+        </Example>
+        <Example label="Right to left: scrolls the same way">
+          <RightToLeft>
+            <Marquee className="w-full">
+              {marqueeStocks.map((stock) => (
+                <Badge key={stock} variant="secondary" className="shrink-0 text-sm">
+                  {stock}
+                </Badge>
+              ))}
+            </Marquee>
+          </RightToLeft>
+        </Example>
       </div>
     </Block>
   )

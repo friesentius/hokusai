@@ -531,6 +531,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/kbd.css",
   },
   {
+    name: "marquee",
+    type: "registry:ui",
+    title: "Marquee",
+    description:
+      "A row or column of content that scrolls past without end, for logos, short testimonials or a ticker.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/marquee.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/marquee.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

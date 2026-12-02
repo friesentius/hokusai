@@ -16,6 +16,16 @@ function Split({ dir = "ltr" }: { dir?: "ltr" | "rtl" }) {
   )
 }
 
+function Late({ preview }: { preview: boolean }) {
+  return (
+    <ResizablePanelGroup direction="horizontal">
+      <ResizablePanel defaultSize={60} data-testid="editor" />
+      {preview && <ResizableHandle aria-label="Resize preview" />}
+      {preview && <ResizablePanel defaultSize={40} data-testid="preview" />}
+    </ResizablePanelGroup>
+  )
+}
+
 describe("Resizable", () => {
   it("splits two panels at their defaultSize and reports it on the handle", () => {
     render(<Split />)
@@ -65,5 +75,19 @@ describe("Resizable", () => {
     expect(handle).toHaveAttribute("aria-valuenow", "35")
     await user.keyboard("{ArrowRight}")
     expect(handle).toHaveAttribute("aria-valuenow", "30")
+  })
+
+  it("sizes and operates a panel that mounts after the group", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Late preview={false} />)
+    rerender(<Late preview />)
+    const handle = screen.getByRole("separator", { name: "Resize preview" })
+    expect(handle).toHaveAttribute("aria-valuenow", "60")
+    expect(screen.getByTestId("preview")).toHaveStyle({ flexBasis: "40%" })
+    handle.focus()
+    await user.keyboard("{ArrowRight}")
+    expect(handle).toHaveAttribute("aria-valuenow", "65")
+    expect(screen.getByTestId("editor")).toHaveStyle({ flexBasis: "65%" })
+    expect(screen.getByTestId("preview")).toHaveStyle({ flexBasis: "35%" })
   })
 })

@@ -11,6 +11,14 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
 }
 
+/** Each panel's starting share: its defaultSize, or an even split of what the others leave. */
+function initialSizes(panels: readonly { defaultSize?: number }[]): number[] {
+  const specified = panels.reduce((sum, panel) => sum + (panel.defaultSize ?? 0), 0)
+  const unspecified = panels.filter((panel) => panel.defaultSize === undefined).length
+  const share = unspecified > 0 ? Math.max(0, 100 - specified) / unspecified : 0
+  return panels.map((panel) => panel.defaultSize ?? share)
+}
+
 interface ResizableContextValue {
   direction: ResizableDirection
   sizes: number[]
@@ -72,7 +80,8 @@ interface ResizablePanelGroupProps extends Omit<WithClassName<React.ComponentPro
  * Lays out its ResizablePanel children side by side or stacked, letting the
  * reader drag a ResizableHandle between two of them to trade space. Sizes
  * are percentages of the group, kept in state here; there is no persistence
- * and no imperative API, only what a plain drag or arrow keys can reach.
+ * and no imperative API, only what a plain drag or arrow keys can reach. A
+ * panel added or removed later starts every panel over from its defaultSize.
  */
 function ResizablePanelGroup({
   direction,
@@ -89,12 +98,12 @@ function ResizablePanelGroup({
     )
     .map((child) => child.props)
 
-  const [sizes, setSizes] = React.useState<number[]>(() => {
-    const specified = panelProps.reduce((sum, panel) => sum + (panel.defaultSize ?? 0), 0)
-    const unspecified = panelProps.filter((panel) => panel.defaultSize === undefined).length
-    const share = unspecified > 0 ? Math.max(0, 100 - specified) / unspecified : 0
-    return panelProps.map((panel) => panel.defaultSize ?? share)
-  })
+  const [sizes, setSizes] = React.useState<number[]>(() => initialSizes(panelProps))
+  const [panelCount, setPanelCount] = React.useState(panelProps.length)
+  if (panelCount !== panelProps.length) {
+    setPanelCount(panelProps.length)
+    setSizes(initialSizes(panelProps))
+  }
   const minSizes = panelProps.map((panel) => panel.minSize ?? 10)
   const maxSizes = panelProps.map((panel) => panel.maxSize ?? 90)
 

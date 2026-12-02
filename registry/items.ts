@@ -383,6 +383,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/navigation-menu.tsx", type: "registry:ui" }],
   },
   {
+    name: "one-time-code-input",
+    type: "registry:ui",
+    title: "One-time code input",
+    description:
+      "A Base UI OTP field: one box per digit of a code sent by text or email, reading the Input's tokens.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/one-time-code-input.tsx", type: "registry:ui" }],
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

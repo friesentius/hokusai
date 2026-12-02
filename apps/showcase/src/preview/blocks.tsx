@@ -122,6 +122,11 @@ import {
 } from "@/components/ui/menu"
 import { Menubar, MenubarTrigger } from "@/components/ui/menubar"
 import {
+  OneTimeCodeInput,
+  OneTimeCodeInputSeparator,
+  OneTimeCodeInputSlot,
+} from "@/components/ui/one-time-code-input"
+import {
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
@@ -1576,6 +1581,48 @@ const companyLinks = [
   { title: "Print shops", note: "Who prints each run, and their lead times." },
   { title: "Paper stocks", note: "Every stock the studio carries, by weight." },
 ]
+
+export function OneTimeCodeInputBlock() {
+  return (
+    <Block
+      id="component-one-time-code-input"
+      title="One-time code input"
+      note="One box per digit of a code sent by text or email. Pasting the whole code fills every box at once."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Six digits">
+          <OneTimeCodeInput length={6} aria-label="One-time code">
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+          </OneTimeCodeInput>
+        </Example>
+        <Example label="Grouped in threes">
+          <OneTimeCodeInput length={6} aria-label="One-time code">
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSeparator />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+          </OneTimeCodeInput>
+        </Example>
+        <Example label="Disabled">
+          <OneTimeCodeInput length={4} defaultValue="12" disabled aria-label="One-time code">
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+          </OneTimeCodeInput>
+        </Example>
+      </div>
+    </Block>
+  )
+}
 
 export function NavigationMenuBlock() {
   return (

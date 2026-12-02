@@ -23,6 +23,7 @@ import {
   MenuBlock,
   MenubarBlock,
   NavigationMenuBlock,
+  OneTimeCodeInputBlock,
   PaginationBlock,
   PopoverBlock,
   ProgressBlock,
@@ -315,6 +316,14 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 5,
     Demo: HoverCardBlock,
+  },
+  {
+    slug: "one-time-code-input",
+    title: "One-time code input",
+    summary: "One box per digit of a code sent by text or email.",
+    group: "Forms",
+    batch: 5,
+    Demo: OneTimeCodeInputBlock,
   },
   {
     slug: "navigation-menu",

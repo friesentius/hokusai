@@ -2203,6 +2203,25 @@
       ]
     },
     {
+      "name": "one-time-code-input",
+      "type": "registry:ui",
+      "title": "One-time code input",
+      "description": "A Base UI OTP field: one box per digit of a code sent by text or email, reading the Input's tokens.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/one-time-code-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",

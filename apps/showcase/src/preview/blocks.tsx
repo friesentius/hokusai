@@ -4193,7 +4193,7 @@ export function ApprovalCardBlock() {
     <Block
       id="component-approval-card"
       title="Approval card"
-      note="A human-in-the-loop question, one at a time: Continue is the only way forward, Skip moves on without an answer, and the last question's Continue becomes Send. Each question crossfades in and takes focus, so a screen reader hears it without a separate live region."
+      note="A human-in-the-loop question, one at a time: Continue is the only way forward, Skip moves on without an answer, and the last question's Continue becomes Send. Each question fades in and takes focus, so a screen reader hears it without a separate live region."
     >
       <ApprovalCard
         className="max-w-sm"
@@ -4224,7 +4224,7 @@ export function PromptBarBlock() {
     <Block
       id="component-prompt-bar"
       title="Prompt bar"
-      note="A message composer: a Textarea that grows with its content and a Send button. Enter sends, Shift+Enter starts a new line, and an Enter that confirms an IME composition does neither."
+      note="A message composer: a textarea that grows with its content and a Send button. Enter sends, Shift+Enter starts a new line, and an Enter that confirms an IME composition does neither."
     >
       <div className="flex flex-col gap-4">
         <PromptBar className="max-w-md" onSubmit={() => {}} />

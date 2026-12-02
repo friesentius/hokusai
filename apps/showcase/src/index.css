@@ -47,6 +47,7 @@
 @import "../../../registry/hokusai/ui/text-animate.css";
 @import "../../../registry/hokusai/ui/loading-state.css";
 @import "../../../registry/hokusai/ui/thinking-state.css";
+@import "../../../registry/hokusai/ui/prompt-bar.css";
 
 @source "../../../registry";
 

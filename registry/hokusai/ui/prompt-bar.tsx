@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { cn } from "@/lib/utils"
 
-type PromptBarProps = Omit<React.ComponentProps<"div">, "className" | "children"> & {
+type PromptBarProps = Omit<React.ComponentProps<"div">, "className" | "children" | "onSubmit"> & {
   className?: string
   value?: string
   defaultValue?: string
@@ -62,9 +62,11 @@ function PromptBar({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== "Enter" || event.shiftKey) return
-    // Safari fires the Enter that confirms an IME composition after
-    // compositionend, by which point isComposing already reads false; 229
-    // is that Enter's own keyCode in every browser that still sets one.
+    // isComposing alone misses it in WebKit (bugs.webkit.org #165004): it
+    // can fire the confirming Enter's keydown after compositionend, by
+    // which point isComposing already reads false. keyCode 229 is the
+    // standard second check (used by Chrome's own IME-safe-enter-submit
+    // guidance) for an Enter still tied to composition in some form.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return
     event.preventDefault()
     send()
@@ -114,6 +116,9 @@ function PromptBar({
           disabled={!canSend}
           onClick={send}
           aria-label={sendLabel}
+          // The bar itself dims when `disabled`; without text to send, Send
+          // alone still greys out, but not on top of an already-dimmed bar.
+          className="in-data-disabled:opacity-100!"
         >
           <ArrowUpIcon aria-hidden />
         </Button>

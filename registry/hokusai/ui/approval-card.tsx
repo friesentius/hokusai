@@ -16,7 +16,10 @@ type ApprovalCardQuestion = {
   options: string[]
 }
 
-type ApprovalCardProps = Omit<React.ComponentProps<typeof Card>, "className" | "children"> & {
+type ApprovalCardProps = Omit<
+  React.ComponentProps<typeof Card>,
+  "className" | "children" | "onSubmit"
+> & {
   className?: string
   questions: ApprovalCardQuestion[]
   skipLabel?: string
@@ -35,7 +38,7 @@ type ApprovalCardProps = Omit<React.ComponentProps<typeof Card>, "className" | "
  * (there is no auto-advance on a radio pick) since the arrow keys move a
  * RadioGroup's own value as they go, so advancing on change would send
  * whichever option the user was passing through, not the one they stopped
- * on. Each question crossfades in on its own `@starting-style`, a plain
+ * on. Each question fades in on its own `@starting-style`, a plain
  * CSS entrance a freshly keyed node gets for free, and focus moves to its
  * legend so a screen reader announces it without a second, separate live
  * region. Skip moves on without an answer; on the last question, both
@@ -117,7 +120,7 @@ function ApprovalCard({
       <CardHeader>
         <div
           key={qi}
-          className="flex items-start justify-between gap-3 transition-opacity duration-base ease-standard starting:opacity-0"
+          className="flex items-start justify-between gap-3 transition-opacity duration-base ease-enter starting:opacity-0"
         >
           {current.type === "check" ? (
             <Field className="min-w-0 flex-1">

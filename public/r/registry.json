@@ -3074,7 +3074,7 @@
       "name": "prompt-bar",
       "type": "registry:ui",
       "title": "Prompt bar",
-      "description": "A message composer: a Textarea that grows with its content and a Send button.",
+      "description": "A message composer: a textarea that grows with its content and a Send button.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {
@@ -3083,14 +3083,21 @@
         }
       ],
       "dependencies": [
+        "@base-ui/react",
         "lucide-react"
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/textarea.json"
-      ]
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
     },
     {
       "name": "skill",

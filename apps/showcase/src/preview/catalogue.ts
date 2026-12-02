@@ -631,7 +631,7 @@ export const catalogue: readonly Entry[] = [
   {
     slug: "prompt-bar",
     title: "Prompt bar",
-    summary: "A message composer: a Textarea that grows with its content and a Send button.",
+    summary: "A message composer: a textarea that grows with its content and a Send button.",
     group: "Effects",
     batch: 5,
     Demo: PromptBarBlock,

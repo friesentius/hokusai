@@ -407,6 +407,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/drawer.css",
   },
   {
+    name: "calendar",
+    type: "registry:ui",
+    title: "Calendar",
+    description:
+      "A month grid for choosing one date, its own keyboard navigation and pure date arithmetic, reading the Button's variants.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/calendar.tsx", type: "registry:ui" }],
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

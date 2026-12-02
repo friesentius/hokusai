@@ -1,0 +1,349 @@
+import * as React from "react"
+import { useDirection } from "@base-ui/react/direction-provider"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+
+import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+function startOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1)
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(year, month + 1, 0).getDate()
+}
+
+function addDays(date: Date, amount: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount)
+}
+
+function startOfWeek(date: Date, weekStartsOn: number): Date {
+  const diff = (date.getDay() - weekStartsOn + 7) % 7
+  return addDays(date, -diff)
+}
+
+/** One month on from `date`, or back if negative; clamps the day to the target month's length. */
+function addMonthsClamped(date: Date, amount: number): Date {
+  const month = date.getMonth() + amount
+  const year = date.getFullYear() + Math.floor(month / 12)
+  const normalized = ((month % 12) + 12) % 12
+  return new Date(year, normalized, Math.min(date.getDate(), daysInMonth(year, normalized)))
+}
+
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
+
+function isSameMonth(a: Date, b: Date): boolean {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()
+}
+
+function isBeforeDay(a: Date, b: Date): boolean {
+  if (a.getFullYear() !== b.getFullYear()) return a.getFullYear() < b.getFullYear()
+  if (a.getMonth() !== b.getMonth()) return a.getMonth() < b.getMonth()
+  return a.getDate() < b.getDate()
+}
+
+function isAfterDay(a: Date, b: Date): boolean {
+  return isBeforeDay(b, a)
+}
+
+function dateKey(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+}
+
+/** Six weeks, always, so a popover around the calendar never changes height between months. */
+function buildWeeks(month: Date, weekStartsOn: number): Date[][] {
+  const gridStart = startOfWeek(startOfMonth(month), weekStartsOn)
+  const weeks: Date[][] = []
+  for (let week = 0; week < 6; week++) {
+    weeks.push(Array.from({ length: 7 }, (_, day) => addDays(gridStart, week * 7 + day)))
+  }
+  return weeks
+}
+
+/** Reads a value that may be controlled, falling back to its own state when it is not. */
+function useControllable<T>(
+  value: T | undefined,
+  defaultValue: T | (() => T),
+  onChange: ((next: T) => void) | undefined,
+): [T, (next: T) => void] {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
+  const current = value ?? uncontrolled
+  const setValue = React.useCallback(
+    (next: T) => {
+      if (value === undefined) setUncontrolled(next)
+      onChange?.(next)
+    },
+    [value, onChange],
+  )
+  return [current, setValue]
+}
+
+interface CalendarProps {
+  className?: string
+  /** The selected date. Omit for an uncontrolled calendar. */
+  value?: Date
+  defaultValue?: Date
+  onValueChange?: (date: Date) => void
+  /** The month shown, as any date within it. Omit for an uncontrolled calendar. */
+  month?: Date
+  defaultMonth?: Date
+  onMonthChange?: (month: Date) => void
+  /** The earliest and latest selectable date. */
+  min?: Date
+  max?: Date
+  /** A date this calendar will not let the reader pick, beyond `min` and `max`. */
+  disabled?: (date: Date) => boolean
+  /** A BCP 47 locale for the month heading, the weekday row and each day's label. */
+  locale?: string
+  /** The first column of the week: 0 for Sunday, 1 for Monday. */
+  weekStartsOn?: 0 | 1
+  "aria-label"?: string
+}
+
+/**
+ * A month grid for choosing one date, with its own keyboard navigation: the
+ * arrow keys move a day at a time and flip the month at its edges, Home and
+ * End move to the start and end of the week, Page Up and Page Down move a
+ * month, and with Shift a year. Pure date arithmetic; it takes no dependency
+ * of its own, and reads the Button's variants for its day, today and
+ * selected styles. A date range takes two Calendars, or a `min`/`max` pair.
+ */
+function Calendar({
+  className,
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  month: monthProp,
+  defaultMonth,
+  onMonthChange,
+  min,
+  max,
+  disabled,
+  locale = "en-US",
+  weekStartsOn = 0,
+  "aria-label": ariaLabel,
+}: CalendarProps) {
+  const direction = useDirection()
+  const headingId = React.useId()
+  const dayRefs = React.useRef(new Map<string, HTMLButtonElement>())
+  const pendingFocus = React.useRef(false)
+
+  const [value, setValue] = useControllable<Date | undefined>(valueProp, defaultValue, (next) => {
+    if (next) onValueChange?.(next)
+  })
+  const [month, setMonth] = useControllable(
+    monthProp,
+    () => startOfMonth(defaultMonth ?? defaultValue ?? valueProp ?? new Date()),
+    onMonthChange,
+  )
+  const [focusedDay, setFocusedDay] = React.useState(() => value ?? month)
+
+  const weeks = React.useMemo(() => buildWeeks(month, weekStartsOn), [month, weekStartsOn])
+  // Fixed for the life of the calendar: a date picker open across midnight is a rare enough
+  // case that remeasuring "today" on every render is not worth the impurity it would add.
+  const [today] = React.useState(() => new Date())
+
+  const headingFormat = React.useMemo(
+    () => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }),
+    [locale],
+  )
+  const weekdayFormat = React.useMemo(
+    () => new Intl.DateTimeFormat(locale, { weekday: "short" }),
+    [locale],
+  )
+  const dayLabelFormat = React.useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }),
+    [locale],
+  )
+
+  React.useEffect(() => {
+    if (!pendingFocus.current) return
+    pendingFocus.current = false
+    dayRefs.current.get(dateKey(focusedDay))?.focus()
+  }, [focusedDay])
+
+  function isDateDisabled(date: Date): boolean {
+    if (min && isBeforeDay(date, min)) return true
+    if (max && isAfterDay(date, max)) return true
+    return disabled?.(date) ?? false
+  }
+
+  function commit(date: Date) {
+    setValue(date)
+    setFocusedDay(date)
+  }
+
+  function goToMonth(next: Date) {
+    const target = startOfMonth(next)
+    setMonth(target)
+    setFocusedDay((previous) =>
+      isSameMonth(previous, target)
+        ? previous
+        : new Date(
+            target.getFullYear(),
+            target.getMonth(),
+            Math.min(previous.getDate(), daysInMonth(target.getFullYear(), target.getMonth())),
+          ),
+    )
+  }
+
+  function moveFocus(next: Date) {
+    pendingFocus.current = true
+    setFocusedDay(next)
+    if (!isSameMonth(next, month)) setMonth(startOfMonth(next))
+  }
+
+  function handleGridKeyDown(event: React.KeyboardEvent<HTMLTableElement>) {
+    switch (event.key) {
+      case "ArrowLeft":
+        moveFocus(addDays(focusedDay, direction === "rtl" ? 1 : -1))
+        break
+      case "ArrowRight":
+        moveFocus(addDays(focusedDay, direction === "rtl" ? -1 : 1))
+        break
+      case "ArrowUp":
+        moveFocus(addDays(focusedDay, -7))
+        break
+      case "ArrowDown":
+        moveFocus(addDays(focusedDay, 7))
+        break
+      case "Home":
+        moveFocus(startOfWeek(focusedDay, weekStartsOn))
+        break
+      case "End":
+        moveFocus(addDays(startOfWeek(focusedDay, weekStartsOn), 6))
+        break
+      case "PageUp":
+        moveFocus(addMonthsClamped(focusedDay, event.shiftKey ? -12 : -1))
+        break
+      case "PageDown":
+        moveFocus(addMonthsClamped(focusedDay, event.shiftKey ? 12 : 1))
+        break
+      case "Enter":
+      case " ":
+        if (!isDateDisabled(focusedDay)) commit(focusedDay)
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+  }
+
+  const canGoBack = min === undefined || isAfterDay(month, startOfMonth(min))
+  const canGoForward = max === undefined || isBeforeDay(month, startOfMonth(max))
+
+  return (
+    <div data-slot="calendar" className={cn("w-fit", className)}>
+      <div className="flex items-center justify-between px-1 pb-2">
+        <button
+          type="button"
+          aria-label="Previous month"
+          disabled={!canGoBack}
+          onClick={() => goToMonth(addMonthsClamped(month, -1))}
+          className={cn(buttonVariants({ variant: "outline", size: "icon-sm" }))}
+        >
+          <ChevronLeftIcon aria-hidden className="rtl:-scale-x-100" />
+        </button>
+        <span id={headingId} aria-live="polite" className="text-sm font-medium">
+          {headingFormat.format(month)}
+        </span>
+        <button
+          type="button"
+          aria-label="Next month"
+          disabled={!canGoForward}
+          onClick={() => goToMonth(addMonthsClamped(month, 1))}
+          className={cn(buttonVariants({ variant: "outline", size: "icon-sm" }))}
+        >
+          <ChevronRightIcon aria-hidden className="rtl:-scale-x-100" />
+        </button>
+      </div>
+      <table
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- The ARIA grid pattern is a table with role="grid"; its cells carry the interaction.
+        role="grid"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabel ? undefined : headingId}
+        className="w-full border-collapse"
+        onKeyDown={handleGridKeyDown}
+      >
+        <thead>
+          <tr>
+            {weeks[0]!.map((date) => (
+              <th
+                key={dateKey(date)}
+                scope="col"
+                className="size-8 text-xs font-medium text-muted-foreground"
+              >
+                {weekdayFormat.format(date)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((week) => (
+            <tr key={dateKey(week[0]!)}>
+              {week.map((date) => {
+                if (!isSameMonth(date, month)) {
+                  return (
+                    <td key={dateKey(date)} className="p-0.5">
+                      <span
+                        aria-hidden
+                        className="flex size-8 items-center justify-center text-sm text-muted-foreground/40 tabular-nums"
+                      >
+                        {date.getDate()}
+                      </span>
+                    </td>
+                  )
+                }
+                const selected = value !== undefined && isSameDay(date, value)
+                const isToday = isSameDay(date, today)
+                const isDisabled = isDateDisabled(date)
+                return (
+                  <td key={dateKey(date)} aria-selected={selected} className="p-0.5">
+                    <button
+                      ref={(node) => {
+                        if (node) dayRefs.current.set(dateKey(date), node)
+                        else dayRefs.current.delete(dateKey(date))
+                      }}
+                      type="button"
+                      tabIndex={isSameDay(date, focusedDay) ? 0 : -1}
+                      aria-current={isToday ? "date" : undefined}
+                      aria-disabled={isDisabled || undefined}
+                      aria-label={dayLabelFormat.format(date)}
+                      onFocus={() => setFocusedDay(date)}
+                      onClick={() => {
+                        if (!isDisabled) commit(date)
+                      }}
+                      className={cn(
+                        buttonVariants({
+                          variant: selected ? "default" : isToday ? "outline" : "ghost",
+                          size: "icon-sm",
+                        }),
+                        "tabular-nums aria-disabled:pointer-events-none aria-disabled:opacity-50",
+                      )}
+                    >
+                      {date.getDate()}
+                    </button>
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export { Calendar, type CalendarProps }

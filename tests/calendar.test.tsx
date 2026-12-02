@@ -1,0 +1,84 @@
+import { DirectionProvider } from "@base-ui/react/direction-provider"
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it, vi } from "vitest"
+
+import { Calendar } from "@/components/ui/calendar"
+
+describe("Calendar", () => {
+  it("renders a labelled grid of six weeks for the shown month", () => {
+    render(<Calendar defaultMonth={new Date(2026, 2, 1)} locale="en-US" />)
+    const grid = screen.getByRole("grid", { name: "March 2026" })
+    expect(grid.querySelectorAll("tbody tr")).toHaveLength(6)
+    expect(screen.getByRole("button", { name: /March 15, 2026$/ })).toBeInTheDocument()
+  })
+
+  it("selects a date on click and reports it", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <Calendar defaultMonth={new Date(2026, 2, 1)} locale="en-US" onValueChange={onValueChange} />,
+    )
+    await user.click(screen.getByRole("button", { name: /March 15, 2026$/ }))
+    expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 2, 15))
+    expect(screen.getByRole("button", { name: /March 15, 2026$/ }).parentElement).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+  })
+
+  it("keeps exactly one day at tabIndex 0, starting from the selected date", () => {
+    render(<Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 15)} />)
+    const focusable = screen
+      .getAllByRole("button")
+      .filter((button) => button.getAttribute("tabindex") === "0")
+    expect(focusable).toHaveLength(1)
+    expect(focusable[0]).toHaveAccessibleName(/March 15, 2026$/)
+  })
+
+  it("crosses a month boundary on ArrowRight and refocuses the new day", async () => {
+    const user = userEvent.setup()
+    render(<Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 31)} />)
+    screen.getByRole("button", { name: /March 31, 2026$/ }).focus()
+    await user.keyboard("{ArrowRight}")
+    expect(screen.getByRole("grid", { name: "April 2026" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /April 1, 2026$/ })).toHaveFocus()
+  })
+
+  it("clamps Page Down from the 31st to the last day of a shorter month", async () => {
+    const user = userEvent.setup()
+    render(<Calendar defaultMonth={new Date(2025, 0, 1)} defaultValue={new Date(2025, 0, 31)} />)
+    screen.getByRole("button", { name: /January 31, 2025$/ }).focus()
+    await user.keyboard("{PageDown}")
+    expect(screen.getByRole("grid", { name: "February 2025" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /February 28, 2025$/ })).toHaveFocus()
+  })
+
+  it("marks a date before min as disabled and does not select it on click", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <Calendar
+        defaultMonth={new Date(2026, 2, 1)}
+        min={new Date(2026, 2, 10)}
+        onValueChange={onValueChange}
+      />,
+    )
+    const early = screen.getByRole("button", { name: /March 5, 2026$/ })
+    expect(early).toHaveAttribute("aria-disabled", "true")
+    await user.click(early)
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it("flips ArrowLeft and ArrowRight under RTL", async () => {
+    const user = userEvent.setup()
+    render(
+      <DirectionProvider direction="rtl">
+        <Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 15)} />
+      </DirectionProvider>,
+    )
+    screen.getByRole("button", { name: /March 15, 2026$/ }).focus()
+    await user.keyboard("{ArrowLeft}")
+    expect(screen.getByRole("button", { name: /March 16, 2026$/ })).toHaveFocus()
+  })
+})

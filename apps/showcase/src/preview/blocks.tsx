@@ -195,6 +195,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import { Calendar } from "@/components/ui/calendar"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import {
   EmptyState,
@@ -1819,6 +1820,18 @@ export function HoverCardBlock() {
           </PreviewHoverCardContent>
         </HoverCard>
       </Example>
+    </Block>
+  )
+}
+
+export function CalendarBlock() {
+  return (
+    <Block
+      id="component-calendar"
+      title="Calendar"
+      note="A month grid for choosing one date: the arrow keys move a day at a time and flip the month at its edges, Page Up and Page Down move a month."
+    >
+      <Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 12)} />
     </Block>
   )
 }

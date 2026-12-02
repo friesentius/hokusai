@@ -8,6 +8,7 @@ import {
   AlertDialogBlock,
   AspectRatioBlock,
   BreadcrumbBlock,
+  CalendarBlock,
   CollapsibleBlock,
   AvatarBlock,
   BadgeBlock,
@@ -318,6 +319,14 @@ export const catalogue: readonly Entry[] = [
     group: "Overlays",
     batch: 5,
     Demo: HoverCardBlock,
+  },
+  {
+    slug: "calendar",
+    title: "Calendar",
+    summary: "A month grid for choosing one date.",
+    group: "Forms",
+    batch: 5,
+    Demo: CalendarBlock,
   },
   {
     slug: "drawer",

@@ -3771,7 +3771,7 @@ export function ShimmerButtonBlock() {
     <Block
       id="component-shimmer-button"
       title="Shimmer button"
-      note="A Button with a light sweeping across its surface on a loop, for a primary call to action worth a second glance. Reduced motion drops the sweep."
+      note="A Button with a light sweeping around its border ring on a loop, for a primary call to action worth a second glance. Reduced motion drops the sweep."
     >
       <div className="flex flex-wrap items-center gap-4">
         <ShimmerButton>Get started</ShimmerButton>
@@ -3849,7 +3849,7 @@ export function InteractiveHoverButtonBlock() {
     <Block
       id="component-interactive-hover-button"
       title="Interactive hover button"
-      note="A Button with a soft tinted wash that blooms from beside its label on hover or focus, a livelier affordance than a flat colour change."
+      note="A Button whose surface fills with the accent colour in a growing circle on hover or focus, a livelier affordance than a flat colour change."
     >
       <div className="flex flex-wrap items-center gap-4">
         <InteractiveHoverButton>Get started</InteractiveHoverButton>

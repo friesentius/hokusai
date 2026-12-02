@@ -10,11 +10,13 @@ describe("ShimmerButton", () => {
     expect(button).toHaveAttribute("data-variant", "secondary")
   })
 
-  it("sweeps a light band across the surface on a loop", () => {
+  it("sweeps a light band around its border ring on a loop", () => {
     render(<ShimmerButton>Get started</ShimmerButton>)
     const button = screen.getByRole("button", { name: "Get started" })
     expect(button).toHaveClass(
       "before:animate-[hokusai-shimmer-button-sweep_calc(var(--motion-slow)*8)_var(--motion-ease-standard)_infinite]",
+      "before:[mask-composite:exclude]",
+      "before:[mask-clip:padding-box,border-box]",
     )
   })
 

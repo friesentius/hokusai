@@ -27,12 +27,21 @@ describe("AnimatedGridPattern", () => {
     expect(phases.size).toBe(6)
   })
 
-  it("positions every cell on a multiple of the grid's own 3rem tile", () => {
+  it("positions every cell proportionally, snapped to the grid's own 3rem tile", () => {
     render(<AnimatedGridPattern data-testid="pattern" />)
     const cells = Array.from(screen.getByTestId("pattern").children) as HTMLElement[]
+    expect(cells).toHaveLength(6)
     for (const cell of cells) {
-      expect(Number.parseFloat(cell.style.left) % 3).toBe(0)
-      expect(Number.parseFloat(cell.style.top) % 3).toBe(0)
+      // A percentage, not a fixed offset, so the layout stays proportional
+      // to the host at any size instead of clipping a narrow one.
+      expect(cell.style.getPropertyValue("--animated-grid-pattern-start")).toMatch(/^\d+%$/)
+      expect(cell.style.getPropertyValue("--animated-grid-pattern-top")).toMatch(/^\d+%$/)
+      // Snapped to the tile via round(), not a raw percentage offset, and
+      // positioned with the logical inset-inline-start, not a physical left.
+      expect(cell).toHaveClass(
+        "[inset-inline-start:round(down,var(--animated-grid-pattern-start),3rem)]",
+      )
+      expect(cell).toHaveClass("[top:round(down,var(--animated-grid-pattern-top),3rem)]")
     }
   })
 

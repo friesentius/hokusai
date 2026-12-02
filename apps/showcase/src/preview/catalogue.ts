@@ -491,7 +491,7 @@ export const catalogue: readonly Entry[] = [
   {
     slug: "shimmer-button",
     title: "Shimmer button",
-    summary: "A Button with a light sweeping across its surface on a loop.",
+    summary: "A Button with a light sweeping around its border ring on a loop.",
     group: "Effects",
     batch: 5,
     Demo: ShimmerButtonBlock,
@@ -532,7 +532,7 @@ export const catalogue: readonly Entry[] = [
     slug: "interactive-hover-button",
     title: "Interactive hover button",
     summary:
-      "A Button with a soft tinted wash that blooms from beside its label on hover or focus.",
+      "A Button whose surface fills with the accent colour in a growing circle on hover or focus.",
     group: "Effects",
     batch: 5,
     Demo: InteractiveHoverButtonBlock,

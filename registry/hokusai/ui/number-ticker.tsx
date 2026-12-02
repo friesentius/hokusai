@@ -108,7 +108,7 @@ function NumberTicker({
           settle()
           return
         }
-        const t = Math.min((now - start) / duration, 1)
+        const t = Math.min(Math.max((now - start) / duration, 0), 1)
         const eased = 1 - (1 - t) ** 3
         paint(startValue + (value - startValue) * eased)
         if (t < 1) frame = requestAnimationFrame(step)

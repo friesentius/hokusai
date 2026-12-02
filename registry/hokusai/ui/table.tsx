@@ -5,12 +5,20 @@ import { cn } from "@/lib/utils"
 
 type TableDensity = "comfortable" | "dense"
 
+type TableSortMotion = "instant" | "animated"
+
 type TableProps = React.ComponentProps<"table"> & {
   /**
    * Row height for this table. Unset, it follows --table-row-height, which is
    * comfortable unless the preset says otherwise.
    */
   density?: TableDensity
+  /**
+   * Whether rows glide to their new places when the table is re-sorted. Unset,
+   * it follows --table-sort-motion, which is instant unless the preset says
+   * otherwise.
+   */
+  sortMotion?: TableSortMotion
   /** Classes for the scrolling container around the table. */
   containerClassName?: string
 }
@@ -37,7 +45,7 @@ function useOverflowing() {
  * the table is wider than the screen. While it scrolls, the container takes
  * focus, so the keyboard can scroll it too.
  */
-function Table({ className, density, containerClassName, ...props }: TableProps) {
+function Table({ className, density, sortMotion, containerClassName, ...props }: TableProps) {
   const [containerRef, overflowing] = useOverflowing()
   const label = props["aria-label"]
   const labelledBy = props["aria-labelledby"]
@@ -62,9 +70,11 @@ function Table({ className, density, containerClassName, ...props }: TableProps)
       <table
         data-slot="table"
         data-density={density}
+        data-sort-motion={sortMotion}
         className={cn(
           "w-full caption-bottom border-collapse text-sm",
           "data-[density=comfortable]:[--table-row-height:calc(var(--spacing)*12)] data-[density=dense]:[--table-row-height:calc(var(--spacing)*9)]",
+          "data-[sort-motion=animated]:[--table-sort-motion:1] data-[sort-motion=instant]:[--table-sort-motion:0]",
           className,
         )}
         {...props}
@@ -83,9 +93,69 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   )
 }
 
+/** Whether a table's re-sort should glide: its own sortMotion, else --table-sort-motion. */
+function sortGlides(body: HTMLElement): boolean {
+  const reduced =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+    body.closest('[data-motion="reduced"]') !== null
+  if (reduced) return false
+  const own = body.closest("table")?.dataset.sortMotion
+  if (own) return own === "animated"
+  return Number(getComputedStyle(body).getPropertyValue("--table-sort-motion")) > 0
+}
+
+/** The translate a row is part-way through, so a re-sort mid-glide starts from where it is. */
+function currentOffset(row: HTMLElement): number {
+  const [, y = "0"] = getComputedStyle(row).translate.split(" ")
+  return Number.parseFloat(y) || 0
+}
+
+/**
+ * Rows glide to their new places when the same rows come back in a new order
+ * (FLIP): each starts translated back to where it was and transitions to
+ * nothing. Rows added or removed, as by a filter, simply appear in place.
+ */
+function useSortGlide() {
+  const ref = React.useRef<HTMLTableSectionElement>(null)
+  const last = React.useRef<{ rows: HTMLTableRowElement[]; tops: Map<Element, number> }>({
+    rows: [],
+    tops: new Map(),
+  })
+  React.useLayoutEffect(() => {
+    const body = ref.current
+    if (!body) return
+    const rows = [...body.rows]
+    const previous = last.current
+    const resorted =
+      rows.length === previous.rows.length &&
+      rows.some((row, index) => row !== previous.rows[index]) &&
+      rows.every((row) => previous.tops.has(row))
+    if (resorted && sortGlides(body)) {
+      const moves = rows.flatMap((row) => {
+        const delta = (previous.tops.get(row) ?? 0) + currentOffset(row) - row.offsetTop
+        return delta === 0 ? [] : [[row, delta] as const]
+      })
+      for (const [row, delta] of moves) {
+        row.style.transition = "none"
+        row.style.translate = `0 ${delta}px`
+      }
+      // Lay out the rows where they were, then let them transition to their new places.
+      void body.offsetHeight
+      for (const [row] of moves) {
+        row.style.transition = ""
+        row.style.translate = ""
+      }
+    }
+    last.current = { rows, tops: new Map(rows.map((row) => [row, row.offsetTop])) }
+  })
+  return ref
+}
+
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+  const ref = useSortGlide()
   return (
     <tbody
+      ref={ref}
       data-slot="table-body"
       className={cn("[&_tr:last-child]:border-0", className)}
       {...props}
@@ -119,7 +189,10 @@ function TableRow({ className, selected, ...props }: TableRowProps) {
       data-slot="table-row"
       data-selected={selected ? "" : undefined}
       className={cn(
-        "border-b transition-[background-color] duration-fast ease-standard hover:bg-muted/50 data-selected:bg-muted",
+        "border-b hover:bg-muted/50 data-selected:bg-muted",
+        // The fill tints at the fast duration; a re-sort's glide takes the base duration, and none
+        // at all unless --table-sort-motion turns it on.
+        "transition-[background-color,translate] [transition-duration:var(--motion-fast),calc(var(--motion-base)*var(--table-sort-motion,0))] ease-standard",
         className,
       )}
       {...props}
@@ -237,4 +310,5 @@ export {
   type TableProps,
   type TableRowProps,
   type TableSort,
+  type TableSortMotion,
 }

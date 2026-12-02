@@ -18,7 +18,7 @@ import {
   type TableSort,
 } from "@/components/ui/table"
 
-import { pressedFor, styleFor } from "./support/applied.ts"
+import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
 
 const sources = ["registry/hokusai/ui/table.tsx", "registry/hokusai/ui/card.tsx"]
 
@@ -330,5 +330,182 @@ describe("Table on a narrow screen", () => {
     overflow(container, 640)
     expect(container).toHaveAttribute("tabindex", "0")
     expect(container).not.toHaveAttribute("role")
+  })
+})
+
+/** The translates rows were given, as the glide set them before letting them go. */
+async function glidesWhile(change: () => Promise<void>) {
+  const seen: string[] = []
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      const match = /translate:\s*([^;]+)/.exec(record.oldValue ?? "")
+      if (match?.[1]) seen.push(`${(record.target as HTMLElement).textContent}: ${match[1]}`)
+    }
+  })
+  observer.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style"],
+    attributeOldValue: true,
+  })
+  await change()
+  await new Promise((resolve) => setTimeout(resolve))
+  observer.disconnect()
+  return [...new Set(seen)]
+}
+
+const sortByCopies = () => userEvent.click(screen.getByRole("button", { name: "Copies" }))
+
+describe("Table re-sort glide", () => {
+  const runs = [
+    { name: "Autumn catalogue", copies: 2400 },
+    { name: "Coastal atlas", copies: 800 },
+    { name: "Spring lookbook", copies: 1500 },
+  ]
+
+  function Runs({
+    sortMotion,
+    filter = false,
+  }: {
+    sortMotion?: "instant" | "animated"
+    filter?: boolean
+  }) {
+    const [sort, setSort] = useState<TableSort>("none")
+    const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(["Coastal atlas"]))
+    const shown = filter ? runs.filter((run) => run.copies > 1000) : runs
+    const rows =
+      sort === "none"
+        ? shown
+        : shown.toSorted((a, b) => (a.copies - b.copies) * (sort === "ascending" ? 1 : -1))
+    return (
+      <Table aria-label="Runs" sortMotion={sortMotion}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Run</TableHead>
+            <TableHead
+              sort={sort}
+              onSort={() => setSort(sort === "ascending" ? "descending" : "ascending")}
+            >
+              Copies
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((run) => (
+            <TableRow key={run.name} selected={chosen.has(run.name)}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Select ${run.name}`}
+                  checked={chosen.has(run.name)}
+                  onCheckedChange={(checked) =>
+                    setChosen((current) => {
+                      const next = new Set(current)
+                      if (checked) next.add(run.name)
+                      else next.delete(run.name)
+                      return next
+                    })
+                  }
+                />
+                {run.name}
+              </TableCell>
+              <TableCell>{run.copies}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    )
+  }
+
+  // jsdom has no layout: each row sits 40px below the one before it.
+  const offsetTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop")
+  beforeEach(() => {
+    Object.defineProperty(HTMLTableRowElement.prototype, "offsetTop", {
+      configurable: true,
+      get(this: HTMLTableRowElement) {
+        return [...(this.parentElement?.children ?? [])].indexOf(this) * 40
+      },
+    })
+  })
+  afterEach(() => {
+    delete (HTMLTableRowElement.prototype as { offsetTop?: number }).offsetTop
+    if (offsetTop) Object.defineProperty(HTMLElement.prototype, "offsetTop", offsetTop)
+  })
+
+  it("glides each moved row from where it was when sortMotion is animated", async () => {
+    render(<Runs sortMotion="animated" />)
+    const seen = await glidesWhile(sortByCopies)
+    // Ascending: Coastal atlas (was 2nd) first, Spring lookbook (3rd) second, Autumn catalogue (1st) last.
+    expect(seen.toSorted()).toEqual([
+      "Autumn catalogue2400: 0px -80px",
+      "Coastal atlas800: 0px 40px",
+      "Spring lookbook1500: 0px 40px",
+    ])
+    for (const row of screen.getAllByRole("row")) expect(row.style.translate).toBe("")
+  })
+
+  it("re-orders instantly by default, with sortMotion instant, and under reduced motion", async () => {
+    const { unmount } = render(<Runs />)
+    expect(await glidesWhile(sortByCopies)).toEqual([])
+    unmount()
+    const instant = render(<Runs sortMotion="instant" />)
+    expect(await glidesWhile(sortByCopies)).toEqual([])
+    instant.unmount()
+    render(
+      <div data-motion="reduced">
+        <Runs sortMotion="animated" />
+      </div>,
+    )
+    expect(await glidesWhile(sortByCopies)).toEqual([])
+  })
+
+  it("follows --table-sort-motion when the table does not say", async () => {
+    render(
+      <div style={{ "--table-sort-motion": "1" } as React.CSSProperties}>
+        <Runs />
+      </div>,
+    )
+    expect(await glidesWhile(sortByCopies)).toHaveLength(3)
+  })
+
+  it("lets rows a filter adds or removes appear in place", async () => {
+    const { rerender } = render(<Runs sortMotion="animated" />)
+    const seen = await glidesWhile(async () => rerender(<Runs sortMotion="animated" filter />))
+    expect(seen).toEqual([])
+  })
+
+  it("keeps selection, focus and the keyboard as they are while rows glide", async () => {
+    render(<Runs sortMotion="animated" />)
+    const button = screen.getByRole("button", { name: "Copies" })
+    button.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(button).toHaveFocus()
+    expect(screen.getByRole("columnheader", { name: "Copies" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    )
+    const atlas = screen.getByRole("checkbox", { name: "Select Coastal atlas" })
+    expect(atlas).toBeChecked()
+    expect(atlas.closest("tr")).toHaveAttribute("data-selected")
+    expect(screen.getAllByRole("row")[1]).toBe(atlas.closest("tr"))
+    await userEvent.keyboard(" ")
+    expect(screen.getAllByRole("row")[1]).toHaveTextContent("Autumn catalogue")
+  })
+
+  it("times the glide from the base duration, scaled by --table-sort-motion", async () => {
+    const applied = await appliedFor(sources)
+    render(<Runs />)
+    const row = Object.fromEntries(
+      applied(screen.getAllByRole("row")[1]!).map(([prop, value]) => [
+        prop,
+        value?.replace(/\s+/g, ""),
+      ]),
+    )
+    expect(row["transition-property"]).toBe("background-color,translate")
+    expect(row["transition-duration"]).toBe(
+      "var(--motion-fast),calc(var(--motion-base)*var(--table-sort-motion,0))",
+    )
+    const table = screen.getByRole("table")
+    table.setAttribute("data-sort-motion", "animated")
+    expect(applied(table)).toEqual(expect.arrayContaining([["--table-sort-motion", "1"]]))
   })
 })

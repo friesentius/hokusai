@@ -151,6 +151,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  type TableSortMotion,
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
@@ -2445,10 +2446,16 @@ const onHand = [
   { name: "Magno Gloss", weight: 170, sheets: 9750 },
 ]
 
-function StockTable({ rightToLeft = false }: { rightToLeft?: boolean }) {
+function StockTable({
+  rightToLeft = false,
+  sortMotion,
+}: {
+  rightToLeft?: boolean
+  sortMotion?: TableSortMotion
+}) {
   const [sorted, sortBy] = useSorted(onHand, { key: "sheets", direction: "descending" })
   return (
-    <Table density="dense">
+    <Table density="dense" sortMotion={sortMotion}>
       <TableCaption>
         {rightToLeft
           ? "Right to left: sorting, alignment and the arrow follow the inline direction"
@@ -2495,16 +2502,16 @@ export function TableBlock() {
     <OpenBlock
       id="component-table"
       title="Table"
-      note="Press a heading to sort by it, again to reverse. Tick rows to select them, or the heading's box for all. On a narrow screen the table scrolls sideways, and Tab reaches it so the arrow keys can too."
+      note="Press a heading to sort by it, again to reverse; with Sorting set to Animated in the panel, the rows glide to their new places. Tick rows to select them, or the heading's box for all. On a narrow screen the table scrolls sideways, and Tab reaches it so the arrow keys can too."
     >
       <RunsTable />
       <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
         <Example label='density="dense", with a footer and a caption'>
           <StockTable />
         </Example>
-        <Example label="Right to left">
+        <Example label='Right to left, with sortMotion="animated"'>
           <RightToLeft>
-            <StockTable rightToLeft />
+            <StockTable rightToLeft sortMotion="animated" />
           </RightToLeft>
         </Example>
       </div>

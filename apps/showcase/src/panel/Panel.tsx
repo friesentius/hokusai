@@ -399,6 +399,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "sheet-radius",
               "sheet-inset",
               "table-row-height",
+              "table-sort-motion",
               "progress-radius",
               "skeleton-radius",
             ])}
@@ -611,9 +612,33 @@ export function Panel({ builder }: { builder: Builder }) {
                   ]}
                 />
               </div>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("table-sort-motion")}>Sorting</Label>
+                <Segmented
+                  label="Table sorting"
+                  value={Number(valueOf("table-sort-motion") || 0) > 0 ? "animated" : "instant"}
+                  onChange={(value) =>
+                    setToken(
+                      "table-sort-motion",
+                      value === "animated"
+                        ? "1"
+                        : // Unset is instant already, so a preset without the token stays unedited.
+                          builder.base.components["table-sort-motion"] === undefined
+                          ? ""
+                          : "0",
+                    )
+                  }
+                  options={[
+                    { value: "instant", label: "Instant" },
+                    { value: "animated", label: "Animated" },
+                  ]}
+                />
+              </div>
               <p className="text-xs/relaxed text-muted-foreground">
                 Row height in spacing units, so the spacing above scales it too. Dense fits more
-                rows on a screen; a table&apos;s own density setting wins over this one.
+                rows on a screen. Animated sorting glides rows to their new places at the base
+                duration; reduced motion re-orders at once. A table&apos;s own density and
+                sortMotion settings win over these.
               </p>
             </div>
             <Corners

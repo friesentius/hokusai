@@ -98,6 +98,7 @@ export const componentTokens = [
   "table-row-height",
   "progress-radius",
   "skeleton-radius",
+  "table-sort-motion",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -593,6 +594,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card.",
     fallback: "calc(var(--radius) * 0.6)",
+  },
+  {
+    name: "table-sort-motion",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table.",
+    fallback: "0",
   },
 ]
 

@@ -138,6 +138,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--table-row-height` | `h-table-row` `h-table-head`, `Table` `density` | `calc(var(--spacing) * 12)` | Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter, and at least eight tall. A table's `density` sets it for one table. |
 | `--progress-radius` | `rounded-progress` | `calc(var(--radius) * 9999)` | Corner radius of progress tracks and bars: round in rounded presets, square in square ones. |
 | `--skeleton-radius` | `rounded-skeleton` | `calc(var(--radius) * 0.6)` | Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card. |
+| `--table-sort-motion` | `TableRow` re-sort glide, `Table` `sortMotion` | `0` | Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table. |
 
 ## Presets
 

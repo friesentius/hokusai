@@ -10,7 +10,7 @@ describe("ShimmerButton", () => {
     expect(button).toHaveAttribute("data-variant", "secondary")
   })
 
-  it("sweeps a light band around its border ring on a loop", () => {
+  it("pans a light band across its border ring on a loop", () => {
     render(<ShimmerButton>Get started</ShimmerButton>)
     const button = screen.getByRole("button", { name: "Get started" })
     expect(button).toHaveClass(

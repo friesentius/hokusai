@@ -28,9 +28,12 @@ const CELLS = [
  * lines and flashing squares are both drawn from existing tokens (border,
  * primary), not literal colours. The squares are positioned with
  * `inset-inline-start`, not a physical `left`, so the whole scatter mirrors
- * under RTL along with everything else on the page. Reduced motion holds
- * every square at its own resting, invisible frame rather than mid-flash, so
- * nothing is left stuck half-lit.
+ * under RTL along with everything else on the page; the grid lines' own
+ * tile anchor flips to the opposite edge under RTL too, so the squares
+ * still land on a true tile instead of missing by whatever the host's
+ * width isn't a multiple of 3rem. Reduced motion holds every square at its
+ * own resting, invisible frame rather than mid-flash, so nothing is left
+ * stuck half-lit.
  */
 function AnimatedGridPattern({ className, ...props }: AnimatedGridPatternProps) {
   return (
@@ -39,7 +42,7 @@ function AnimatedGridPattern({ className, ...props }: AnimatedGridPatternProps) 
       aria-hidden
       className={cn(
         "pointer-events-none absolute inset-0 overflow-hidden",
-        "bg-[length:3rem_3rem]",
+        "bg-[length:3rem_3rem] bg-left-top rtl:bg-right-top",
         "bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)]",
         className,
       )}

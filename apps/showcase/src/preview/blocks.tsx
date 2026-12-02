@@ -3771,7 +3771,7 @@ export function ShimmerButtonBlock() {
     <Block
       id="component-shimmer-button"
       title="Shimmer button"
-      note="A Button with a light sweeping around its border ring on a loop, for a primary call to action worth a second glance. Reduced motion drops the sweep."
+      note="A Button with a light panning across its border ring on a loop, for a primary call to action worth a second glance. Reduced motion drops the sweep."
     >
       <div className="flex flex-wrap items-center gap-4">
         <ShimmerButton>Get started</ShimmerButton>

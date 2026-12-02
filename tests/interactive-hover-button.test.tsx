@@ -20,8 +20,8 @@ describe("InteractiveHoverButton", () => {
       "group-focus-visible/interactive-hover-button:[clip-path:circle(150%_at_var(--interactive-hover-button-x)_top_50%)]",
     )
     expect(button).toHaveClass(
-      "group-hover/interactive-hover-button:text-accent-foreground",
-      "group-focus-visible/interactive-hover-button:text-accent-foreground",
+      "hover:text-accent-foreground",
+      "focus-visible:text-accent-foreground",
     )
   })
 

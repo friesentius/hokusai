@@ -683,6 +683,16 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/thinking-state.css",
   },
   {
+    name: "task-rows",
+    type: "registry:ui",
+    title: "Task rows",
+    description:
+      "A bordered list of task rows, each with a status badge and an expandable detail panel.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "accordion", "badge", "spinner"],
+    files: [{ path: "registry/hokusai/ui/task-rows.tsx", type: "registry:ui" }],
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

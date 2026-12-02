@@ -78,6 +78,7 @@ import { ToolChips } from "@/components/ui/tool-chips"
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid"
 import { LoadingState } from "@/components/ui/loading-state"
 import { ThinkingState } from "@/components/ui/thinking-state"
+import { TaskRow, TaskRows } from "@/components/ui/task-rows"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4137,6 +4138,50 @@ export function ThinkingStateBlock() {
           ]}
         />
       </div>
+    </Block>
+  )
+}
+
+export function TaskRowsBlock() {
+  return (
+    <Block
+      id="component-task-rows"
+      title="Task rows"
+      note="A bordered list of task rows, each with a status badge and a Completed or Failed pill once it resolves, expandable into the detail behind it. Rows open independently, since one task's own detail has nothing to do with another's."
+    >
+      <TaskRows className="w-full max-w-md">
+        <TaskRow
+          value="verify"
+          label="Verify vendor records"
+          meta="12 suppliers"
+          status="done"
+          details={[
+            { label: "Matched tax and contact IDs", meta: "12/12" },
+            { label: "Flagged stale records", meta: "0" },
+          ]}
+        />
+        <TaskRow
+          value="index"
+          label="Build reorder task list"
+          meta="7 SKUs"
+          status="running"
+          details={[
+            { label: "Reading POS export", meta: "3 files" },
+            { label: "Scoring stockout risk", meta: "68%" },
+          ]}
+        />
+        <TaskRow
+          value="draft"
+          label="Draft supplier emails"
+          meta="2 messages"
+          status="failed"
+          details={[
+            { label: "Cone supplier follow-up", meta: "draft" },
+            { label: "Pistachio reorder note", meta: "draft" },
+          ]}
+        />
+        <TaskRow value="queue" label="Queue next batch" status="pending" />
+      </TaskRows>
     </Block>
   )
 }

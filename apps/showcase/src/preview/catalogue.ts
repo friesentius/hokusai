@@ -66,6 +66,7 @@ import {
   BentoGridBlock,
   LoadingStateBlock,
   ThinkingStateBlock,
+  TaskRowsBlock,
   TooltipBlock,
 } from "./blocks.tsx"
 
@@ -607,6 +608,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: ThinkingStateBlock,
+  },
+  {
+    slug: "task-rows",
+    title: "Task rows",
+    summary: "A bordered list of task rows, each with a status badge and expandable detail.",
+    group: "Effects",
+    batch: 5,
+    Demo: TaskRowsBlock,
   },
 ]
 

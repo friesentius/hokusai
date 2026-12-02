@@ -406,6 +406,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "table-row-height",
               "table-sort-motion",
               "calendar-month-motion",
+              "calendar-month-motion-axis",
               "progress-radius",
               "skeleton-radius",
               "skeleton-sweep",
@@ -776,6 +777,39 @@ export function Panel({ builder }: { builder: Builder }) {
                 Animated slides a calendar&apos;s days in from the direction of travel at the base
                 duration, in the Calendar and in the Date picker&apos;s popover; reduced motion
                 swaps the month at once. A calendar&apos;s own monthMotion setting wins over this.
+              </p>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("calendar-month-motion-axis")}>
+                  Month change axis
+                </Label>
+                <Segmented
+                  label="Calendar month change axis"
+                  value={
+                    Number(valueOf("calendar-month-motion-axis") || 0) > 0
+                      ? "vertical"
+                      : "horizontal"
+                  }
+                  onChange={(value) =>
+                    setToken(
+                      "calendar-month-motion-axis",
+                      value === "vertical"
+                        ? "1"
+                        : // Unset is horizontal already, so a preset without the token stays unedited.
+                          builder.base.components["calendar-month-motion-axis"] === undefined
+                          ? ""
+                          : "0",
+                    )
+                  }
+                  options={[
+                    { value: "horizontal", label: "Horizontal" },
+                    { value: "vertical", label: "Vertical" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Vertical slides a calendar&apos;s days up or down instead, the same way regardless
+                of rtl. Has no effect while Month change above is Instant. A calendar&apos;s own
+                monthMotionAxis setting wins over this.
               </p>
             </div>
             <Corners

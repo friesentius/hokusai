@@ -149,6 +149,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--bento-grid-row` |  | `22rem` | Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them. |
 | `--loading-state-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones. |
 | `--calendar-month-motion` | `Calendar` month slide, `Calendar` and `DatePicker` `monthMotion` | `0` | Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one. |
+| `--calendar-month-motion-axis` | `Calendar` month slide axis, `Calendar` and `DatePicker` `monthMotionAxis` | `0` | Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one. |
 
 ## Presets
 

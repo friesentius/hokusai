@@ -1983,7 +1983,7 @@ export function CalendarBlock() {
     <Block
       id="component-calendar"
       title="Calendar"
-      note="A month grid for choosing one date: the arrow keys move a day at a time and flip the month at its edges, Page Up and Page Down move a month. With Month change set to Animated in the panel, the days slide in from the direction of travel."
+      note="A month grid for choosing one date: the arrow keys move a day at a time and flip the month at its edges, Page Up and Page Down move a month. With Month change set to Animated in the panel, the days slide in from the direction of travel; monthMotionAxis slides them vertically instead."
     >
       <div className="flex flex-wrap items-start gap-8">
         <Example label="Following the panel's Month change">
@@ -2004,6 +2004,14 @@ export function CalendarBlock() {
               defaultValue={new Date(2026, 2, 12)}
             />
           </RightToLeft>
+        </Example>
+        <Example label='monthMotion="animated", monthMotionAxis="vertical"'>
+          <Calendar
+            monthMotion="animated"
+            monthMotionAxis="vertical"
+            defaultMonth={new Date(2026, 2, 1)}
+            defaultValue={new Date(2026, 2, 12)}
+          />
         </Example>
       </div>
     </Block>

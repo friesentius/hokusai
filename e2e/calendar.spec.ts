@@ -19,12 +19,33 @@ function offsetsWhile(page: Page, act: () => Promise<void>, durationMs = 900) {
 /** One calendar's offsets across the recorded frames. */
 const column = (frames: number[][], index: number) => frames.map((frame) => frame[index] ?? 0)
 
-/** The calendars on the Calendar page: following the panel, animated, and animated right to left. */
+/** The block-axis offset of the fourth (vertical) calendar's days, read every frame while `act` runs. */
+function verticalOffsetsWhile(page: Page, act: () => Promise<void>, durationMs = 900) {
+  return recordWhile(
+    page,
+    () => {
+      const body = document.querySelectorAll('[data-slot="calendar"] tbody')[3]!
+      const { translate } = getComputedStyle(body)
+      if (translate === "none") return 0
+      const y = translate.split(/\s+/)[1]
+      return y ? Number.parseFloat(y) : 0
+    },
+    act,
+    durationMs,
+  )
+}
+
+/** The calendars on the Calendar page: following the panel, animated, right to left, and vertical. */
 async function calendars(page: Page, options: Parameters<typeof openComponent>[2] = {}) {
   await openComponent(page, "calendar", options)
   const all = page.locator('[data-slot="calendar"]')
-  await expect(all).toHaveCount(3)
-  return { following: all.nth(0), animated: all.nth(1), rightToLeft: all.nth(2) }
+  await expect(all).toHaveCount(4)
+  return {
+    following: all.nth(0),
+    animated: all.nth(1),
+    rightToLeft: all.nth(2),
+    vertical: all.nth(3),
+  }
 }
 
 const nextMonth = (calendar: Locator) => calendar.getByRole("button", { name: "Next month" })
@@ -56,6 +77,20 @@ test.describe("Calendar month change", () => {
       })
     }
   }
+
+  test("slides vertically instead when monthMotionAxis is vertical", async ({ page }) => {
+    const { vertical } = await calendars(page)
+    const forward = await verticalOffsetsWhile(page, () => nextMonth(vertical).click())
+    expect(Math.max(...forward)).toBeGreaterThan(4)
+    expect(Math.min(...forward)).toBeGreaterThanOrEqual(0)
+    expect(forward.at(-1)).toBe(0)
+    await expect(vertical.getByRole("grid", { name: "April 2026" })).toBeVisible()
+
+    const back = await verticalOffsetsWhile(page, () => previousMonth(vertical).click())
+    expect(Math.min(...back)).toBeLessThan(-4)
+    expect(Math.max(...back)).toBeLessThanOrEqual(0)
+    expect(back.at(-1)).toBe(0)
+  })
 
   test("carries on from where the days are on rapid clicks, without jumping back", async ({
     page,
@@ -117,6 +152,46 @@ test.describe("Calendar month change", () => {
     await expect(animated.getByRole("grid", { name: "March 2026" })).toBeVisible()
   })
 
+  test("turns to enter from the start when Previous follows Next mid-slide, vertically too", async ({
+    page,
+  }) => {
+    const { vertical } = await calendars(page)
+    // A slower slide, so Previous always lands while Next is still under way.
+    await vertical.evaluate((calendar) =>
+      (calendar as HTMLElement).style.setProperty("--motion-base", "1000ms"),
+    )
+    const frames = await recordWhile(
+      page,
+      () => {
+        const body = document.querySelectorAll('[data-slot="calendar"] tbody')[3]!
+        const { translate, opacity } = getComputedStyle(body)
+        const offset = translate === "none" ? 0 : Number.parseFloat(translate.split(/\s+/)[1] ?? "0")
+        return [offset, Number(opacity)] as const
+      },
+      async () => {
+        await nextMonth(vertical).click()
+        await page.waitForTimeout(150)
+        await previousMonth(vertical).click()
+      },
+      1800,
+    )
+    const moving = frames.filter(([offset]) => offset !== 0)
+    expect(moving.some(([offset]) => offset > 0)).toBe(true)
+    expect(moving.at(-1)![0]).toBeLessThan(0)
+    expect(frames.at(-1)![0]).toBe(0)
+    let crossed = false
+    for (let index = 1; index < frames.length; index++) {
+      const [offset, opacity] = frames[index]!
+      const [before, opacityBefore] = frames[index - 1]!
+      if (before > 0 && offset < 0) {
+        crossed = true
+        expect(Math.min(opacity, opacityBefore)).toBeLessThan(0.05)
+      }
+    }
+    expect(crossed).toBe(true)
+    await expect(vertical.getByRole("grid", { name: "March 2026" })).toBeVisible()
+  })
+
   test("slides when the keyboard crosses a month, keeping focus on the day", async ({ page }) => {
     const { animated } = await calendars(page)
     await animated.getByRole("button", { name: /March 12, 2026$/ }).focus()
@@ -132,12 +207,38 @@ test.describe("Calendar month change", () => {
     const still = await offsetsWhile(page, () => nextMonth(following).click())
     expect(column(still, 0).every((offset) => offset === 0)).toBe(true)
 
-    const control = page.getByRole("radiogroup", { name: "Calendar month change" })
+    const control = page.getByRole("radiogroup", { name: "Calendar month change", exact: true })
     if (!(await control.isVisible()))
       await page.getByRole("button", { name: /^Components/ }).click()
     await control.getByRole("radio", { name: "Animated" }).click()
     const sliding = await offsetsWhile(page, () => nextMonth(following).click())
     expect(Math.max(...column(sliding, 0))).toBeGreaterThan(4)
+  })
+
+  test("follows the panel's Month change axis, once Month change is Animated", async ({
+    page,
+  }) => {
+    const { following } = await calendars(page)
+    const motionControl = page.getByRole("radiogroup", { name: "Calendar month change", exact: true })
+    if (!(await motionControl.isVisible()))
+      await page.getByRole("button", { name: /^Components/ }).click()
+    await motionControl.getByRole("radio", { name: "Animated" }).click()
+    const axisControl = page.getByRole("radiogroup", { name: "Calendar month change axis" })
+    await axisControl.getByRole("radio", { name: "Vertical" }).click()
+    const sliding = await recordWhile(
+      page,
+      () => {
+        const body = document.querySelectorAll('[data-slot="calendar"] tbody')[0]!
+        const { translate } = getComputedStyle(body)
+        if (translate === "none") return 0
+        const y = translate.split(/\s+/)[1]
+        return y ? Number.parseFloat(y) : 0
+      },
+      () => nextMonth(following).click(),
+      900,
+    )
+    expect(Math.max(...sliding)).toBeGreaterThan(4)
+    expect(sliding.at(-1)).toBe(0)
   })
 
   test("swaps at once under reduced motion", async ({ page }) => {

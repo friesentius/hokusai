@@ -252,4 +252,44 @@ describe("Calendar month motion", () => {
     )
     expect(await slidesWhile(next)).toEqual([])
   })
+
+  it("slides vertically instead when monthMotionAxis is vertical, unmirrored under RTL", async () => {
+    const ltr = render(
+      <Calendar monthMotion="animated" monthMotionAxis="vertical" defaultMonth={march} />,
+    )
+    expect(await slidesWhile(next)).toEqual(["0 calc(var(--motion-distance) * 4)"])
+    expect(await slidesWhile(previous)).toEqual(["0 calc(var(--motion-distance) * -4)"])
+    ltr.unmount()
+
+    const rtl = render(
+      <DirectionProvider direction="rtl">
+        <Calendar monthMotion="animated" monthMotionAxis="vertical" defaultMonth={march} />
+      </DirectionProvider>,
+    )
+    expect(await slidesWhile(next)).toEqual(["0 calc(var(--motion-distance) * 4)"])
+    expect(await slidesWhile(previous)).toEqual(["0 calc(var(--motion-distance) * -4)"])
+    rtl.unmount()
+  })
+
+  it("follows --calendar-month-motion-axis when the calendar does not say", async () => {
+    render(
+      <div
+        style={{ "--calendar-month-motion": "1", "--calendar-month-motion-axis": "1" } as CSSProperties}
+      >
+        <Calendar defaultMonth={march} />
+      </div>,
+    )
+    expect(await slidesWhile(next)).toEqual(["0 calc(var(--motion-distance) * 4)"])
+  })
+
+  it("lets its own monthMotionAxis win over --calendar-month-motion-axis", async () => {
+    render(
+      <div
+        style={{ "--calendar-month-motion": "1", "--calendar-month-motion-axis": "1" } as CSSProperties}
+      >
+        <Calendar monthMotionAxis="horizontal" defaultMonth={march} />
+      </div>,
+    )
+    expect(await slidesWhile(next)).toEqual(["calc(var(--motion-distance) * 4) 0"])
+  })
 })

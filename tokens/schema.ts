@@ -109,6 +109,7 @@ export const componentTokens = [
   "bento-grid-row",
   "loading-state-radius",
   "calendar-month-motion",
+  "calendar-month-motion-axis",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -700,6 +701,15 @@ export const tokens: readonly TokenDefinition[] = [
     perMode: false,
     description:
       "Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one.",
+    fallback: "0",
+  },
+  {
+    name: "calendar-month-motion-axis",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one.",
     fallback: "0",
   },
 ]

@@ -99,6 +99,8 @@ const usage: Partial<Record<string, string>> = {
   "skeleton-sweep": "`Skeleton` band, `sweep`",
   "table-sort-motion": "`TableRow` re-sort glide, `Table` `sortMotion`",
   "calendar-month-motion": "`Calendar` month slide, `Calendar` and `DatePicker` `monthMotion`",
+  "calendar-month-motion-axis":
+    "`Calendar` month slide axis, `Calendar` and `DatePicker` `monthMotionAxis`",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":
     "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",

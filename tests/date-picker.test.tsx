@@ -88,4 +88,28 @@ describe("DatePicker", () => {
     }
     expect(offsets).toContain("calc(var(--motion-distance) * 4) 0")
   })
+
+  it("slides its calendar's month change vertically when monthMotionAxis is vertical", async () => {
+    const user = userEvent.setup()
+    render(
+      <DatePicker
+        monthMotion="animated"
+        monthMotionAxis="vertical"
+        defaultValue={new Date(2026, 2, 5)}
+      />,
+    )
+    await user.click(screen.getByRole("button", { name: "March 5, 2026" }))
+    await screen.findByRole("dialog")
+    const offsets: string[] = []
+    HTMLElement.prototype.animate = function (this: HTMLElement, keyframes: Keyframe[]) {
+      if (this.tagName === "TBODY") offsets.push(String(keyframes[0]?.translate))
+      return { playState: "finished", cancel() {} } as unknown as Animation
+    }
+    try {
+      await user.click(screen.getByRole("button", { name: "Next month" }))
+    } finally {
+      delete (HTMLElement.prototype as { animate?: unknown }).animate
+    }
+    expect(offsets).toContain("0 calc(var(--motion-distance) * 4)")
+  })
 })

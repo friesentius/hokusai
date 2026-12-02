@@ -134,7 +134,8 @@
       "--magic-card-size": "initial",
       "--bento-grid-row": "initial",
       "--loading-state-radius": "initial",
-      "--calendar-month-motion": "initial"
+      "--calendar-month-motion": "initial",
+      "--calendar-month-motion-axis": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",

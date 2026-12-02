@@ -90,6 +90,7 @@ function useControllable<T>(
 }
 
 type CalendarMonthMotion = "instant" | "animated"
+type CalendarMonthMotionAxis = "horizontal" | "vertical"
 
 /** Whether a calendar's month change should slide: its own monthMotion, else --calendar-month-motion. */
 function monthSlides(body: HTMLElement): boolean {
@@ -100,6 +101,19 @@ function monthSlides(body: HTMLElement): boolean {
   const own = body.closest<HTMLElement>('[data-slot="calendar"]')?.dataset.monthMotion
   if (own) return own === "animated"
   return Number(getComputedStyle(body).getPropertyValue("--calendar-month-motion")) > 0
+}
+
+/** Which way a sliding month change travels: its own monthMotionAxis, else --calendar-month-motion-axis. */
+function monthAxisVertical(body: HTMLElement): boolean {
+  const own = body.closest<HTMLElement>('[data-slot="calendar"]')?.dataset.monthMotionAxis
+  if (own) return own === "vertical"
+  return Number(getComputedStyle(body).getPropertyValue("--calendar-month-motion-axis")) > 0
+}
+
+/** The axis component of a computed `translate: "<x> <y>"` string, as a plain number. */
+function axisOffset(translate: string, vertical: boolean): number {
+  const [x, y] = translate.split(/\s+/)
+  return Number.parseFloat((vertical ? y : x) ?? "") || 0
 }
 
 interface CalendarProps {
@@ -129,6 +143,14 @@ interface CalendarProps {
    * unless the preset says otherwise.
    */
   monthMotion?: CalendarMonthMotion
+  /**
+   * Which way a sliding month change travels: horizontally, in the direction
+   * of travel (mirrored under rtl), or vertically, the same way regardless of
+   * rtl. Unset, it follows --calendar-month-motion-axis, which is horizontal
+   * unless the preset says otherwise. Has no effect when the change does not
+   * slide at all.
+   */
+  monthMotionAxis?: CalendarMonthMotionAxis
   "aria-label"?: string
 }
 
@@ -143,7 +165,9 @@ interface CalendarProps {
  * slide in from the inline end on a later month and from the inline start on
  * an earlier one, at the base duration; a change mid-slide carries on from
  * where the days are, always ending in the latest move's direction, and
- * reduced motion swaps the month at once.
+ * reduced motion swaps the month at once. `monthMotionAxis="vertical"` (or
+ * --calendar-month-motion-axis: 1) slides the days up or down instead, the
+ * same way regardless of rtl.
  */
 function Calendar(props: CalendarProps) {
   const {
@@ -161,6 +185,7 @@ function Calendar(props: CalendarProps) {
     locale = "en-US",
     weekStartsOn = 0,
     monthMotion,
+    monthMotionAxis,
     "aria-label": ariaLabel,
   } = props
   const direction = useDirection()
@@ -229,13 +254,16 @@ function Calendar(props: CalendarProps) {
     shownMonth.current = month
     const body = bodyRef.current
     if (!body?.animate || isSameMonth(previous, month) || !monthSlides(body)) return
-    const sign = (isBeforeDay(previous, month) ? 1 : -1) * (direction === "rtl" ? -1 : 1)
-    const entry = { translate: `calc(var(--motion-distance) * ${4 * sign}) 0`, opacity: 0 }
+    const vertical = monthAxisVertical(body)
+    const directionSign = isBeforeDay(previous, month) ? 1 : -1
+    const sign = vertical ? directionSign : directionSign * (direction === "rtl" ? -1 : 1)
+    const distance = `calc(var(--motion-distance) * ${4 * sign})`
+    const entry = { translate: vertical ? `0 ${distance}` : `${distance} 0`, opacity: 0 }
     const style = getComputedStyle(body)
     const at = { translate: style.translate, opacity: Number(style.opacity) }
     const interrupted = slide.current?.playState === "running"
     slide.current?.cancel()
-    const offset = Number.parseFloat(at.translate) || 0
+    const offset = axisOffset(at.translate, vertical)
     // An interrupted slide carries on from where the days are: on to their place if they are
     // already on the side the new month enters from, else fading out where they are and
     // entering from the new side while unseen.
@@ -345,9 +373,11 @@ function Calendar(props: CalendarProps) {
     <div
       data-slot="calendar"
       data-month-motion={monthMotion}
+      data-month-motion-axis={monthMotionAxis}
       className={cn(
         "w-fit",
         "data-[month-motion=animated]:[--calendar-month-motion:1] data-[month-motion=instant]:[--calendar-month-motion:0]",
+        "data-[month-motion-axis=vertical]:[--calendar-month-motion-axis:1] data-[month-motion-axis=horizontal]:[--calendar-month-motion-axis:0]",
         className,
       )}
     >
@@ -398,8 +428,11 @@ function Calendar(props: CalendarProps) {
         <tbody
           ref={bodyRef}
           // The slide's timing, read when a month changes: the standard curve over the base
-          // duration, or none at all unless --calendar-month-motion turns it on.
-          className="transition-none [transition-duration:calc(var(--motion-base)*var(--calendar-month-motion,0))] ease-standard"
+          // duration, or none at all unless --calendar-month-motion turns it on. Axis itself
+          // is read straight from --calendar-month-motion-axis in JS (monthAxisVertical); this
+          // custom property only mirrors that resolved value for CSS-side consumers, the same
+          // contract every other token in the schema keeps with the compiled stylesheet.
+          className="transition-none [transition-duration:calc(var(--motion-base)*var(--calendar-month-motion,0))] [--calendar-month-slide-axis:var(--calendar-month-motion-axis,0)] ease-standard"
         >
           {weeks.map((week) => (
             <tr key={dateKey(week[0]!)}>
@@ -456,4 +489,4 @@ function Calendar(props: CalendarProps) {
   )
 }
 
-export { Calendar, type CalendarMonthMotion, type CalendarProps }
+export { Calendar, type CalendarMonthMotion, type CalendarMonthMotionAxis, type CalendarProps }

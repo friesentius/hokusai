@@ -43,7 +43,14 @@ function toISODate(date: Date): string {
 
 interface DatePickerProps extends Pick<
   CalendarProps,
-  "min" | "max" | "isDateDisabled" | "disabled" | "locale" | "weekStartsOn" | "monthMotion"
+  | "min"
+  | "max"
+  | "isDateDisabled"
+  | "disabled"
+  | "locale"
+  | "weekStartsOn"
+  | "monthMotion"
+  | "monthMotionAxis"
 > {
   className?: string
   /** The chosen date, or `undefined` for none. Omit the prop for an uncontrolled picker. */
@@ -80,6 +87,7 @@ function DatePicker(props: DatePickerProps) {
     locale = "en-US",
     weekStartsOn,
     monthMotion,
+    monthMotionAxis,
     placeholder = "Pick a date",
     name,
     container,
@@ -138,6 +146,7 @@ function DatePicker(props: DatePickerProps) {
           locale={locale}
           weekStartsOn={weekStartsOn}
           monthMotion={monthMotion}
+          monthMotionAxis={monthMotionAxis}
           onValueChange={(date) => {
             setValue(date)
             setOpen(false)

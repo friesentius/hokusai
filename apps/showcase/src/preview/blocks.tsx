@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ArchiveIcon,
@@ -47,6 +47,17 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from "@/components/ui/avatar"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -59,6 +70,20 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxCollection,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+} from "@/components/ui/combobox"
 import {
   Field,
   FieldContent,
@@ -92,6 +117,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -103,8 +129,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  type TableSortMotion,
+} from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
@@ -113,14 +161,18 @@ import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/
 
 import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
+  PreviewAlertDialogContent,
+  PreviewComboboxContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
   PreviewPopoverContent,
   PreviewSelectContent,
+  PreviewSheetContent,
   PreviewTooltipContent,
 } from "./kit.tsx"
 import { useBlockTitles } from "./page.ts"
 import { PortalContext } from "./portal.ts"
+import { useSorted } from "./sort.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
 const sizes = ["sm", "default", "lg"] as const
@@ -1785,9 +1837,18 @@ export function DialogBlock() {
       note="Modal surface, backdrop and motion from tokens. Esc, outside click and focus return come from Base UI."
     >
       <div className="flex flex-col gap-6">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <InviteDialog trigger={<Button variant="outline" />} />
-          <CancelRunDialog trigger={<Button variant="destructive" />} />
+          <p className="text-[0.8125rem] text-muted-foreground">
+            A question that must be answered before going on takes an{" "}
+            <a
+              href="#/components/alert-dialog"
+              className="rounded-sm text-foreground underline decoration-foreground/30 underline-offset-4 focus-ring outline-none hover:decoration-foreground"
+            >
+              alert dialog
+            </a>
+            .
+          </p>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[0.8125rem]">
           {[
@@ -1802,6 +1863,843 @@ export function DialogBlock() {
             </div>
           ))}
         </dl>
+      </div>
+    </Block>
+  )
+}
+
+function ApproveProofDialog() {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button />}>Approve proof 4</AlertDialogTrigger>
+      <PreviewAlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Approve proof 4 for press?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Hokuto Offset makes the plates from this proof tomorrow morning. Changes after that need
+            a new proof.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Not yet</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => toast.add({ type: "success", title: "Proof 4 approved" })}
+          >
+            Approve proof
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </PreviewAlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+/** In a right-to-left block, English text drops its end punctuation, which would show at its start. */
+function DeleteProofDialog({ rightToLeft = false }: { rightToLeft?: boolean }) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="outline" />}>
+        <Trash2Icon aria-hidden />
+        {rightToLeft ? "Delete proof 3, right to left" : "Delete proof 3"}
+      </AlertDialogTrigger>
+      <PreviewAlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogMedia variant="destructive">
+            <Trash2Icon />
+          </AlertDialogMedia>
+          <AlertDialogTitle>Delete proof 3{rightToLeft ? "" : "?"}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {rightToLeft
+              ? "The PDF and its 14 comments are deleted for everyone"
+              : "The PDF and its 14 comments are deleted for everyone. This cannot be undone."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep proof</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={() => toast.add({ title: "Proof 3 deleted" })}
+          >
+            Delete proof
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </PreviewAlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+export function AlertDialogBlock() {
+  return (
+    <Block
+      id="component-alert-dialog"
+      title="Alert dialog"
+      note="A question with a cancel and an action. Focus starts on the cancel button; Esc answers no, and a click outside does nothing."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Confirm">
+          <ApproveProofDialog />
+        </Example>
+        <Example label="Destructive, with an icon">
+          <DeleteProofDialog />
+          <CancelRunDialog trigger={<Button variant="destructive" />} />
+        </Example>
+        <Example label="Right to left">
+          <RightToLeft>
+            <DeleteProofDialog rightToLeft />
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const pressSlots = [
+  ["Mon 2 Dec", "Autumn catalogue", "Heidelberg XL 106"],
+  ["Wed 4 Dec", "Coastal atlas", "Heidelberg XL 106"],
+  ["Fri 6 Dec", "Winter postcards", "Ryobi 524"],
+] as const
+
+const studioLinks = ["Runs", "Proofs", "Papers", "Print shops", "Team", "Billing"]
+
+/** In a right-to-left block, English text drops its end punctuation, which would show at its start. */
+function JobTicketSheet({
+  rightToLeft = false,
+  floating = false,
+}: {
+  rightToLeft?: boolean
+  floating?: boolean
+}) {
+  return (
+    <Sheet>
+      <SheetTrigger render={<Button variant={floating ? "secondary" : "outline"} />}>
+        {rightToLeft ? "Job ticket, right to left" : floating ? "Floating" : "From the end"}
+      </SheetTrigger>
+      <PreviewSheetContent className={floating ? "[--sheet-inset:calc(var(--spacing)*3)]" : ""}>
+        <SheetHeader>
+          <SheetTitle>Job ticket, Autumn catalogue</SheetTitle>
+          <SheetDescription>
+            {rightToLeft
+              ? "Hokuto Offset prints from this ticket"
+              : "Hokuto Offset prints from this ticket. Changes reach the press room at once."}
+          </SheetDescription>
+        </SheetHeader>
+        <SheetBody
+          render={
+            <form id={rightToLeft ? "ticket-rtl" : floating ? "ticket-floating" : "ticket"} />
+          }
+        >
+          <Field>
+            <FieldLabel>Copies</FieldLabel>
+            <Input defaultValue="2,400" inputMode="numeric" autoComplete="off" />
+          </Field>
+          <Field>
+            <FieldLabel>Note to the press room</FieldLabel>
+            <Textarea
+              defaultValue={`Run the cover last, after the spot colour is approved on press${rightToLeft ? "" : "."}`}
+            />
+          </Field>
+          <Field orientation="horizontal" className="justify-between">
+            <FieldContent>
+              <FieldLabel>Rush</FieldLabel>
+              <FieldDescription>
+                Ships in 4 working days, 30% surcharge{rightToLeft ? "" : "."}
+              </FieldDescription>
+            </FieldContent>
+            <Switch />
+          </Field>
+        </SheetBody>
+        <SheetFooter>
+          <SheetClose render={<Button variant="outline" />}>Cancel</SheetClose>
+          <SheetClose
+            render={<Button />}
+            onClick={() => toast.add({ type: "success", title: "Job ticket saved" })}
+          >
+            Save ticket
+          </SheetClose>
+        </SheetFooter>
+      </PreviewSheetContent>
+    </Sheet>
+  )
+}
+
+export function SheetBlock() {
+  return (
+    <Block
+      id="component-sheet"
+      title="Sheet"
+      note="A dialog that slides in from an edge. Focus moves in and stays; Esc or the backdrop closes it, and it turns back if closed while it opens."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="From each edge">
+          <JobTicketSheet />
+          <Sheet>
+            <SheetTrigger render={<Button variant="outline" />}>From the start</SheetTrigger>
+            <PreviewSheetContent side="inline-start" className="max-w-xs">
+              <SheetHeader>
+                <SheetTitle>Tidewater Press</SheetTitle>
+                <SheetDescription>Studio, 4 members</SheetDescription>
+              </SheetHeader>
+              <SheetBody render={<nav aria-label="Studio" />} className="gap-1 px-3">
+                {studioLinks.map((link) => (
+                  <SheetClose
+                    key={link}
+                    nativeButton={false}
+                    render={
+                      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- SheetClose supplies the text.
+                      <a
+                        href={`#studio-${link.toLowerCase().replace(/ /g, "-")}`}
+                        onClick={(event) => event.preventDefault()}
+                      />
+                    }
+                    className="rounded-md px-3 py-2 text-sm font-medium focus-ring transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-accent hover:text-accent-foreground"
+                  >
+                    {link}
+                  </SheetClose>
+                ))}
+              </SheetBody>
+            </PreviewSheetContent>
+          </Sheet>
+          <Sheet>
+            <SheetTrigger render={<Button variant="outline" />}>From the top</SheetTrigger>
+            <PreviewSheetContent side="top">
+              <SheetHeader>
+                <SheetTitle>Press slots this week</SheetTitle>
+                <SheetDescription>Booked with Hokuto Offset.</SheetDescription>
+              </SheetHeader>
+              <SheetBody className="pb-6">
+                <ul className="flex flex-col divide-y rounded-lg border">
+                  {pressSlots.map(([day, run, press]) => (
+                    <li key={day} className="flex items-center gap-4 px-4 py-2.5">
+                      <span className="w-24 text-[0.8125rem] text-muted-foreground tabular-nums">
+                        {day}
+                      </span>
+                      <span className="flex-1 font-medium">{run}</span>
+                      <span className="text-[0.8125rem] text-muted-foreground">{press}</span>
+                    </li>
+                  ))}
+                </ul>
+              </SheetBody>
+            </PreviewSheetContent>
+          </Sheet>
+          <Sheet>
+            <SheetTrigger render={<Button variant="outline" />}>From the bottom</SheetTrigger>
+            <PreviewSheetContent side="bottom">
+              <SheetHeader>
+                <SheetTitle>Share proof 3</SheetTitle>
+                <SheetDescription>Anyone with the link can view and comment.</SheetDescription>
+              </SheetHeader>
+              <SheetBody className="pb-6">
+                <div className="flex gap-2">
+                  <Input
+                    aria-label="Proof link"
+                    readOnly
+                    defaultValue="tidewater.press/p/autumn-3"
+                    className="max-w-sm"
+                  />
+                  <SheetClose
+                    render={<Button />}
+                    onClick={() => toast.add({ title: "Link copied" })}
+                  >
+                    <CopyIcon aria-hidden />
+                    Copy link
+                  </SheetClose>
+                </div>
+              </SheetBody>
+            </PreviewSheetContent>
+          </Sheet>
+        </Example>
+        <Example label="Floating, with --sheet-inset">
+          <JobTicketSheet floating />
+        </Example>
+        <Example label="Right to left: the end is on the left">
+          <RightToLeft>
+            <JobTicketSheet rightToLeft />
+          </RightToLeft>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+interface Paper {
+  value: string
+  label: string
+}
+
+const paperStocks: Paper[] = [
+  { value: "arena-natural", label: "Arena Natural 90 gsm" },
+  { value: "freelife-vellum", label: "Freelife Vellum 100 gsm" },
+  { value: "magno-satin", label: "Magno Satin 115 gsm" },
+  { value: "munken-pure", label: "Munken Pure 120 gsm" },
+  { value: "gmund-bier", label: "Gmund Bier 140 gsm" },
+  { value: "olin-rough", label: "Olin Rough 150 gsm" },
+  { value: "magno-gloss", label: "Magno Gloss 170 gsm" },
+  { value: "arena-rough", label: "Arena Rough 240 gsm" },
+  { value: "materica-kraft", label: "Materica Kraft 300 gsm" },
+]
+
+const paperGroups: Array<{ value: string; items: Paper[] }> = [
+  {
+    value: "Uncoated",
+    items: paperStocks.filter((paper) => /Arena|Munken|Olin/.test(paper.label)),
+  },
+  { value: "Coated", items: paperStocks.filter((paper) => /Magno/.test(paper.label)) },
+  {
+    value: "Recycled",
+    items: paperStocks.filter((paper) => /Freelife|Gmund|Materica/.test(paper.label)),
+  },
+]
+
+const approvers: Paper[] = [
+  { value: "mika", label: "Mika Tanaka" },
+  { value: "ren", label: "Ren Okada" },
+  { value: "ana", label: "Ana Ferreira" },
+  { value: "sol", label: "Sol Bianchi" },
+  { value: "kai", label: "Kai Mori" },
+  { value: "hokuto", label: "Hokuto Offset" },
+]
+
+function PaperItems() {
+  return (
+    <ComboboxList>
+      {(paper: Paper) => (
+        <ComboboxItem key={paper.value} value={paper}>
+          {paper.label}
+        </ComboboxItem>
+      )}
+    </ComboboxList>
+  )
+}
+
+export function ComboboxBlock() {
+  return (
+    <Block
+      id="component-combobox"
+      title="Combobox"
+      note="Type to narrow the list. Arrows move, Enter chooses, Esc closes; with several values, Arrow Left from the start of the input moves into the chips and Backspace removes one."
+    >
+      <div className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>Paper stock</FieldLabel>
+          <Combobox items={paperStocks} defaultValue={paperStocks[3]}>
+            <ComboboxInput placeholder="Search 9 stocks" showClear />
+            <PreviewComboboxContent>
+              <ComboboxEmpty>No stock matches. Hokuto Offset can order one in.</ComboboxEmpty>
+              <PaperItems />
+            </PreviewComboboxContent>
+          </Combobox>
+          <FieldDescription>Try typing “rough” or “gloss”.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel>Send proofs to</FieldLabel>
+          <Combobox items={approvers} multiple defaultValue={[approvers[1], approvers[2]]}>
+            <ComboboxChips>
+              <ComboboxValue>
+                {(people: Paper[]) =>
+                  people.map((person) => (
+                    <ComboboxChip key={person.value}>{person.label}</ComboboxChip>
+                  ))
+                }
+              </ComboboxValue>
+              <ComboboxChipsInput placeholder="Add a person" />
+            </ComboboxChips>
+            <PreviewComboboxContent>
+              <ComboboxEmpty>Nobody by that name is in the studio.</ComboboxEmpty>
+              <ComboboxList>
+                {(person: Paper) => (
+                  <ComboboxItem key={person.value} value={person}>
+                    {person.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </PreviewComboboxContent>
+          </Combobox>
+          <FieldDescription>Each of them gets the proof by email.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel>Cover stock, grouped by finish</FieldLabel>
+          <Combobox items={paperGroups}>
+            <ComboboxInput placeholder="Name or weight" />
+            <PreviewComboboxContent>
+              <ComboboxEmpty>No stock matches.</ComboboxEmpty>
+              <ComboboxList>
+                {(group: (typeof paperGroups)[number]) => (
+                  <ComboboxGroup key={group.value} items={group.items}>
+                    <ComboboxGroupLabel>{group.value}</ComboboxGroupLabel>
+                    <ComboboxCollection>
+                      {(paper: Paper) => (
+                        <ComboboxItem key={paper.value} value={paper}>
+                          {paper.label}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxCollection>
+                  </ComboboxGroup>
+                )}
+              </ComboboxList>
+            </PreviewComboboxContent>
+          </Combobox>
+        </Field>
+        <Field invalid>
+          <FieldLabel>Text stock</FieldLabel>
+          <Combobox items={paperStocks} defaultValue={paperStocks[8]}>
+            <ComboboxInput />
+            <PreviewComboboxContent>
+              <ComboboxEmpty>No stock matches.</ComboboxEmpty>
+              <PaperItems />
+            </PreviewComboboxContent>
+          </Combobox>
+          <FieldError>300 gsm is too heavy to fold for a 96-page book.</FieldError>
+        </Field>
+        <Field disabled>
+          <FieldLabel>Endpaper stock</FieldLabel>
+          <Combobox items={paperStocks} defaultValue={paperStocks[4]} disabled>
+            <ComboboxInput />
+            <PreviewComboboxContent>
+              <PaperItems />
+            </PreviewComboboxContent>
+          </Combobox>
+          <FieldDescription>Set by the print shop.</FieldDescription>
+        </Field>
+        <RightToLeft>
+          <Field>
+            <FieldLabel>Right to left</FieldLabel>
+            <Combobox items={approvers} multiple defaultValue={[approvers[0]]}>
+              <ComboboxChips>
+                <ComboboxValue>
+                  {(people: Paper[]) =>
+                    people.map((person) => (
+                      <ComboboxChip key={person.value}>{person.label}</ComboboxChip>
+                    ))
+                  }
+                </ComboboxValue>
+                <ComboboxChipsInput placeholder="Add a person" />
+              </ComboboxChips>
+              <PreviewComboboxContent>
+                <ComboboxEmpty>Nobody by that name</ComboboxEmpty>
+                <ComboboxList>
+                  {(person: Paper) => (
+                    <ComboboxItem key={person.value} value={person}>
+                      {person.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </PreviewComboboxContent>
+            </Combobox>
+          </Field>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+type Run = {
+  id: string
+  name: string
+  client: string
+  pages: number
+  copies: number
+  due: string
+  status: readonly ["secondary" | "success" | "warning" | "destructive", string]
+}
+
+const runs: readonly Run[] = [
+  {
+    id: "autumn",
+    name: "Autumn catalogue",
+    client: "Tidewater Press",
+    pages: 96,
+    copies: 2400,
+    due: "2026-12-02",
+    status: ["secondary", "On press"],
+  },
+  {
+    id: "atlas",
+    name: "Coastal atlas",
+    client: "Northwind Maps",
+    pages: 212,
+    copies: 800,
+    due: "2026-12-14",
+    status: ["warning", "Proofing"],
+  },
+  {
+    id: "menus",
+    name: "Winter menus",
+    client: "Kanso Kitchen",
+    pages: 4,
+    copies: 3000,
+    due: "2026-11-28",
+    status: ["destructive", "Overdue"],
+  },
+  {
+    id: "zine",
+    name: "Harbour zine 7",
+    client: "Harbour Collective",
+    pages: 32,
+    copies: 600,
+    due: "2026-12-09",
+    status: ["secondary", "Queued"],
+  },
+  {
+    id: "spring",
+    name: "Spring lookbook",
+    client: "Atelier Sol",
+    pages: 48,
+    copies: 1500,
+    due: "2026-11-20",
+    status: ["success", "Shipped"],
+  },
+]
+
+const dueFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" })
+const countFormat = new Intl.NumberFormat("en")
+
+function RunsTable() {
+  const [sorted, sortBy] = useSorted(runs, { key: "due", direction: "ascending" })
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(["atlas"]))
+  const all = selected.size === runs.length
+  const toggle = (id: string, checked: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current)
+      if (checked) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  return (
+    <Card className="gap-0 py-0">
+      <CardHeader className="py-4">
+        <CardTitle className="text-base">Print runs</CardTitle>
+        <CardDescription className="tabular-nums">
+          {selected.size} of {runs.length} selected
+        </CardDescription>
+        <CardAction>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={selected.size === 0}
+            onClick={() =>
+              toast.add({
+                title: `${selected.size} ${selected.size === 1 ? "docket" : "dockets"} sent to print`,
+                description: "Hokuto Offset gets them with the next delivery.",
+              })
+            }
+          >
+            Print dockets
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <Table aria-label="Print runs" className="border-t">
+        <TableHeader>
+          <TableRow>
+            <TableHead>
+              <Checkbox
+                aria-label="Select all runs"
+                checked={all}
+                indeterminate={selected.size > 0 && !all}
+                onCheckedChange={(checked) =>
+                  setSelected(checked ? new Set(runs.map((run) => run.id)) : new Set())
+                }
+              />
+            </TableHead>
+            <TableHead {...sortBy("name")}>Run</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead className="text-end" {...sortBy("pages")}>
+              Pages
+            </TableHead>
+            <TableHead className="text-end" {...sortBy("copies")}>
+              Copies
+            </TableHead>
+            <TableHead {...sortBy("due")}>Due</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((run) => (
+            <TableRow key={run.id} selected={selected.has(run.id)}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Select ${run.name}`}
+                  checked={selected.has(run.id)}
+                  onCheckedChange={(checked) => toggle(run.id, checked)}
+                />
+              </TableCell>
+              <TableCell className="font-medium">{run.name}</TableCell>
+              <TableCell className="text-muted-foreground">{run.client}</TableCell>
+              <TableCell className="text-end tabular-nums">{run.pages}</TableCell>
+              <TableCell className="text-end tabular-nums">
+                {countFormat.format(run.copies)}
+              </TableCell>
+              <TableCell className="tabular-nums">{dueFormat.format(new Date(run.due))}</TableCell>
+              <TableCell>
+                <Badge variant={run.status[0]}>{run.status[1]}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
+  )
+}
+
+const onHand = [
+  { name: "Munken Pure", weight: 120, sheets: 18000 },
+  { name: "Arena Natural", weight: 90, sheets: 24500 },
+  { name: "Gmund Bier", weight: 140, sheets: 3200 },
+  { name: "Magno Gloss", weight: 170, sheets: 9750 },
+]
+
+function StockTable({
+  rightToLeft = false,
+  sortMotion,
+}: {
+  rightToLeft?: boolean
+  sortMotion?: TableSortMotion
+}) {
+  const [sorted, sortBy] = useSorted(onHand, { key: "sheets", direction: "descending" })
+  return (
+    <Table density="dense" sortMotion={sortMotion}>
+      <TableCaption>
+        {rightToLeft
+          ? "Right to left: sorting, alignment and the arrow follow the inline direction"
+          : "Paper in the press room, counted Monday."}
+      </TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead {...sortBy("name")}>Stock</TableHead>
+          <TableHead className="text-end" {...sortBy("weight")}>
+            Weight
+          </TableHead>
+          <TableHead className="text-end" {...sortBy("sheets")}>
+            Sheets
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {sorted.map((stock) => (
+          <TableRow key={stock.name}>
+            <TableCell className="font-medium">{stock.name}</TableCell>
+            <TableCell className="text-end text-muted-foreground tabular-nums">
+              <bdi>{stock.weight} gsm</bdi>
+            </TableCell>
+            <TableCell className="text-end tabular-nums">
+              {countFormat.format(stock.sheets)}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={2}>Total</TableCell>
+          <TableCell className="text-end tabular-nums">
+            {countFormat.format(onHand.reduce((total, stock) => total + stock.sheets, 0))}
+          </TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  )
+}
+
+export function TableBlock() {
+  return (
+    <OpenBlock
+      id="component-table"
+      title="Table"
+      note="Press a heading to sort by it, again to reverse; with Sorting set to Animated in the panel, the rows glide to their new places. Tick rows to select them, or the heading's box for all. On a narrow screen the table scrolls sideways, and Tab reaches it so the arrow keys can too."
+    >
+      <RunsTable />
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+        <Example label='density="dense", with a footer and a caption'>
+          <StockTable />
+        </Example>
+        <Example label='Right to left, with sortMotion="animated"'>
+          <RightToLeft>
+            <StockTable rightToLeft sortMotion="animated" />
+          </RightToLeft>
+        </Example>
+      </div>
+    </OpenBlock>
+  )
+}
+
+/** A pretend export: from 0 it climbs in uneven steps to 100 while running. */
+function useExport() {
+  const [value, setValue] = useState(40)
+  const [running, setRunning] = useState(false)
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => {
+      setValue((current) => {
+        const next = Math.min(100, current + 7 + Math.round(Math.random() * 14))
+        if (next === 100) setRunning(false)
+        return next
+      })
+    }, 700)
+    return () => clearInterval(timer)
+  }, [running])
+  const start = () => {
+    setValue(0)
+    setRunning(true)
+  }
+  return { value, running, start }
+}
+
+export function ProgressBlock() {
+  const pdf = useExport()
+  return (
+    <Block
+      id="component-progress"
+      title="Progress"
+      note="Press Export to watch the bar grow at the slow duration. With no value it is indeterminate and sweeps; with reduced motion it fades in place instead."
+    >
+      <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <Progress value={pdf.value}>
+            <ProgressLabel>Proof 4 as PDF</ProgressLabel>
+            <ProgressValue>
+              {(formatted, value) => (value === 100 ? "Ready" : formatted)}
+            </ProgressValue>
+          </Progress>
+          <Button
+            variant="outline"
+            size="sm"
+            className="self-start"
+            disabled={pdf.running}
+            onClick={pdf.start}
+          >
+            <DownloadIcon aria-hidden />
+            {pdf.running ? "Exporting" : "Export"}
+          </Button>
+        </div>
+        <Progress value={1632} max={2400}>
+          <ProgressLabel>Sheets printed</ProgressLabel>
+          <ProgressValue>
+            {(_, value) => `${countFormat.format(value ?? 0)} of 2,400`}
+          </ProgressValue>
+        </Progress>
+        <Progress value={null}>
+          <ProgressLabel>Preparing proof 5</ProgressLabel>
+          <ProgressValue>{() => "Waiting for Hokuto Offset"}</ProgressValue>
+        </Progress>
+        <Example label="No label row: named with aria-label">
+          <Progress value={25} aria-label="Uploading photographs" />
+        </Example>
+        <div className="sm:col-span-2">
+          <RightToLeft>
+            <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-2">
+              <Progress value={68}>
+                <ProgressLabel>Right to left</ProgressLabel>
+                <ProgressValue />
+              </Progress>
+              <Progress value={null}>
+                <ProgressLabel>Indeterminate</ProgressLabel>
+              </Progress>
+            </div>
+          </RightToLeft>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+function ProofCard({ loading }: { loading: boolean }) {
+  return (
+    <Card aria-busy={loading} aria-label={loading ? "Loading proof 4" : undefined}>
+      <CardHeader className="flex items-center gap-3">
+        {loading ? (
+          <>
+            <SkeletonAvatar />
+            <div className="flex min-w-0 flex-col">
+              <SkeletonText lines={1} className="w-16" />
+              <SkeletonText lines={1} className="w-32 text-[0.8125rem]" />
+            </div>
+          </>
+        ) : (
+          <>
+            <Avatar aria-hidden>
+              <AvatarImage src="avatars/hokuto-offset.svg" alt="" />
+              <AvatarFallback>HO</AvatarFallback>
+            </Avatar>
+            <div className="flex min-w-0 flex-col">
+              <CardTitle className="text-sm">Proof 4</CardTitle>
+              <CardDescription className="text-[0.8125rem]">Hokuto Offset, 9:40</CardDescription>
+            </div>
+          </>
+        )}
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {loading ? (
+          <>
+            <Skeleton className="aspect-[3/2] w-full" />
+            <SkeletonText />
+          </>
+        ) : (
+          <>
+            <div className="flex aspect-[3/2] w-full flex-col justify-end gap-1 rounded-skeleton bg-primary p-5 text-primary-foreground">
+              <span className="type-heading text-2xl leading-tight">Autumn catalogue</span>
+              <span className="text-[0.8125rem] opacity-80">Tidewater Press, 2026</span>
+            </div>
+            <p className="text-sm text-pretty text-muted-foreground">
+              The cover now matches proof 3. Pages 40 to 47 were re-ripped with the corrected spot
+              colour, and the spine is 2 mm wider.
+            </p>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+export function SkeletonBlock() {
+  const [loading, setLoading] = useState(true)
+  return (
+    <Block
+      id="component-skeleton"
+      title="Skeleton"
+      note="Placeholders in the shape of what is coming: lines of text, an avatar, a card. Switch Loaded to swap in the content. The band sweeps one way or back and forth; with reduced motion it stops."
+    >
+      <div className="flex flex-col gap-8">
+        <Field orientation="horizontal">
+          <Switch checked={!loading} onCheckedChange={(checked) => setLoading(!checked)} />
+          <FieldLabel>Loaded</FieldLabel>
+        </Field>
+        <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-2">
+          <ProofCard loading={loading} />
+          <div className="flex flex-col gap-8">
+            <Example label="Text, sweeping one way: the Sweep setting in the panel">
+              <SkeletonText />
+            </Example>
+            <Example label='sweep="back-and-forth": across and back, with no jump'>
+              <div className="flex w-full items-center gap-3">
+                <SkeletonAvatar sweep="back-and-forth" />
+                <SkeletonText lines={2} sweep="back-and-forth" />
+              </div>
+            </Example>
+            <Example label="Avatars, in each size">
+              <SkeletonAvatar size="sm" />
+              <SkeletonAvatar />
+              <SkeletonAvatar size="lg" />
+            </Example>
+            <Example label="A list row">
+              <div className="flex w-full items-center gap-3">
+                <SkeletonAvatar />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <SkeletonText lines={1} className="w-28" />
+                  <SkeletonText lines={1} className="w-20 text-[0.8125rem]" />
+                </span>
+                <Skeleton className="h-5.5 w-16" />
+              </div>
+            </Example>
+            <Example label="Right to left: the band sweeps from the right">
+              <RightToLeft>
+                <div className="flex w-full items-center gap-3">
+                  <SkeletonAvatar />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <SkeletonText lines={1} className="w-28" />
+                    <SkeletonText lines={1} className="w-20 text-[0.8125rem]" />
+                  </span>
+                </div>
+              </RightToLeft>
+            </Example>
+          </div>
+        </div>
       </div>
     </Block>
   )

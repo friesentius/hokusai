@@ -151,8 +151,11 @@ const components = [
   "radio-group",
   "switch",
   "select",
+  "combobox",
   "field",
   "dialog",
+  "alert-dialog",
+  "sheet",
   "popover",
   "tooltip",
   "menu",
@@ -164,16 +167,38 @@ const components = [
   "accordion",
   "slider",
   "toggle-group",
+  "table",
+  "progress",
+  "skeleton",
 ]
 
 const APP_TSX = `import { useState } from "react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
 import {
   Dialog,
   DialogClose,
@@ -188,6 +213,7 @@ import { Field, FieldDescription, FieldItem, FieldLabel, Fieldset, FieldsetLegen
 import { Input } from "@/components/ui/input"
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu"
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
@@ -197,13 +223,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Toaster, toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+
+const countries = [
+  { value: "jp", label: "Japan" },
+  { value: "pt", label: "Portugal" },
+  { value: "it", label: "Italy" },
+]
+
+const proofs = [
+  { name: "Proof 1", pages: 92 },
+  { name: "Proof 2", pages: 96 },
+]
 
 const languages = [
   { value: "en", label: "English" },
@@ -212,6 +262,7 @@ const languages = [
 
 export default function App() {
   const [name, setName] = useState("Ada Lovelace")
+  const [sort, setSort] = useState<"ascending" | "descending">("ascending")
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center gap-6 p-6">
       <Card>
@@ -244,6 +295,34 @@ export default function App() {
               <SliderValue />
             </Slider>
           </Field>
+          <Progress value={68}>
+            <ProgressLabel>Sheets printed</ProgressLabel>
+            <ProgressValue />
+          </Progress>
+          <Progress value={null} aria-label="Preparing proof" />
+          <div aria-busy className="flex items-center gap-3">
+            <SkeletonAvatar />
+            <SkeletonText lines={2} />
+            <Skeleton className="h-5.5 w-16" />
+          </div>
+          <Table aria-label="Proofs" density="dense">
+            <TableHeader>
+              <TableRow>
+                <TableHead sort={sort} onSort={() => setSort(sort === "ascending" ? "descending" : "ascending")}>
+                  Proof
+                </TableHead>
+                <TableHead className="text-end">Pages</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(sort === "ascending" ? proofs : proofs.toReversed()).map((proof) => (
+                <TableRow key={proof.name}>
+                  <TableCell>{proof.name}</TableCell>
+                  <TableCell className="text-end tabular-nums">{proof.pages}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <ToggleGroup defaultValue={["list"]} aria-label="View">
             <ToggleGroupItem value="list">List</ToggleGroupItem>
             <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
@@ -286,6 +365,22 @@ export default function App() {
             </Select>
           </Field>
           <Field>
+            <FieldLabel>Country</FieldLabel>
+            <Combobox items={countries}>
+              <ComboboxInput placeholder="Search countries" />
+              <ComboboxContent>
+                <ComboboxEmpty>No country matches.</ComboboxEmpty>
+                <ComboboxList>
+                  {(country: (typeof countries)[number]) => (
+                    <ComboboxItem key={country.value} value={country}>
+                      {country.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+          </Field>
+          <Field>
             <Fieldset render={<RadioGroup defaultValue="email" />}>
               <FieldsetLegend>Contact me by</FieldsetLegend>
               <FieldItem>
@@ -312,9 +407,37 @@ export default function App() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-            <Button variant="outline" onClick={() => toast.add({ title: "Changes discarded" })}>
-              Cancel
-            </Button>
+            <Sheet>
+              <SheetTrigger render={<Button variant="ghost" />}>Details</SheetTrigger>
+              <SheetContent side="inline-start">
+                <SheetHeader>
+                  <SheetTitle>Profile details</SheetTitle>
+                  <SheetDescription>Shown to everyone in the studio.</SheetDescription>
+                </SheetHeader>
+                <SheetBody>{name}</SheetBody>
+                <SheetFooter>
+                  <SheetClose render={<Button />}>Done</SheetClose>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+            <AlertDialog>
+              <AlertDialogTrigger render={<Button variant="outline" />}>Discard</AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
+                  <AlertDialogDescription>Your display name stays {name}.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                  <AlertDialogAction
+                    variant="destructive"
+                    onClick={() => toast.add({ title: "Changes discarded" })}
+                  >
+                    Discard
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             <Toaster />
             <TooltipProvider>
               <Tooltip>
@@ -390,6 +513,8 @@ try {
     "--radius-popover: var(--popover-radius",
     "@utility motion-pop",
     "@media (prefers-reduced-motion: reduce)",
+    "@keyframes hokusai-progress-sweep",
+    "@keyframes hokusai-skeleton-shimmer",
     '@import "@fontsource-variable/geist"',
   ]) {
     assert(css.includes(needle), `src/index.css contains ${needle}`)

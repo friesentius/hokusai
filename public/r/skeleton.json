@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "Placeholders for text, avatars and cards while content loads, with a sweeping band that stops under reduced motion.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/skeleton.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/*\n * A light band twice the placeholder's width sweeps across it from the\n * inline start, so it runs the other way right to left. --skeleton-sweep is\n * the animation's direction: normal starts each sweep again from the inline\n * start; alternate sweeps across and back, turning on the curve with no jump.\n * Reduced motion stops it and drops the band, leaving the muted fill.\n */\nconst shimmer = [\n  \"bg-muted bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--foreground)_7%,transparent),transparent)] bg-size-[200%_100%] bg-no-repeat\",\n  \"[--skeleton-from:150%] [--skeleton-to:-50%] rtl:[--skeleton-from:-50%] rtl:[--skeleton-to:150%]\",\n  \"animate-[hokusai-skeleton-shimmer_calc(var(--motion-slow)*6)_var(--motion-ease-standard)_infinite_var(--skeleton-sweep,normal)]\",\n  \"motion-reduce:animate-none motion-reduce:bg-none in-data-[motion=reduced]:animate-none in-data-[motion=reduced]:bg-none\",\n]\n\ntype SkeletonSweep = \"one-way\" | \"back-and-forth\"\n\ntype SweepProps = {\n  /**\n   * How the band moves: across from the inline start again and again, or\n   * across and back. Unset, it follows --skeleton-sweep, which is one-way\n   * unless the preset says otherwise.\n   */\n  sweep?: SkeletonSweep\n}\n\n/** Sets --skeleton-sweep for one placeholder and everything in it. */\nconst sweepClassName =\n  \"data-[sweep=back-and-forth]:[--skeleton-sweep:alternate] data-[sweep=one-way]:[--skeleton-sweep:normal]\"\n\n/**\n * A placeholder for content on its way: a muted block with a light band\n * sweeping across it. Size it with classes to match what it stands in for,\n * such as `h-40 w-full` for an image. It is hidden from screen readers; mark\n * the region that is loading with `aria-busy`.\n */\nfunction Skeleton({ className, sweep, ...props }: React.ComponentProps<\"div\"> & SweepProps) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      data-sweep={sweep}\n      aria-hidden\n      className={cn(\"rounded-skeleton\", sweepClassName, shimmer, className)}\n      {...props}\n    />\n  )\n}\n\ntype SkeletonTextProps = React.ComponentProps<\"div\"> &\n  SweepProps & {\n    /** How many lines of text it stands in for. The last of several is shorter, as a paragraph's is. */\n    lines?: number\n  }\n\n/**\n * Lines of text on their way. Each line is one line of the text it stands in\n * for, set by the font size (`text-sm` unless a class says otherwise), with a\n * bar three quarters of the font size tall, so nothing moves when the text\n * arrives. Set `className=\"w-48\"` for a short label.\n */\nfunction SkeletonText({ className, lines = 3, sweep, ...props }: SkeletonTextProps) {\n  return (\n    <div\n      data-slot=\"skeleton-text\"\n      data-sweep={sweep}\n      aria-hidden\n      className={cn(\"flex w-full flex-col text-sm\", sweepClassName, className)}\n      {...props}\n    >\n      {Array.from({ length: lines }, (_, index) => (\n        // The lines are positional and never reorder.\n        // oxlint-disable-next-line react/no-array-index-key\n        <div key={index} className=\"flex h-[1lh] items-center\">\n          <div\n            data-slot=\"skeleton-line\"\n            className={cn(\n              \"h-[0.75em] w-full rounded-skeleton\",\n              shimmer,\n              lines > 1 && index === lines - 1 && \"w-3/5\",\n            )}\n          />\n        </div>\n      ))}\n    </div>\n  )\n}\n\ntype SkeletonAvatarProps = React.ComponentProps<\"div\"> &\n  SweepProps & {\n    /** The size of the Avatar it stands in for. */\n    size?: \"sm\" | \"default\" | \"lg\"\n  }\n\n/** An avatar on its way: the Avatar's size and corners. */\nfunction SkeletonAvatar({ className, size = \"default\", sweep, ...props }: SkeletonAvatarProps) {\n  return (\n    <div\n      data-slot=\"skeleton-avatar\"\n      data-size={size}\n      data-sweep={sweep}\n      aria-hidden\n      className={cn(\n        \"shrink-0 rounded-avatar data-[size=default]:size-9 data-[size=lg]:size-12 data-[size=sm]:size-7\",\n        sweepClassName,\n        shimmer,\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton, SkeletonAvatar, SkeletonText, type SkeletonAvatarProps, type SkeletonTextProps }\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-skeleton": "var(--skeleton-radius, calc(var(--radius) * 0.6))",
+      "radius-avatar": "var(--avatar-radius, calc(var(--radius) * 9999))"
+    }
+  },
+  "css": {
+    "@keyframes hokusai-skeleton-shimmer": {
+      "from": {
+        "background-position-x": "var(--skeleton-from)"
+      },
+      "to": {
+        "background-position-x": "var(--skeleton-to)"
+      }
+    }
+  }
+}

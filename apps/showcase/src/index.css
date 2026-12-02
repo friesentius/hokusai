@@ -7,18 +7,24 @@
 @import "../../../registry/hokusai/ui/radio-group.css";
 @import "../../../registry/hokusai/ui/switch.css";
 @import "../../../registry/hokusai/ui/select.css";
+@import "../../../registry/hokusai/ui/combobox.css";
 @import "../../../registry/hokusai/ui/popover.css";
 @import "../../../registry/hokusai/ui/tooltip.css";
 @import "../../../registry/hokusai/ui/menu.css";
 @import "../../../registry/hokusai/ui/tabs.css";
 @import "../../../registry/hokusai/ui/toast.css";
 @import "../../../registry/hokusai/ui/dialog.css";
+@import "../../../registry/hokusai/ui/alert-dialog.css";
+@import "../../../registry/hokusai/ui/sheet.css";
 @import "../../../registry/hokusai/ui/card.css";
 @import "../../../registry/hokusai/ui/badge.css";
 @import "../../../registry/hokusai/ui/avatar.css";
 @import "../../../registry/hokusai/ui/accordion.css";
 @import "../../../registry/hokusai/ui/slider.css";
 @import "../../../registry/hokusai/ui/toggle-group.css";
+@import "../../../registry/hokusai/ui/table.css";
+@import "../../../registry/hokusai/ui/progress.css";
+@import "../../../registry/hokusai/ui/skeleton.css";
 
 @source "../../../registry";
 

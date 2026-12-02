@@ -1,0 +1,21 @@
+/*
+ * Skeleton component tokens. A placeholder takes the corners of what it
+ * stands in for: lines and blocks have their own token, an avatar's reads
+ * the Avatar's. A light band sweeps across each one from the inline start,
+ * timed from the slow motion token; reduced motion stops it. The keyframes
+ * sit in the theme, so they are emitted only where an animation uses them.
+ * Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-skeleton: var(--skeleton-radius, calc(var(--radius) * 0.6));
+  --radius-avatar: var(--avatar-radius, calc(var(--radius) * 9999));
+
+  @keyframes hokusai-skeleton-shimmer {
+    from {
+      background-position-x: var(--skeleton-from);
+    }
+    to {
+      background-position-x: var(--skeleton-to);
+    }
+  }
+}

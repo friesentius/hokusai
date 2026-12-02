@@ -32,7 +32,7 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 | `--warning-foreground` | `bg-warning-foreground` `text-warning-foreground` `border-warning-foreground` | Text on warning. |
 | `--border` | `bg-border` `text-border` `border-border` | Hairlines and outlines of surfaces, dividers. |
 | `--input` | `bg-input` `text-input` `border-input` | Borders of form fields, a step stronger than border. |
-| `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off. Their outline is the only sign of them, so it reaches 3:1 on every surface. |
+| `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface. |
 | `--ring` | `bg-ring` `text-ring` `border-ring` | Keyboard focus outline. |
 | `--overlay` | `bg-overlay` `text-overlay` `border-overlay` | Backdrop behind modal surfaces. |
 
@@ -107,31 +107,39 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 
 | Token | Use | Falls back to | Meaning |
 | --- | --- | --- | --- |
-| `--button-radius` | `rounded-button` | `calc(var(--radius) * 0.8)` | Corner radius of buttons. |
+| `--button-radius` | `rounded-button` | `calc(var(--radius) * 0.8)` | Corner radius of buttons, and of a table's sort buttons. |
 | `--button-shadow` | `shadow-button` | `var(--elevation-control)` | Resting shadow of filled and outline buttons. |
 | `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive). |
-| `--input-radius` | `rounded-input` | `calc(var(--radius) * 0.8)` | Corner radius of text fields and select triggers: inputs, textareas and selects. |
-| `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, unticked checkboxes and radios, and switches that are off. |
-| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, checkboxes, radios and switches. |
+| `--input-radius` | `rounded-input` `rounded-combobox-inset` | `calc(var(--radius) * 0.8)` | Corner radius of text fields and select triggers: inputs, textareas, selects and comboboxes. A combobox's chips and buttons sit one spacing unit inside, with corners that much tighter. |
+| `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off. |
+| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches. |
 | `--checkbox-radius` | `rounded-checkbox` | `min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))` | Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio. |
 | `--radio-radius` | `rounded-radio` | `9999px` | Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox. |
 | `--switch-radius` | `rounded-switch` | `calc(var(--radius) * 9999)` | Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones. |
 | `--switch-press-thumb` | `Switch` press | `0` | Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put. |
-| `--popover-radius` | `rounded-popover` `rounded-popover-item` `rounded-tooltip` `rounded-toast-mark` | `var(--radius)` | Corner radius of floating surfaces: popovers, menus, tooltips, toasts and the select list. Items inside sit one spacing unit in, with corners that much tighter. |
-| `--popover-shadow` | `shadow-popover` | `var(--elevation-overlay)` | Shadow of floating surfaces: popovers, menus, tooltips, toasts and the select list. |
+| `--popover-radius` | `rounded-popover` `rounded-popover-item` `rounded-tooltip` `rounded-toast-mark` | `var(--radius)` | Corner radius of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list. Items inside sit one spacing unit in, with corners that much tighter. |
+| `--popover-shadow` | `shadow-popover` | `var(--elevation-overlay)` | Shadow of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list. |
 | `--select-radius` | `rounded-select` `rounded-select-item` | `var(--popover-radius, var(--radius))` | Corner radius of the select list alone. Its items sit one spacing unit inside, with corners that much tighter. |
 | `--select-shadow` | `shadow-select` | `var(--popover-shadow, var(--elevation-overlay))` | Shadow of the select list alone. |
 | `--tabs-radius` | `rounded-tabs` `rounded-tabs-item` | `var(--radius)` | Corner radius of the segmented tab list. Its tabs and the sliding indicator sit one spacing unit inside, with corners that much tighter. |
-| `--dialog-radius` | `rounded-dialog` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs. |
-| `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs. |
-| `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog. |
-| `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. |
+| `--dialog-radius` | `rounded-dialog` `rounded-alert-dialog-media` | `calc(var(--radius) * 1.4)` | Corner radius of dialogs and alert dialogs. An alert dialog's icon tile is round in rounded presets and square in square ones. |
+| `--dialog-shadow` | `shadow-dialog` | `var(--elevation-modal)` | Shadow of dialogs and alert dialogs. |
+| `--dialog-width` | `max-w-dialog` | `28rem` | Maximum width of the default dialog and of alert dialogs. |
+| `--sheet-width` | `max-w-sheet` | `24rem` | Width of sheets at the inline start or end. On a narrow screen they leave twelve spacing units of the page showing; top and bottom sheets leave the same height. |
+| `--sheet-radius` | `rounded-sheet` `rounded-sheet-edge` | `var(--dialog-radius, calc(var(--radius) * 1.4))` | Corner radius of sheets on the side facing the page. Unset, it follows the dialogs. |
+| `--sheet-inset` | `inset-sheet-inset` `rounded-sheet-edge` | `0px` | Gap between a sheet and the edge of the screen. 0 sits flush, rounded only on the side facing the page; a gap floats the sheet with every corner rounded. |
+| `--card-radius` | `rounded-card` | `calc(var(--radius) * 1.4)` | Corner radius of cards. A table at the top or foot of a card clips its rows to these corners. |
 | `--card-shadow` | `shadow-card` | `var(--elevation-raised)` | Resting shadow of cards. An interactive card takes the overlay shadow on hover. |
 | `--badge-radius` | `rounded-badge` | `calc(var(--radius) * 9999)` | Corner radius of badges: round in rounded presets, square in square ones. |
-| `--avatar-radius` | `rounded-avatar` | `calc(var(--radius) * 9999)` | Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones. |
+| `--avatar-radius` | `rounded-avatar` | `calc(var(--radius) * 9999)` | Corner radius of avatars, the count that ends a group and skeleton avatars: round in rounded presets, square in square ones. |
 | `--accordion-radius` | `rounded-accordion` `rounded-accordion-trigger` | `calc(var(--radius) * 1.4)` | Corner radius of a contained accordion. Each heading's focus ring sits two spacing units inside, with corners that much tighter. |
 | `--slider-radius` | `rounded-slider` | `calc(var(--radius) * 9999)` | Corner radius of slider rails, ranges and thumbs: round in rounded presets, square in square ones. |
 | `--toggle-group-radius` | `rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column` | `var(--tabs-radius, var(--radius))` | Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter. |
+| `--table-row-height` | `h-table-row` `h-table-head`, `Table` `density` | `calc(var(--spacing) * 12)` | Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter, and at least eight tall. A table's `density` sets it for one table. |
+| `--progress-radius` | `rounded-progress` | `calc(var(--radius) * 9999)` | Corner radius of progress tracks and bars: round in rounded presets, square in square ones. |
+| `--skeleton-radius` | `rounded-skeleton` | `calc(var(--radius) * 0.6)` | Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card. |
+| `--table-sort-motion` | `TableRow` re-sort glide, `Table` `sortMotion` | `0` | Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table. |
+| `--skeleton-sweep` | `Skeleton` band, `sweep` | `normal` | How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder. |
 
 ## Presets
 

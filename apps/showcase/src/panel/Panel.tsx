@@ -1,4 +1,5 @@
 import { MoonIcon, RotateCcwIcon, SunIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 
@@ -98,6 +99,23 @@ const popupShadowOptions = [
   { label: "None", value: "none" },
 ]
 
+/** The inset of a floating sheet: three spacing units off every edge. */
+const floatingInset = "calc(var(--spacing) * 3)"
+
+/** Whether a sheet-inset value holds the sheet off the edge. */
+function sheetFloats(value: string): boolean {
+  const trimmed = value.trim()
+  return trimmed !== "" && !/^0(?:px|rem)?$/.test(trimmed)
+}
+
+/** The row height of a dense table: nine spacing units, to a comfortable twelve. */
+const denseRows = "calc(var(--spacing) * 9)"
+
+/** Whether a table-row-height value reads as dense. */
+function tablesDense(value: string): boolean {
+  return value.replace(/\s+/g, "") === denseRows.replace(/\s+/g, "")
+}
+
 /** The tab corner setting a tabs-radius value reads as. */
 function tabCorners(value: string): "radius" | "pill" | "square" {
   if (/^9{3,}px$/.test(value.trim())) return "pill"
@@ -138,6 +156,7 @@ function Corners({
   radius,
   labels = {},
   note,
+  children,
 }: {
   builder: Builder
   token: ComponentToken
@@ -147,6 +166,8 @@ function Corners({
   radius: string
   labels?: Partial<Record<Corner, string>>
   note: string
+  /** More settings for the same component, under its corners. */
+  children?: ReactNode
 }) {
   const values: Record<Corner, string> = { pill: "9999px", radius, square: "0px" }
   return (
@@ -167,6 +188,7 @@ function Corners({
           label: labels[value] ?? { pill: "Pill", radius: "Radius", square: "Square" }[value],
         }))}
       />
+      {children}
       <p className="text-xs/relaxed text-muted-foreground">{note}</p>
     </div>
   )
@@ -378,6 +400,14 @@ export function Panel({ builder }: { builder: Builder }) {
               "avatar-radius",
               "accordion-radius",
               "slider-radius",
+              "sheet-width",
+              "sheet-radius",
+              "sheet-inset",
+              "table-row-height",
+              "table-sort-motion",
+              "progress-radius",
+              "skeleton-radius",
+              "skeleton-sweep",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -510,6 +540,113 @@ export function Panel({ builder }: { builder: Builder }) {
                 times the radius above, like a card.
               </p>
             </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Sheets</h3>
+              <Slider
+                label="Width"
+                value={valueOf("sheet-width") || "24rem"}
+                changed={changed.has("sheet-width")}
+                onChange={(value) => setToken("sheet-width", value)}
+                min={16}
+                max={40}
+                step={1}
+                unit="rem"
+              />
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("sheet-radius") ||
+                  valueOf("dialog-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("sheet-radius")}
+                onChange={(value) => setToken("sheet-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("sheet-inset")}>Edge</Label>
+                <Segmented
+                  label="Sheet edge"
+                  value={sheetFloats(valueOf("sheet-inset")) ? "floating" : "flush"}
+                  onChange={(value) =>
+                    setToken(
+                      "sheet-inset",
+                      value === "floating"
+                        ? floatingInset
+                        : // Unset is flush already, so a preset without the token stays unedited.
+                          builder.base.components["sheet-inset"] === undefined
+                          ? ""
+                          : "0px",
+                    )
+                  }
+                  options={[
+                    { value: "flush", label: "Flush" },
+                    { value: "floating", label: "Floating" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Panels that slide in from an edge. Flush sits against the edge, rounded on the side
+                facing the page; floating holds it off the edges with every corner rounded. Unset,
+                the corners follow the dialogs.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Tables</h3>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("table-row-height")}>Rows</Label>
+                <Segmented
+                  label="Table rows"
+                  value={tablesDense(valueOf("table-row-height")) ? "dense" : "comfortable"}
+                  onChange={(value) =>
+                    setToken(
+                      "table-row-height",
+                      value === "dense"
+                        ? denseRows
+                        : // Unset is comfortable already, so a preset without the token stays unedited.
+                          builder.base.components["table-row-height"] === undefined
+                          ? ""
+                          : "calc(var(--spacing) * 12)",
+                    )
+                  }
+                  options={[
+                    { value: "comfortable", label: "Comfortable" },
+                    { value: "dense", label: "Dense" },
+                  ]}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("table-sort-motion")}>Sorting</Label>
+                <Segmented
+                  label="Table sorting"
+                  value={Number(valueOf("table-sort-motion") || 0) > 0 ? "animated" : "instant"}
+                  onChange={(value) =>
+                    setToken(
+                      "table-sort-motion",
+                      value === "animated"
+                        ? "1"
+                        : // Unset is instant already, so a preset without the token stays unedited.
+                          builder.base.components["table-sort-motion"] === undefined
+                          ? ""
+                          : "0",
+                    )
+                  }
+                  options={[
+                    { value: "instant", label: "Instant" },
+                    { value: "animated", label: "Animated" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Row height in spacing units, so the spacing above scales it too. Dense fits more
+                rows on a screen. Animated sorting glides rows to their new places at the base
+                duration; reduced motion re-orders at once. A table&apos;s own density and
+                sortMotion settings win over these.
+              </p>
+            </div>
             <Corners
               builder={builder}
               token="slider-radius"
@@ -519,6 +656,46 @@ export function Panel({ builder }: { builder: Builder }) {
               labels={{ pill: "Round" }}
               note="The rail, the filled range and the thumb. Round follows the radius above: square when it is zero."
             />
+            <Corners
+              builder={builder}
+              token="progress-radius"
+              title="Progress bars"
+              unset="pill"
+              radius="calc(var(--radius) * 0.4)"
+              labels={{ pill: "Round" }}
+              note="The track and the bar. Round follows the radius above: square when it is zero."
+            />
+            <Corners
+              builder={builder}
+              token="skeleton-radius"
+              title="Skeletons"
+              unset="radius"
+              radius="calc(var(--radius) * 0.6)"
+              note="Placeholder lines and blocks while content loads. Radius follows the radius above. Avatar placeholders keep the avatars' corners. One direction sweeps the band across from the start again and again; back and forth sweeps it across and back. Reduced motion keeps it still."
+            >
+              <div className="mt-2 flex flex-col gap-2">
+                <Label changed={changed.has("skeleton-sweep")}>Sweep</Label>
+                <Segmented
+                  label="Skeleton sweep"
+                  value={valueOf("skeleton-sweep").trim() === "alternate" ? "alternate" : "normal"}
+                  onChange={(value) =>
+                    setToken(
+                      "skeleton-sweep",
+                      value === "alternate"
+                        ? "alternate"
+                        : // Unset is one direction already, so a preset without the token stays unedited.
+                          builder.base.components["skeleton-sweep"] === undefined
+                          ? ""
+                          : "normal",
+                    )
+                  }
+                  options={[
+                    { value: "normal", label: "One direction" },
+                    { value: "alternate", label: "Back and forth" },
+                  ]}
+                />
+              </div>
+            </Corners>
           </Section>
 
           <Section

@@ -85,6 +85,9 @@ export const componentTokens = [
   "dialog-radius",
   "dialog-shadow",
   "dialog-width",
+  "sheet-width",
+  "sheet-radius",
+  "sheet-inset",
   "card-radius",
   "card-shadow",
   "badge-radius",
@@ -92,6 +95,11 @@ export const componentTokens = [
   "accordion-radius",
   "slider-radius",
   "toggle-group-radius",
+  "table-row-height",
+  "progress-radius",
+  "skeleton-radius",
+  "table-sort-motion",
+  "skeleton-sweep",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -105,7 +113,7 @@ export type TokenGroup =
   "color" | "elevation" | "radius" | "density" | "typography" | "motion" | "focus" | "component"
 
 export type TokenKind =
-  "color" | "shadow" | "length" | "number" | "duration" | "easing" | "font" | "weight"
+  "color" | "shadow" | "length" | "number" | "duration" | "easing" | "font" | "weight" | "keyword"
 
 export interface TokenDefinition {
   name: TokenName
@@ -151,7 +159,7 @@ export const tokens: readonly TokenDefinition[] = [
   color("input", "Borders of form fields, a step stronger than border."),
   color(
     "control",
-    "Outlines of checkboxes, radios and switches while off. Their outline is the only sign of them, so it reaches 3:1 on every surface.",
+    "Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface.",
   ),
   color("ring", "Keyboard focus outline."),
   color("overlay", "Backdrop behind modal surfaces."),
@@ -322,7 +330,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of buttons.",
+    description: "Corner radius of buttons, and of a table's sort buttons.",
     fallback: "calc(var(--radius) * 0.8)",
   },
   {
@@ -346,7 +354,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of text fields and select triggers: inputs, textareas and selects.",
+    description:
+      "Corner radius of text fields and select triggers: inputs, textareas, selects and comboboxes. A combobox's chips and buttons sit one spacing unit inside, with corners that much tighter.",
     fallback: "calc(var(--radius) * 0.8)",
   },
   {
@@ -355,7 +364,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "color",
     perMode: false,
     description:
-      "Fill of form fields: inputs, textareas, unticked checkboxes and radios, and switches that are off.",
+      "Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off.",
     fallback: "transparent",
   },
   {
@@ -364,7 +373,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "shadow",
     perMode: false,
     description:
-      "Resting shadow of form fields: inputs, textareas, checkboxes, radios and switches.",
+      "Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches.",
     fallback: "var(--elevation-control)",
   },
   {
@@ -409,7 +418,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description:
-      "Corner radius of floating surfaces: popovers, menus, tooltips, toasts and the select list. Items inside sit one spacing unit in, with corners that much tighter.",
+      "Corner radius of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list. Items inside sit one spacing unit in, with corners that much tighter.",
     fallback: "var(--radius)",
   },
   {
@@ -418,7 +427,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "shadow",
     perMode: false,
     description:
-      "Shadow of floating surfaces: popovers, menus, tooltips, toasts and the select list.",
+      "Shadow of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list.",
     fallback: "var(--elevation-overlay)",
   },
   {
@@ -452,7 +461,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of dialogs.",
+    description:
+      "Corner radius of dialogs and alert dialogs. An alert dialog's icon tile is round in rounded presets and square in square ones.",
     fallback: "calc(var(--radius) * 1.4)",
   },
   {
@@ -460,7 +470,7 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "shadow",
     perMode: false,
-    description: "Shadow of dialogs.",
+    description: "Shadow of dialogs and alert dialogs.",
     fallback: "var(--elevation-modal)",
   },
   {
@@ -468,15 +478,43 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Maximum width of the default dialog.",
+    description: "Maximum width of the default dialog and of alert dialogs.",
     fallback: "28rem",
+  },
+  {
+    name: "sheet-width",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Width of sheets at the inline start or end. On a narrow screen they leave twelve spacing units of the page showing; top and bottom sheets leave the same height.",
+    fallback: "24rem",
+  },
+  {
+    name: "sheet-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of sheets on the side facing the page. Unset, it follows the dialogs.",
+    fallback: "var(--dialog-radius, calc(var(--radius) * 1.4))",
+  },
+  {
+    name: "sheet-inset",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Gap between a sheet and the edge of the screen. 0 sits flush, rounded only on the side facing the page; a gap floats the sheet with every corner rounded.",
+    fallback: "0px",
   },
   {
     name: "card-radius",
     group: "component",
     kind: "length",
     perMode: false,
-    description: "Corner radius of cards.",
+    description:
+      "Corner radius of cards. A table at the top or foot of a card clips its rows to these corners.",
     fallback: "calc(var(--radius) * 1.4)",
   },
   {
@@ -501,7 +539,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description:
-      "Corner radius of avatars and the count that ends a group: round in rounded presets, square in square ones.",
+      "Corner radius of avatars, the count that ends a group and skeleton avatars: round in rounded presets, square in square ones.",
     fallback: "calc(var(--radius) * 9999)",
   },
   {
@@ -530,6 +568,51 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter.",
     fallback: "var(--tabs-radius, var(--radius))",
+  },
+  {
+    name: "table-row-height",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter, and at least eight tall. A table's `density` sets it for one table.",
+    fallback: "calc(var(--spacing) * 12)",
+  },
+  {
+    name: "progress-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of progress tracks and bars: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "skeleton-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card.",
+    fallback: "calc(var(--radius) * 0.6)",
+  },
+  {
+    name: "table-sort-motion",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table.",
+    fallback: "0",
+  },
+  {
+    name: "skeleton-sweep",
+    group: "component",
+    kind: "keyword",
+    perMode: false,
+    description:
+      "How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder.",
+    fallback: "normal",
   },
 ]
 

@@ -1,0 +1,30 @@
+/*
+ * Progress component tokens. The track and the bar are round in rounded
+ * presets and square in square ones, like a pill, and outlined in the global
+ * `control` colour, as a slider's rail is, so the bar reads on any primary.
+ * Unset tokens fall back to the global ones.
+ *
+ * Indeterminate progress loops: a bar about a third of the track long
+ * crosses it from the inline start, timed from the slow motion token. Reduced
+ * motion keeps it still and full width, and fades it instead. The keyframes
+ * sit in the theme, so they are emitted only where an animation uses them.
+ */
+@theme inline {
+  --radius-progress: var(--progress-radius, calc(var(--radius) * 9999));
+  --color-control: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent));
+
+  @keyframes hokusai-progress-sweep {
+    from {
+      inset-inline-start: -35%;
+    }
+    to {
+      inset-inline-start: 100%;
+    }
+  }
+
+  @keyframes hokusai-progress-fade {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}

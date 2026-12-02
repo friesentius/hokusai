@@ -1,0 +1,15 @@
+/*
+ * Table component tokens. Rows are --table-row-height tall, in spacing units,
+ * so the preset's density scales them; the header row is two spacing units
+ * shorter. A sort button in a header is a ghost Button, so it reads the
+ * Button's corners. A table at the top or foot of a Card clips its rows to
+ * the card's corners. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --spacing-table-row: var(--table-row-height, calc(var(--spacing) * 12));
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --spacing-table-head: max(calc(var(--spacing) * 8), calc(var(--table-row-height, calc(var(--spacing) * 12)) - var(--spacing) * 2));
+  --radius-button: var(--button-radius, calc(var(--radius) * 0.8));
+  --radius-card: var(--card-radius, calc(var(--radius) * 1.4));
+}

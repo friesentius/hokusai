@@ -213,6 +213,24 @@ describe("cssToRegistry", () => {
     })
   })
 
+  it("lifts keyframes out of @theme inline into css, where the shadcn CLI puts them back", () => {
+    const { theme, css } = cssToRegistry(
+      `@theme inline {
+  --radius-progress: var(--progress-radius);
+  @keyframes hokusai-fade { 50% { opacity: 0.35; } }
+}`,
+      "test.css",
+    )
+    expect(theme).toEqual({ "radius-progress": "var(--progress-radius)" })
+    expect(css).toEqual({ "@keyframes hokusai-fade": { "50%": { opacity: "0.35" } } })
+  })
+
+  it("rejects anything else in @theme inline", () => {
+    expect(() => cssToRegistry("@theme inline { .a { color: red; } }", "test.css")).toThrow(
+      /custom properties and keyframes/,
+    )
+  })
+
   it("rejects a rule that appears twice, which a JSON object cannot hold", () => {
     expect(() => cssToRegistry(":root { --a: 1; } :root { --b: 2; }", "test.css")).toThrow(/twice/)
   })

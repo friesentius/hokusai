@@ -1,5 +1,4 @@
 import { useState, type ReactElement } from "react"
-import { Progress } from "@base-ui/react/progress"
 import {
   CalendarIcon,
   DownloadIcon,
@@ -8,6 +7,8 @@ import {
   MailIcon,
   MoreHorizontalIcon,
   PlusIcon,
+  RotateCwIcon,
+  TriangleAlertIcon,
 } from "lucide-react"
 
 import {
@@ -16,6 +17,17 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -29,6 +41,16 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+} from "@/components/ui/combobox"
 import {
   Dialog,
   DialogClose,
@@ -67,10 +89,30 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
@@ -78,14 +120,19 @@ import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import {
+  PreviewAlertDialogContent,
+  PreviewComboboxContent,
   PreviewDialogContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
   PreviewPopoverContent,
   PreviewSelectContent,
+  PreviewSheetContent,
   PreviewTooltipContent,
   SectionHeading,
 } from "./kit.tsx"
+import { useLoading } from "./loading.ts"
+import { useSorted } from "./sort.ts"
 
 const team = [
   { name: "Mika Tanaka", email: "mika@tidewater.press", role: "Owner" },
@@ -137,6 +184,15 @@ function SignInCard() {
   )
 }
 
+const studioRuns = [
+  { value: "spring", label: "Spring lookbook" },
+  { value: "autumn", label: "Autumn catalogue" },
+  { value: "atlas", label: "Coastal atlas" },
+  { value: "postcards", label: "Winter postcards" },
+  { value: "annual", label: "Annual report" },
+  { value: "menus", label: "Harbour café menus" },
+]
+
 export function InviteDialog({
   trigger = <Button variant="outline" size="sm" />,
 }: {
@@ -173,6 +229,29 @@ export function InviteDialog({
             <FieldDescription>Use their work address.</FieldDescription>
           </Field>
           <Field>
+            <FieldLabel>Runs they can open</FieldLabel>
+            <Combobox items={studioRuns} multiple defaultValue={[studioRuns[1]]}>
+              <ComboboxChips>
+                <ComboboxValue>
+                  {(chosen: Array<(typeof studioRuns)[number]>) =>
+                    chosen.map((run) => <ComboboxChip key={run.value}>{run.label}</ComboboxChip>)
+                  }
+                </ComboboxValue>
+                <ComboboxChipsInput placeholder="Add a run" />
+              </ComboboxChips>
+              <PreviewComboboxContent>
+                <ComboboxEmpty>No run by that name.</ComboboxEmpty>
+                <ComboboxList>
+                  {(run: (typeof studioRuns)[number]) => (
+                    <ComboboxItem key={run.value} value={run}>
+                      {run.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </PreviewComboboxContent>
+            </Combobox>
+          </Field>
+          <Field>
             <FieldLabel>Personal note</FieldLabel>
             <Input placeholder="Optional" autoComplete="off" />
           </Field>
@@ -201,6 +280,7 @@ function MemberMenu({
   onRoleChange: (role: string) => void
 }) {
   const owner = role === "Owner"
+  const [removing, setRemoving] = useState(false)
   return (
     <Menu>
       <Tooltip>
@@ -241,10 +321,35 @@ function MemberMenu({
           <MenuItem>View activity</MenuItem>
         </MenuGroup>
         <MenuSeparator />
-        <MenuItem variant="destructive" disabled={owner}>
+        <MenuItem variant="destructive" disabled={owner} onClick={() => setRemoving(true)}>
           Remove from studio
         </MenuItem>
       </PreviewMenuContent>
+      <AlertDialog open={removing} onOpenChange={setRemoving}>
+        <PreviewAlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {member.name} from the studio?</AlertDialogTitle>
+            <AlertDialogDescription>
+              They lose access to every run at once. Their comments and approvals stay on the
+              proofs.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep {member.name.split(" ")[0]}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() =>
+                toast.add({
+                  title: `${member.name} removed`,
+                  description: "They no longer see the studio's runs.",
+                })
+              }
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </PreviewAlertDialogContent>
+      </AlertDialog>
     </Menu>
   )
 }
@@ -301,22 +406,115 @@ export function CancelRunDialog({
   trigger?: ReactElement
 }) {
   return (
-    <Dialog>
-      <DialogTrigger render={trigger}>Cancel run</DialogTrigger>
-      <PreviewDialogContent>
-        <DialogHeader>
-          <DialogTitle>Cancel the Autumn catalogue run?</DialogTitle>
-          <DialogDescription>
+    <AlertDialog>
+      <AlertDialogTrigger render={trigger}>Cancel run</AlertDialogTrigger>
+      <PreviewAlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogMedia variant="destructive">
+            <TriangleAlertIcon />
+          </AlertDialogMedia>
+          <AlertDialogTitle>Cancel the Autumn catalogue run?</AlertDialogTitle>
+          <AlertDialogDescription>
             The press slot on December 2 is released and the 2,400 copies are not printed. Proofs
             and files stay in the project.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Keep run</DialogClose>
-          <DialogClose render={<Button variant="destructive" />}>Cancel run</DialogClose>
-        </DialogFooter>
-      </PreviewDialogContent>
-    </Dialog>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep run</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={() =>
+              toast.add({
+                title: "Run cancelled",
+                description: "Hokuto Offset released the December 2 press slot.",
+              })
+            }
+          >
+            Cancel run
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </PreviewAlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+const proofDetails = [
+  ["Pages", "96, in six signatures"],
+  ["Paper", "Munken Pure 120 gsm"],
+  ["Inks", "CMYK and Pantone 7621 C"],
+  ["Binding", "Section sewn"],
+] as const
+
+const proofComments = [
+  {
+    name: "Ren Okada",
+    when: "Nov 28, 16:02",
+    text: "The cover red finally matches the swatch. Approved.",
+  },
+  {
+    name: "Ana Ferreira",
+    when: "Nov 28, 11:40",
+    text: "Pages 40 to 47 look right after the re-rip.",
+  },
+  {
+    name: "Hokuto Offset",
+    when: "Nov 27, 18:15",
+    text: "Proof 3 uploaded with the corrected spot colour.",
+  },
+]
+
+function ProofSheet() {
+  return (
+    <Sheet>
+      <SheetTrigger render={<Button variant="secondary" />}>View proof</SheetTrigger>
+      <PreviewSheetContent>
+        <SheetHeader>
+          <SheetTitle>Proof 3, Autumn catalogue</SheetTitle>
+          <SheetDescription>Approved by Ren Okada on November 28.</SheetDescription>
+        </SheetHeader>
+        <SheetBody className="gap-6 pb-6">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-sm">
+            {proofDetails.map(([term, value]) => (
+              <div key={term} className="contents">
+                <dt className="text-muted-foreground">{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <section aria-labelledby="proof-comments" className="flex flex-col gap-3 border-t pt-5">
+            <h3 id="proof-comments" className="text-sm font-medium">
+              Comments
+            </h3>
+            <ul className="flex flex-col gap-4">
+              {proofComments.map((comment) => (
+                <li key={comment.when} className="flex gap-3">
+                  <Avatar size="sm" aria-hidden>
+                    {comment.name === "Hokuto Offset" ? (
+                      <AvatarImage src="avatars/hokuto-offset.svg" alt="" />
+                    ) : null}
+                    <AvatarFallback>{initials(comment.name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="text-[0.8125rem]">
+                      <span className="font-medium">{comment.name}</span>{" "}
+                      <span className="text-muted-foreground">{comment.when}</span>
+                    </p>
+                    <p className="text-sm text-pretty text-muted-foreground">{comment.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </SheetBody>
+        <SheetFooter>
+          <SheetClose render={<Button variant="outline" />}>Close</SheetClose>
+          <Button>
+            <DownloadIcon aria-hidden />
+            Download PDF
+          </Button>
+        </SheetFooter>
+      </PreviewSheetContent>
+    </Sheet>
   )
 }
 
@@ -342,13 +540,10 @@ function PrintRunCard() {
             <dd className="text-2xl leading-none font-medium">Munken</dd>
           </div>
         </dl>
-        <Progress.Root value={progress} className="grid grid-cols-2 gap-y-2">
-          <Progress.Label className="text-[0.8125rem] font-medium">Sheets printed</Progress.Label>
-          <Progress.Value className="text-right text-[0.8125rem] text-muted-foreground tabular-nums" />
-          <Progress.Track className="col-span-2 h-2 overflow-hidden rounded-pill bg-muted">
-            <Progress.Indicator className="rounded-pill bg-primary transition-[width] duration-slow ease-standard" />
-          </Progress.Track>
-        </Progress.Root>
+        <Progress value={progress}>
+          <ProgressLabel className="text-[0.8125rem]">Sheets printed</ProgressLabel>
+          <ProgressValue className="text-[0.8125rem]" />
+        </Progress>
         <ul className="flex flex-col gap-2.5 text-sm">
           <li className="flex items-center gap-2.5 text-muted-foreground">
             <CalendarIcon aria-hidden className="size-4" />
@@ -361,7 +556,7 @@ function PrintRunCard() {
         </ul>
       </CardContent>
       <CardFooter className="border-t">
-        <Button variant="secondary">View proof</Button>
+        <ProofSheet />
         <CancelRunDialog />
         <Tooltip>
           <TooltipTrigger
@@ -678,6 +873,7 @@ function PaperFinderCard() {
   const matches = stocks.filter(
     (stock) => stock.weight >= low && stock.weight <= high && finishes.includes(stock.finish),
   )
+  const [sorted, sortBy] = useSorted(matches, { key: "weight", direction: "ascending" })
   return (
     <Card id="context-papers" className="scroll-mt-6 gap-4 pb-0">
       <CardHeader>
@@ -724,27 +920,38 @@ function PaperFinderCard() {
           <SliderValue>{(values) => `${values.join(" to ")} gsm`}</SliderValue>
         </Slider>
       </CardContent>
-      <ul aria-label="Matching papers" className="flex flex-col border-t">
-        {matches.map((stock) => (
-          <li
-            key={`${stock.name}-${stock.weight}`}
-            className="flex items-center gap-3 border-b px-6 py-2.5 text-sm last:border-b-0"
-          >
-            <span className="flex-1 font-medium">{stock.name}</span>
-            <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
-              {stock.weight} gsm
-            </span>
-            <Badge variant="outline" className="w-20">
-              {stock.finish}
-            </Badge>
-          </li>
-        ))}
-        {matches.length === 0 ? (
-          <li className="px-6 py-4 text-sm text-muted-foreground">
-            No stock matches. Hokuto Offset can order one in.
-          </li>
-        ) : null}
-      </ul>
+      <Table aria-label="Matching papers" className="border-t">
+        <TableHeader>
+          <TableRow>
+            <TableHead {...sortBy("name")}>Stock</TableHead>
+            <TableHead className="text-end" {...sortBy("weight")}>
+              Weight
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((stock) => (
+            <TableRow key={`${stock.name}-${stock.weight}`}>
+              <TableCell className="py-1.5">
+                <span className="flex flex-col">
+                  <span className="font-medium">{stock.name}</span>
+                  <span className="text-[0.8125rem] text-muted-foreground">{stock.finish}</span>
+                </span>
+              </TableCell>
+              <TableCell className="text-end text-muted-foreground tabular-nums">
+                {stock.weight} gsm
+              </TableCell>
+            </TableRow>
+          ))}
+          {matches.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={2} className="whitespace-normal text-muted-foreground">
+                No stock matches. Hokuto Offset can order one in.
+              </TableCell>
+            </TableRow>
+          ) : null}
+        </TableBody>
+      </Table>
     </Card>
   )
 }
@@ -757,29 +964,57 @@ const signOff = [
 ] as const
 
 function SignOffCard() {
+  const [loading, reload] = useLoading()
   return (
     <Card id="context-sign-off" className="scroll-mt-6 gap-4">
       <CardHeader>
         <CardTitle>Sign-off, proof 4</CardTitle>
         <CardDescription>Everyone approves before it goes to press.</CardDescription>
-      </CardHeader>
-      <ul aria-label="Approvers" className="flex flex-col border-y">
-        {signOff.map((person) => (
-          <li
-            key={person.name}
-            className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+        <CardAction>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Refresh sign-off"
+            onClick={reload}
+            className="text-muted-foreground"
           >
-            <Avatar aria-hidden>
-              {"logo" in person ? <AvatarImage src="avatars/hokuto-offset.svg" alt="" /> : null}
-              <AvatarFallback>{initials(person.name)}</AvatarFallback>
-            </Avatar>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-medium">{person.name}</span>
-              <span className="truncate text-[0.8125rem] text-muted-foreground">{person.role}</span>
-            </span>
-            <Badge variant={person.status[0]}>{person.status[1]}</Badge>
-          </li>
-        ))}
+            <RotateCwIcon aria-hidden />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <ul aria-label="Approvers" aria-busy={loading} className="flex flex-col border-y">
+        {loading
+          ? signOff.map((person) => (
+              <li
+                key={person.name}
+                className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+              >
+                <SkeletonAvatar />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <SkeletonText lines={1} className="w-28" />
+                  <SkeletonText lines={1} className="w-16 text-[0.8125rem]" />
+                </span>
+                <Skeleton className="h-5.5 w-16" />
+              </li>
+            ))
+          : signOff.map((person) => (
+              <li
+                key={person.name}
+                className="flex items-center gap-3 border-b px-6 py-3 last:border-b-0"
+              >
+                <Avatar aria-hidden>
+                  {"logo" in person ? <AvatarImage src="avatars/hokuto-offset.svg" alt="" /> : null}
+                  <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                </Avatar>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-medium">{person.name}</span>
+                  <span className="truncate text-[0.8125rem] text-muted-foreground">
+                    {person.role}
+                  </span>
+                </span>
+                <Badge variant={person.status[0]}>{person.status[1]}</Badge>
+              </li>
+            ))}
       </ul>
       <CardFooter className="justify-between gap-3">
         <p className="text-[0.8125rem] text-muted-foreground tabular-nums">1 of 4 signed off</p>
@@ -796,8 +1031,8 @@ export function InContextSection() {
     <section aria-labelledby="in-context">
       <SectionHeading id="in-context" eyebrow="In context" title="One system, every surface">
         A studio's screens, built only from tokens and Hokusai components. Open a member's actions,
-        the price breaks or the cancel action, switch the alert tabs, read the preflight checks,
-        narrow the papers, and order a proof to see the toast.
+        the proof, the price breaks or the cancel action, switch the alert tabs, read the preflight
+        checks, narrow the papers, refresh the sign-off, and order a proof to see the toast.
       </SectionHeading>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <SignInCard />

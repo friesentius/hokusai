@@ -28,12 +28,12 @@ describe("showcase pages", () => {
 
   it("lists the newest batch on the New page", () => {
     expect(latest.map((entry) => entry.slug)).toEqual([
-      "card",
-      "badge",
-      "avatar",
-      "accordion",
-      "slider",
-      "toggle-group",
+      "combobox",
+      "alert-dialog",
+      "sheet",
+      "table",
+      "progress",
+      "skeleton",
     ])
   })
 })

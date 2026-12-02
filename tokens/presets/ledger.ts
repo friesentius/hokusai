@@ -96,5 +96,7 @@ export const ledger = definePreset({
   components: {
     "button-border": "var(--border)",
     "input-shadow": "none",
+    // Newsprint sets tight: tables run dense.
+    "table-row-height": "calc(var(--spacing) * 9)",
   },
 })

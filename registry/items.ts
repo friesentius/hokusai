@@ -110,6 +110,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/select.css",
   },
   {
+    name: "combobox",
+    type: "registry:ui",
+    title: "Combobox",
+    description:
+      "Base UI combobox: a field you type in to filter a list, with an empty state, one value or several as chips.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/combobox.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/combobox.css",
+  },
+  {
     name: "field",
     type: "registry:ui",
     title: "Field",
@@ -129,6 +140,28 @@ export const sourceItems: SourceItem[] = [
     registryDependencies: ["utils", "button"],
     files: [{ path: "registry/hokusai/ui/dialog.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/dialog.css",
+  },
+  {
+    name: "alert-dialog",
+    type: "registry:ui",
+    title: "Alert dialog",
+    description:
+      "Base UI alert dialog on the Dialog's surface and motion: a question with a cancel and an action, plain or destructive.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/alert-dialog.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/alert-dialog.css",
+  },
+  {
+    name: "sheet",
+    type: "registry:ui",
+    title: "Sheet",
+    description:
+      "Base UI dialog that slides in from any edge, with header, scrolling body and footer, flush or floating.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/sheet.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/sheet.css",
   },
   {
     name: "popover",
@@ -250,6 +283,38 @@ export const sourceItems: SourceItem[] = [
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/toggle-group.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/toggle-group.css",
+  },
+  {
+    name: "table",
+    type: "registry:ui",
+    title: "Table",
+    description:
+      "A data table with sortable headings, selected rows, comfortable or dense rows in spacing units, and sideways scroll on narrow screens.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/table.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/table.css",
+  },
+  {
+    name: "progress",
+    type: "registry:ui",
+    title: "Progress",
+    description:
+      "A progress bar for a task that takes a while, with a label and a value: determinate, or a sweeping indeterminate bar that fades in place under reduced motion.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/progress.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/progress.css",
+  },
+  {
+    name: "skeleton",
+    type: "registry:ui",
+    title: "Skeleton",
+    description:
+      "Placeholders for text, avatars and cards while content loads, with a sweeping band that stops under reduced motion.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/skeleton.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/skeleton.css",
   },
   {
     name: "skill",

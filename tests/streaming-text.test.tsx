@@ -50,11 +50,6 @@ describe("StreamingText", () => {
     expect(container.querySelector(".sr-only")).toHaveTextContent("Hello")
   })
 
-  it("does not let the hidden assistive-tech copy duplicate into a text selection", () => {
-    const { container } = render(<StreamingText text="Hello" />)
-    expect(container.querySelector(".sr-only")).toHaveClass("select-none")
-  })
-
   it("does not set its own aria-live region, leaving that to whatever contains it", () => {
     const { container } = render(<StreamingText text="Hello" />)
     const host = container.querySelector('[data-slot="streaming-text"]')!
@@ -64,13 +59,6 @@ describe("StreamingText", () => {
   it("renders one span per grapheme, not split by UTF-16 code unit", () => {
     const { container } = render(<StreamingText text="aé🎉" />)
     expect(spans(container).map((span) => span.textContent)).toEqual(["a", "é", "🎉"])
-  })
-
-  it("every grapheme is a plain inline span, not inline-block, so shaping and wrapping stay intact", () => {
-    const { container } = render(<StreamingText text="ab" />)
-    for (const span of spans(container)) {
-      expect(span.className).not.toMatch(/inline-block/)
-    }
   })
 
   it("reveals graphemes in order over time, not all at once", () => {

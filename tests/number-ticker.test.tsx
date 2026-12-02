@@ -79,11 +79,6 @@ describe("NumberTicker", () => {
     expect(container.querySelector(".sr-only")).toHaveTextContent("2,847")
   })
 
-  it("does not let the hidden assistive-tech copy duplicate into a text selection", () => {
-    const { container } = render(<NumberTicker value={2847} />)
-    expect(container.querySelector(".sr-only")).toHaveClass("select-none")
-  })
-
   it("formats decimal places with the requested precision", () => {
     const { container } = render(<NumberTicker value={98.6} decimalPlaces={1} />)
     expect(container.querySelector(".sr-only")).toHaveTextContent("98.6")

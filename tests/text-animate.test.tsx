@@ -16,12 +16,6 @@ describe("TextAnimate", () => {
     expect(screen.getByText("beautiful").style.animationDelay).toBe("calc(var(--motion-fast) * 2)")
   })
 
-  it("skips straight to the finished state under reduced motion", () => {
-    render(<TextAnimate>Ship something</TextAnimate>)
-    const word = screen.getByText("Ship")
-    expect(word).toHaveClass("in-data-[motion=reduced]:animate-none", "motion-reduce:animate-none")
-  })
-
   it("takes a custom className", () => {
     render(
       <TextAnimate data-testid="text-animate" className="custom">

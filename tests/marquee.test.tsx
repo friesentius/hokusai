@@ -29,37 +29,6 @@ describe("Marquee", () => {
     expect(screen.getAllByText("Logo")).toHaveLength(2)
   })
 
-  it("reverses through a custom property folded into the animation shorthand", () => {
-    render(
-      <Marquee reverse>
-        <span>Logo</span>
-      </Marquee>,
-    )
-    expect(screen.getAllByText("Logo")[0]!.parentElement).toHaveClass(
-      "[--marquee-direction:reverse]",
-    )
-  })
-
-  it("pauses on hover or keyboard focus when asked, through the same kind of custom property", () => {
-    render(
-      <Marquee pauseOnHover>
-        <span>Logo</span>
-      </Marquee>,
-    )
-    const track = screen.getAllByText("Logo")[0]!.parentElement!
-    expect(track).toHaveClass("group-hover/marquee:[--marquee-play-state:paused]")
-    expect(track).toHaveClass("group-focus-within/marquee:[--marquee-play-state:paused]")
-  })
-
-  it("flips which way it travels under RTL, since the copies lay out the other way round", () => {
-    render(
-      <Marquee>
-        <span>Logo</span>
-      </Marquee>,
-    )
-    expect(screen.getAllByText("Logo")[0]!.parentElement).toHaveClass("rtl:[--marquee-sign:-1]")
-  })
-
   it("takes a custom className on the track", () => {
     render(
       <Marquee className="custom">

@@ -87,17 +87,21 @@ Its pages are an overview of real screens, a page per component (`#/components/s
 | `skills/hokusai/`            | The agent skill. `references/tokens.md` is generated.                                                               |
 | `scripts/`                   | The registry generator and the end-to-end install test.                                                             |
 | `tests/`                     | Unit and component tests, preset contrast checks and component rules.                                               |
+| `e2e/`                       | Browser checks against a build of the showcase: animations, transitions and rendered pixels.                        |
 
 ## Development
 
 ```sh
-npm run check      # lint, format check, typecheck, tests, generated files up to date
-npm run generate   # rebuild registry.json, public/r and the token reference
-npm run build      # generate, then build the showcase
+npm run check        # lint, format check, typecheck, tests, generated files up to date, browser tests
+npm run test:browser # browser tests only
+npm run generate     # rebuild registry.json, public/r and the token reference
+npm run build        # generate, then build the showcase
 npm run registry:e2e
 ```
 
 `npm run registry:e2e` does what a user does: it scaffolds a fresh Vite app, serves a build of the registry, runs `shadcn init` and `shadcn add`, checks the installed files are Hokusai's, builds the app, and checks that switching preset matches a fresh install of that preset. It needs network access to npm.
+
+`npm run test:browser` builds the showcase, serves it on port 4329 and runs the Playwright checks in `e2e/` in Chromium: that each effect paints, really moves, holds still under reduced motion, and shows no visible defect such as a gradient seam, read off computed styles and rendered pixels, which jsdom cannot run. Install the browser once with `npx playwright install chromium`.
 
 The tests check, among other things, that every preset reaches WCAG AA contrast for each text pair in light and dark, that components contain no hard-coded colours, durations, easings, shadows, radii or `dark:` variants, and that the generated registry matches the shadcn schema.
 

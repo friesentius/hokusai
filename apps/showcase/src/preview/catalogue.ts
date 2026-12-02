@@ -7,6 +7,7 @@ import {
   AccordionBlock,
   AlertDialogBlock,
   AspectRatioBlock,
+  CollapsibleBlock,
   AvatarBlock,
   BadgeBlock,
   ButtonsBlock,
@@ -284,6 +285,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 5,
     Demo: SeparatorBlock,
+  },
+  {
+    slug: "collapsible",
+    title: "Collapsible",
+    summary: "One section a reader opens and closes by itself.",
+    group: "Display",
+    batch: 5,
+    Demo: CollapsibleBlock,
   },
   {
     slug: "scroll-area",

@@ -334,6 +334,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/aspect-ratio.tsx", type: "registry:ui" }],
   },
   {
+    name: "collapsible",
+    type: "registry:ui",
+    title: "Collapsible",
+    description:
+      "A Base UI collapsible: one section a reader opens and closes by itself, with the same measured-height motion as an accordion panel.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/collapsible.tsx", type: "registry:ui" }],
+  },
+  {
     name: "scroll-area",
     type: "registry:ui",
     title: "Scroll area",

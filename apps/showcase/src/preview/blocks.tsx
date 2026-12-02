@@ -160,6 +160,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { AspectRatio } from "@/components/ui/aspect-ratio"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import {
   ScrollArea,
   ScrollAreaScrollbar,
@@ -1532,6 +1533,32 @@ const scrollNames = [
   "Oiso Bindery",
   "Ninomiya Freight",
 ]
+
+export function CollapsibleBlock() {
+  return (
+    <Block
+      id="component-collapsible"
+      title="Collapsible"
+      note="One section a reader opens and closes by itself. A set that opens one at a time takes an Accordion."
+    >
+      <Collapsible className="w-full max-w-sm" defaultOpen={false}>
+        <CollapsibleTrigger className="group/collapsible-trigger">
+          <ChevronDownIcon
+            aria-hidden
+            className="size-4 text-muted-foreground transition-[rotate] duration-base ease-standard group-data-panel-open/collapsible-trigger:rotate-180"
+          />
+          Shipping details
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <p className="pt-2 text-pretty text-muted-foreground">
+            Printed sheets ship flat in reinforced cartons, three per pallet. Freight quotes assume
+            a loading dock; call ahead for a residential delivery.
+          </p>
+        </CollapsibleContent>
+      </Collapsible>
+    </Block>
+  )
+}
 
 export function ScrollAreaBlock() {
   return (

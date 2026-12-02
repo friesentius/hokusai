@@ -21,7 +21,7 @@ type InteractiveHoverButtonProps = Omit<ButtonProps, "className"> & { className?
  * already swap to this same `bg-accent` natively; it still shows on keyboard
  * focus for both. In Sumi specifically, `secondary` and `accent` sit close
  * enough together that the reveal on `secondary` reads subtly too; Ember and
- * Ledger show it clearly on every variant.
+ * Ledger show it clearly on `secondary` as well.
  */
 function InteractiveHoverButton({ className, children, ...props }: InteractiveHoverButtonProps) {
   return (

@@ -11,27 +11,32 @@ type InteractiveHoverButtonProps = Omit<ButtonProps, "className"> & { className?
  * held to 4.5:1 in every preset, mode and custom colour theme by
  * `tests/themes.test.ts`. The circle is a `clip-path` revealed from beside
  * the label, scaling with the button's own box at any width, and flips
- * origin under RTL, clipped by the button's own `overflow-hidden`. On
- * `default`, `secondary` and `destructive`, the button's own background also
- * swaps to `bg-accent`, matching the circle, but only once the circle has
- * had its full `duration-fast` to finish growing (held at zero duration
- * itself, so it snaps rather than fades in behind the now-settled circle).
- * Without that swap, the button's own background stays a different opaque
- * colour under the circle for as long as the hover or focus lasts: right at
- * the curved corner, both layers are antialiased against the same curve,
- * so a pixel only half inside it paints each colour at that same partial
- * coverage, leaving a visible sliver of the button's own colour under the
- * circle's edge even once fully grown. Matching the background to the
- * circle turns that sliver into the same colour over itself, no longer
- * visible. A brief version of it can still show while the circle is partway
- * through growing, before the delay has elapsed; a flat colour change would
- * not have this seam at all, so it is the cost of the growing circle, not a
- * bug to chase further. `outline` and `ghost` already swap their own
- * background to this same `bg-accent` on hover natively, with no delay and
- * so no seam, so this does not touch them, and the circle over them is
- * invisible on pointer hover for the same reason; it still shows on
- * keyboard focus for both. `link` has no opaque background of its own to
- * match, so it is left alone too. On `secondary`, visibility of the circle
+ * origin under RTL, clipped by the button's own `overflow-hidden`. On every
+ * variant with an opaque resting background - `default`, `secondary`,
+ * `destructive` and `outline` - the button's own background also swaps to
+ * `bg-accent`, matching the circle, but only once the circle has had its
+ * full `duration-fast` to finish growing (held at zero duration itself, so
+ * it snaps rather than fades in behind the now-settled circle), and snaps
+ * straight back on leaving with no delay either. Without that swap, the
+ * button's own background stays a different opaque colour under the circle
+ * for as long as the hover or focus lasts: right at the curved corner, both
+ * layers are antialiased against the same curve, so a pixel only half
+ * inside it paints each colour at that same partial coverage, leaving a
+ * visible sliver of the button's own colour under the circle's edge even
+ * once fully grown. Matching the background to the circle turns that sliver
+ * into the same colour over itself, no longer visible. A brief version of
+ * it can still show while the circle is partway through growing, before the
+ * delay has elapsed; a flat colour change would not have this seam at all,
+ * so it is the cost of the growing circle, not a bug to chase further.
+ * `outline` already swaps to this same `bg-accent` on hover natively with no
+ * delay, so pointer hover never showed this seam, but keyboard focus had no
+ * native swap at all, so it kept the sliver indefinitely until this same
+ * delayed swap covered that path too, at the cost of folding its hover into
+ * the shared delayed-then-pop timing as well, for one single, consistent
+ * mechanism rather than a hover/focus split. `ghost` has no opaque
+ * background of its own at rest to begin with, so stacking the circle over
+ * it never bleeds regardless of trigger, and is left alone; `link` has no
+ * background at all either, so it is left alone too. On `secondary`, visibility of the circle
  * itself depends on how far apart the preset's own `secondary` and `accent`
  * sit: in Sumi they differ by a thousandth of chroma at the same lightness
  * in both modes, so the reveal is not visible there (and, since the fill is
@@ -65,10 +70,14 @@ function InteractiveHoverButton({ className, children, ...props }: InteractiveHo
         // Mirrors Button's own transition list (button.tsx:
         // "transition-[color,background-color,border-color,box-shadow,scale,translate]"),
         // so every property but background-color keeps its usual duration-fast.
-        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:hover:bg-accent",
-        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:focus-visible:bg-accent",
-        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:hover:[transition:color_var(--motion-fast)_var(--motion-ease-standard),background-color_var(--interactive-hover-button-pop)_var(--interactive-hover-button-delay),border-color_var(--motion-fast)_var(--motion-ease-standard),box-shadow_var(--motion-fast)_var(--motion-ease-standard),scale_var(--motion-fast)_var(--motion-ease-standard),translate_var(--motion-fast)_var(--motion-ease-standard)]",
-        "not-data-[variant=outline]:not-data-[variant=ghost]:not-data-[variant=link]:focus-visible:[transition:color_var(--motion-fast)_var(--motion-ease-standard),background-color_var(--interactive-hover-button-pop)_var(--interactive-hover-button-delay),border-color_var(--motion-fast)_var(--motion-ease-standard),box-shadow_var(--motion-fast)_var(--motion-ease-standard),scale_var(--motion-fast)_var(--motion-ease-standard),translate_var(--motion-fast)_var(--motion-ease-standard)]",
+        // Leaving pops the background straight back to its resting colour
+        // (no delay, no duration), so it never fades alongside the circle's
+        // own shrink and re-opens the same seam in reverse.
+        "not-data-[variant=ghost]:not-data-[variant=link]:[transition:color_var(--motion-fast)_var(--motion-ease-standard),background-color_var(--interactive-hover-button-pop)_var(--interactive-hover-button-pop),border-color_var(--motion-fast)_var(--motion-ease-standard),box-shadow_var(--motion-fast)_var(--motion-ease-standard),scale_var(--motion-fast)_var(--motion-ease-standard),translate_var(--motion-fast)_var(--motion-ease-standard)]",
+        "not-data-[variant=ghost]:not-data-[variant=link]:hover:bg-accent",
+        "not-data-[variant=ghost]:not-data-[variant=link]:focus-visible:bg-accent",
+        "not-data-[variant=ghost]:not-data-[variant=link]:hover:[transition:color_var(--motion-fast)_var(--motion-ease-standard),background-color_var(--interactive-hover-button-pop)_var(--interactive-hover-button-delay),border-color_var(--motion-fast)_var(--motion-ease-standard),box-shadow_var(--motion-fast)_var(--motion-ease-standard),scale_var(--motion-fast)_var(--motion-ease-standard),translate_var(--motion-fast)_var(--motion-ease-standard)]",
+        "not-data-[variant=ghost]:not-data-[variant=link]:focus-visible:[transition:color_var(--motion-fast)_var(--motion-ease-standard),background-color_var(--interactive-hover-button-pop)_var(--interactive-hover-button-delay),border-color_var(--motion-fast)_var(--motion-ease-standard),box-shadow_var(--motion-fast)_var(--motion-ease-standard),scale_var(--motion-fast)_var(--motion-ease-standard),translate_var(--motion-fast)_var(--motion-ease-standard)]",
         className,
       )}
       {...props}

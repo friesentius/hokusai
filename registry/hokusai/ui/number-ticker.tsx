@@ -42,7 +42,8 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | null | undefined>) {
  * every frame re-checks it rather than only the frame the count started on.
  * The animated digits are `aria-hidden`; a visually hidden span alongside
  * them always holds the final, formatted `value`, so assistive tech reads
- * the answer once rather than every intermediate frame. A count is monotonic
+ * the answer once rather than every intermediate frame, and is unselectable
+ * so copying the visible count doesn't copy it twice over. A count is monotonic
  * in magnitude between `startValue` and `value`, so the widest it is ever
  * rendered is at one of those two endpoints - but not necessarily the one
  * with more characters, since a minus sign renders narrower than a digit
@@ -161,7 +162,7 @@ function NumberTicker({
       >
         {startText}
       </span>
-      <span className="sr-only">{finalText}</span>
+      <span className="sr-only select-none">{finalText}</span>
     </span>
   )
 }

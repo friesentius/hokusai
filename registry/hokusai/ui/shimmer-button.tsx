@@ -23,6 +23,8 @@ function ShimmerButton({ className, ...props }: ShimmerButtonProps) {
         "rtl:before:[--shimmer-button-from:-50%] rtl:before:[--shimmer-button-to:150%]",
         "before:animate-[hokusai-shimmer-button-sweep_calc(var(--motion-slow)*8)_var(--motion-ease-standard)_infinite]",
         "in-data-[motion=reduced]:before:animate-none motion-reduce:before:animate-none",
+        "in-data-[motion=reduced]:before:bg-none motion-reduce:before:bg-none",
+        "disabled:before:hidden data-disabled:before:hidden",
         className,
       )}
       {...props}

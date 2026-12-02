@@ -18,18 +18,22 @@ describe("ShimmerButton", () => {
     )
   })
 
-  it("drops the sweep under reduced motion", () => {
+  it("drops the sweep and its background under reduced motion", () => {
     render(<ShimmerButton>Get started</ShimmerButton>)
     const button = screen.getByRole("button", { name: "Get started" })
     expect(button).toHaveClass(
       "in-data-[motion=reduced]:before:animate-none",
       "motion-reduce:before:animate-none",
+      "in-data-[motion=reduced]:before:bg-none",
+      "motion-reduce:before:bg-none",
     )
   })
 
-  it("behaves like any other disabled Button", () => {
+  it("behaves like any other disabled Button and hides the sweep", () => {
     render(<ShimmerButton disabled>Sold out</ShimmerButton>)
-    expect(screen.getByRole("button", { name: "Sold out" })).toBeDisabled()
+    const button = screen.getByRole("button", { name: "Sold out" })
+    expect(button).toBeDisabled()
+    expect(button).toHaveClass("disabled:before:hidden", "data-disabled:before:hidden")
   })
 
   it("takes a custom className", () => {

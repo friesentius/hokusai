@@ -9,15 +9,11 @@ describe("TextAnimate", () => {
     expect(screen.getByTestId("text-animate")).toHaveTextContent("Ship something beautiful")
   })
 
-  it("wraps each word in its own staggered rise animation", () => {
-    render(<TextAnimate>Ship something</TextAnimate>)
-    const first = screen.getByText("Ship")
-    const second = screen.getByText("something")
-    expect(first).toHaveClass(
-      "animate-[hokusai-text-animate-rise_calc(var(--motion-base)*1)_var(--motion-ease-enter)_both]",
-    )
-    expect(first.style.animationDelay).toBe("calc(var(--motion-fast) * 0)")
-    expect(second.style.animationDelay).toBe("calc(var(--motion-fast) * 2)")
+  it("delays each word by one fast step per word, not per token", () => {
+    render(<TextAnimate>{"  Ship   something beautiful"}</TextAnimate>)
+    expect(screen.getByText("Ship").style.animationDelay).toBe("calc(var(--motion-fast) * 0)")
+    expect(screen.getByText("something").style.animationDelay).toBe("calc(var(--motion-fast) * 1)")
+    expect(screen.getByText("beautiful").style.animationDelay).toBe("calc(var(--motion-fast) * 2)")
   })
 
   it("skips straight to the finished state under reduced motion", () => {

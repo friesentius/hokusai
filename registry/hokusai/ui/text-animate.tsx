@@ -19,26 +19,31 @@ type TextAnimateProps = Omit<ComponentProps<"span">, "className" | "children"> &
  * to the finished, fully visible state.
  */
 function TextAnimate({ className, children, ...props }: TextAnimateProps) {
-  const words = children.split(/(\s+)/)
+  const parts = children.split(/(\s+)/).filter(Boolean)
+  const tokens = parts.map((text, index) => ({
+    text,
+    space: /^\s+$/.test(text),
+    order: parts.slice(0, index).filter((part) => !/^\s+$/.test(part)).length,
+  }))
   return (
     <span data-slot="text-animate" className={cn("inline", className)} {...props}>
-      {words.map((word, index) =>
-        /^\s+$/.test(word) ? (
+      {tokens.map((token, index) =>
+        token.space ? (
           // The words are positional and never reorder.
           // oxlint-disable-next-line react/no-array-index-key
-          <span key={index}>{word}</span>
+          <span key={index}>{token.text}</span>
         ) : (
           <span
             // oxlint-disable-next-line react/no-array-index-key
             key={index}
-            style={{ animationDelay: `calc(var(--motion-fast) * ${index})` }}
+            style={{ animationDelay: `calc(var(--motion-fast) * ${token.order})` }}
             className={cn(
               "inline-block",
               "animate-[hokusai-text-animate-rise_calc(var(--motion-base)*1)_var(--motion-ease-enter)_both]",
               "in-data-[motion=reduced]:animate-none motion-reduce:animate-none",
             )}
           >
-            {word}
+            {token.text}
           </span>
         ),
       )}

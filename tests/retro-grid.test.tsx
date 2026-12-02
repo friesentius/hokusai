@@ -11,7 +11,7 @@ describe("RetroGrid", () => {
 
   it("scrolls the grid forward on a loop", () => {
     render(<RetroGrid data-testid="retro-grid" />)
-    const grid = screen.getByTestId("retro-grid").firstElementChild
+    const grid = screen.getByTestId("retro-grid").firstElementChild?.firstElementChild
     expect(grid).toHaveClass(
       "animate-[hokusai-retro-grid-scroll_calc(var(--motion-slow)*8)_var(--motion-ease-standard)_infinite]",
     )
@@ -19,7 +19,7 @@ describe("RetroGrid", () => {
 
   it("holds the grid still under reduced motion", () => {
     render(<RetroGrid data-testid="retro-grid" />)
-    const grid = screen.getByTestId("retro-grid").firstElementChild
+    const grid = screen.getByTestId("retro-grid").firstElementChild?.firstElementChild
     expect(grid).toHaveClass("in-data-[motion=reduced]:animate-none", "motion-reduce:animate-none")
   })
 

@@ -40,7 +40,10 @@ function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
  * plain Card beside it in the same row staying its normal width. The glow
  * shows on hover and on `:focus-within`, so tabbing to something inside the
  * card reveals it too, centred by the custom properties' own fallback,
- * since a keyboard has no pointer position to report. It flips under
+ * since a keyboard has no pointer position to report, and widened to
+ * 200cqw, so the whole ring lights whatever the card's shape rather than
+ * only the edges that happen to sit within the pointer-sized radius; a
+ * pointer over the card brings back the tracking radius. It flips under
  * neither direction: pointer coordinates measured relative to the card are
  * already physical, not a reading-direction concept. Reduced motion drops
  * the opacity's fade so it snaps straight to shown or hidden, but keeps the
@@ -66,7 +69,8 @@ function MagicCard({ className, children, ...props }: MagicCardProps) {
             "bg-no-repeat bg-origin-border",
             "[mask-image:linear-gradient(black,black),linear-gradient(black,black)]",
             "[mask-composite:exclude] [mask-clip:padding-box,border-box]",
-            "[background-image:radial-gradient(circle_var(--magic-card-size,40cqw)_at_var(--magic-card-x,50%)_var(--magic-card-y,50%),var(--primary),transparent_70%)]",
+            "[--magic-card-glow-size:var(--magic-card-size,40cqw)] group-focus-within/magic-card:[--magic-card-glow-size:200cqw] group-hover/magic-card:[--magic-card-glow-size:var(--magic-card-size,40cqw)]",
+            "[background-image:radial-gradient(circle_var(--magic-card-glow-size)_at_var(--magic-card-x,50%)_var(--magic-card-y,50%),var(--primary),transparent_70%)]",
             "transition-opacity duration-fast ease-standard",
             "group-focus-within/magic-card:opacity-100 group-hover/magic-card:opacity-100",
             "in-data-[motion=reduced]:transition-none motion-reduce:transition-none",

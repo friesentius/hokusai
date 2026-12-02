@@ -192,7 +192,8 @@
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
-          "--drawer-radius": "initial"
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -496,7 +497,8 @@
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
-          "--drawer-radius": "initial"
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -803,7 +805,8 @@
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
-          "--drawer-radius": "initial"
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1045,7 +1048,8 @@
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
-          "--drawer-radius": "initial"
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1186,7 +1190,8 @@
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
-          "--drawer-radius": "initial"
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1330,7 +1335,8 @@
           "--skeleton-sweep": "initial",
           "--kbd-radius": "initial",
           "--scroll-area-radius": "initial",
-          "--drawer-radius": "initial"
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2344,6 +2350,33 @@
           "radius-popover": "var(--popover-radius, var(--radius))",
           "radius-popover-item": "max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)))",
           "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "A column of navigation beside the page, collapsible to icons or off the canvas, opening as a Sheet below the mobile breakpoint.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sheet.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "container-sidebar": "var(--sidebar-width, 16rem)"
         }
       }
     },

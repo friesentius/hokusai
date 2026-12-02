@@ -14,6 +14,7 @@ import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components
 import { NavigationMenuPopup, type NavigationMenuPopupProps } from "@/components/ui/navigation-menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
+import { Sidebar, type SidebarProps } from "@/components/ui/sidebar"
 import { SheetContent, type SheetContentProps } from "@/components/ui/sheet"
 import { TooltipContent, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -41,6 +42,12 @@ export function PreviewSheetContent(props: SheetContentProps) {
 export function PreviewDrawerContent(props: DrawerContentProps) {
   const container = usePortalContainer()
   return <DrawerContent container={container} {...props} />
+}
+
+/** Sidebar portalled into the preview, so its mobile sheet wears the draft preset. */
+export function PreviewSidebar(props: SidebarProps) {
+  const container = usePortalContainer()
+  return <Sidebar container={container} {...props} />
 }
 
 /** CommandPaletteContent portalled into the preview, so the palette wears the draft preset. */

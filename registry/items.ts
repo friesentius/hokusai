@@ -438,6 +438,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/command-palette.css",
   },
   {
+    name: "sidebar",
+    type: "registry:ui",
+    title: "Sidebar",
+    description:
+      "A column of navigation beside the page, collapsible to icons or off the canvas, opening as a Sheet below the mobile breakpoint.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button", "sheet"],
+    files: [{ path: "registry/hokusai/ui/sidebar.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/sidebar.css",
+  },
+  {
     name: "pagination",
     type: "registry:ui",
     title: "Pagination",

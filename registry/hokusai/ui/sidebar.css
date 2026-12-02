@@ -1,0 +1,5 @@
+@theme inline {
+  --container-sidebar: var(--sidebar-width, 16rem);
+  /* Sheet.css already declares --container-dialog and --shadow-dialog, which
+   * the mobile sheet reads; Sidebar's own classes need only its own width. */
+}

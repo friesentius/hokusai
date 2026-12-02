@@ -38,6 +38,7 @@ import {
   SelectBlock,
   SeparatorBlock,
   SheetBlock,
+  SidebarBlock,
   SpinnerBlock,
   SkeletonBlock,
   SliderBlock,
@@ -378,6 +379,15 @@ export const catalogue: readonly Entry[] = [
     group: "Navigation",
     batch: 5,
     Demo: MenubarBlock,
+  },
+  {
+    slug: "sidebar",
+    title: "Sidebar",
+    summary: "A column of navigation beside the page, collapsible to icons.",
+    group: "Navigation",
+    batch: 5,
+    wide: true,
+    Demo: SidebarBlock,
   },
   {
     slug: "pagination",

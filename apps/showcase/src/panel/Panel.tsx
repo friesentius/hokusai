@@ -411,6 +411,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "kbd-radius",
               "scroll-area-radius",
               "drawer-radius",
+              "sidebar-width",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -617,6 +618,23 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 The top edge of a drawer and its drag handle, which stays a pill at any radius.
                 Unset, it follows the sheet, then the dialog.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Sidebars</h3>
+              <Slider
+                label="Width"
+                value={valueOf("sidebar-width") || "16rem"}
+                changed={changed.has("sidebar-width")}
+                onChange={(value) => setToken("sidebar-width", value)}
+                min={12}
+                max={24}
+                step={1}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The expanded width of a sidebar. Collapsed to icons it narrows to a fixed square
+                regardless of this value.
               </p>
             </div>
             <div className="flex flex-col gap-4">

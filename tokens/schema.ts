@@ -103,6 +103,7 @@ export const componentTokens = [
   "kbd-radius",
   "scroll-area-radius",
   "drawer-radius",
+  "sidebar-width",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -642,6 +643,14 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog.",
     fallback: "var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))",
+  },
+  {
+    name: "sidebar-width",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square.",
+    fallback: "16rem",
   },
 ]
 

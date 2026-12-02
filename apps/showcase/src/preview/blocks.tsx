@@ -15,13 +15,16 @@ import {
   SlidersHorizontalIcon,
   InfoIcon,
   ItalicIcon,
+  LayoutDashboardIcon,
   LayoutGridIcon,
   ListIcon,
   ListFilterIcon,
+  LogOutIcon,
   Maximize2Icon,
   PlusIcon,
   RotateCwIcon,
   SearchIcon,
+  SettingsIcon,
   Share2Icon,
   TextAlignCenterIcon,
   TextAlignEndIcon,
@@ -29,6 +32,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
   UnderlineIcon,
+  UsersIcon,
   XIcon,
   ZoomInIcon,
   ZoomOutIcon,
@@ -165,6 +169,19 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import {
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
 import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
@@ -246,6 +263,7 @@ import {
   PreviewPopoverContent,
   PreviewSelectContent,
   PreviewSheetContent,
+  PreviewSidebar,
   PreviewTooltipContent,
 } from "./kit.tsx"
 import { useBlockTitles } from "./page.ts"
@@ -1758,6 +1776,77 @@ export function MenubarBlock() {
           </PreviewMenuContent>
         </Menu>
       </Menubar>
+    </Block>
+  )
+}
+
+export function SidebarBlock() {
+  return (
+    <Block
+      id="component-sidebar"
+      title="Sidebar"
+      note="A column of navigation beside the page. Its trigger collapses it to icons on a wide view, and it opens as a Sheet instead below the mobile breakpoint."
+    >
+      <Example label="A workspace's navigation">
+        <SidebarProvider className="h-96 min-h-0 w-full overflow-hidden rounded-card border">
+          <PreviewSidebar collapsible="icon" className="h-full">
+            <SidebarHeader>
+              <div className="flex items-center gap-2 px-2">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
+                  H
+                </span>
+                <span className="truncate text-sm font-medium group-data-collapsed/sidebar:hidden">
+                  Hokusai
+                </span>
+              </div>
+            </SidebarHeader>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton isActive>
+                      <LayoutDashboardIcon aria-hidden />
+                      <span>Dashboard</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton>
+                      <UsersIcon aria-hidden />
+                      <span>Team</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton>
+                      <SettingsIcon aria-hidden />
+                      <span>Settings</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroup>
+            </SidebarContent>
+            <SidebarFooter>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <LogOutIcon aria-hidden />
+                    <span>Sign out</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarFooter>
+          </PreviewSidebar>
+          <SidebarInset className="min-h-0">
+            <div className="flex items-center gap-2 border-b p-3">
+              <SidebarTrigger />
+              <span className="text-sm font-medium">Dashboard</span>
+            </div>
+            <div className="flex flex-1 items-center justify-center p-6 text-sm text-muted-foreground">
+              Page content
+            </div>
+          </SidebarInset>
+        </SidebarProvider>
+      </Example>
     </Block>
   )
 }

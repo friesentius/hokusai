@@ -143,6 +143,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--kbd-radius` |  | `calc(var(--radius) * 0.5)` | Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap. |
 | `--scroll-area-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a scroll area's thumb: round in rounded presets, square in square ones. |
 | `--drawer-radius` |  | `var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))` | Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog. |
+| `--sidebar-width` |  | `16rem` | Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square. |
 
 ## Presets
 

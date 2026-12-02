@@ -196,7 +196,8 @@
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
           "--magic-card-size": "initial",
-          "--bento-grid-row": "initial"
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -504,7 +505,8 @@
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
           "--magic-card-size": "initial",
-          "--bento-grid-row": "initial"
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -815,7 +817,8 @@
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
           "--magic-card-size": "initial",
-          "--bento-grid-row": "initial"
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1061,7 +1064,8 @@
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
           "--magic-card-size": "initial",
-          "--bento-grid-row": "initial"
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1206,7 +1210,8 @@
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
           "--magic-card-size": "initial",
-          "--bento-grid-row": "initial"
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1354,7 +1359,8 @@
           "--sidebar-width": "initial",
           "--border-beam-radius": "initial",
           "--magic-card-size": "initial",
-          "--bento-grid-row": "initial"
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2944,6 +2950,46 @@
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
         "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json"
       ]
+    },
+    {
+      "name": "loading-state",
+      "type": "registry:ui",
+      "title": "Loading state",
+      "description": "A status for work with no progress to measure: nine dots pulse in a wavefront beside a shimmering label and a live elapsed timer.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/loading-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-loading-state": "var(--loading-state-radius, calc(var(--radius) * 9999))"
+        }
+      },
+      "css": {
+        "@keyframes hokusai-loading-state-pulse": {
+          "0%, 100%": {
+            "opacity": "0.2"
+          },
+          "50%": {
+            "opacity": "1"
+          }
+        },
+        "@keyframes hokusai-loading-state-label-sweep": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "var(--loading-state-label-from)"
+          },
+          "to": {
+            "background-position-x": "var(--loading-state-label-to)"
+          }
+        }
+      }
     },
     {
       "name": "skill",

@@ -76,6 +76,7 @@ import { StreamingText } from "@/components/ui/streaming-text"
 import { MagicCard } from "@/components/ui/magic-card"
 import { ToolChips } from "@/components/ui/tool-chips"
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid"
+import { LoadingState } from "@/components/ui/loading-state"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4088,6 +4089,21 @@ export function BentoGridBlock() {
           description="Rows grow to a single token, exposed in the preset builder."
         />
       </BentoGrid>
+    </Block>
+  )
+}
+
+export function LoadingStateBlock() {
+  return (
+    <Block
+      id="component-loading-state"
+      title="Loading state"
+      note="A status for work with no progress to measure: nine dots pulse in a wavefront, a label shimmers beside them, and a live elapsed timer counts up. Reduced motion freezes the grid and the label; the timer keeps ticking."
+    >
+      <div className="flex flex-col gap-4">
+        <LoadingState label="Thinking" />
+        <LoadingState label="Searching the web" />
+      </div>
     </Block>
   )
 }

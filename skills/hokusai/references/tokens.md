@@ -147,6 +147,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--border-beam-radius` |  | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates. |
 | `--magic-card-size` |  | `40cqw` | Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size. |
 | `--bento-grid-row` |  | `22rem` | Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them. |
+| `--loading-state-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones. |
 
 ## Presets
 

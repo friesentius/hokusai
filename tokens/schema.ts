@@ -107,6 +107,7 @@ export const componentTokens = [
   "border-beam-radius",
   "magic-card-size",
   "bento-grid-row",
+  "loading-state-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -681,6 +682,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them.",
     fallback: "22rem",
+  },
+  {
+    name: "loading-state-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
   },
 ]
 

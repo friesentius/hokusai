@@ -663,6 +663,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/bento-grid.tsx", type: "registry:ui" }],
   },
   {
+    name: "loading-state",
+    type: "registry:ui",
+    title: "Loading state",
+    description:
+      "A status for work with no progress to measure: nine dots pulse in a wavefront beside a shimmering label and a live elapsed timer.",
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/loading-state.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/loading-state.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

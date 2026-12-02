@@ -64,6 +64,7 @@ import {
   ToggleGroupBlock,
   ToolChipsBlock,
   BentoGridBlock,
+  LoadingStateBlock,
   TooltipBlock,
 } from "./blocks.tsx"
 
@@ -589,6 +590,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: BentoGridBlock,
+  },
+  {
+    slug: "loading-state",
+    title: "Loading state",
+    summary: "Nine dots pulse in a wavefront beside a shimmering label and a live elapsed timer.",
+    group: "Effects",
+    batch: 5,
+    Demo: LoadingStateBlock,
   },
 ]
 

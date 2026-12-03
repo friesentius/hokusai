@@ -200,7 +200,8 @@
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
-          "--carousel-nav-motion": "initial"
+          "--carousel-nav-hover-motion": "initial",
+          "--carousel-nav-press-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -512,7 +513,8 @@
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
-          "--carousel-nav-motion": "initial"
+          "--carousel-nav-hover-motion": "initial",
+          "--carousel-nav-press-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -827,7 +829,8 @@
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
-          "--carousel-nav-motion": "initial"
+          "--carousel-nav-hover-motion": "initial",
+          "--carousel-nav-press-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1077,7 +1080,8 @@
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
-          "--carousel-nav-motion": "initial"
+          "--carousel-nav-hover-motion": "initial",
+          "--carousel-nav-press-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1226,7 +1230,8 @@
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
-          "--carousel-nav-motion": "initial"
+          "--carousel-nav-hover-motion": "initial",
+          "--carousel-nav-press-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1378,7 +1383,8 @@
           "--loading-state-radius": "initial",
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
-          "--carousel-nav-motion": "initial"
+          "--carousel-nav-hover-motion": "initial",
+          "--carousel-nav-press-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2554,6 +2560,26 @@
       "cssVars": {
         "theme": {
           "radius-badge": "var(--badge-radius, calc(var(--radius) * 9999))"
+        }
+      },
+      "css": {
+        "@keyframes hokusai-carousel-nav-pulse": {
+          "from": {
+            "opacity": "1",
+            "scale": "1"
+          },
+          "to": {
+            "opacity": "0",
+            "scale": "1.5"
+          }
+        },
+        "@keyframes hokusai-carousel-nav-pulse-fade": {
+          "from": {
+            "opacity": "1"
+          },
+          "to": {
+            "opacity": "0"
+          }
         }
       }
     },

@@ -2433,56 +2433,74 @@ export function CarouselBlock() {
     <Block
       id="component-carousel"
       title="Carousel"
-      note='A region of slides the reader scrolls or steps through one at a time, with no autoplay. Drag it, or use the arrow buttons. navMotion="nudge" also slides a button toward the slide it leads to, on hover and on press.'
+      note="A region of slides the reader scrolls or steps through one at a time, with no autoplay. Drag it, or use the arrow buttons. Their hover and press motion are named options, hoverMotion and pressMotion, or the --carousel-nav-hover-motion and --carousel-nav-press-motion tokens: by default a colour change on hover and the preset's own press."
     >
-      <Example label="A proof's pages">
-        <Carousel aria-label="Proof pages" className="w-full max-w-md">
-          <CarouselContent>
-            {proofPages.map((page) => (
-              <CarouselItem
-                key={page}
-                className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
-              >
-                {page}
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
-        </Carousel>
-      </Example>
-      <Example label="Two at a time, with a basis-* class">
-        <Carousel aria-label="Proof spreads" className="w-full max-w-md">
-          <CarouselContent className="gap-3">
-            {proofPages.map((page) => (
-              <CarouselItem
-                key={page}
-                className="flex h-32 basis-[calc(50%-0.375rem)] items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
-              >
-                {page}
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
-        </Carousel>
-      </Example>
-      <Example label='navMotion="nudge"'>
-        <Carousel aria-label="Proof pages, nudging buttons" className="w-full max-w-md">
-          <CarouselContent>
-            {proofPages.map((page) => (
-              <CarouselItem
-                key={page}
-                className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
-              >
-                {page}
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious navMotion="nudge" />
-          <CarouselNext navMotion="nudge" />
-        </Carousel>
-      </Example>
+      <div className="flex flex-col gap-7">
+        <Example label="A proof's pages">
+          <Carousel aria-label="Proof pages" className="w-full max-w-md">
+            <CarouselContent>
+              {proofPages.map((page) => (
+                <CarouselItem
+                  key={page}
+                  className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+                >
+                  {page}
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
+        </Example>
+        <Example label="Two at a time, with a basis-* class">
+          <Carousel aria-label="Proof spreads" className="w-full max-w-md">
+            <CarouselContent className="gap-3">
+              {proofPages.map((page) => (
+                <CarouselItem
+                  key={page}
+                  className="flex h-32 basis-[calc(50%-0.375rem)] items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+                >
+                  {page}
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
+        </Example>
+        <Example label='hoverMotion="nudge" pressMotion="push"'>
+          <Carousel aria-label="Proof pages, nudging buttons" className="w-full max-w-md">
+            <CarouselContent>
+              {proofPages.map((page) => (
+                <CarouselItem
+                  key={page}
+                  className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+                >
+                  {page}
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious hoverMotion="nudge" pressMotion="push" />
+            <CarouselNext hoverMotion="nudge" pressMotion="push" />
+          </Carousel>
+        </Example>
+        <Example label='hoverMotion="fill" pressMotion="spring"'>
+          <Carousel aria-label="Proof pages, filling buttons" className="w-full max-w-md">
+            <CarouselContent>
+              {proofPages.map((page) => (
+                <CarouselItem
+                  key={page}
+                  className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+                >
+                  {page}
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious hoverMotion="fill" pressMotion="spring" />
+            <CarouselNext hoverMotion="fill" pressMotion="spring" />
+          </Carousel>
+        </Example>
+      </div>
     </Block>
   )
 }

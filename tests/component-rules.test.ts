@@ -69,8 +69,10 @@ const rules: Array<[string, Rule]> = [
   ],
   [
     "stock radii (use component radius tokens)",
-    // A radius may derive from a component token, as an inner corner does from its container's.
-    ({ prop, value }) => radius.test(prop) && !/var\(--[\w-]+-radius[,)]/.test(value),
+    // A radius may derive from a component token, as an inner corner does from its container's,
+    // or match its container's outright: a layer drawn over its own component's shape.
+    ({ prop, value }) =>
+      radius.test(prop) && value !== "inherit" && !/var\(--[\w-]+-radius[,)]/.test(value),
   ],
   [
     "dark: variants (tokens carry the mode)",

@@ -76,6 +76,28 @@ const easingOptions = [
   { label: "Linear", value: easings.linear },
 ]
 
+/** The Carousel nav buttons' named motions, as --carousel-nav-hover-motion and -press-motion take them. */
+const carouselHoverOptions = [
+  { label: "None, colour only", value: "none" },
+  { label: "Lift", value: "lift" },
+  { label: "Nudge", value: "nudge" },
+  { label: "Arrow lead", value: "arrow" },
+  { label: "Grow", value: "grow" },
+  { label: "Glow", value: "glow" },
+  { label: "Fill sweep", value: "fill" },
+]
+
+const carouselPressOptions = [
+  { label: "Preset press", value: "preset" },
+  { label: "None", value: "none" },
+  { label: "Squash", value: "squash" },
+  { label: "Push", value: "push" },
+  { label: "Sink", value: "sink" },
+  { label: "Spring", value: "spring" },
+  { label: "Arrow kick", value: "kick" },
+  { label: "Pulse", value: "pulse" },
+]
+
 const overlayShadow = "var(--elevation-overlay)"
 const raisedShadow = "var(--elevation-raised)"
 
@@ -315,7 +337,12 @@ export function Panel({ builder }: { builder: Builder }) {
           <Section
             value="motion"
             title="Motion"
-            count={edited([...groupTokens("motion"), "switch-press-thumb", "carousel-nav-motion"])}
+            count={edited([
+              ...groupTokens("motion"),
+              "switch-press-thumb",
+              "carousel-nav-hover-motion",
+              "carousel-nav-press-motion",
+            ])}
           >
             {slider("motion-fast", "Fast", { min: 0, max: 400, step: 10, unit: "ms" })}
             {slider("motion-base", "Base", { min: 0, max: 600, step: 10, unit: "ms" })}
@@ -376,32 +403,34 @@ export function Panel({ builder }: { builder: Builder }) {
                 offset above.
               </p>
             </div>
-            <div className="flex flex-col gap-2">
-              <Label changed={changed.has("carousel-nav-motion")}>Carousel buttons</Label>
-              <Segmented
-                label="Carousel buttons"
-                value={Number(valueOf("carousel-nav-motion") || 0) > 0 ? "nudge" : "plain"}
+            {(
+              [
+                ["carousel-nav-hover-motion", "Carousel button hover", carouselHoverOptions],
+                ["carousel-nav-press-motion", "Carousel button press", carouselPressOptions],
+              ] as const
+            ).map(([name, label, options]) => (
+              <Select
+                key={name}
+                label={label}
+                value={valueOf(name) || (tokenByName.get(name)?.fallback ?? "")}
+                changed={changed.has(name)}
+                options={options}
                 onChange={(value) =>
                   setToken(
-                    "carousel-nav-motion",
-                    value === "nudge"
-                      ? "1"
-                      : // Unset is plain already, so a preset without the token stays unedited.
-                        builder.base.components["carousel-nav-motion"] === undefined
-                        ? ""
-                        : "0",
+                    name,
+                    // Unset is the fallback already, so a preset without the token stays unedited.
+                    value === tokenByName.get(name)?.fallback &&
+                      builder.base.components[name] === undefined
+                      ? ""
+                      : value,
                   )
                 }
-                options={[
-                  { value: "plain", label: "Plain" },
-                  { value: "nudge", label: "Nudge" },
-                ]}
               />
-              <p className="text-xs/relaxed text-muted-foreground">
-                Nudge also slides a Carousel's Previous and Next buttons a short distance in the
-                direction they point, on hover and on press, on top of the plain button press.
-              </p>
-            </div>
+            ))}
+            <p className="text-xs/relaxed text-muted-foreground">
+              How a Carousel's Previous and Next buttons move. Reduced motion keeps only their
+              colour change.
+            </p>
             <Segmented
               label="Motion preference"
               value={builder.reducedMotion ? "reduced" : "full"}

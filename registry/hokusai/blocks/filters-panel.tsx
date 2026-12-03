@@ -71,9 +71,16 @@ function applyFilters(filters: RunFilters) {
       (filters.statuses.length === 0 || filters.statuses.includes(run.status)) &&
       (filters.owner === "anyone" || run.owner === filters.owner) &&
       run.copies >= filters.copies[0] &&
-      run.copies <= filters.copies[1],
+      run.copies <= filters.copies[1] &&
+      (filters.dueBefore === undefined || run.dueOn < isoDay(filters.dueBefore)),
   )
 }
+
+/** A date as YYYY-MM-DD in local time, comparable with the runs' `dueOn` as text. */
+const isoDay = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+
+const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })
 
 /** The filter fields, shared by the column on wide screens and the sheet on narrow ones. */
 export function FilterFields({
@@ -184,6 +191,14 @@ export function AppliedFilters({
           },
         ]
       : []),
+    ...(filters.dueBefore
+      ? [
+          {
+            label: `Due before ${dayFormat.format(filters.dueBefore)}`,
+            clear: () => onChange({ ...filters, dueBefore: undefined }),
+          },
+        ]
+      : []),
   ]
   if (chips.length === 0) return null
   return (
@@ -212,7 +227,8 @@ export function FiltersPanel() {
   const active =
     filters.statuses.length +
     (filters.owner !== "anyone" ? 1 : 0) +
-    (filters.copies[0] > 0 || filters.copies[1] < 8000 ? 1 : 0)
+    (filters.copies[0] > 0 || filters.copies[1] < 8000 ? 1 : 0) +
+    (filters.dueBefore ? 1 : 0)
   return (
     <div className="grid grid-cols-1 gap-8 p-4 sm:p-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside aria-label="Filters" className="hidden lg:block">

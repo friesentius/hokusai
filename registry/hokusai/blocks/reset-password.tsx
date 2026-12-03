@@ -59,12 +59,12 @@ export function ResetPasswordPage({ state = "request" }: { state?: "request" | "
         >
           <Field>
             <FieldLabel>New password</FieldLabel>
-            <Input type="password" autoComplete="off" defaultValue="harbour-lights-2026" />
+            <Input type="password" autoComplete="new-password" defaultValue="harbour-lights-2026" />
             <FieldDescription>At least 10 characters.</FieldDescription>
           </Field>
           <Field invalid>
             <FieldLabel>Confirm password</FieldLabel>
-            <Input type="password" autoComplete="off" defaultValue="harbour-lights" />
+            <Input type="password" autoComplete="new-password" defaultValue="harbour-lights" />
             <FieldError>The passwords do not match.</FieldError>
           </Field>
           <Button type="submit" size="lg" className="w-full">
@@ -83,7 +83,7 @@ export function ResetPasswordPage({ state = "request" }: { state?: "request" | "
       <form className="flex flex-col gap-5" onSubmit={(event) => event.preventDefault()} noValidate>
         <Field>
           <FieldLabel>Email</FieldLabel>
-          <Input type="email" autoComplete="off" placeholder="name@studio.com" />
+          <Input type="email" autoComplete="email" placeholder="name@studio.com" />
         </Field>
         <Button type="submit" size="lg" className="w-full">
           Send reset link

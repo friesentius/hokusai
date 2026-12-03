@@ -83,7 +83,10 @@ export interface Run {
   status: RunStatus
   copies: number
   stock: string
+  /** The due date as shown, such as "Dec 9". */
   due: string
+  /** The same date in ISO form, for sorting and filtering. */
+  dueOn: string
   value: number
   owner: string
 }
@@ -97,6 +100,7 @@ export const runs: Run[] = [
     copies: 2400,
     stock: "Munken Pure 120gsm",
     due: "Dec 9",
+    dueOn: "2026-12-09",
     value: 18420,
     owner: "ren",
   },
@@ -108,6 +112,7 @@ export const runs: Run[] = [
     copies: 800,
     stock: "Arctic Volume 150gsm",
     due: "Dec 12",
+    dueOn: "2026-12-12",
     value: 26900,
     owner: "ana",
   },
@@ -119,6 +124,7 @@ export const runs: Run[] = [
     copies: 5000,
     stock: "Colorplan 350gsm",
     due: "Dec 6",
+    dueOn: "2026-12-06",
     value: 4150,
     owner: "sol",
   },
@@ -130,6 +136,7 @@ export const runs: Run[] = [
     copies: 1200,
     stock: "Munken Lynx 130gsm",
     due: "Dec 4",
+    dueOn: "2026-12-04",
     value: 15780,
     owner: "ren",
   },
@@ -141,6 +148,7 @@ export const runs: Run[] = [
     copies: 300,
     stock: "Colorplan 270gsm",
     due: "Nov 28",
+    dueOn: "2026-11-28",
     value: 1260,
     owner: "sol",
   },
@@ -152,6 +160,7 @@ export const runs: Run[] = [
     copies: 1500,
     stock: "Arctic Volume 130gsm",
     due: "Jan 14",
+    dueOn: "2027-01-14",
     value: 12300,
     owner: "ana",
   },
@@ -163,6 +172,7 @@ export const runs: Run[] = [
     copies: 650,
     stock: "Colorplan 540gsm",
     due: "Nov 21",
+    dueOn: "2026-11-21",
     value: 2890,
     owner: "mika",
   },
@@ -174,6 +184,7 @@ export const runs: Run[] = [
     copies: 3000,
     stock: "Munken Print 100gsm",
     due: "Jan 20",
+    dueOn: "2027-01-20",
     value: 21450,
     owner: "ren",
   },
@@ -185,6 +196,7 @@ export const runs: Run[] = [
     copies: 8000,
     stock: "GF Smith Extract 300gsm",
     due: "Dec 18",
+    dueOn: "2026-12-18",
     value: 9640,
     owner: "ana",
   },
@@ -196,6 +208,7 @@ export const runs: Run[] = [
     copies: 400,
     stock: "Munken Pure 100gsm",
     due: "Nov 14",
+    dueOn: "2026-11-14",
     value: 2240,
     owner: "mika",
   },

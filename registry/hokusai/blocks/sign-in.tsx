@@ -33,7 +33,7 @@ export function SignInPage({ state = "default" }: { state?: "default" | "error" 
         ) : null}
         <Field invalid={failed}>
           <FieldLabel>Email</FieldLabel>
-          <Input type="email" autoComplete="off" defaultValue="mika@tidewater.press" />
+          <Input type="email" autoComplete="email" defaultValue="mika@tidewater.press" />
         </Field>
         <Field invalid={failed}>
           <div className="flex items-center justify-between gap-2">
@@ -42,7 +42,11 @@ export function SignInPage({ state = "default" }: { state?: "default" | "error" 
               Forgot password?
             </InlineLink>
           </div>
-          <Input type="password" autoComplete="off" defaultValue={failed ? "tidewater" : ""} />
+          <Input
+            type="password"
+            autoComplete="current-password"
+            defaultValue={failed ? "tidewater" : ""}
+          />
         </Field>
         <Field orientation="horizontal">
           <Checkbox defaultChecked />

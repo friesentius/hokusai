@@ -46,9 +46,32 @@ const stocks = [
   { value: "colorplan-270", label: "Colorplan 270gsm" },
 ]
 
+interface RunErrors {
+  copies?: string
+  address?: string
+}
+
+/** The checks a save runs, field by field: what is wrong, in words that say how to fix it. */
+function validate(data: FormData): RunErrors {
+  const errors: RunErrors = {}
+  if (Number(data.get("copies")) < 250) {
+    errors.copies = "Offset runs start at 250 copies. Use digital for fewer."
+  }
+  if (!String(data.get("address") ?? "").trim()) {
+    errors.address = "Enter where the run ships to."
+  }
+  return errors
+}
+
+const invalidStart: RunErrors = {
+  copies: "Offset runs start at 250 copies. Use digital for fewer.",
+  address: "Enter where the run ships to.",
+}
+
 /**
  * An edit page in titled sections, with inline validation and a save bar that appears while there
- * are unsaved changes. `state` starts it unsaved, with errors, or saved.
+ * are unsaved changes. Save checks the fields first: anything wrong is marked where it is and
+ * summed up at the top, and nothing is saved. `state` starts it unsaved, with errors, or saved.
  */
 export function SectionedFormPage({
   state = "editing",
@@ -58,14 +81,22 @@ export function SectionedFormPage({
   const [dirty, setDirty] = React.useState(state !== "clean")
   const [saving, setSaving] = React.useState(false)
   const [formKey, setFormKey] = React.useState(0)
-  const [errors, setErrors] = React.useState(state === "invalid")
+  const [errors, setErrors] = React.useState<RunErrors>(state === "invalid" ? invalidStart : {})
+  const form = React.useRef<HTMLFormElement>(null)
+  // The invalid state opens on unsaved bad values; discarding them brings back the saved run.
+  const startInvalid = state === "invalid" && formKey === 0
+  const problems = [errors.copies && "the copies", errors.address && "the delivery address"].filter(
+    Boolean,
+  )
 
   const save = () => {
+    const found = validate(new FormData(form.current!))
+    setErrors(found)
+    if (found.copies || found.address) return
     setSaving(true)
     window.setTimeout(() => {
       setSaving(false)
       setDirty(false)
-      setErrors(false)
       toast.add({
         type: "success",
         title: "Run saved",
@@ -78,6 +109,7 @@ export function SectionedFormPage({
     <AppShell active="runs" trail={["Print runs", "Autumn catalogue", "Edit"]}>
       <form
         key={formKey}
+        ref={form}
         className="mx-auto flex w-full max-w-3xl flex-col gap-6"
         onChange={() => setDirty(true)}
         onSubmit={(event) => {
@@ -91,12 +123,13 @@ export function SectionedFormPage({
           badge={<Badge variant="secondary">Draft</Badge>}
           description="Autumn catalogue for Kamakura Bindery. Changes reach prepress when you save."
         />
-        {errors ? (
+        {problems.length > 0 ? (
           <Alert variant="destructive">
-            <AlertTitle>2 fields need a look before this run can be saved</AlertTitle>
-            <AlertDescription>
-              The copies and the delivery address are marked below.
-            </AlertDescription>
+            <AlertTitle>
+              {problems.length === 1 ? "1 field needs" : `${problems.length} fields need`} a look
+              before this run can be saved
+            </AlertTitle>
+            <AlertDescription>Fix {problems.join(" and ")}, marked below.</AlertDescription>
           </Alert>
         ) : null}
         <FormSection title="Run details" description="What is being printed, and for whom.">
@@ -119,16 +152,17 @@ export function SectionedFormPage({
               </SelectContent>
             </Select>
           </Field>
-          <Field invalid={errors}>
+          <Field invalid={errors.copies !== undefined}>
             <FieldLabel>Copies</FieldLabel>
             <Input
+              name="copies"
               type="number"
               inputMode="numeric"
-              defaultValue={errors ? "120" : "2400"}
+              defaultValue={startInvalid ? "120" : "2400"}
               className="tabular-nums"
             />
-            {errors ? (
-              <FieldError>Offset runs start at 250 copies. Use digital for fewer.</FieldError>
+            {errors.copies ? (
+              <FieldError>{errors.copies}</FieldError>
             ) : (
               <FieldDescription>Offset runs start at 250.</FieldDescription>
             )}
@@ -204,10 +238,13 @@ export function SectionedFormPage({
           </Field>
         </FormSection>
         <FormSection title="Delivery" description="Where the finished run goes, and when.">
-          <Field className="sm:col-span-2" invalid={errors}>
+          <Field className="sm:col-span-2" invalid={errors.address !== undefined}>
             <FieldLabel>Delivery address</FieldLabel>
-            <Input defaultValue={errors ? "" : "2-14-8 Yukinoshita, Kamakura, Kanagawa 248-0005"} />
-            {errors ? <FieldError>Enter where the run ships to.</FieldError> : null}
+            <Input
+              name="address"
+              defaultValue={startInvalid ? "" : "2-14-8 Yukinoshita, Kamakura, Kanagawa 248-0005"}
+            />
+            {errors.address ? <FieldError>{errors.address}</FieldError> : null}
           </Field>
           <Field>
             <FieldLabel>Deliver by</FieldLabel>
@@ -227,7 +264,7 @@ export function SectionedFormPage({
           saveLabel="Save run"
           onDiscard={() => {
             setDirty(false)
-            setErrors(false)
+            setErrors({})
             setFormKey((key) => key + 1)
           }}
           onSave={save}

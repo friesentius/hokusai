@@ -31,25 +31,25 @@ export function SignUpPage({ state = "default" }: { state?: "default" | "invalid
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field>
             <FieldLabel>Your name</FieldLabel>
-            <Input autoComplete="off" defaultValue="Mika Tanaka" />
+            <Input autoComplete="name" defaultValue="Mika Tanaka" />
           </Field>
           <Field>
             <FieldLabel>Studio name</FieldLabel>
-            <Input autoComplete="off" defaultValue="Tidewater Press" />
+            <Input autoComplete="organization" defaultValue="Tidewater Press" />
           </Field>
         </div>
         <Field invalid={invalid}>
           <FieldLabel>Work email</FieldLabel>
           <Input
             type="email"
-            autoComplete="off"
+            autoComplete="email"
             defaultValue={invalid ? "mika@tidewater" : "mika@tidewater.press"}
           />
           {invalid ? <FieldError>Enter an email address like name@studio.com.</FieldError> : null}
         </Field>
         <Field invalid={invalid}>
           <FieldLabel>Password</FieldLabel>
-          <Input type="password" autoComplete="off" defaultValue={invalid ? "wave" : ""} />
+          <Input type="password" autoComplete="new-password" defaultValue={invalid ? "wave" : ""} />
           {invalid ? (
             <FieldError>Use at least 10 characters.</FieldError>
           ) : (

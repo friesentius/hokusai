@@ -85,19 +85,34 @@ describe("the sectioned form block", () => {
   })
 })
 
+describe("the sectioned form block, saved with bad values", () => {
+  it("marks what is wrong and saves nothing", async () => {
+    const user = userEvent.setup()
+    renderBlock(<SectionedFormPage state="invalid" />)
+    await user.click(screen.getByRole("button", { name: "Save run" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("2 fields need a look")
+    expect(screen.getByLabelText("Copies")).toHaveAttribute("aria-invalid", "true")
+    await user.clear(screen.getByLabelText("Copies"))
+    await user.type(screen.getByLabelText("Copies"), "400")
+    await user.click(screen.getByRole("button", { name: "Save run" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("1 field needs a look")
+    expect(screen.getByRole("alert")).toHaveTextContent("Fix the delivery address")
+  })
+})
+
 describe("the confirmation flows block", () => {
   it("arms the delete only once the name is typed exactly", async () => {
     const user = userEvent.setup()
     renderBlock(<ConfirmFlows open="delete" />)
     const dialog = screen.getByRole("dialog")
-    const name = within(dialog).getByText("Kamakura Bindery", { selector: "code" })
+    // The name to type stands out as code.
+    expect(within(dialog).getByText("Kamakura Bindery", { selector: "code" })).toBeInTheDocument()
     const remove = within(dialog).getByRole("button", { name: "Delete client" })
     expect(remove).toBeDisabled()
     await user.type(within(dialog).getByRole("textbox"), "Kamakura")
     expect(remove).toBeDisabled()
     await user.type(within(dialog).getByRole("textbox"), " Bindery")
     expect(remove).toBeEnabled()
-    expect(name.tagName).toBe("CODE")
   })
 })
 
@@ -135,7 +150,8 @@ describe("the filters panel block", () => {
 describe("the empty states block", () => {
   it("tells someone who finished everything so, quietly", () => {
     renderBlock(<EmptyStates state="done" />)
-    expect(screen.getByRole("heading", { level: 3 })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("All proofs answered")
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 })
 

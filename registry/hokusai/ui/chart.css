@@ -1,0 +1,24 @@
+/*
+ * Chart component tokens. Series take the chart colours in order; a project
+ * whose preset predates them gets a quiet ramp from its brand and text
+ * colours instead, never the status colours, which mean something else.
+ * Bars round their data ends by --chart-radius, the legend's swatches by
+ * half that. The tooltip is a floating surface, so it reads the popover
+ * tokens the tooltip does. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  /* One line each, so the installed stylesheet reads them as written. */
+  --color-chart-1: var(--chart-1, var(--primary));
+  /* prettier-ignore */
+  --color-chart-2: var(--chart-2, color-mix(in oklab, var(--primary) 55%, var(--muted-foreground)));
+  --color-chart-3: var(--chart-3, var(--muted-foreground));
+  /* prettier-ignore */
+  --color-chart-4: var(--chart-4, color-mix(in oklab, var(--primary) 75%, var(--background)));
+  /* prettier-ignore */
+  --color-chart-5: var(--chart-5, color-mix(in oklab, var(--muted-foreground) 70%, var(--background)));
+  --radius-chart-bar: var(--chart-radius, calc(var(--radius) * 0.5));
+  --radius-chart-swatch: calc(var(--chart-radius, calc(var(--radius) * 0.5)) * 0.5);
+  --radius-chart-empty: var(--card-radius, calc(var(--radius) * 1.4));
+  --radius-tooltip: calc(var(--popover-radius, var(--radius)) * 0.75);
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

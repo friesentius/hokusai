@@ -789,6 +789,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/composer.css",
   },
   {
+    name: "chart",
+    type: "registry:ui",
+    title: "Chart",
+    description:
+      "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+    dependencies: ["@base-ui/react", "recharts@^3.10.1", "react-is"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/chart.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/chart.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

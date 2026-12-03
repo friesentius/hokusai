@@ -104,6 +104,7 @@ import {
   StepperTrigger,
 } from "@/components/ui/stepper"
 import { Chip, ChipGroup } from "@/components/ui/chip"
+import { Chart, type ChartRow } from "@/components/ui/chart"
 import {
   FileDropZone,
   FileDropZoneArea,
@@ -5065,6 +5066,144 @@ export function ComposerBlock() {
             </Composer>
           </Example>
         </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+const sheetsPrinted: ChartRow[] = [
+  { month: "Jan", offset: 182, digital: 64, riso: 21 },
+  { month: "Feb", offset: 168, digital: 71, riso: 26 },
+  { month: "Mar", offset: 204, digital: 78, riso: 30 },
+  { month: "Apr", offset: 221, digital: 74, riso: 41 },
+  { month: "May", offset: 196, digital: 88, riso: 38 },
+  { month: "Jun", offset: 175, digital: 95, riso: 33 },
+  { month: "Jul", offset: 158, digital: 102, riso: 29 },
+  { month: "Aug", offset: 149, digital: 97, riso: 35 },
+  { month: "Sep", offset: 213, digital: 109, riso: 44 },
+  { month: "Oct", offset: 246, digital: 118, riso: 52 },
+  { month: "Nov", offset: 262, digital: 126, riso: 47 },
+  { month: "Dec", offset: 231, digital: 113, riso: 39 },
+]
+
+const presses = [
+  { key: "offset", label: "Offset" },
+  { key: "digital", label: "Digital" },
+  { key: "riso", label: "Risograph" },
+]
+
+const thousands = (value: number) =>
+  value === 0 ? "0" : `${new Intl.NumberFormat().format(value)}k`
+
+const jobsPerWeek: ChartRow[] = [
+  { week: "W36", jobs: 14 },
+  { week: "W37", jobs: 19 },
+  { week: "W38", jobs: 17 },
+  { week: "W39", jobs: 23 },
+  { week: "W40", jobs: 21 },
+  { week: "W41", jobs: 28 },
+]
+
+function PressChart() {
+  const [type, setType] = useState<"line" | "area" | "bar">("line")
+  const [range, setRange] = useState("12")
+  const [stacked, setStacked] = useState(false)
+  const data = sheetsPrinted.slice(-Number(range))
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sheets printed</CardTitle>
+        <CardDescription>Thousands of sheets a month, by press.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <ToggleGroup
+            size="sm"
+            value={[type]}
+            onValueChange={(next) => next.length > 0 && setType(next[0] as typeof type)}
+            aria-label="Chart type"
+          >
+            <ToggleGroupItem value="line">Line</ToggleGroupItem>
+            <ToggleGroupItem value="area">Area</ToggleGroupItem>
+            <ToggleGroupItem value="bar">Bar</ToggleGroupItem>
+          </ToggleGroup>
+          <ToggleGroup
+            size="sm"
+            value={[range]}
+            onValueChange={(next) => next.length > 0 && setRange(next[0]!)}
+            aria-label="Range"
+          >
+            <ToggleGroupItem value="6">6 months</ToggleGroupItem>
+            <ToggleGroupItem value="12">12 months</ToggleGroupItem>
+          </ToggleGroup>
+          <Field orientation="horizontal" className="w-auto gap-2" disabled={type === "line"}>
+            <Switch checked={stacked} onCheckedChange={setStacked} />
+            <FieldLabel>Stacked</FieldLabel>
+          </Field>
+        </div>
+        <Chart
+          key={type}
+          type={type}
+          aria-label="Sheets printed a month, by press"
+          data={data}
+          index="month"
+          indexLabel="Month"
+          series={presses}
+          stacked={stacked && type !== "line"}
+          valueFormatter={thousands}
+        />
+      </CardContent>
+    </Card>
+  )
+}
+
+export function ChartBlock() {
+  return (
+    <Block
+      id="component-chart"
+      title="Chart"
+      note="Point at the plot, or focus it and use the Left and Right arrow keys, to read each month. Switch the range to watch the series move to their new values."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <PressChart />
+        </div>
+        <Example label="One series, no legend">
+          <Chart
+            type="bar"
+            className="h-56"
+            aria-label="Print jobs a week"
+            data={jobsPerWeek}
+            index="week"
+            indexLabel="Week"
+            series={[{ key: "jobs", label: "Jobs" }]}
+          />
+        </Example>
+        <Example label="Nothing to show yet">
+          <Chart
+            className="h-56"
+            aria-label="Reprints a week"
+            data={[]}
+            index="week"
+            series={[{ key: "reprints", label: "Reprints" }]}
+            empty="No reprints this quarter"
+          />
+        </Example>
+        <div className="sm:col-span-2">
+          <RightToLeft>
+            <Example label="Right to left">
+              <Chart
+                type="area"
+                className="h-56"
+                aria-label="Sheets printed a month, by press"
+                data={sheetsPrinted.slice(-6)}
+                index="month"
+                series={presses.slice(0, 2)}
+                valueFormatter={thousands}
+              />
+            </Example>
+          </RightToLeft>
+        </div>
       </div>
     </Block>
   )

@@ -30,6 +30,11 @@ export const colorTokens = [
   "control",
   "ring",
   "overlay",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
 ] as const
 
 export const elevationTokens = [
@@ -118,6 +123,7 @@ export const componentTokens = [
   "file-drop-zone-radius",
   "sortable-list-radius",
   "composer-radius",
+  "chart-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -181,6 +187,14 @@ export const tokens: readonly TokenDefinition[] = [
   ),
   color("ring", "Keyboard focus outline."),
   color("overlay", "Backdrop behind modal surfaces."),
+  color(
+    "chart-1",
+    "First data series in a chart, and the colour of a chart with one. The five chart colours are taken in order, never by rank; each reaches 3:1 on every surface and its neighbours stay apart with colour vision deficiency.",
+  ),
+  color("chart-2", "Second data series in a chart."),
+  color("chart-3", "Third data series in a chart."),
+  color("chart-4", "Fourth data series in a chart."),
+  color("chart-5", "Fifth data series in a chart."),
   {
     name: "elevation-control",
     group: "elevation",
@@ -792,6 +806,15 @@ export const tokens: readonly TokenDefinition[] = [
       "Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons sit two spacing units inside, with corners that much tighter.",
     fallback: "var(--input-radius, calc(var(--radius) * 0.8))",
   },
+  {
+    name: "chart-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it.",
+    fallback: "calc(var(--radius) * 0.5)",
+  },
 ]
 
 export const tokenByName: ReadonlyMap<TokenName, TokenDefinition> = new Map(
@@ -829,4 +852,8 @@ export const uiContrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> =
   ["control", "card"],
   ["control", "popover"],
   ["control", "muted"],
+  // A series is found by its colour against the plot and the tooltip around it.
+  ...(["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] as const).flatMap((series) =>
+    (["background", "card", "popover"] as const).map((fill) => [series, fill] as const),
+  ),
 ]

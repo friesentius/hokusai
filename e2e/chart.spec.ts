@@ -1,0 +1,93 @@
+import { expect, test, type Page } from "@playwright/test"
+
+import { openComponent, reduceMotion } from "./helpers.ts"
+
+const pressChart = (page: Page) =>
+  page.getByRole("figure", { name: "Sheets printed a month, by press" }).first()
+
+test("paints a line per series in the chart colours, and a tooltip under the pointer", async ({
+  page,
+}) => {
+  await openComponent(page, "chart")
+  const chart = pressChart(page)
+  const lines = chart.locator(".recharts-line path.recharts-line-curve")
+  await expect(lines).toHaveCount(3)
+  for (const line of await lines.all()) {
+    expect(((await line.getAttribute("d")) ?? "").length).toBeGreaterThan(20)
+  }
+  const colours = await lines.evaluateAll((paths) =>
+    paths.map((path) => getComputedStyle(path).stroke),
+  )
+  expect(new Set(colours).size).toBe(3)
+
+  const surface = chart.locator(".recharts-surface")
+  await surface.scrollIntoViewIfNeeded()
+  const box = (await surface.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5)
+  const tooltip = chart.locator("[data-slot=chart-tooltip]")
+  await expect(tooltip).toBeVisible()
+  await expect(tooltip).toContainText("Offset")
+  await expect(tooltip).toContainText(/\d+k/)
+})
+
+/** Notes, from before the page loads, whether any series line is ever drawn as a growing dash. */
+async function watchDrawIn(page: Page) {
+  await page.addInitScript(() => {
+    const dashed = "path.recharts-line-curve[stroke-dasharray]"
+    new MutationObserver((records) => {
+      const seen = records.some((record) =>
+        record.type === "attributes"
+          ? (record.target as Element).matches(dashed)
+          : [...record.addedNodes].some(
+              (node) =>
+                node instanceof Element && (node.matches(dashed) || node.querySelector(dashed)),
+            ),
+      )
+      if (seen) document.documentElement.dataset.drewIn = ""
+    }).observe(document, {
+      attributes: true,
+      attributeFilter: ["stroke-dasharray"],
+      childList: true,
+      subtree: true,
+    })
+  })
+}
+
+test("draws its series in over time, and at once under reduced motion", async ({ page }) => {
+  await watchDrawIn(page)
+  await openComponent(page, "chart")
+  // While it draws in, the line is a dash that grows to its full length.
+  await expect(page.locator("html")).toHaveAttribute("data-drew-in")
+
+  await reduceMotion(page)
+  await openComponent(page, "chart")
+  await expect(pressChart(page).locator(".recharts-line-curve")).toHaveCount(3)
+  await expect(page.locator("html")).not.toHaveAttribute("data-drew-in")
+})
+
+test("walks the tooltip along the axis with the arrow keys once the plot has focus", async ({
+  page,
+}) => {
+  await openComponent(page, "chart")
+  const surface = pressChart(page).locator(".recharts-surface")
+  await surface.focus()
+  await expect(surface).toHaveCSS("outline-style", "solid")
+  // Focus opens the tooltip on the first month; the arrows walk on from there.
+  const tooltip = pressChart(page).locator("[data-slot=chart-tooltip]")
+  await expect(tooltip).toContainText("Jan")
+  await page.keyboard.press("ArrowRight")
+  await expect(tooltip).toContainText("Feb")
+})
+
+test("puts the values on the right in a right-to-left layout, clear of the plot", async ({
+  page,
+}) => {
+  await openComponent(page, "chart")
+  const chart = page.locator("[dir=rtl] [data-slot=chart]")
+  const area = (await chart.locator(".recharts-area-curve").first().boundingBox())!
+  const labels = chart.locator(".recharts-yAxis-tick-labels text")
+  for (const label of await labels.all()) {
+    const box = (await label.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(area.x + area.width)
+  }
+})

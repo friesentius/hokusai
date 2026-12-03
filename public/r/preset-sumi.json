@@ -36,7 +36,12 @@
       "input": "oklch(0.87 0.006 260)",
       "control": "oklch(0.62 0.008 260)",
       "ring": "oklch(0.58 0.04 260)",
-      "overlay": "oklch(0.18 0.01 260 / 0.28)"
+      "overlay": "oklch(0.18 0.01 260 / 0.28)",
+      "chart-1": "oklch(0.52 0.13 255)",
+      "chart-2": "oklch(0.62 0.13 70)",
+      "chart-3": "oklch(0.57 0.11 185)",
+      "chart-4": "oklch(0.56 0.15 30)",
+      "chart-5": "oklch(0.5 0.12 300)"
     },
     "dark": {
       "background": "oklch(0.16 0.004 260)",
@@ -63,7 +68,12 @@
       "input": "oklch(1 0 0 / 0.15)",
       "control": "oklch(1 0 0 / 0.4)",
       "ring": "oklch(0.68 0.04 260)",
-      "overlay": "oklch(0.05 0 0 / 0.6)"
+      "overlay": "oklch(0.05 0 0 / 0.6)",
+      "chart-1": "oklch(0.66 0.13 255)",
+      "chart-2": "oklch(0.69 0.12 75)",
+      "chart-3": "oklch(0.62 0.11 185)",
+      "chart-4": "oklch(0.63 0.15 30)",
+      "chart-5": "oklch(0.62 0.12 300)"
     }
   },
   "css": {
@@ -143,7 +153,8 @@
       "--chip-radius": "initial",
       "--file-drop-zone-radius": "initial",
       "--sortable-list-radius": "initial",
-      "--composer-radius": "initial"
+      "--composer-radius": "initial",
+      "--chart-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",

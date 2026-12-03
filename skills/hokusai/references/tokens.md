@@ -35,6 +35,11 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 | `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface. |
 | `--ring` | `bg-ring` `text-ring` `border-ring` | Keyboard focus outline. |
 | `--overlay` | `bg-overlay` `text-overlay` `border-overlay` | Backdrop behind modal surfaces. |
+| `--chart-1` | `bg-chart-1` `text-chart-1` `border-chart-1` | First data series in a chart, and the colour of a chart with one. The five chart colours are taken in order, never by rank; each reaches 3:1 on every surface and its neighbours stay apart with colour vision deficiency. |
+| `--chart-2` | `bg-chart-2` `text-chart-2` `border-chart-2` | Second data series in a chart. |
+| `--chart-3` | `bg-chart-3` `text-chart-3` `border-chart-3` | Third data series in a chart. |
+| `--chart-4` | `bg-chart-4` `text-chart-4` `border-chart-4` | Fourth data series in a chart. |
+| `--chart-5` | `bg-chart-5` `text-chart-5` `border-chart-5` | Fifth data series in a chart. |
 
 ## Elevation
 
@@ -158,6 +163,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--file-drop-zone-radius` | `rounded-file-drop-zone` | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners. |
 | `--sortable-list-radius` | `rounded-sortable-item` `rounded-sortable-handle` | `var(--radius)` | Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter. |
 | `--composer-radius` | `rounded-composer` `rounded-composer-inset` | `var(--input-radius, calc(var(--radius) * 0.8))` | Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons sit two spacing units inside, with corners that much tighter. |
+| `--chart-radius` | `rounded-chart-bar` `rounded-chart-swatch` | `calc(var(--radius) * 0.5)` | Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it. |
 
 ## Presets
 

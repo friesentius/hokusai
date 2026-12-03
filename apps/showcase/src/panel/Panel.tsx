@@ -65,6 +65,7 @@ const colorGroups: Array<{ title: string; tokens: ColorToken[] }> = [
     ],
   },
   { title: "Lines and overlay", tokens: ["border", "input", "control", "ring", "overlay"] },
+  { title: "Chart series", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] },
 ]
 
 const easingOptions = [
@@ -478,6 +479,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "file-drop-zone-radius",
               "sortable-list-radius",
               "composer-radius",
+              "chart-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -629,6 +631,23 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 The box a chat message is written in. Unset, it follows the text fields; its buttons
                 stay concentric inside it.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Charts</h3>
+              <Slider
+                label="Bar corner radius"
+                value={valueOf("chart-radius") || scaledRem(valueOf("radius"), 0.5)}
+                changed={changed.has("chart-radius")}
+                onChange={(value) => setToken("chart-radius", value)}
+                min={0}
+                max={1}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The data end of each bar; the end on the baseline stays square. Unset, half the
+                radius above. Series colours are chart-1 to chart-5, under Colour.
               </p>
             </div>
             <div className="flex flex-col gap-4">

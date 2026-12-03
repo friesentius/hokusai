@@ -43,9 +43,7 @@ type SortableListContextValue = {
   drop: () => void
   cancel: () => void
   /** Takes hold of an item under the pointer, `grab` pixels below its top edge. */
-  grab: (value: string, clientY: number, grab: number) => void
-  /** Moves the held item to follow the pointer. */
-  point: (clientY: number) => void
+  grab: (value: string, pointerId: number, clientY: number, grab: number) => void
 }
 
 const SortableListContext = React.createContext<SortableListContextValue | null>(null)
@@ -121,7 +119,10 @@ class Glide extends React.Component<GlideProps> {
       const before = tops.get(item)
       if (before === undefined) return []
       const delta = before - element.offsetTop
-      return Math.abs(delta) < 0.5 ? [] : [[element, delta] as const]
+      if (Math.abs(delta) >= 0.5) return [[element, delta] as const]
+      // Too close to glide, as an item let go right over its place is: it just settles.
+      element.style.translate = ""
+      return []
     })
     for (const [element, delta] of moves) {
       element.style.transition = "none"
@@ -177,7 +178,7 @@ function SortableList({
   const list = React.useRef<HTMLUListElement>(null)
   const labels = React.useRef(new Map<string, string>())
   const items = React.useRef(new Map<string, HTMLElement>())
-  const pointer = React.useRef<{ clientY: number; grab: number } | null>(null)
+  const pointer = React.useRef<{ id: number; clientY: number; grab: number } | null>(null)
   const instructionsId = React.useId()
 
   const labelOf = (item: string) => labels.current.get(item) ?? item
@@ -232,9 +233,12 @@ function SortableList({
     if (!current || !grab || !host) return
     const element = items.current.get(current.value)
     if (!element) return
-    // The item's top in the list's own coordinates, which offsetTop is measured in.
+    // The item's top in the list's own coordinates, which offsetTop is measured in. It is
+    // drawn within the list however far or fast the pointer goes, but ordered by where the
+    // pointer really is, so a flick past either end still takes it to that end.
     const top = grab.clientY - host.getBoundingClientRect().top - host.clientTop - grab.grab
-    element.style.translate = `0 ${top - element.offsetTop}px`
+    const shown = Math.max(0, Math.min(host.clientHeight - element.offsetHeight, top))
+    element.style.translate = `0 ${shown - element.offsetTop}px`
     const middle = top + element.offsetHeight / 2
     const others = current.order.filter((each) => each !== current.value)
     const index = others.filter((each) => {
@@ -248,6 +252,40 @@ function SortableList({
   React.useLayoutEffect(() => {
     if (drag?.mode === "pointer") follow()
   })
+
+  // The latest handlers, for the document listeners below, which outlive a render.
+  const latest = React.useRef({ follow, drop, cancel })
+  React.useLayoutEffect(() => {
+    latest.current = { follow, drop, cancel }
+  })
+
+  // A pointer drag listens on the document, not the handle: moving the item re-inserts it,
+  // which drops pointer capture, and a fast pointer then leaves the handle behind.
+  const pointerDrag = drag?.mode === "pointer"
+  React.useEffect(() => {
+    if (!pointerDrag) return
+    const mine = (event: PointerEvent) => event.pointerId === pointer.current?.id
+    const onMove = (event: PointerEvent) => {
+      if (!mine(event) || !pointer.current) return
+      pointer.current.clientY = event.clientY
+      latest.current.follow()
+    }
+    const onUp = (event: PointerEvent) => {
+      // It glides from under the pointer into its place as the list settles.
+      if (mine(event)) latest.current.drop()
+    }
+    const onCancel = (event: PointerEvent) => {
+      if (mine(event)) latest.current.cancel()
+    }
+    document.addEventListener("pointermove", onMove)
+    document.addEventListener("pointerup", onUp)
+    document.addEventListener("pointercancel", onCancel)
+    return () => {
+      document.removeEventListener("pointermove", onMove)
+      document.removeEventListener("pointerup", onUp)
+      document.removeEventListener("pointercancel", onCancel)
+    }
+  }, [pointerDrag])
 
   const order = drag?.order ?? value
   const ordered = React.Children.toArray(children).toSorted(
@@ -265,14 +303,9 @@ function SortableList({
     moveBy,
     drop,
     cancel,
-    grab: (item, clientY, offset) => {
-      pointer.current = { clientY, grab: offset }
+    grab: (item, pointerId, clientY, offset) => {
+      pointer.current = { id: pointerId, clientY, grab: offset }
       pickUp(item, "pointer")
-    },
-    point: (clientY) => {
-      if (!pointer.current) return
-      pointer.current.clientY = clientY
-      follow()
     },
   }
 
@@ -454,24 +487,12 @@ function SortableHandle({
         const element = listContext.items.current.get(item.value)
         if (!element) return
         event.preventDefault()
-        event.currentTarget.setPointerCapture?.(event.pointerId)
         listContext.grab(
           item.value,
+          event.pointerId,
           event.clientY,
           event.clientY - element.getBoundingClientRect().top,
         )
-      }}
-      onPointerMove={(event) => {
-        if (moving && listContext.drag?.mode === "pointer") listContext.point(event.clientY)
-      }}
-      onPointerUp={(event) => {
-        if (!moving || listContext.drag?.mode !== "pointer") return
-        event.currentTarget.releasePointerCapture?.(event.pointerId)
-        // It glides from under the pointer into its place as the list settles.
-        listContext.drop()
-      }}
-      onPointerCancel={() => {
-        if (moving) listContext.cancel()
       }}
       {...props}
     >

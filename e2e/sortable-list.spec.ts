@@ -88,3 +88,38 @@ test("reorders by keyboard: Space picks up, arrows move, Space drops", async ({ 
   await page.keyboard.press("Space")
   expect(await order(page)).toEqual(["autumn", "menus", "posters", "lookbook", "cards"])
 })
+
+test("keeps a fast-dragged item inside the list and under control, and drops it where it is let go", async ({
+  page,
+}) => {
+  await openComponent(page, "sortable-list", { slot: "sortable-list" })
+  const list = queue(page)
+  await list.scrollIntoViewIfNeeded()
+  const bounds = (await list.boundingBox())!
+  const handle = (await page.getByRole("button", { name: "Move Autumn catalogue" }).boundingBox())!
+  const dragged = list.locator('[data-value="autumn"]')
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+  await page.mouse.down()
+  // A flick far past the end of the list in one step outruns the handle at once.
+  await page.mouse.move(handle.x, bounds.y + bounds.height + 200, { steps: 1 })
+  const below = (await dragged.boundingBox())!
+  expect(below.y + below.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1)
+  expect(await order(page)).toEqual(["lookbook", "menus", "posters", "cards", "autumn"])
+  // And straight back past the start: it still follows, and stays inside.
+  await page.mouse.move(handle.x, bounds.y - 200, { steps: 1 })
+  const above = (await dragged.boundingBox())!
+  expect(above.y).toBeGreaterThanOrEqual(bounds.y - 1)
+  expect(await order(page)).toEqual(["autumn", "lookbook", "menus", "posters", "cards"])
+  // Shaken fast between the ends, it ends where the pointer does.
+  for (let shake = 0; shake < 4; shake += 1) {
+    await page.mouse.move(handle.x, bounds.y + bounds.height - 5, { steps: 1 })
+    await page.mouse.move(handle.x, bounds.y + 5, { steps: 1 })
+  }
+  await page.mouse.move(handle.x, bounds.y + bounds.height * 0.5, { steps: 1 })
+  await page.mouse.up()
+  await expect(dragged).not.toHaveAttribute("data-dragging")
+  expect(await order(page)).toEqual(["lookbook", "menus", "autumn", "posters", "cards"])
+  await expect
+    .poll(() => dragged.evaluate((item) => getComputedStyle(item).translate))
+    .toMatch(/^(none|0px)$/)
+})

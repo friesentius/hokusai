@@ -474,6 +474,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "bento-grid-row",
               "alert-radius",
               "stepper-radius",
+              "chip-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -932,6 +933,14 @@ export function Panel({ builder }: { builder: Builder }) {
               radius="calc(var(--radius) * 0.6)"
               labels={{ pill: "Round" }}
               note="The numbered indicator of each step in a stepper. Round follows the radius above: square when it is zero."
+            />
+            <Corners
+              builder={builder}
+              token="chip-radius"
+              title="Chips"
+              unset="pill"
+              radius="calc(var(--radius) * 0.6)"
+              note="Removable chips: applied filters, recipients, tags. Pill follows the badges, so it is square when they are; the remove button stays concentric."
             />
             <Corners
               builder={builder}

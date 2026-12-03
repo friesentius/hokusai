@@ -45,6 +45,8 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "drawer",
         "alert",
         "alert-mark",
+        "chip-remove",
+        "chip",
         "stepper-trigger",
         "stepper",
         "input-group-inset",

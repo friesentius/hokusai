@@ -745,6 +745,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/stepper.css",
   },
   {
+    name: "chip",
+    type: "registry:ui",
+    title: "Chip",
+    description:
+      "A removable chip for an applied filter, a recipient, a tag or an attachment, popping in and out.",
+    dependencies: ["class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/chip.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/chip.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -107,6 +107,7 @@ const usage: Partial<Record<string, string>> = {
     "`CarouselPrevious` and `CarouselNext` press motion, their own `pressMotion`",
   "alert-radius": "`rounded-alert`",
   "stepper-radius": "`rounded-stepper`",
+  "chip-radius": "`rounded-chip` `rounded-chip-remove`",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":
     "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",

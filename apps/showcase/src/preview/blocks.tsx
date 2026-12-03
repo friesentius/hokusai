@@ -102,6 +102,7 @@ import {
   StepperTitle,
   StepperTrigger,
 } from "@/components/ui/stepper"
+import { Chip, ChipGroup } from "@/components/ui/chip"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4678,6 +4679,94 @@ export function StepperBlock() {
             </RightToLeft>
           </div>
         </div>
+      </div>
+    </Block>
+  )
+}
+
+const allFilters = [
+  "On press",
+  "Proofing",
+  "Owner: Ren Okada",
+  "500 to 2,000 copies",
+  "Munken Pure",
+]
+
+export function ChipBlock() {
+  const [filters, setFilters] = useState(allFilters.slice(0, 4))
+  const [invitees, setInvitees] = useState(["Ren Okada", "Ana Ferreira", "Hokuto Offset"])
+  const missing = allFilters.filter((filter) => !filters.includes(filter))
+  return (
+    <Block
+      id="component-chip"
+      title="Chip"
+      note="Remove a filter with its button, or Backspace on it: the chip pops out and focus moves to the next one. Add one back to watch it pop in; reduced motion keeps only the fade."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Applied filters">
+          <div className="flex w-full flex-col gap-3">
+            <ChipGroup aria-label="Applied filters">
+              {filters.map((filter) => (
+                <Chip
+                  key={filter}
+                  onRemove={() =>
+                    setFilters((current) => current.filter((each) => each !== filter))
+                  }
+                >
+                  {filter}
+                </Chip>
+              ))}
+            </ChipGroup>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={missing.length === 0}
+                onClick={() => setFilters((current) => [...current, missing[0]!])}
+              >
+                <PlusIcon aria-hidden />
+                Add a filter
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={filters.length === 0}
+                onClick={() => setFilters([])}
+              >
+                Clear all
+              </Button>
+            </div>
+          </div>
+        </Example>
+        <Example label="Outline and small: recipients">
+          <ChipGroup aria-label="Recipients">
+            {invitees.map((name) => (
+              <Chip
+                key={name}
+                variant="outline"
+                size="sm"
+                onRemove={() => setInvitees((current) => current.filter((each) => each !== name))}
+              >
+                {name}
+              </Chip>
+            ))}
+          </ChipGroup>
+        </Example>
+        <Example label="Without a remove button, and disabled">
+          <Chip>Spot colour</Chip>
+          <Chip variant="outline">Foil title</Chip>
+          <Chip disabled onRemove={() => {}}>
+            Locked by Ren Okada
+          </Chip>
+        </Example>
+        <RightToLeft>
+          <Example label="Right to left">
+            <ChipGroup aria-label="Applied filters, right to left">
+              <Chip onRemove={() => {}}>On press</Chip>
+              <Chip onRemove={() => {}}>Proofing</Chip>
+            </ChipGroup>
+          </Example>
+        </RightToLeft>
       </div>
     </Block>
   )

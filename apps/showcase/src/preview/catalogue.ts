@@ -9,6 +9,7 @@ import {
   ApprovalCardBlock,
   PromptBarBlock,
   AlertBlock,
+  ChipBlock,
   StepperBlock,
   InputGroupBlock,
   AnimatedGridPatternBlock,
@@ -665,6 +666,14 @@ export const catalogue: readonly Entry[] = [
     group: "Navigation",
     batch: 6,
     Demo: StepperBlock,
+  },
+  {
+    slug: "chip",
+    title: "Chip",
+    summary: "A value someone chose and can take back: a filter, a recipient, a tag.",
+    group: "Display",
+    batch: 6,
+    Demo: ChipBlock,
   },
 ]
 

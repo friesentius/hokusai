@@ -239,56 +239,53 @@ function ConversationList({
           const today = mine.length > 0 || conversation.day === "Today"
           const count = unread(conversation)
           return (
-          <li key={conversation.id}>
-            <button
-              type="button"
-              aria-current={conversation.id === active ? "true" : undefined}
-              onClick={() => onOpen(conversation.id)}
-              className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start focus-ring outline-none",
-                "transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
-                "aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground",
-              )}
-            >
-              <span className="relative">
-                <Avatar>
-                  <AvatarFallback>{initials(conversation.name)}</AvatarFallback>
-                </Avatar>
-                {conversation.online ? (
-                  <span
-                    aria-hidden
-                    className="absolute end-0 bottom-0 size-2.5 rounded-pill bg-success ring-2 ring-card"
-                  />
-                ) : null}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span
-                    className={cn(
-                      "truncate text-sm",
-                      count ? "font-semibold" : "font-medium",
-                    )}
-                  >
-                    {conversation.name}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {today ? messages.at(-1)?.time : conversation.day}
-                  </span>
-                </span>
-                <span className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[0.8125rem] text-muted-foreground">
-                    {preview(messages)}
-                  </span>
-                  {count ? (
-                    <Badge className="h-5 min-w-5 justify-center px-1.5 tabular-nums">
-                      {count}
-                      <span className="sr-only"> unread</span>
-                    </Badge>
+            <li key={conversation.id}>
+              <button
+                type="button"
+                aria-current={conversation.id === active ? "true" : undefined}
+                onClick={() => onOpen(conversation.id)}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start focus-ring outline-none",
+                  "transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
+                  "aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground",
+                )}
+              >
+                <span className="relative">
+                  <Avatar>
+                    <AvatarFallback>{initials(conversation.name)}</AvatarFallback>
+                  </Avatar>
+                  {conversation.online ? (
+                    <span
+                      aria-hidden
+                      className="absolute end-0 bottom-0 size-2.5 rounded-pill bg-success ring-2 ring-card"
+                    />
                   ) : null}
                 </span>
-              </span>
-            </button>
-          </li>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span
+                      className={cn("truncate text-sm", count ? "font-semibold" : "font-medium")}
+                    >
+                      {conversation.name}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {today ? messages.at(-1)?.time : conversation.day}
+                    </span>
+                  </span>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[0.8125rem] text-muted-foreground">
+                      {preview(messages)}
+                    </span>
+                    {count ? (
+                      <Badge className="h-5 min-w-5 justify-center px-1.5 tabular-nums">
+                        {count}
+                        <span className="sr-only"> unread</span>
+                      </Badge>
+                    ) : null}
+                  </span>
+                </span>
+              </button>
+            </li>
           )
         })}
       </ul>
@@ -502,12 +499,7 @@ export function ChatPage({ state = "thread" }: { state?: "thread" | "list" }) {
       <div className="grid h-full min-h-0 grid-cols-1 md:grid-cols-[18rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)]">
         {!narrow || !conversation ? (
           <aside className="flex min-h-0 flex-col border-e">
-            <ConversationList
-              active={active ?? ""}
-              sent={sent}
-              unread={unreadIn}
-              onOpen={open}
-            />
+            <ConversationList active={active ?? ""} sent={sent} unread={unreadIn} onOpen={open} />
           </aside>
         ) : null}
         {conversation ? (

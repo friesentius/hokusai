@@ -221,13 +221,32 @@ function Chart({
   const fastProbe = React.useRef<HTMLSpanElement>(null)
   const [motion, setMotion] = React.useState<Motion | null>(null)
 
-  // Read again whenever the rows change, so new values move the way the tokens and the
-  // reduced-motion setting say now, not as they were when the chart first drew.
+  // Read the tokens now, and again whenever they may have changed: a preset, a builder
+  // edit or a reduced-motion switch on any ancestor, or the reader's own setting. Read
+  // only once, a chart kept the corners and timing of whatever preset it first drew in.
   React.useLayoutEffect(() => {
-    if (data.length === 0 || !probe.current || !fastProbe.current) return
-    const next = readMotion(probe.current, fastProbe.current)
-    setMotion((current) => (sameMotion(current, next) ? current : next))
-  }, [data])
+    const host = probe.current
+    const fast = fastProbe.current
+    if (!host || !fast) return
+    const read = () => {
+      const next = readMotion(host, fast)
+      setMotion((current) => (sameMotion(current, next) ? current : next))
+    }
+    read()
+    const observer = new MutationObserver(read)
+    for (let node = host.parentElement; node; node = node.parentElement) {
+      observer.observe(node, {
+        attributes: true,
+        attributeFilter: ["style", "class", "data-motion"],
+      })
+    }
+    const query = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    query?.addEventListener("change", read)
+    return () => {
+      observer.disconnect()
+      query?.removeEventListener("change", read)
+    }
+  }, [])
 
   const resolved: ResolvedSeries[] = series.map((each, place) => ({
     ...each,
@@ -583,32 +602,36 @@ function ChartTable({
   indexFormatter,
 }: ChartTableProps) {
   return (
-    <table data-slot="chart-table" className="sr-only">
-      {caption && <caption>{caption}</caption>}
-      <thead>
-        <tr>
-          <th scope="col">{indexLabel}</th>
-          {series.map((each) => (
-            <th key={each.key} scope="col">
-              {each.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((row, place) => (
-          <tr key={place}>
-            <th scope="row">{indexFormatter(String(row[index]))}</th>
-            {series.map((each) => {
-              const value = row[each.key]
-              return (
-                <td key={each.key}>{typeof value === "number" ? valueFormatter(value) : ""}</td>
-              )
-            })}
+    // Hidden by a wrapper: a caption lays out outside its table's box, so hiding only the
+    // table leaves the caption painted over the chart in some browsers.
+    <div className="sr-only">
+      <table data-slot="chart-table">
+        {caption && <caption>{caption}</caption>}
+        <thead>
+          <tr>
+            <th scope="col">{indexLabel}</th>
+            {series.map((each) => (
+              <th key={each.key} scope="col">
+                {each.label}
+              </th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {data.map((row, place) => (
+            <tr key={place}>
+              <th scope="row">{indexFormatter(String(row[index]))}</th>
+              {series.map((each) => {
+                const value = row[each.key]
+                return (
+                  <td key={each.key}>{typeof value === "number" ? valueFormatter(value) : ""}</td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

@@ -1,5 +1,5 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider"
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { Chart, type ChartRow, type ChartSeries } from "@/components/ui/chart"
@@ -40,6 +40,7 @@ afterAll(() => {
 })
 
 const plot = () => document.querySelector("[data-slot=chart-plot]")!
+const barPath = () => plot().querySelector(".recharts-bar-rectangle path")!.getAttribute("d")!
 const yTicks = () =>
   [...plot().querySelectorAll(".recharts-yAxis-tick-labels text")].map((each) => each.textContent)
 
@@ -57,7 +58,9 @@ describe("Chart", () => {
     )
     const figure = screen.getByRole("figure", { name: "Sheets printed a month" })
     const table = within(figure).getByRole("table", { name: "Sheets printed a month" })
-    expect(table).toHaveClass("sr-only")
+    // Hidden with its caption, which lays out outside the table's own box.
+    expect(table.parentElement).toHaveClass("sr-only")
+    expect(table).not.toHaveClass("sr-only")
     expect(
       within(table)
         .getAllByRole("columnheader")
@@ -221,6 +224,33 @@ describe("Chart", () => {
       "calc(var(--chart-radius, calc(var(--radius) * .5)) * .5)",
     )
     expect(style(swatch)["background-color"]).toBe("var(--chart-1, var(--primary))")
+  })
+
+  it("re-reads the bar radius when the tokens change on an ancestor, as a preset switch does", () => {
+    let radius = "4px"
+    const computed = window.getComputedStyle
+    const spy = vi
+      .spyOn(window, "getComputedStyle")
+      .mockImplementation((element, pseudo) =>
+        element.matches("[data-slot=chart] > span")
+          ? ({ borderTopLeftRadius: radius, transitionDuration: "0s" } as CSSStyleDeclaration)
+          : computed(element, pseudo),
+      )
+    render(
+      <div data-testid="preset">
+        <Chart
+          aria-label="Jobs"
+          type="bar"
+          data={runs}
+          index="month"
+          series={presses.slice(0, 1)}
+        />
+      </div>,
+    )
+    expect(barPath()).toMatch(/A\s*4,4/)
+    radius = "0px"
+    act(() => screen.getByTestId("preset").style.setProperty("--radius", "0rem"))
+    return waitFor(() => expect(barPath()).not.toMatch(/A/)).finally(() => spy.mockRestore())
   })
 
   it("draws over twice the slow step on the enter curve, read off the tokens", async () => {

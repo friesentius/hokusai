@@ -64,7 +64,9 @@ export const plans: Plan[] = [
   },
 ]
 
-export const yearlyPrice = (plan: Plan) => Math.round(plan.monthly * 0.8)
+const yearlyRate = 0.8
+
+export const yearlyPrice = (plan: Plan) => Math.round(plan.monthly * yearlyRate)
 
 /** Monthly or yearly, as a toggle with the saving said beside it. */
 export function BillingPeriodToggle({
@@ -164,7 +166,7 @@ export function PlanPicker() {
           ) : (
             <>
               <span className="font-medium text-foreground tabular-nums">
-                {money(price(chosen) * (period === "yearly" ? 12 : 1))}
+                {money(period === "yearly" ? chosen.monthly * yearlyRate * 12 : chosen.monthly)}
               </span>{" "}
               per {period === "yearly" ? "year" : "month"} from today, less {money(612)} left on
               Studio.

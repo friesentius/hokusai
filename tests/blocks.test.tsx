@@ -16,6 +16,7 @@ import { NoPermission } from "@/components/blocks/no-permission"
 import { NotificationsExample } from "@/components/blocks/notifications"
 import { PlanPickerExample } from "@/components/blocks/plan-picker"
 import { SectionedFormPage } from "@/components/blocks/sectioned-form"
+import { SettingsPage } from "@/components/blocks/settings"
 import { SignInPage } from "@/components/blocks/sign-in"
 import { StepperWizardPage } from "@/components/blocks/stepper-wizard"
 import { VerifyCodePage } from "@/components/blocks/verify-code"
@@ -221,11 +222,26 @@ describe("the notifications block", () => {
   })
 })
 
+describe("the settings block", () => {
+  it("saves a switch on its own, without reopening the save bar for the fields", async () => {
+    const user = userEvent.setup()
+    renderBlock(<SettingsPage />)
+    await user.click(screen.getByRole("button", { name: "Discard" }))
+    expect(screen.queryByRole("button", { name: "Discard" })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("switch", { name: "Daily summary" }))
+    expect(await screen.findByText("Notification setting saved")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Discard" })).not.toBeInTheDocument()
+    expect(screen.getByRole("switch", { name: "Daily summary" })).toBeChecked()
+  })
+})
+
 describe("the plan picker block", () => {
   it("prices the plans by the period chosen, and names the change on its button", async () => {
     const user = userEvent.setup()
     renderBlock(<PlanPickerExample />)
     expect(screen.getByText("$159")).toBeInTheDocument()
+    // Press house yearly is $199 x 0.8 x 12 = $1,910.40 for the year.
+    expect(screen.getByText("$1,910")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Monthly" }))
     // The card's price, and the summary's charge from today.
     expect(screen.getAllByText("$199")).toHaveLength(2)
@@ -286,11 +302,16 @@ describe("the messaging block", () => {
 })
 
 describe("the checkout block", () => {
-  it("applies a discount code from the field's own button", () => {
+  it("reprices shipping, tax and the charge when the delivery speed changes", async () => {
+    const user = userEvent.setup()
     renderBlock(<CheckoutPage />)
-    const code = screen.getByRole("textbox", { name: "Discount code" })
-    expect(code.closest("[data-slot=input-group]")).toContainElement(
-      screen.getByRole("button", { name: "Apply" }),
-    )
+    // $1,840 + $260 of items. Standard: $48 shipping, 10% tax of $214.80 rounds to $215.
+    expect(screen.getByRole("button", { name: "Pay $2,363" })).toBeInTheDocument()
+    await user.click(screen.getByRole("radio", { name: /Express/ }))
+    // Express: $96 shipping, 10% tax of $219.60 rounds to $220.
+    expect(screen.getByRole("button", { name: "Pay $2,416" })).toBeInTheDocument()
+    const summary = screen.getByRole("complementary", { name: "Order summary" })
+    expect(within(summary).getByText("$96")).toBeInTheDocument()
+    expect(within(summary).getByText("$220")).toBeInTheDocument()
   })
 })

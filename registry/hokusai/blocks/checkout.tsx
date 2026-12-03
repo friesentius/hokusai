@@ -1,3 +1,4 @@
+import * as React from "react"
 import { ChevronDownIcon, LockIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -35,10 +36,19 @@ const items = [
   { name: "Foil title upgrade", detail: "Gold foil on 200 covers", price: 260 },
 ]
 
-function OrderSummary({ className }: { className?: string }) {
+const speeds = [
+  { value: "standard", label: "Standard", hint: "3 to 4 working days", price: 48 },
+  { value: "express", label: "Express", hint: "Next working day", price: 96 },
+]
+
+function orderTotals(shipping: number) {
   const subtotal = items.reduce((sum, item) => sum + item.price, 0)
-  const shipping = 48
   const tax = Math.round((subtotal + shipping) * 0.1)
+  return { subtotal, tax, total: subtotal + shipping + tax }
+}
+
+function OrderSummary({ shipping, className }: { shipping: number; className?: string }) {
+  const { subtotal, tax, total } = orderTotals(shipping)
   return (
     <div className={cn("flex flex-col gap-5", className)}>
       <ul className="flex flex-col gap-4">
@@ -78,7 +88,7 @@ function OrderSummary({ className }: { className?: string }) {
         <Separator className="my-2" />
         <div className="flex justify-between text-base font-medium">
           <dt>Total</dt>
-          <dd className="tabular-nums">{money(subtotal + shipping + tax)}</dd>
+          <dd className="tabular-nums">{money(total)}</dd>
         </div>
       </dl>
     </div>
@@ -91,6 +101,9 @@ function OrderSummary({ className }: { className?: string }) {
  * top that opens to show it.
  */
 export function CheckoutPage() {
+  const [speed, setSpeed] = React.useState(speeds[0]!.value)
+  const shipping = speeds.find((option) => option.value === speed)!.price
+  const { total } = orderTotals(shipping)
   return (
     <div className="min-h-svh bg-background">
       <header className="flex h-16 items-center justify-between border-b px-4 sm:px-8">
@@ -112,10 +125,10 @@ export function CheckoutPage() {
               className="size-4 transition-[rotate] duration-fast ease-standard group-data-panel-open:rotate-180"
             />
           </span>
-          <span className="tabular-nums">{money(2363)}</span>
+          <span className="tabular-nums">{money(total)}</span>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <OrderSummary className="px-4 pb-6 sm:px-8" />
+          <OrderSummary shipping={shipping} className="px-4 pb-6 sm:px-8" />
         </CollapsibleContent>
       </Collapsible>
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(26rem,42%)]">
@@ -129,7 +142,7 @@ export function CheckoutPage() {
             </h2>
             <Field>
               <FieldLabel>Email</FieldLabel>
-              <Input type="email" defaultValue="hana@kamakura-bindery.jp" />
+              <Input type="email" autoComplete="email" defaultValue="hana@kamakura-bindery.jp" />
             </Field>
           </section>
           <section aria-labelledby="delivery" className="flex flex-col gap-4">
@@ -139,23 +152,23 @@ export function CheckoutPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel>Company</FieldLabel>
-                <Input defaultValue="Kamakura Bindery" />
+                <Input autoComplete="organization" defaultValue="Kamakura Bindery" />
               </Field>
               <Field>
                 <FieldLabel>Contact name</FieldLabel>
-                <Input defaultValue="Hana Ishikawa" />
+                <Input autoComplete="name" defaultValue="Hana Ishikawa" />
               </Field>
               <Field className="sm:col-span-2">
                 <FieldLabel>Address</FieldLabel>
-                <Input defaultValue="2-14-8 Yukinoshita" />
+                <Input autoComplete="street-address" defaultValue="2-14-8 Yukinoshita" />
               </Field>
               <Field>
                 <FieldLabel>City</FieldLabel>
-                <Input defaultValue="Kamakura" />
+                <Input autoComplete="address-level2" defaultValue="Kamakura" />
               </Field>
               <Field>
                 <FieldLabel>Postal code</FieldLabel>
-                <Input defaultValue="248-0005" />
+                <Input autoComplete="postal-code" defaultValue="248-0005" />
               </Field>
               <Field className="sm:col-span-2">
                 <Select
@@ -181,22 +194,21 @@ export function CheckoutPage() {
             <Field name="speed">
               <Fieldset
                 className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-                render={<RadioGroup defaultValue="standard" />}
+                render={
+                  <RadioGroup value={speed} onValueChange={(value) => setSpeed(String(value))} />
+                }
               >
                 <FieldsetLegend className="sm:col-span-2">Delivery speed</FieldsetLegend>
-                {[
-                  ["standard", "Standard", "3 to 4 working days", "$48"],
-                  ["express", "Express", "Next working day", "$96"],
-                ].map(([value, label, hint, price]) => (
+                {speeds.map(({ value, label, hint, price }) => (
                   <FieldItem
                     key={value}
                     className="relative items-start gap-3 rounded-lg border p-4 has-data-checked:border-ring has-data-checked:ring-1 has-data-checked:ring-ring"
                   >
-                    <RadioGroupItem value={value!} />
+                    <RadioGroupItem value={value} />
                     <FieldLabel className="flex flex-1 flex-col items-start gap-0.5 after:absolute after:inset-0">
                       <span className="flex w-full justify-between">
                         {label}
-                        <span className="tabular-nums">{price}</span>
+                        <span className="tabular-nums">{money(price)}</span>
                       </span>
                       <span className="text-[0.8125rem] font-normal text-muted-foreground">
                         {hint}
@@ -216,18 +228,18 @@ export function CheckoutPage() {
                 <FieldLabel>Card number</FieldLabel>
                 <Input
                   inputMode="numeric"
-                  autoComplete="off"
+                  autoComplete="cc-number"
                   placeholder="1234 1234 1234 1234"
                   className="tabular-nums"
                 />
               </Field>
               <Field>
                 <FieldLabel>Expiry</FieldLabel>
-                <Input autoComplete="off" placeholder="MM / YY" className="tabular-nums" />
+                <Input autoComplete="cc-exp" placeholder="MM / YY" className="tabular-nums" />
               </Field>
               <Field>
                 <FieldLabel>Security code</FieldLabel>
-                <Input autoComplete="off" placeholder="CVC" className="tabular-nums" />
+                <Input autoComplete="cc-csc" placeholder="CVC" className="tabular-nums" />
               </Field>
             </div>
             <Field orientation="horizontal">
@@ -237,7 +249,7 @@ export function CheckoutPage() {
           </section>
           <div className="flex flex-col gap-3">
             <Button type="submit" size="lg" className="w-full">
-              Pay {money(2363)}
+              Pay {money(total)}
             </Button>
             <p className="text-center text-[0.8125rem] text-muted-foreground">
               You will not be charged until the run is confirmed by the studio.
@@ -250,7 +262,7 @@ export function CheckoutPage() {
         >
           <div className="sticky top-12 max-w-md">
             <h2 className="mb-6 type-heading text-lg">Order summary</h2>
-            <OrderSummary />
+            <OrderSummary shipping={shipping} />
           </div>
         </aside>
       </div>

@@ -16,7 +16,7 @@ import { initials, people } from "@/components/blocks/sample-data"
 export function ProfilePage() {
   const person = people[1]!
   return (
-    <AppShell active="clients" trail={["Studio", "Team", person.name]}>
+    <AppShell active="settings" trail={["Settings", "Team", person.name]}>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <Card className="gap-0 overflow-hidden pt-0">
           <div className="h-28 sm:h-36">

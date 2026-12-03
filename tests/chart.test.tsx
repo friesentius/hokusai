@@ -182,6 +182,33 @@ describe("Chart", () => {
     expect(bottom).not.toMatch(/A/)
   })
 
+  it("rounds the segment showing on top of a stack when the series above it is zero", () => {
+    const computed = window.getComputedStyle
+    const spy = vi
+      .spyOn(window, "getComputedStyle")
+      .mockImplementation((element, pseudo) =>
+        element.matches("[data-slot=chart] > span")
+          ? ({ borderTopLeftRadius: "4px", transitionDuration: "0s" } as CSSStyleDeclaration)
+          : computed(element, pseudo),
+      )
+    const idle: ChartRow[] = [
+      { month: "Jan", offset: 182, digital: 64 },
+      { month: "Feb", offset: 168, digital: 0 },
+    ]
+    render(
+      <Chart aria-label="Runs" type="bar" stacked data={idle} index="month" series={presses} />,
+    )
+    spy.mockRestore()
+    const [offset, digital] = [...plot().querySelectorAll(".recharts-bar")].map((bar) =>
+      [...bar.querySelectorAll(".recharts-bar-rectangle path")].map((path) =>
+        path.getAttribute("d")!,
+      ),
+    )
+    expect(offset![0]).not.toMatch(/A/)
+    expect(offset![1]).toMatch(/A\s*4,4/)
+    expect(digital![0]).toMatch(/A\s*4,4/)
+  })
+
   it("shows its empty message in place of the plot while there are no rows", () => {
     render(
       <Chart

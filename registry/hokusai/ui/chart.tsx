@@ -8,9 +8,11 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  Rectangle,
   Tooltip,
   XAxis,
   YAxis,
+  type BarShapeProps,
   type EasingInput,
   type TooltipContentProps,
 } from "recharts"
@@ -145,6 +147,16 @@ const sameMotion = (a: Motion | null, b: Motion) =>
  * Round steps for the value axis: the finest of 1, 2, 2.5 and 5 times a power
  * of ten that spans the values in at most five steps, from zero or below.
  */
+/** Whether a stacked segment ends its column: no later segment in the row stacks the same way. */
+function dataEnd(row: ChartRow, key: string, later: string[]): boolean {
+  const value = row[key]
+  if (typeof value !== "number" || !Number.isFinite(value) || value === 0) return false
+  return !later.some((other) => {
+    const next = row[other]
+    return typeof next === "number" && Number.isFinite(next) && Math.sign(next) === Math.sign(value)
+  })
+}
+
 function valueTicks(data: ChartRow[], keys: string[], stacked: boolean): number[] {
   let low = 0
   let high = 0
@@ -427,11 +439,16 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
   if (type === "bar") {
     const r = motion.radius
     return (
-      <BarChart {...shared} barGap={2} barCategoryGap="24%">
+      <BarChart
+        {...shared}
+        barGap={2}
+        barCategoryGap="24%"
+        stackOffset={stacked ? "sign" : undefined}
+      >
         {axes}
         {series.map((each, place) => {
           // Data ends round; the end on the baseline stays square, as does a segment under another.
-          const top = !stacked || place === series.length - 1
+          const later = series.slice(place + 1).map((other) => other.key)
           return (
             <Bar
               key={each.key}
@@ -440,7 +457,16 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
               stackId={stackId}
               fill={each.color ?? "currentColor"}
               className={each.tone?.text}
-              radius={top ? [r, r, 0, 0] : 0}
+              shape={(props: BarShapeProps) => (
+                <Rectangle
+                  {...props}
+                  radius={
+                    !stacked || dataEnd(props.payload as ChartRow, each.key, later)
+                      ? [r, r, 0, 0]
+                      : 0
+                  }
+                />
+              )}
               maxBarSize={48}
               {...animation}
             />

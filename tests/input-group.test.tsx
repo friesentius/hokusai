@@ -126,11 +126,11 @@ describe("InputGroup", () => {
     expect(end).toHaveClass("order-last")
   })
 
-  it("keeps its buttons one spacing unit inside, with concentric corners", async () => {
+  it("keeps the button radius on its buttons, like every other Button", async () => {
     const style = await styleFor(sources)
     render(<Search />)
     expect(style(screen.getByRole("button", { name: "Search" }))["border-radius"]).toBe(
-      "max(0px, calc(var(--input-radius, calc(var(--radius) * .8)) - var(--spacing)))",
+      "var(--button-radius, calc(var(--radius) * .8))",
     )
   })
 

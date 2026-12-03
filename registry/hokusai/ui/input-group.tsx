@@ -169,8 +169,8 @@ type InputGroupButtonProps = Omit<React.ComponentProps<typeof Button>, "size"> &
 
 /**
  * A button inside the field: copy, clear, show a password, search. It is a
- * Button one spacing unit inside the group, with corners that much tighter
- * so they stay concentric with the field's.
+ * Button one spacing unit inside the group, with the Button's own radius like
+ * every other Button.
  */
 function InputGroupButton({
   className,
@@ -186,7 +186,7 @@ function InputGroupButton({
       variant={variant}
       size={size === "icon" ? "icon-sm" : "sm"}
       className={cn(
-        "rounded-input-group-inset shadow-none",
+        "shadow-none",
         size === "icon" ? "size-7" : "h-7 px-2.5 has-[>svg]:px-2",
         className,
       )}

@@ -57,7 +57,6 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "chip",
         "stepper-trigger",
         "stepper",
-        "input-group-inset",
       ],
       container: ["dialog", "sheet", "sidebar"],
       spacing: ["sheet-inset", "table-row", "table-head"],

@@ -19,6 +19,28 @@ export const blockCategories = [
       "Editing records, multi-step flows, filters and the confirmations around risky actions.",
   },
   {
+    id: "data",
+    title: "Data and lists",
+    summary:
+      "Tables, lists, boards and schedules: the screens for finding and working through records.",
+  },
+  {
+    id: "dashboards",
+    title: "Dashboards and activity",
+    summary: "Figures at a glance, what changed and what needs attention.",
+  },
+  {
+    id: "communication",
+    title: "Messaging and comments",
+    summary:
+      "Conversations between people, in a dedicated screen or beside the thing they discuss.",
+  },
+  {
+    id: "files",
+    title: "Files and media",
+    summary: "Getting files in, and showing the images and documents that come back.",
+  },
+  {
     id: "states",
     title: "States and system pages",
     summary: "Empty, loading, error and no-access states, and the pages outside the app.",
@@ -33,6 +55,14 @@ export type BlockCategory = (typeof blockCategories)[number]["id"]
  * tests/registry.test.ts checks every import is declared.
  */
 export const blockItems: SourceItem[] = [
+  {
+    name: "use-media-query",
+    type: "registry:hook",
+    title: "useMediaQuery",
+    description:
+      "A hook that reads whether a media query matches, live, for layouts that change shape rather than only style.",
+    files: [{ path: "registry/hokusai/hooks/use-media-query.ts", type: "registry:hook" }],
+  },
   {
     name: "sample-data",
     type: "registry:block",
@@ -119,6 +149,21 @@ export const blockItems: SourceItem[] = [
         path: "registry/hokusai/blocks/marketing-layout.tsx",
         type: "registry:component",
         target: "@components/blocks/marketing-layout.tsx",
+      },
+    ],
+  },
+  {
+    name: "artwork",
+    type: "registry:block",
+    title: "Artwork",
+    description:
+      "Generated placeholder artwork in the theme's colours, for galleries, covers and avatars.",
+    registryDependencies: ["utils"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/artwork.tsx",
+        type: "registry:component",
+        target: "@components/blocks/artwork.tsx",
       },
     ],
   },
@@ -411,6 +456,382 @@ export const blockItems: SourceItem[] = [
         path: "registry/hokusai/blocks/filters-panel.tsx",
         type: "registry:component",
         target: "@components/blocks/filters-panel.tsx",
+      },
+    ],
+  },
+  {
+    name: "data-table",
+    type: "registry:block",
+    title: "Data table page",
+    description:
+      "Search, a status filter and column options above the table; selection swaps the toolbar for bulk actions; sortable headings, row menus and pagination. Secondary columns drop away on narrow screens.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "alert",
+      "app-shell",
+      "avatar",
+      "badge",
+      "button",
+      "card",
+      "checkbox",
+      "empty-state",
+      "input-group",
+      "menu",
+      "page-header",
+      "pagination",
+      "sample-data",
+      "select",
+      "skeleton",
+      "table",
+      "toast",
+      "utils",
+    ],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/data-table.tsx",
+        type: "registry:component",
+        target: "@components/blocks/data-table.tsx",
+      },
+    ],
+  },
+  {
+    name: "list-detail",
+    type: "registry:block",
+    title: "List and detail",
+    description:
+      "A searchable master list beside the selected record's detail from the medium breakpoint; on phones the list fills the screen and the detail opens in a drawer.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "app-shell",
+      "avatar",
+      "badge",
+      "button",
+      "description-list",
+      "drawer",
+      "input-group",
+      "sample-data",
+      "tabs",
+      "timeline",
+      "use-media-query",
+      "utils",
+    ],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/list-detail.tsx",
+        type: "registry:component",
+        target: "@components/blocks/list-detail.tsx",
+      },
+    ],
+  },
+  {
+    name: "search-results",
+    type: "registry:block",
+    title: "Search results",
+    description:
+      "A large search field, counts by type as tabs, a sort, and results that say where they live with the match highlighted.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "app-shell",
+      "badge",
+      "button",
+      "empty-state",
+      "input-group",
+      "kbd",
+      "pagination",
+      "select",
+      "tabs",
+    ],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/search-results.tsx",
+        type: "registry:component",
+        target: "@components/blocks/search-results.tsx",
+      },
+    ],
+  },
+  {
+    name: "kanban",
+    type: "registry:block",
+    title: "Kanban board",
+    description:
+      "A column per stage with counts; cards reorder within a column by their handle and move to another stage from their menu. Columns scroll sideways and snap on phones.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "app-shell",
+      "avatar",
+      "badge",
+      "button",
+      "menu",
+      "page-header",
+      "sample-data",
+      "sortable-list",
+      "toggle-group",
+    ],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/kanban.tsx",
+        type: "registry:component",
+        target: "@components/blocks/kanban.tsx",
+      },
+    ],
+  },
+  {
+    name: "schedule",
+    type: "registry:block",
+    title: "Schedule",
+    description:
+      "A week of bookings with a now line, back, today and forward. Phones get an agenda list instead; extra-large screens add a month calendar and totals beside it.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "app-shell",
+      "badge",
+      "button",
+      "calendar",
+      "card",
+      "toggle-group",
+      "use-media-query",
+      "utils",
+    ],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/schedule.tsx",
+        type: "registry:component",
+        target: "@components/blocks/schedule.tsx",
+      },
+    ],
+  },
+  {
+    name: "timeline",
+    type: "registry:block",
+    title: "Timeline",
+    description:
+      "Events joined by a rule, done steps filled: an order's history, a run's progress, an audit trail.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["card", "utils"],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/timeline.tsx",
+        type: "registry:component",
+        target: "@components/blocks/timeline.tsx",
+      },
+    ],
+  },
+  {
+    name: "stacked-list",
+    type: "registry:block",
+    title: "Stacked list",
+    description:
+      "Rows of people or things read one at a time: avatar, two lines, a status and a menu; or the whole row as one link.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["avatar", "badge", "button", "card", "menu", "sample-data"],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/stacked-list.tsx",
+        type: "registry:component",
+        target: "@components/blocks/stacked-list.tsx",
+      },
+    ],
+  },
+  {
+    name: "description-list",
+    type: "registry:block",
+    title: "Description list",
+    description: "Facts as term and value pairs, in rows or two columns, for a record's details.",
+    registryDependencies: ["badge", "button", "card", "utils"],
+    categories: ["data"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/description-list.tsx",
+        type: "registry:component",
+        target: "@components/blocks/description-list.tsx",
+      },
+    ],
+  },
+  {
+    name: "dashboard",
+    type: "registry:block",
+    title: "Dashboard",
+    description:
+      "A greeting with the period and the primary action, stat cards, a chart beside recent activity, and what is due this week.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "activity-feed",
+      "app-shell",
+      "badge",
+      "button",
+      "card",
+      "chart-card",
+      "page-header",
+      "sample-data",
+      "select",
+      "stat-cards",
+    ],
+    categories: ["dashboards"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/dashboard.tsx",
+        type: "registry:component",
+        target: "@components/blocks/dashboard.tsx",
+      },
+    ],
+  },
+  {
+    name: "stat-cards",
+    type: "registry:block",
+    title: "Stat cards",
+    description:
+      "Key figures with the change and what it is measured against. Four across, two on tablets, one on phones.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["card", "utils"],
+    categories: ["dashboards"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/stat-cards.tsx",
+        type: "registry:component",
+        target: "@components/blocks/stat-cards.tsx",
+      },
+    ],
+  },
+  {
+    name: "chart-card",
+    type: "registry:block",
+    title: "Chart card",
+    description: "A chart in a card with the headline figure and a range switch.",
+    registryDependencies: ["card", "chart", "sample-data", "toggle-group"],
+    categories: ["dashboards"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/chart-card.tsx",
+        type: "registry:component",
+        target: "@components/blocks/chart-card.tsx",
+      },
+    ],
+  },
+  {
+    name: "activity-feed",
+    type: "registry:block",
+    title: "Activity feed",
+    description: "Who did what, grouped by day, with a quoted comment where there is one.",
+    registryDependencies: ["avatar", "button", "card", "sample-data"],
+    categories: ["dashboards"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/activity-feed.tsx",
+        type: "registry:component",
+        target: "@components/blocks/activity-feed.tsx",
+      },
+    ],
+  },
+  {
+    name: "notifications",
+    type: "registry:block",
+    title: "Notifications",
+    description:
+      "The bell with its count, a popover with all, unread and mentions, mark all read, and a link to the full list.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["button", "popover", "tabs", "utils"],
+    categories: ["dashboards"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/notifications.tsx",
+        type: "registry:component",
+        target: "@components/blocks/notifications.tsx",
+      },
+    ],
+  },
+  {
+    name: "chat",
+    type: "registry:block",
+    title: "Messaging",
+    description:
+      "Conversations beside the open thread; on phones the list and the thread take turns. Bubbles, a file message, read marks and a composer at the foot. With nothing open, wide screens show a prompt to pick a conversation.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "app-shell",
+      "avatar",
+      "badge",
+      "button",
+      "composer",
+      "empty-state",
+      "input-group",
+      "sample-data",
+      "separator",
+      "use-media-query",
+      "utils",
+    ],
+    categories: ["communication"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/chat.tsx",
+        type: "registry:component",
+        target: "@components/blocks/chat.tsx",
+      },
+    ],
+  },
+  {
+    name: "comment-thread",
+    type: "registry:block",
+    title: "Comment thread",
+    description:
+      "Comments with one level of replies, resolve, and a composer, for discussion beside the thing discussed.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["avatar", "badge", "button", "card", "composer", "sample-data", "utils"],
+    categories: ["communication"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/comment-thread.tsx",
+        type: "registry:component",
+        target: "@components/blocks/comment-thread.tsx",
+      },
+    ],
+  },
+  {
+    name: "file-upload",
+    type: "registry:block",
+    title: "File upload",
+    description:
+      "A drop zone that is also the file picker's button, and each file's progress, success or error with retry.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["button", "card", "file-drop-zone", "progress", "utils"],
+    categories: ["files"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/file-upload.tsx",
+        type: "registry:component",
+        target: "@components/blocks/file-upload.tsx",
+      },
+    ],
+  },
+  {
+    name: "media-gallery",
+    type: "registry:block",
+    title: "Media gallery",
+    description:
+      "A grid of images with selection for bulk download and a lightbox with previous and next.",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "artwork",
+      "aspect-ratio",
+      "button",
+      "card",
+      "checkbox",
+      "dialog",
+      "toggle-group",
+      "utils",
+    ],
+    categories: ["files"],
+    files: [
+      {
+        path: "registry/hokusai/blocks/media-gallery.tsx",
+        type: "registry:component",
+        target: "@components/blocks/media-gallery.tsx",
       },
     ],
   },

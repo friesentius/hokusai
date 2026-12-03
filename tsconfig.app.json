@@ -21,7 +21,8 @@
     "paths": {
       "@/lib/*": ["./registry/hokusai/lib/*"],
       "@/components/ui/*": ["./registry/hokusai/ui/*"],
-      "@/components/blocks/*": ["./registry/hokusai/blocks/*"]
+      "@/components/blocks/*": ["./registry/hokusai/blocks/*"],
+      "@/hooks/*": ["./registry/hokusai/hooks/*"]
     }
   },
   "include": ["registry", "tokens", "apps/showcase/src"]

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "artwork",
+  "type": "registry:block",
+  "title": "Artwork",
+  "description": "Generated placeholder artwork in the theme's colours, for galleries, covers and avatars.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/artwork.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/artwork.tsx",
+      "content": "import { cn } from \"@/lib/utils\"\n\n/** Abstract print artwork drawn from the preset's colours, standing in for photographs. */\nexport function Artwork({ seed, className }: { seed: number; className?: string }) {\n  const kind = seed % 4\n  return (\n    <svg\n      aria-hidden\n      viewBox=\"0 0 400 300\"\n      preserveAspectRatio=\"xMidYMid slice\"\n      className={cn(\"size-full bg-muted\", className)}\n    >\n      {kind === 0 ? (\n        <>\n          <circle cx=\"140\" cy=\"160\" r=\"90\" className=\"fill-primary\" />\n          <circle cx=\"250\" cy=\"130\" r=\"70\" className=\"fill-secondary-foreground/15\" />\n          <rect x=\"0\" y=\"240\" width=\"400\" height=\"60\" className=\"fill-foreground/10\" />\n        </>\n      ) : kind === 1 ? (\n        <>\n          {Array.from({ length: 9 }, (_, index) => (\n            <rect\n              key={index}\n              x={index * 48 - 10}\n              y=\"0\"\n              width=\"22\"\n              height=\"300\"\n              className={index % 3 === 0 ? \"fill-primary\" : \"fill-foreground/10\"}\n            />\n          ))}\n        </>\n      ) : kind === 2 ? (\n        <>\n          {Array.from({ length: 6 }, (_, index) => (\n            <path\n              key={index}\n              d={`M0 ${80 + index * 34} Q 100 ${40 + index * 34} 200 ${80 + index * 34} T 400 ${80 + index * 34}`}\n              strokeWidth=\"12\"\n              fill=\"none\"\n              className={index === 2 ? \"stroke-primary\" : \"stroke-foreground/15\"}\n            />\n          ))}\n        </>\n      ) : (\n        <>\n          <rect x=\"60\" y=\"40\" width=\"160\" height=\"220\" className=\"fill-card\" />\n          <rect x=\"80\" y=\"60\" width=\"120\" height=\"90\" className=\"fill-primary\" />\n          <rect x=\"80\" y=\"166\" width=\"120\" height=\"8\" className=\"fill-foreground/20\" />\n          <rect x=\"80\" y=\"182\" width=\"96\" height=\"8\" className=\"fill-foreground/20\" />\n          <rect x=\"240\" y=\"70\" width=\"110\" height=\"160\" className=\"fill-foreground/10\" />\n        </>\n      )}\n    </svg>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ]
+}

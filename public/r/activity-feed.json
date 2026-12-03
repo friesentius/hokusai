@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-feed",
+  "type": "registry:block",
+  "title": "Activity feed",
+  "description": "Who did what, grouped by day, with a quoted comment where there is one.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/activity-feed.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/activity-feed.tsx",
+      "content": "import { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport { Card, CardAction, CardContent, CardHeader, CardTitle } from \"@/components/ui/card\"\n\nimport { initials } from \"@/components/blocks/sample-data\"\n\nexport const activity = [\n  {\n    id: \"a1\",\n    who: \"Ren Okada\",\n    what: \"approved proof 3 of\",\n    target: \"Coastal atlas\",\n    when: \"12 min ago\",\n    day: \"Today\",\n  },\n  {\n    id: \"a2\",\n    who: \"Sol Bianchi\",\n    what: \"started printing\",\n    target: \"Tea packaging sleeves\",\n    when: \"1 hr ago\",\n    day: \"Today\",\n  },\n  {\n    id: \"a3\",\n    who: \"Hana Ishikawa\",\n    what: \"left a comment on\",\n    target: \"Autumn catalogue\",\n    when: \"2 hr ago\",\n    day: \"Today\",\n    quote: \"The orange on page 12 reads a touch warm. Can we pull it back 5%?\",\n  },\n  {\n    id: \"a4\",\n    who: \"Ana Ferreira\",\n    what: \"uploaded 4 files to\",\n    target: \"Annual report 2026\",\n    when: \"Yesterday, 17:20\",\n    day: \"Yesterday\",\n  },\n  {\n    id: \"a5\",\n    who: \"Jun Mori\",\n    what: \"sent the quote for\",\n    target: \"Spring lookbook\",\n    when: \"Yesterday, 11:05\",\n    day: \"Yesterday\",\n  },\n]\n\n/** Who did what, latest first, grouped by day. Quotes from comments show under their line. */\nexport function ActivityFeed({ limit }: { limit?: number }) {\n  const items = limit ? activity.slice(0, limit) : activity\n  const groups = [...new Set(items.map((item) => item.day))]\n  return (\n    <div className=\"flex flex-col gap-5\">\n      {groups.map((day) => (\n        <section key={day} aria-label={day} className=\"flex flex-col gap-4\">\n          <h3 className=\"text-xs font-medium text-muted-foreground\">{day}</h3>\n          <ul className=\"flex flex-col gap-4\">\n            {items\n              .filter((item) => item.day === day)\n              .map((item) => (\n                <li key={item.id} className=\"flex gap-3\">\n                  <Avatar size=\"sm\">\n                    <AvatarFallback>{initials(item.who)}</AvatarFallback>\n                  </Avatar>\n                  <div className=\"flex min-w-0 flex-1 flex-col gap-1\">\n                    <p className=\"text-sm text-pretty\">\n                      <span className=\"font-medium\">{item.who}</span>{\" \"}\n                      <span className=\"text-muted-foreground\">{item.what}</span>{\" \"}\n                      <a\n                        href={`#${item.id}`}\n                        className=\"rounded-sm font-medium focus-ring outline-none hover:underline\"\n                      >\n                        {item.target}\n                      </a>\n                    </p>\n                    {item.quote ? (\n                      <p className=\"rounded-lg border bg-muted/50 px-3 py-2 text-[0.8125rem] text-pretty text-muted-foreground\">\n                        {item.quote}\n                      </p>\n                    ) : null}\n                    <time className=\"text-xs text-muted-foreground\">{item.when}</time>\n                  </div>\n                </li>\n              ))}\n          </ul>\n        </section>\n      ))}\n    </div>\n  )\n}\n\nexport function ActivityFeedCard({ className, limit }: { className?: string; limit?: number }) {\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}\n        <CardTitle render={<h2 />}>Recent activity</CardTitle>\n        <CardAction>\n          <Button variant=\"ghost\" size=\"sm\">\n            View all\n          </Button>\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <ActivityFeed limit={limit} />\n      </CardContent>\n    </Card>\n  )\n}\n\n/** The feed in its card, as it sits beside a dashboard's chart. */\nexport function ActivityFeedExample() {\n  return (\n    <div className=\"mx-auto max-w-xl p-4 sm:p-8\">\n      <ActivityFeedCard />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json"
+  ],
+  "categories": [
+    "dashboards"
+  ]
+}

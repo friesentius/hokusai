@@ -226,4 +226,15 @@ export const statusVariant: Record<
   Delayed: "destructive",
 }
 
+export const money = (value: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(value)
+
 export const count = (value: number) => new Intl.NumberFormat("en-US").format(value)
+
+export function personNamed(id: string): Person {
+  return people.find((person) => person.id === id) ?? me
+}

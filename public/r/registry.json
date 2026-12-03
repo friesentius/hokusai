@@ -3495,6 +3495,19 @@
       "docs": "The Hokusai skill is in .claude/skills/hokusai. Other agents: copy that folder to wherever your agent reads skills."
     },
     {
+      "name": "use-media-query",
+      "type": "registry:hook",
+      "title": "useMediaQuery",
+      "description": "A hook that reads whether a media query matches, live, for layouts that change shape rather than only style.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/hooks/use-media-query.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
       "name": "sample-data",
       "type": "registry:block",
       "title": "Sample data",
@@ -3595,6 +3608,23 @@
           "path": "registry/hokusai/blocks/marketing-layout.tsx",
           "type": "registry:component",
           "target": "@components/blocks/marketing-layout.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "artwork",
+      "type": "registry:block",
+      "title": "Artwork",
+      "description": "Generated placeholder artwork in the theme's colours, for galleries, covers and avatars.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/artwork.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/artwork.tsx"
         }
       ],
       "registryDependencies": [
@@ -3996,6 +4026,494 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data table page",
+      "description": "Search, a status filter and column options above the table; selection swaps the toolbar for bulk actions; sortable headings, row menus and pagination. Secondary columns drop away on narrow screens.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/data-table.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/alert.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/pagination.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/skeleton.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/table.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/toast.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "list-detail",
+      "type": "registry:block",
+      "title": "List and detail",
+      "description": "A searchable master list beside the selected record's detail from the medium breakpoint; on phones the list fills the screen and the detail opens in a drawer.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/list-detail.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/list-detail.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/description-list.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/drawer.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/tabs.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/timeline.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/use-media-query.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "search-results",
+      "type": "registry:block",
+      "title": "Search results",
+      "description": "A large search field, counts by type as tabs, a sort, and results that say where they live with the match highlighted.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/search-results.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/search-results.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/pagination.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/tabs.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "kanban",
+      "type": "registry:block",
+      "title": "Kanban board",
+      "description": "A column per stage with counts; cards reorder within a column by their handle and move to another stage from their menu. Columns scroll sideways and snap on phones.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/kanban.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/kanban.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sortable-list.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/toggle-group.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "schedule",
+      "type": "registry:block",
+      "title": "Schedule",
+      "description": "A week of bookings with a now line, back, today and forward. Phones get an agenda list instead; extra-large screens add a month calendar and totals beside it.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/schedule.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/schedule.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/calendar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/toggle-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/use-media-query.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:block",
+      "title": "Timeline",
+      "description": "Events joined by a rule, done steps filled: an order's history, a run's progress, an audit trail.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/timeline.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/timeline.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "stacked-list",
+      "type": "registry:block",
+      "title": "Stacked list",
+      "description": "Rows of people or things read one at a time: avatar, two lines, a status and a menu; or the whole row as one link.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/stacked-list.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/stacked-list.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:block",
+      "title": "Description list",
+      "description": "Facts as term and value pairs, in rows or two columns, for a record's details.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/description-list.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/description-list.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "type": "registry:block",
+      "title": "Dashboard",
+      "description": "A greeting with the period and the primary action, stat cards, a chart beside recent activity, and what is due this week.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/dashboard.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/dashboard.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/activity-feed.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/chart-card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/stat-cards.json"
+      ],
+      "categories": [
+        "dashboards"
+      ]
+    },
+    {
+      "name": "stat-cards",
+      "type": "registry:block",
+      "title": "Stat cards",
+      "description": "Key figures with the change and what it is measured against. Four across, two on tablets, one on phones.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/stat-cards.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/stat-cards.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "dashboards"
+      ]
+    },
+    {
+      "name": "chart-card",
+      "type": "registry:block",
+      "title": "Chart card",
+      "description": "A chart in a card with the headline figure and a range switch.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/chart-card.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/chart-card.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/chart.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/toggle-group.json"
+      ],
+      "categories": [
+        "dashboards"
+      ]
+    },
+    {
+      "name": "activity-feed",
+      "type": "registry:block",
+      "title": "Activity feed",
+      "description": "Who did what, grouped by day, with a quoted comment where there is one.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/activity-feed.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/activity-feed.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json"
+      ],
+      "categories": [
+        "dashboards"
+      ]
+    },
+    {
+      "name": "notifications",
+      "type": "registry:block",
+      "title": "Notifications",
+      "description": "The bell with its count, a popover with all, unread and mentions, mark all read, and a link to the full list.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/notifications.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/notifications.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/popover.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/tabs.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "dashboards"
+      ]
+    },
+    {
+      "name": "chat",
+      "type": "registry:block",
+      "title": "Messaging",
+      "description": "Conversations beside the open thread; on phones the list and the thread take turns. Bubbles, a file message, read marks and a composer at the foot. With nothing open, wide screens show a prompt to pick a conversation.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/chat.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/chat.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/composer.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/separator.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/use-media-query.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "communication"
+      ]
+    },
+    {
+      "name": "comment-thread",
+      "type": "registry:block",
+      "title": "Comment thread",
+      "description": "Comments with one level of replies, resolve, and a composer, for discussion beside the thing discussed.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/comment-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/comment-thread.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/composer.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "communication"
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:block",
+      "title": "File upload",
+      "description": "A drop zone that is also the file picker's button, and each file's progress, success or error with retry.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/file-upload.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/file-upload.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/file-drop-zone.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/progress.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "files"
+      ]
+    },
+    {
+      "name": "media-gallery",
+      "type": "registry:block",
+      "title": "Media gallery",
+      "description": "A grid of images with selection for bulk download and a lightbox with previous and next.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/blocks/media-gallery.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/media-gallery.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/artwork.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/aspect-ratio.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/dialog.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/toggle-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "categories": [
+        "files"
       ]
     },
     {

@@ -58,4 +58,23 @@ export const patternStates: Readonly<Record<string, readonly PatternState[]>> = 
     { id: "error", label: "500" },
     { id: "maintenance", label: "Maintenance" },
   ],
+  notifications: [
+    { id: "closed", label: "Closed" },
+    { id: "open", label: "Open" },
+  ],
+  "data-table": [
+    { id: "data", label: "Data" },
+    { id: "loading", label: "Loading" },
+    { id: "empty", label: "Empty" },
+    { id: "no-results", label: "No results" },
+    { id: "error", label: "Error" },
+  ],
+  "search-results": [
+    { id: "results", label: "Results" },
+    { id: "empty", label: "Nothing found" },
+  ],
+  chat: [
+    { id: "thread", label: "Conversation open" },
+    { id: "list", label: "Nothing open" },
+  ],
 }

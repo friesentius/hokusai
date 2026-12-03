@@ -1,24 +1,41 @@
 import type { ReactNode } from "react"
 
+import { ActivityFeedExample } from "@/components/blocks/activity-feed"
+import { ChartCardExample } from "@/components/blocks/chart-card"
+import { ChatPage } from "@/components/blocks/chat"
+import { CommentThreadExample } from "@/components/blocks/comment-thread"
+import { DashboardPage } from "@/components/blocks/dashboard"
+import { DataTablePage, type TableState } from "@/components/blocks/data-table"
+import { FileUploadExample } from "@/components/blocks/file-upload"
+import { KanbanPage } from "@/components/blocks/kanban"
+import { ListDetailPage } from "@/components/blocks/list-detail"
+import { SearchResultsPage } from "@/components/blocks/search-results"
+import { StatCardsExample } from "@/components/blocks/stat-cards"
 import { AppShellExample } from "@/components/blocks/app-shell"
 import { CommandSearchExample } from "@/components/blocks/command-search"
 import { ConfirmFlows } from "@/components/blocks/confirm-flows"
+import { DescriptionListExample } from "@/components/blocks/description-list"
 import { EmptyStates } from "@/components/blocks/empty-states"
 import { ErrorStates } from "@/components/blocks/error-states"
 import { FiltersPanel } from "@/components/blocks/filters-panel"
 import { FormSectionExample } from "@/components/blocks/form-section"
 import { LoadingSkeleton } from "@/components/blocks/loading"
+import { MediaGalleryExample } from "@/components/blocks/media-gallery"
 import { NoPermission } from "@/components/blocks/no-permission"
 import { NotFoundPage } from "@/components/blocks/not-found"
+import { NotificationsExample } from "@/components/blocks/notifications"
 import { OnboardingChecklistExample } from "@/components/blocks/onboarding-checklist"
 import { PageHeaderExample } from "@/components/blocks/page-header"
 import { ResetPasswordPage } from "@/components/blocks/reset-password"
+import { SchedulePage } from "@/components/blocks/schedule"
 import { SectionedFormPage } from "@/components/blocks/sectioned-form"
 import { ServerErrorPage } from "@/components/blocks/server-error"
 import { SignInPage } from "@/components/blocks/sign-in"
 import { SignUpPage } from "@/components/blocks/sign-up"
 import { SiteHeaderExample } from "@/components/blocks/site-header"
+import { StackedList } from "@/components/blocks/stacked-list"
 import { StepperWizardPage } from "@/components/blocks/stepper-wizard"
+import { TimelineExample } from "@/components/blocks/timeline"
 import { VerifyCodePage } from "@/components/blocks/verify-code"
 
 import { blockCategories, type BlockCategory } from "../../../../registry/blocks.ts"
@@ -26,6 +43,8 @@ import { sourceItems, type SourceItem } from "../../../../registry/items.ts"
 import { patternStates, type PatternState } from "./states.ts"
 
 export const categories = blockCategories
+
+const tableStates: readonly TableState[] = ["data", "loading", "empty", "no-results", "error"]
 
 export type CategoryId = BlockCategory
 
@@ -104,6 +123,51 @@ export const patterns: readonly Pattern[] = (
     },
     { id: "filters-panel", kind: "section", render: () => <FiltersPanel /> },
 
+    /* Data and lists */
+    {
+      id: "data-table",
+      kind: "page",
+      render: (state) => (
+        <DataTablePage
+          state={tableStates.includes(state as TableState) ? (state as TableState) : "data"}
+        />
+      ),
+    },
+    { id: "list-detail", kind: "page", render: () => <ListDetailPage /> },
+    {
+      id: "search-results",
+      kind: "page",
+      render: (state) => <SearchResultsPage state={state === "empty" ? "empty" : "results"} />,
+    },
+    { id: "kanban", kind: "page", render: () => <KanbanPage /> },
+    { id: "schedule", kind: "page", render: () => <SchedulePage /> },
+    { id: "timeline", kind: "section", render: () => <TimelineExample /> },
+    { id: "stacked-list", kind: "section", render: () => <StackedList /> },
+    { id: "description-list", kind: "section", render: () => <DescriptionListExample /> },
+
+    /* Dashboards and activity */
+    { id: "dashboard", kind: "page", render: () => <DashboardPage /> },
+    { id: "stat-cards", kind: "section", render: () => <StatCardsExample /> },
+    { id: "chart-card", kind: "section", render: () => <ChartCardExample /> },
+    { id: "activity-feed", kind: "section", render: () => <ActivityFeedExample /> },
+    {
+      id: "notifications",
+      kind: "section",
+      render: (state) => <NotificationsExample open={state === "open"} />,
+    },
+
+    /* Messaging and comments */
+    {
+      id: "chat",
+      kind: "page",
+      render: (state) => <ChatPage state={state === "list" ? "list" : "thread"} />,
+    },
+    { id: "comment-thread", kind: "section", render: () => <CommentThreadExample /> },
+
+    /* Files and media */
+    { id: "file-upload", kind: "section", render: () => <FileUploadExample /> },
+    { id: "media-gallery", kind: "section", render: () => <MediaGalleryExample /> },
+
     /* States and system pages */
     {
       id: "empty-states",
@@ -150,7 +214,7 @@ export function patternNamed(id: string | null | undefined): Pattern | undefined
 
 /**
  * What a pattern is built from: the components and the other blocks it installs, by title.
- * Sample data is left out, as plumbing rather than a part.
+ * Sample data and the hook are left out, as plumbing rather than parts.
  */
 export function partsOf(pattern: Pattern): string[] {
   return (itemOf(pattern).registryDependencies ?? [])

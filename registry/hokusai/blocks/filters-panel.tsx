@@ -161,15 +161,12 @@ export function FilterFields({
   )
 }
 
-/** The filters in force, as chips to remove one at a time. */
-export function AppliedFilters({
-  filters,
-  onChange,
-}: {
-  filters: RunFilters
-  onChange: (filters: RunFilters) => void
-}) {
-  const chips: Array<{ label: string; clear: () => void }> = [
+/** The filters in force, each with its label and how to clear it. */
+function appliedFilters(
+  filters: RunFilters,
+  onChange: (filters: RunFilters) => void,
+): Array<{ label: string; clear: () => void }> {
+  return [
     ...filters.statuses.map((status) => ({
       label: status,
       clear: () =>
@@ -200,6 +197,17 @@ export function AppliedFilters({
         ]
       : []),
   ]
+}
+
+/** The filters in force, as chips to remove one at a time. */
+export function AppliedFilters({
+  filters,
+  onChange,
+}: {
+  filters: RunFilters
+  onChange: (filters: RunFilters) => void
+}) {
+  const chips = appliedFilters(filters, onChange)
   if (chips.length === 0) return null
   return (
     <ChipGroup aria-label="Applied filters">
@@ -224,11 +232,7 @@ export function AppliedFilters({
 export function FiltersPanel() {
   const [filters, setFilters] = React.useState(initial)
   const results = applyFilters(filters)
-  const active =
-    filters.statuses.length +
-    (filters.owner !== "anyone" ? 1 : 0) +
-    (filters.copies[0] > 0 || filters.copies[1] < 8000 ? 1 : 0) +
-    (filters.dueBefore ? 1 : 0)
+  const active = appliedFilters(filters, setFilters).length
   return (
     <div className="grid grid-cols-1 gap-8 p-4 sm:p-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside aria-label="Filters" className="hidden lg:block">

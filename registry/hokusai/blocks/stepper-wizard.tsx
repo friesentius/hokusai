@@ -216,7 +216,10 @@ const stepContent = [
   { title: "All set", description: undefined, Body: FinishStep },
 ]
 
-/** A focused setup flow: no app chrome, one step at a time, back and continue at the foot. */
+/**
+ * A focused setup flow: no app chrome, one step at a time, back and continue at the foot. Every
+ * step stays mounted and only the current one shows, so going back finds what was entered.
+ */
 export function StepperWizardPage({ initialStep = 1 }: { initialStep?: 1 | 2 | 3 | 4 }) {
   const [current, setCurrent] = React.useState(initialStep - 1)
   const content = stepContent[current]!
@@ -256,7 +259,11 @@ export function StepperWizardPage({ initialStep = 1 }: { initialStep?: 1 | 2 | 3
               ) : null}
             </CardHeader>
             <CardContent>
-              <content.Body />
+              {stepContent.map(({ title, Body }, index) => (
+                <div key={title} hidden={index !== current}>
+                  <Body />
+                </div>
+              ))}
             </CardContent>
             <CardFooter className="justify-between gap-3 border-t">
               {current > 0 && !last ? (

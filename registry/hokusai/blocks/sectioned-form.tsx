@@ -83,7 +83,11 @@ export function SectionedFormPage({
   const [formKey, setFormKey] = React.useState(0)
   const [errors, setErrors] = React.useState<RunErrors>(state === "invalid" ? invalidStart : {})
   const form = React.useRef<HTMLFormElement>(null)
-  const markDirty = () => setDirty(true)
+  const revision = React.useRef(0)
+  const markDirty = () => {
+    revision.current += 1
+    setDirty(true)
+  }
   // The invalid state opens on unsaved bad values; discarding them brings back the saved run.
   const startInvalid = state === "invalid" && formKey === 0
   const problems = [errors.copies && "the copies", errors.address && "the delivery address"].filter(
@@ -91,13 +95,15 @@ export function SectionedFormPage({
   )
 
   const save = () => {
+    if (saving) return
     const found = validate(new FormData(form.current!))
     setErrors(found)
     if (found.copies || found.address) return
     setSaving(true)
+    const saved = revision.current
     window.setTimeout(() => {
       setSaving(false)
-      setDirty(false)
+      if (revision.current === saved) setDirty(false)
       toast.add({
         type: "success",
         title: "Run saved",

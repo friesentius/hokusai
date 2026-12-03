@@ -69,9 +69,15 @@ const groups: Array<{ value: string; items: Command[] }> = [
 /**
  * Search and commands for the whole app: a search button in the header that shows its
  * shortcut, opening a palette of actions and recent records grouped by kind. ⌘K or Ctrl+K opens
- * it from anywhere.
+ * it from anywhere. Pass `children` to render your own triggers, given the function that opens it.
  */
-export function CommandSearch({ defaultOpen = false }: { defaultOpen?: boolean }) {
+export function CommandSearch({
+  defaultOpen = false,
+  children,
+}: {
+  defaultOpen?: boolean
+  children?: (open: () => void) => React.ReactNode
+}) {
   const [open, setOpen] = React.useState(defaultOpen)
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -85,18 +91,22 @@ export function CommandSearch({ defaultOpen = false }: { defaultOpen?: boolean }
   }, [])
   return (
     <>
-      <Button
-        variant="outline"
-        className="w-full max-w-64 justify-start text-muted-foreground"
-        onClick={() => setOpen(true)}
-      >
-        <SearchIcon aria-hidden />
-        Search or jump to
-        <KbdGroup className="ms-auto">
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </KbdGroup>
-      </Button>
+      {children ? (
+        children(() => setOpen(true))
+      ) : (
+        <Button
+          variant="outline"
+          className="w-full max-w-64 justify-start text-muted-foreground"
+          onClick={() => setOpen(true)}
+        >
+          <SearchIcon aria-hidden />
+          Search or jump to
+          <KbdGroup className="ms-auto">
+            <Kbd>⌘</Kbd>
+            <Kbd>K</Kbd>
+          </KbdGroup>
+        </Button>
+      )}
       <CommandPalette open={open} onOpenChange={setOpen}>
         <CommandPaletteContent<Command>
           items={groups as never}

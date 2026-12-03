@@ -54,6 +54,7 @@ import {
 import { cn } from "@/lib/utils"
 
 import { BrandMark } from "@/components/blocks/brand-mark"
+import { CommandSearch } from "@/components/blocks/command-search"
 import { PageHeader } from "@/components/blocks/page-header"
 import { initials, me } from "@/components/blocks/sample-data"
 
@@ -230,18 +231,31 @@ export function AppShell({
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <Button
-            variant="outline"
-            size="sm"
-            className="hidden w-56 justify-start text-muted-foreground md:inline-flex"
-          >
-            <SearchIcon aria-hidden />
-            Search runs, clients
-            <Kbd className="ms-auto">⌘K</Kbd>
-          </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Search" className="md:hidden">
-            <SearchIcon aria-hidden />
-          </Button>
+          <CommandSearch>
+            {(open) => (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="hidden w-56 justify-start text-muted-foreground md:inline-flex"
+                  onClick={open}
+                >
+                  <SearchIcon aria-hidden />
+                  Search runs, clients
+                  <Kbd className="ms-auto">⌘K</Kbd>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Search"
+                  className="md:hidden"
+                  onClick={open}
+                >
+                  <SearchIcon aria-hidden />
+                </Button>
+              </>
+            )}
+          </CommandSearch>
           <Button
             variant="ghost"
             size="icon-sm"

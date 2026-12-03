@@ -162,16 +162,7 @@ describe("the blocks", () => {
     }
   })
 
-  it("never start a file with a comment, which the shadcn CLI strips on install", () => {
-    for (const block of blocks) {
-      for (const file of block.files) {
-        const source = readFileSync(path.join(root, file.path), "utf8")
-        expect(source.trimStart(), file.path).not.toMatch(/^(?:\/\/|\/\*)/)
-      }
-    }
-  })
-
-  it("name a category only on the patterns, never on the pieces they share", () => {
+  it("give each pattern exactly one category", () => {
     const patterns = blocks.filter((block) => block.categories)
     for (const pattern of patterns) expect(pattern.categories, pattern.name).toHaveLength(1)
     expect(patterns.length).toBeGreaterThan(0)

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { AppShellExample } from "@/components/blocks/app-shell"
 import { ConfirmFlows } from "@/components/blocks/confirm-flows"
 import { EmptyStates } from "@/components/blocks/empty-states"
 import { FiltersPanel } from "@/components/blocks/filters-panel"
@@ -85,6 +86,19 @@ describe("the sectioned form block", () => {
   })
 })
 
+describe("the sectioned form block, edited while saving", () => {
+  it("keeps the save bar open for the edit the save did not include", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderBlock(<SectionedFormPage state="editing" />)
+    await user.click(screen.getByRole("button", { name: "Save run" }))
+    await user.type(screen.getByLabelText("Copies"), "0")
+    await act(() => vi.runAllTimersAsync())
+    expect(screen.getByRole("button", { name: "Save run" })).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+})
+
 describe("the sectioned form block, saved with bad values", () => {
   it("marks what is wrong and saves nothing", async () => {
     const user = userEvent.setup()
@@ -131,6 +145,32 @@ describe("the stepper wizard block", () => {
     expect(currentStep()).toBe(1)
     await user.click(screen.getByRole("button", { name: "Back" }))
     expect(currentStep()).toBe(0)
+  })
+})
+
+describe("the stepper wizard block, gone back to", () => {
+  it("keeps what was entered on the earlier step", async () => {
+    const user = userEvent.setup()
+    renderBlock(<StepperWizardPage />)
+    const name = screen.getByLabelText("Studio name")
+    await user.clear(name)
+    await user.type(name, "Harbour Press")
+    await user.click(screen.getByRole("button", { name: "Continue" }))
+    await user.click(screen.getByRole("button", { name: "Back" }))
+    expect(screen.getByLabelText("Studio name")).toHaveValue("Harbour Press")
+  })
+})
+
+describe("the app shell block", () => {
+  it.each([
+    ["Meta", "{Meta>}k{/Meta}"],
+    ["Control", "{Control>}k{/Control}"],
+  ])("opens the search palette with %s+K", async (_key, keys) => {
+    const user = userEvent.setup()
+    renderBlock(<AppShellExample />)
+    expect(screen.queryByPlaceholderText("Search or type a command")).not.toBeInTheDocument()
+    await user.keyboard(keys)
+    expect(await screen.findByPlaceholderText("Search or type a command")).toBeInTheDocument()
   })
 })
 

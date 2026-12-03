@@ -134,6 +134,7 @@ export const blockItems: SourceItem[] = [
       "brand-mark",
       "breadcrumb",
       "button",
+      "command-search",
       "kbd",
       "menu",
       "page-header",
@@ -486,7 +487,7 @@ export const blockItems: SourceItem[] = [
     title: "404 page",
     description: "A page that does not exist: said plainly, with the way back and a search.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["button", "kbd", "system-page"],
+    registryDependencies: ["button", "system-page"],
     categories: ["states"],
     files: [
       {

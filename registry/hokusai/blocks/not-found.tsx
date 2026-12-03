@@ -1,7 +1,6 @@
 import { ArrowLeftIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Kbd } from "@/components/ui/kbd"
 
 import { SystemPage } from "@/components/blocks/system-page"
 
@@ -17,9 +16,7 @@ export function NotFoundPage() {
             <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
             Back to dashboard
           </Button>
-          <Button variant="outline">
-            Search <Kbd>⌘K</Kbd>
-          </Button>
+          <Button variant="outline">Search</Button>
         </>
       }
     >

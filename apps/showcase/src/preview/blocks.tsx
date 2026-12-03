@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ArchiveIcon,
@@ -4716,6 +4716,7 @@ const allFilters = [
 export function ChipBlock() {
   const [filters, setFilters] = useState(allFilters.slice(0, 4))
   const [invitees, setInvitees] = useState(["Ren Okada", "Ana Ferreira", "Hokuto Offset"])
+  const [rtlFilters, setRtlFilters] = useState(["On press", "Proofing"])
   const missing = allFilters.filter((filter) => !filters.includes(filter))
   return (
     <Block
@@ -4783,8 +4784,16 @@ export function ChipBlock() {
         <RightToLeft>
           <Example label="Right to left">
             <ChipGroup aria-label="Applied filters, right to left">
-              <Chip onRemove={() => {}}>On press</Chip>
-              <Chip onRemove={() => {}}>Proofing</Chip>
+              {rtlFilters.map((filter) => (
+                <Chip
+                  key={filter}
+                  onRemove={() =>
+                    setRtlFilters((current) => current.filter((each) => each !== filter))
+                  }
+                >
+                  {filter}
+                </Chip>
+              ))}
             </ChipGroup>
           </Example>
         </RightToLeft>
@@ -4794,8 +4803,9 @@ export function ChipBlock() {
 }
 
 export function FileDropZoneBlock() {
-  const [files, setFiles] = useState<Array<{ name: string; size: number }>>([
-    { name: "autumn-catalogue-cover.pdf", size: 18_400_000 },
+  const nextId = useRef(1)
+  const [files, setFiles] = useState<Array<{ id: number; name: string; size: number }>>([
+    { id: 0, name: "autumn-catalogue-cover.pdf", size: 18_400_000 },
   ])
   return (
     <Block
@@ -4810,12 +4820,14 @@ export function FileDropZoneBlock() {
             maxSize={50_000_000}
             maxFiles={4}
             multiple
-            onFilesAccepted={(added) =>
-              setFiles((current) => [
-                ...current,
-                ...added.map((file) => ({ name: file.name, size: file.size })),
-              ])
-            }
+            onFilesAccepted={(added) => {
+              const entries = added.map((file) => ({
+                id: nextId.current++,
+                name: file.name,
+                size: file.size,
+              }))
+              setFiles((current) => [...current, ...entries])
+            }}
           >
             <FileDropZoneArea>
               <FileDropZoneIcon />
@@ -4830,11 +4842,11 @@ export function FileDropZoneBlock() {
             <ChipGroup aria-label="Artwork for proof 4">
               {files.map((file) => (
                 <Chip
-                  key={file.name}
+                  key={file.id}
                   variant="outline"
                   removeLabel={`Remove ${file.name}`}
                   onRemove={() =>
-                    setFiles((current) => current.filter((each) => each.name !== file.name))
+                    setFiles((current) => current.filter((each) => each.id !== file.id))
                   }
                 >
                   {file.name}

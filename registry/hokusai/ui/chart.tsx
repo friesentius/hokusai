@@ -143,10 +143,6 @@ const sameMotion = (a: Motion | null, b: Motion) =>
   a.easing === b.easing &&
   a.radius === b.radius
 
-/**
- * Round steps for the value axis: the finest of 1, 2, 2.5 and 5 times a power
- * of ten that spans the values in at most five steps, from zero or below.
- */
 /** Whether a stacked segment ends its column: no later segment in the row stacks the same way. */
 function dataEnd(row: ChartRow, key: string, later: string[]): boolean {
   const value = row[key]
@@ -157,6 +153,10 @@ function dataEnd(row: ChartRow, key: string, later: string[]): boolean {
   })
 }
 
+/**
+ * Round steps for the value axis: the finest of 1, 2, 2.5 and 5 times a power
+ * of ten that spans the values in at most five steps, from zero or below.
+ */
 function valueTicks(data: ChartRow[], keys: string[], stacked: boolean): number[] {
   let low = 0
   let high = 0

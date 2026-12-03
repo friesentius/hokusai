@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stat-cards",
+  "type": "registry:block",
+  "title": "Stat cards",
+  "description": "Key figures with the change and what it is measured against. Four across, two on tablets, one on phones.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/stat-cards.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/stat-cards.tsx",
+      "content": "import { ArrowDownRightIcon, ArrowUpRightIcon } from \"lucide-react\"\n\nimport { Card, CardContent, CardDescription, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface Stat {\n  label: string\n  value: string\n  /** The change, already formatted, such as \"+12.4%\". */\n  change: string\n  trend: \"up\" | \"down\"\n  /** Whether the trend is good news; a falling cost is. */\n  good: boolean\n  context: string\n}\n\nexport const stats: Stat[] = [\n  {\n    label: \"Revenue this month\",\n    value: \"$84,210\",\n    change: \"+12.4%\",\n    trend: \"up\",\n    good: true,\n    context: \"vs November\",\n  },\n  {\n    label: \"Runs on press\",\n    value: \"6\",\n    change: \"+2\",\n    trend: \"up\",\n    good: true,\n    context: \"vs last week\",\n  },\n  {\n    label: \"On-time delivery\",\n    value: \"94%\",\n    change: \"-1.8 pts\",\n    trend: \"down\",\n    good: false,\n    context: \"last 30 days\",\n  },\n  {\n    label: \"Proofs waiting\",\n    value: \"9\",\n    change: \"-3\",\n    trend: \"down\",\n    good: true,\n    context: \"vs last week\",\n  },\n]\n\n/**\n * One key figure: what it is, the number, and how it moved against a named period, with the change\n * in the destructive colour only when it is bad news. A single figure takes no chart.\n */\nexport function StatCard({ stat }: { stat: Stat }) {\n  const Arrow = stat.trend === \"up\" ? ArrowUpRightIcon : ArrowDownRightIcon\n  return (\n    <Card size=\"sm\" className=\"gap-3\">\n      <CardHeader>\n        <CardDescription>{stat.label}</CardDescription>\n        <CardTitle className=\"type-heading text-3xl tabular-nums\">{stat.value}</CardTitle>\n      </CardHeader>\n      <CardContent>\n        <p className=\"flex flex-wrap items-center gap-x-1.5 text-[0.8125rem] text-muted-foreground\">\n          <span\n            className={cn(\n              \"inline-flex items-center gap-0.5 font-medium tabular-nums\",\n              stat.good ? \"text-foreground\" : \"text-destructive\",\n            )}\n          >\n            <Arrow aria-hidden className=\"size-3.5\" />\n            {stat.change}\n          </span>\n          {stat.context}\n        </p>\n      </CardContent>\n    </Card>\n  )\n}\n\n/** Key figures in a row: four across on wide screens, two on tablets, one on phones. */\nexport function StatCards({ items = stats }: { items?: Stat[] }) {\n  return (\n    <div className=\"grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4\">\n      {items.map((stat) => (\n        <StatCard key={stat.label} stat={stat} />\n      ))}\n    </div>\n  )\n}\n\n/** The row of cards with room around it, as at the top of a dashboard. */\nexport function StatCardsExample() {\n  return (\n    <div className=\"p-4 sm:p-8\">\n      <StatCards />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "categories": [
+    "dashboards"
+  ]
+}

@@ -33,6 +33,43 @@ Editing records, multi-step flows, filters and the confirmations around risky ac
 - **Confirmation flows** (`@hokusai/confirm-flows`): How sure to make someone: an undoable archive gets a toast with Undo, leaving unsaved work an alert dialog, an irreversible delete a type-the-name dialog. Exports `TypeToConfirmDialog`, `ConfirmFlows`.
 - **Filters panel** (`@hokusai/filters-panel`): Filters in a column beside the results from the large breakpoint and in a sheet below it, with the filters in force as removable chips. Exports `FilterFields`, `AppliedFilters`, `FiltersPanel`.
 
+## Data and lists
+
+Tables, lists, boards and schedules: the screens for finding and working through records.
+
+- **Data table page** (`@hokusai/data-table`): Search, a status filter and column options above the table; selection swaps the toolbar for bulk actions; sortable headings, row menus and pagination. Secondary columns drop away on narrow screens. Exports `RunsTable`, `DataTablePage`.
+- **List and detail** (`@hokusai/list-detail`): A searchable master list beside the selected record's detail from the medium breakpoint; on phones the list fills the screen and the detail opens in a drawer. Exports `ListDetailPage`.
+- **Search results** (`@hokusai/search-results`): A large search field, counts by type as tabs, a sort, and results that say where they live with the match highlighted. Exports `Highlight`, `SearchResultsPage`.
+- **Kanban board** (`@hokusai/kanban`): A column per stage with counts; cards reorder within a column by their handle and move to another stage from their menu. Columns scroll sideways and snap on phones. Exports `KanbanBoard`, `KanbanPage`.
+- **Schedule** (`@hokusai/schedule`): A week of bookings with a now line, back, today and forward. Phones get an agenda list instead; extra-large screens add a month calendar and totals beside it. Exports `SchedulePage`.
+- **Timeline** (`@hokusai/timeline`): Events joined by a rule, done steps filled: an order's history, a run's progress, an audit trail. Exports `Timeline`, `runHistory`, `TimelineExample`.
+- **Stacked list** (`@hokusai/stacked-list`): Rows of people or things read one at a time: avatar, two lines, a status and a menu; or the whole row as one link. Exports `StackedList`.
+- **Description list** (`@hokusai/description-list`): Facts as term and value pairs, in rows or two columns, for a record's details. Exports `DescriptionList`, `DescriptionListExample`.
+
+## Dashboards and activity
+
+Figures at a glance, what changed and what needs attention.
+
+- **Dashboard** (`@hokusai/dashboard`): A greeting with the period and the primary action, stat cards, a chart beside recent activity, and what is due this week. Exports `DashboardPage`.
+- **Stat cards** (`@hokusai/stat-cards`): Key figures with the change and what it is measured against. Four across, two on tablets, one on phones. Exports `stats`, `StatCard`, `StatCards`, `StatCardsExample`.
+- **Chart card** (`@hokusai/chart-card`): A chart in a card with the headline figure and a range switch. Exports `ChartCard`, `ChartCardExample`.
+- **Activity feed** (`@hokusai/activity-feed`): Who did what, grouped by day, with a quoted comment where there is one. Exports `activity`, `ActivityFeed`, `ActivityFeedCard`, `ActivityFeedExample`.
+- **Notifications** (`@hokusai/notifications`): The bell with its count, a popover with all, unread and mentions, mark all read, and a link to the full list. Exports `NotificationList`, `NotificationsPopover`, `NotificationsExample`.
+
+## Messaging and comments
+
+Conversations between people, in a dedicated screen or beside the thing they discuss.
+
+- **Messaging** (`@hokusai/chat`): Conversations beside the open thread; on phones the list and the thread take turns. Bubbles, a file message, read marks and a composer at the foot. With nothing open, wide screens show a prompt to pick a conversation. Exports `ChatPage`.
+- **Comment thread** (`@hokusai/comment-thread`): Comments with one level of replies, resolve, and a composer, for discussion beside the thing discussed. Exports `CommentThread`, `CommentThreadExample`.
+
+## Files and media
+
+Getting files in, and showing the images and documents that come back.
+
+- **File upload** (`@hokusai/file-upload`): A drop zone that is also the file picker's button, and each file's progress, success or error with retry. Exports `FileUpload`, `FileUploadExample`.
+- **Media gallery** (`@hokusai/media-gallery`): A grid of images with selection for bulk download and a lightbox with previous and next. Exports `MediaGallery`, `MediaGalleryExample`.
+
 ## States and system pages
 
 Empty, loading, error and no-access states, and the pages outside the app.
@@ -48,9 +85,11 @@ Empty, loading, error and no-access states, and the pages outside the app.
 
 Installed with the patterns that use them. Sample data is the content to replace.
 
-- **Sample data** (`@hokusai/sample-data`): Sample content for the blocks: a print studio's people, runs and formatting helpers. Replace it with your own. Exports `people`, `me`, `initials`, `runs`, `statusVariant`, `count`.
+- **useMediaQuery** (`@hokusai/use-media-query`): A hook that reads whether a media query matches, live, for layouts that change shape rather than only style. Exports `useMediaQuery`.
+- **Sample data** (`@hokusai/sample-data`): Sample content for the blocks: a print studio's people, runs and formatting helpers. Replace it with your own. Exports `people`, `me`, `initials`, `runs`, `statusVariant`, `money`, `count`, `personNamed`.
 - **Brand mark** (`@hokusai/brand-mark`): The product's mark as initials on the primary fill, a stand-in for your logo in shells and sign-in pages. Exports `BrandMark`.
 - **System page** (`@hokusai/system-page`): The frame for pages outside the app: the mark, a code or icon, a title, next steps and actions. Exports `SystemPage`.
 - **Auth layout** (`@hokusai/auth-layout`): The frame for sign-in pages: the form on the start side and a quote panel from the large breakpoint. Exports `AuthLayout`, `OrDivider`, `InlineLink`, `BackToSignIn`.
 - **Save bar** (`@hokusai/save-bar`): A bar that sticks to the foot of a form while it has unsaved changes, with discard and save. Exports `SaveBar`.
 - **Marketing layout** (`@hokusai/marketing-layout`): The centred container that a product site's header and sections share. Exports `Container`.
+- **Artwork** (`@hokusai/artwork`): Generated placeholder artwork in the theme's colours, for galleries, covers and avatars. Exports `Artwork`.

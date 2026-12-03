@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-media-query",
+  "type": "registry:hook",
+  "title": "useMediaQuery",
+  "description": "A hook that reads whether a media query matches, live, for layouts that change shape rather than only style.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/hooks/use-media-query.ts",
+      "type": "registry:hook",
+      "content": "import { useCallback, useSyncExternalStore } from \"react\"\n\n/**\n * Whether a media query matches, read live. Renders as not matching on the server.\n *\n *   const narrow = useMediaQuery(\"(max-width: 767px)\")\n */\nexport function useMediaQuery(query: string): boolean {\n  const subscribe = useCallback(\n    (onChange: () => void) => {\n      const media = window.matchMedia(query)\n      media.addEventListener(\"change\", onChange)\n      return () => media.removeEventListener(\"change\", onChange)\n    },\n    [query],\n  )\n  return useSyncExternalStore(\n    subscribe,\n    () => window.matchMedia(query).matches,\n    () => false,\n  )\n}\n"
+    }
+  ]
+}

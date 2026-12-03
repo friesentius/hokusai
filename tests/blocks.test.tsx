@@ -5,10 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AppShellExample } from "@/components/blocks/app-shell"
+import { ChatPage } from "@/components/blocks/chat"
 import { ConfirmFlows } from "@/components/blocks/confirm-flows"
+import { DataTablePage } from "@/components/blocks/data-table"
 import { EmptyStates } from "@/components/blocks/empty-states"
 import { FiltersPanel } from "@/components/blocks/filters-panel"
+import { KanbanBoard } from "@/components/blocks/kanban"
 import { NoPermission } from "@/components/blocks/no-permission"
+import { NotificationsExample } from "@/components/blocks/notifications"
 import { SectionedFormPage } from "@/components/blocks/sectioned-form"
 import { SignInPage } from "@/components/blocks/sign-in"
 import { StepperWizardPage } from "@/components/blocks/stepper-wizard"
@@ -201,5 +205,64 @@ describe("the no-permission block", () => {
     renderBlock(<NoPermission />)
     await user.click(screen.getByRole("button", { name: "Ask for access" }))
     expect(screen.getByRole("button", { name: "Request sent" })).toBeDisabled()
+  })
+})
+
+describe("the notifications block", () => {
+  it("clears the count on the bell once everything is marked read", async () => {
+    const user = userEvent.setup()
+    renderBlock(<NotificationsExample open />)
+    expect(screen.getByRole("button", { name: "Notifications, 3 unread" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Mark all read" }))
+    expect(screen.getByRole("button", { name: "Notifications, 0 unread" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Mark all read" })).toBeDisabled()
+  })
+})
+
+describe("the data table block", () => {
+  it("says the runs could not load, with a retry, and loads them again", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderBlock(<DataTablePage state="error" />)
+    expect(screen.getByRole("alert")).toHaveTextContent("Runs could not be loaded")
+    await user.click(screen.getByRole("button", { name: "Try again" }))
+    await act(() => vi.runAllTimersAsync())
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("row").length).toBeGreaterThan(1)
+    vi.useRealTimers()
+  })
+})
+
+describe("the kanban block", () => {
+  it("moves a run to another stage from its menu, by keyboard", async () => {
+    const user = userEvent.setup()
+    renderBlock(<KanbanBoard />)
+    const scheduled = screen.getByRole("list", { name: "Scheduled runs, in priority order" })
+    const first = within(scheduled).getAllByRole("listitem")[0]!
+    const name = within(first).getByRole("link").textContent!
+    await user.click(within(first).getByRole("button", { name: `Actions for ${name}` }))
+    // By keyboard, the way a card moves without a pointer: into the submenu, down to the stage.
+    const moveTo = await screen.findByRole("menuitem", { name: "Move to" })
+    act(() => moveTo.focus())
+    await user.keyboard("{ArrowRight}")
+    const stage = await screen.findByRole("menuitemradio", { name: "Shipped" })
+    act(() => stage.focus())
+    await user.keyboard("{Enter}")
+    const shipped = screen.getByRole("list", { name: "Shipped runs, in priority order" })
+    expect(within(shipped).getByRole("link", { name })).toBeInTheDocument()
+    expect(within(scheduled).queryByRole("link", { name })).not.toBeInTheDocument()
+  })
+})
+
+describe("the messaging block", () => {
+  it("sends a message into the open thread", async () => {
+    const user = userEvent.setup()
+    renderBlock(<ChatPage />)
+    await user.type(
+      screen.getByRole("textbox", { name: "Message Hana" }),
+      "Pallet leaves at 4{Enter}",
+    )
+    expect(screen.getByText("Pallet leaves at 4")).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Message Hana" })).toHaveValue("")
   })
 })

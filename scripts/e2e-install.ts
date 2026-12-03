@@ -505,12 +505,16 @@ try {
     const source = readFileSync(path.join(repo, `registry/hokusai/ui/${name}.tsx`), "utf8")
     assert(installed === source, `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`)
   }
-  step("shadcn add every block")
-  const blocks = sourceItems.filter((item) => item.type === "registry:block")
+  step("shadcn add every block and hook")
+  const blocks = sourceItems.filter(
+    (item) => item.type === "registry:block" || item.type === "registry:hook",
+  )
   await run(shadcn, ["add", ...blocks.map((item) => `@hokusai/${item.name}`), "--yes"], app)
   for (const item of blocks) {
     for (const file of item.files) {
-      const target = file.target!.replace(/^@components\//, "src/components/")
+      const target = file.target
+        ? file.target.replace(/^@components\//, "src/components/")
+        : `src/hooks/${path.basename(file.path)}`
       const installed = readFileSync(path.join(app, target), "utf8")
       const source = readFileSync(path.join(repo, file.path), "utf8")
       assert(installed === source, `${target} is Hokusai's ${item.name} block, unchanged`)

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timeline",
+  "type": "registry:block",
+  "title": "Timeline",
+  "description": "Events joined by a rule, done steps filled: an order's history, a run's progress, an audit trail.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/timeline.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/timeline.tsx",
+      "content": "import * as React from \"react\"\nimport { CheckIcon, FileCheck2Icon, PackageCheckIcon, PrinterIcon, TruckIcon } from \"lucide-react\"\n\nimport { Card, CardContent, CardDescription, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface TimelineEvent {\n  id: string\n  icon: React.ComponentType<{ \"aria-hidden\"?: boolean; className?: string }>\n  title: React.ReactNode\n  detail?: React.ReactNode\n  time: string\n  /** Marks a finished step with the primary fill; the rest stay quiet. */\n  done?: boolean\n}\n\n/**\n * Events in order, joined by a rule: an order's history, a run's progress, an audit trail.\n * The latest is at the top unless the steps read better first to last, as a delivery's do.\n */\nexport function Timeline({ events, className }: { events: TimelineEvent[]; className?: string }) {\n  return (\n    <ol className={cn(\"flex flex-col\", className)}>\n      {events.map((event, index) => (\n        <li key={event.id} className=\"relative flex gap-4 pb-6 last:pb-0\">\n          {index < events.length - 1 ? (\n            <span\n              aria-hidden\n              className=\"absolute start-4 top-9 bottom-1 w-px -translate-x-1/2 bg-border rtl:translate-x-1/2\"\n            />\n          ) : null}\n          <span\n            className={cn(\n              \"relative flex size-8 shrink-0 items-center justify-center rounded-pill border\",\n              event.done\n                ? \"border-primary bg-primary text-primary-foreground\"\n                : \"bg-card text-muted-foreground\",\n            )}\n          >\n            <event.icon aria-hidden className=\"size-4\" />\n          </span>\n          <div className=\"flex min-w-0 flex-1 flex-col gap-0.5 pt-1.5\">\n            <div className=\"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5\">\n              <p className=\"text-sm font-medium\">{event.title}</p>\n              <time className=\"text-xs text-muted-foreground tabular-nums\">{event.time}</time>\n            </div>\n            {event.detail ? (\n              <div className=\"text-[0.8125rem] text-pretty text-muted-foreground\">\n                {event.detail}\n              </div>\n            ) : null}\n          </div>\n        </li>\n      ))}\n    </ol>\n  )\n}\n\nexport const runHistory: TimelineEvent[] = [\n  {\n    id: \"shipped\",\n    icon: TruckIcon,\n    title: \"Advance copies shipped\",\n    detail: \"200 copies with Kanagawa Freight, tracking KF-88213-JP.\",\n    time: \"Dec 6, 09:40\",\n  },\n  {\n    id: \"press\",\n    icon: PrinterIcon,\n    title: \"On press\",\n    detail: \"Sol Bianchi started the run on the Heidelberg SM 52.\",\n    time: \"Dec 4, 07:15\",\n    done: true,\n  },\n  {\n    id: \"approved\",\n    icon: CheckIcon,\n    title: \"Proof 3 approved\",\n    detail: \"Hana Ishikawa signed off with one note on the cover orange.\",\n    time: \"Dec 3, 16:02\",\n    done: true,\n  },\n  {\n    id: \"proof\",\n    icon: FileCheck2Icon,\n    title: \"Proof 3 sent\",\n    detail: \"Ana Ferreira sent the revised cover and pages 40 to 48.\",\n    time: \"Dec 2, 11:30\",\n    done: true,\n  },\n  {\n    id: \"created\",\n    icon: PackageCheckIcon,\n    title: \"Run created\",\n    detail: \"Ren Okada created the run from quote Q-2291.\",\n    time: \"Nov 24, 14:05\",\n    done: true,\n  },\n]\n\n/** A run's history in a card. */\nexport function TimelineExample() {\n  return (\n    <div className=\"mx-auto max-w-2xl p-4 sm:p-8\">\n      <Card>\n        <CardHeader>\n          {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}\n          <CardTitle render={<h2 />}>History</CardTitle>\n          <CardDescription>Autumn catalogue, latest first.</CardDescription>\n        </CardHeader>\n        <CardContent>\n          <Timeline events={runHistory} />\n        </CardContent>\n      </Card>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "categories": [
+    "data"
+  ]
+}

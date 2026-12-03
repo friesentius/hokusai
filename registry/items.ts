@@ -8,7 +8,7 @@ import { blockItems } from "./blocks.ts"
 
 export interface SourceFile {
   path: string
-  type: "registry:ui" | "registry:lib" | "registry:component" | "registry:file"
+  type: "registry:ui" | "registry:lib" | "registry:component" | "registry:hook" | "registry:file"
   /**
    * Install path, required for registry:file. "~/" is the project root; "@components/" is the
    * project's components alias, where blocks go.
@@ -18,7 +18,7 @@ export interface SourceFile {
 
 export interface SourceItem {
   name: string
-  type: "registry:ui" | "registry:lib" | "registry:block" | "registry:item"
+  type: "registry:ui" | "registry:lib" | "registry:block" | "registry:hook" | "registry:item"
   title: string
   description: string
   dependencies?: string[]

@@ -234,7 +234,7 @@ describe("the settings block", () => {
     expect(screen.getByRole("switch", { name: "Daily summary" })).toBeChecked()
   })
 
-  it("opens the save bar when the time zone changes", async () => {
+  it("opens the save bar when the time zone changes, and saves it with the settings", async () => {
     const user = userEvent.setup()
     renderBlock(<SettingsPage />)
     await user.click(screen.getByRole("button", { name: "Discard" }))
@@ -242,6 +242,8 @@ describe("the settings block", () => {
     await user.click(screen.getByRole("combobox", { name: "Time zone" }))
     await user.click(await screen.findByRole("option", { name: "London (GMT+0)" }))
     expect(screen.getByRole("button", { name: "Discard" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Save changes" }))
+    expect(await screen.findByText("Settings saved")).toBeInTheDocument()
   })
 
   it("saves the theme at once, and keeps it when the fields are discarded", async () => {

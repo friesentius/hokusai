@@ -247,7 +247,7 @@ export function SettingsPage() {
             }}
             onSave={() => {
               setDirty(false)
-              saved("Profile")
+              saved("Settings")
             }}
           />
         </div>

@@ -83,6 +83,7 @@ export function SectionedFormPage({
   const [formKey, setFormKey] = React.useState(0)
   const [errors, setErrors] = React.useState<RunErrors>(state === "invalid" ? invalidStart : {})
   const form = React.useRef<HTMLFormElement>(null)
+  const markDirty = () => setDirty(true)
   // The invalid state opens on unsaved bad values; discarding them brings back the saved run.
   const startInvalid = state === "invalid" && formKey === 0
   const problems = [errors.copies && "the copies", errors.address && "the delivery address"].filter(
@@ -111,7 +112,7 @@ export function SectionedFormPage({
         key={formKey}
         ref={form}
         className="mx-auto flex w-full max-w-3xl flex-col gap-6"
-        onChange={() => setDirty(true)}
+        onChange={markDirty}
         onSubmit={(event) => {
           event.preventDefault()
           save()
@@ -138,7 +139,7 @@ export function SectionedFormPage({
             <Input defaultValue="Autumn catalogue" />
           </Field>
           <Field>
-            <Select items={clients} defaultValue="kamakura">
+            <Select items={clients} defaultValue="kamakura" onValueChange={markDirty}>
               <SelectLabel>Client</SelectLabel>
               <SelectTrigger>
                 <SelectValue />
@@ -177,7 +178,7 @@ export function SectionedFormPage({
           description="Stock and finishes for the text pages and the cover."
         >
           <Field>
-            <Select items={stocks} defaultValue="munken-pure-120">
+            <Select items={stocks} defaultValue="munken-pure-120" onValueChange={markDirty}>
               <SelectLabel>Text stock</SelectLabel>
               <SelectTrigger>
                 <SelectValue />
@@ -199,7 +200,7 @@ export function SectionedFormPage({
           <Field name="binding" className="sm:col-span-2">
             <Fieldset
               className="sm:flex-row sm:flex-wrap sm:gap-x-6"
-              render={<RadioGroup defaultValue="perfect" />}
+              render={<RadioGroup defaultValue="perfect" onValueChange={markDirty} />}
             >
               <FieldsetLegend className="sm:w-full">Binding</FieldsetLegend>
               <FieldItem>
@@ -219,7 +220,7 @@ export function SectionedFormPage({
           <Field name="finishes" className="sm:col-span-2">
             <Fieldset
               className="sm:flex-row sm:flex-wrap sm:gap-x-6"
-              render={<CheckboxGroup defaultValue={["matte"]} />}
+              render={<CheckboxGroup defaultValue={["matte"]} onValueChange={markDirty} />}
             >
               <FieldsetLegend className="sm:w-full">Cover finishes</FieldsetLegend>
               <FieldItem>
@@ -248,14 +249,18 @@ export function SectionedFormPage({
           </Field>
           <Field>
             <FieldLabel>Deliver by</FieldLabel>
-            <DatePicker defaultValue={new Date(2026, 11, 9)} aria-label="Deliver by" />
+            <DatePicker
+              defaultValue={new Date(2026, 11, 9)}
+              aria-label="Deliver by"
+              onValueChange={markDirty}
+            />
           </Field>
           <Field orientation="horizontal" className="self-end">
             <FieldContent>
               <FieldLabel>Split delivery</FieldLabel>
               <FieldDescription>Send 200 advance copies first.</FieldDescription>
             </FieldContent>
-            <Switch defaultChecked className="ms-auto" />
+            <Switch defaultChecked className="ms-auto" onCheckedChange={markDirty} />
           </Field>
         </FormSection>
         <SaveBar

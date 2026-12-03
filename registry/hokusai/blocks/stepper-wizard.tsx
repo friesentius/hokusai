@@ -81,14 +81,27 @@ function StudioStep() {
 }
 
 function PressesStep() {
-  const [presses, setPresses] = React.useState(["heidelberg-sm52", "riso-mz"])
+  const nextId = React.useRef(2)
+  const [presses, setPresses] = React.useState([
+    { id: 0, model: "heidelberg-sm52" },
+    { id: 1, model: "riso-mz" },
+  ])
   return (
     <div className="flex flex-col gap-4">
       <ul className="flex flex-col gap-3">
         {presses.map((press, index) => (
-          <li key={`${press}-${index}`} className="flex items-end gap-2">
+          <li key={press.id} className="flex items-end gap-2">
             <Field className="flex-1">
-              <Select items={pressModels} defaultValue={press}>
+              <Select
+                items={pressModels}
+                value={press.model}
+                onValueChange={(model) => {
+                  if (model === null) return
+                  setPresses((list) =>
+                    list.map((entry) => (entry.id === press.id ? { ...entry, model } : entry)),
+                  )
+                }}
+              >
                 <SelectLabel className={cn(index > 0 && "sr-only")}>Press {index + 1}</SelectLabel>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -106,7 +119,7 @@ function PressesStep() {
               variant="ghost"
               size="icon"
               aria-label={`Remove press ${index + 1}`}
-              onClick={() => setPresses((list) => list.filter((_, at) => at !== index))}
+              onClick={() => setPresses((list) => list.filter((entry) => entry.id !== press.id))}
               disabled={presses.length === 1}
             >
               <Trash2Icon aria-hidden />
@@ -117,7 +130,10 @@ function PressesStep() {
       <Button
         variant="outline"
         className="w-fit"
-        onClick={() => setPresses((list) => [...list, "komori-ls29"])}
+        onClick={() => {
+          const id = nextId.current++
+          setPresses((list) => [...list, { id, model: "komori-ls29" }])
+        }}
       >
         <PlusIcon aria-hidden />
         Add a press

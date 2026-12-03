@@ -56,7 +56,9 @@ export function VerifyCodePage({ state = "default" }: { state?: "default" | "err
         </Button>
         <p className="text-center text-sm text-muted-foreground tabular-nums">
           {seconds > 0 ? (
-            <>Send a new code in 0:{String(seconds).padStart(2, "0")}</>
+            <>
+              Send a new code in {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+            </>
           ) : (
             <Button variant="link" className="h-auto p-0 text-sm" onClick={() => setSeconds(60)}>
               Send a new code

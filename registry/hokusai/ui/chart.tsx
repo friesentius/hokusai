@@ -153,6 +153,15 @@ function dataEnd(row: ChartRow, key: string, later: string[]): boolean {
   })
 }
 
+/** Draws a bar with its data end rounded; the baseline end, and a segment under another, stay square. */
+const barShape =
+  (r: number, stacked: boolean, key: string, later: string[]) => (props: BarShapeProps) => (
+    <Rectangle
+      {...props}
+      radius={!stacked || dataEnd(props.payload as ChartRow, key, later) ? [r, r, 0, 0] : 0}
+    />
+  )
+
 /**
  * Round steps for the value axis: the finest of 1, 2, 2.5 and 5 times a power
  * of ten that spans the values in at most five steps, from zero or below.
@@ -457,16 +466,7 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
               stackId={stackId}
               fill={each.color ?? "currentColor"}
               className={each.tone?.text}
-              shape={(props: BarShapeProps) => (
-                <Rectangle
-                  {...props}
-                  radius={
-                    !stacked || dataEnd(props.payload as ChartRow, each.key, later)
-                      ? [r, r, 0, 0]
-                      : 0
-                  }
-                />
-              )}
+              shape={barShape(r, stacked, each.key, later)}
               maxBarSize={48}
               {...animation}
             />

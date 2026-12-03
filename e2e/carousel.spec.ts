@@ -229,16 +229,12 @@ const drawn = (button: Locator) =>
     return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: box.width }
   })
 
-/** Gives a demo's buttons a hover and press motion, as their own props would. */
+/** Gives a demo's buttons a hover and press motion, as a preset's motion tokens would. */
 async function setMotion(carousel: Locator, hover: string, press: string) {
   await carousel.evaluate(
     (root, motion) => {
-      for (const button of root.querySelectorAll<HTMLElement>(
-        '[data-slot="carousel-previous"], [data-slot="carousel-next"]',
-      )) {
-        button.dataset.hoverMotion = motion.hover
-        button.dataset.pressMotion = motion.press
-      }
+      root.style.setProperty("--carousel-nav-hover-motion", motion.hover)
+      root.style.setProperty("--carousel-nav-press-motion", motion.press)
     },
     { hover, press },
   )
@@ -290,6 +286,23 @@ test.describe("nav button motion", () => {
     const rest = await drawn(button)
     await button.hover()
     await expect.poll(async () => (await drawn(button)).x).toBeLessThan(rest.x - 3)
+  })
+
+  test("moves the arrow toward the inline end under rtl, on an arrow hover and a kick press", async ({
+    page,
+  }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    await carousel.evaluate((element) => element.setAttribute("dir", "rtl"))
+    await setMotion(carousel, "arrow", "kick")
+    const arrow = next(carousel).locator("svg")
+    const rest = (await arrow.boundingBox())!
+    await next(carousel).hover()
+    await expect.poll(async () => (await arrow.boundingBox())!.x).toBeLessThan(rest.x - 3)
+    const hovered = (await arrow.boundingBox())!
+    await page.mouse.down()
+    await expect.poll(async () => (await arrow.boundingBox())!.x).toBeLessThan(hovered.x - 3)
+    await page.mouse.up()
   })
 
   test("follows --carousel-nav-hover-motion and --carousel-nav-press-motion when its props are unset", async ({

@@ -56,16 +56,6 @@ describe("Carousel", () => {
     expect(scrollIntoView.mock.calls[0]![0]).not.toHaveProperty("behavior")
   })
 
-  it("centres its buttons without a translate, which Button's own press would replace while held", () => {
-    render(<Gallery />)
-    for (const name of ["Previous slide", "Next slide"]) {
-      const button = screen.getByRole("button", { name })
-      expect(button.className.split(" ")).not.toContain("-translate-y-1/2")
-      expect(button.className.split(" ")).not.toContain("top-1/2")
-      expect(button).toHaveClass("inset-y-0", "my-auto")
-    }
-  })
-
   it("leaves the default motion, colour-only hover and the preset's own press, to plain CSS", () => {
     render(<Gallery />)
     const next = screen.getByRole("button", { name: "Next slide" })

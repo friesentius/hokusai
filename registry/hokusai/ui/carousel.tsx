@@ -278,8 +278,10 @@ interface CarouselNavButtonProps extends Omit<ButtonProps, "children"> {
 /*
  * The nav buttons' own motion. Reduced motion zeroes every distance and scale through
  * --carousel-nav-live and keeps the colour changes; --carousel-nav-sign points along the
- * button's own arrow, mirrored under rtl. Hover moves the button through `transform` and
- * press through Button's own `scale` and `translate`, so the two never override each other.
+ * button's own arrow, mirrored under rtl, and --carousel-nav-arrow-sign along the arrow's
+ * own drawing, which the arrow's rtl mirror already flips. Hover moves the button through
+ * `transform` and press through Button's own `scale` and `translate`, so the two never
+ * override each other.
  */
 const navMotionClasses = [
   "isolate",
@@ -297,7 +299,7 @@ const navMotionClasses = [
   // Hover.
   "data-[hover-motion=lift]:hover:[--carousel-nav-hover-y:calc(-2px*var(--carousel-nav-live))] data-[hover-motion=lift]:hover:shadow-raised",
   "data-[hover-motion=nudge]:hover:[--carousel-nav-hover-x:calc(0.25rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
-  "data-[hover-motion=arrow]:hover:[--carousel-nav-arrow-hover:calc(0.25rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
+  "data-[hover-motion=arrow]:hover:[--carousel-nav-arrow-hover:calc(0.25rem*var(--carousel-nav-arrow-sign)*var(--carousel-nav-live))]",
   "data-[hover-motion=grow]:hover:[--carousel-nav-hover-scale:calc(1+0.06*var(--carousel-nav-live))]",
   "data-[hover-motion=glow]:hover:ring-4 data-[hover-motion=glow]:hover:ring-ring/30",
   "data-[hover-motion=fill]:hover:border-primary data-[hover-motion=fill]:hover:text-primary-foreground",
@@ -311,7 +313,7 @@ const navMotionClasses = [
   "data-[press-motion=spring]:[transition-duration:var(--motion-fast),var(--motion-fast),var(--motion-fast),var(--motion-fast),var(--motion-slow),var(--motion-slow),var(--motion-fast)]",
   "data-[press-motion=spring]:[transition-timing-function:var(--motion-ease-standard),var(--motion-ease-standard),var(--motion-ease-standard),var(--motion-ease-standard),var(--motion-ease-enter),var(--motion-ease-enter),var(--motion-ease-standard)]",
   "data-[press-motion=spring]:active:duration-fast data-[press-motion=spring]:active:ease-standard",
-  "data-[press-motion=kick]:not-data-disabled:active:[--carousel-nav-arrow-press:calc(0.375rem*var(--carousel-nav-sign)*var(--carousel-nav-live))]",
+  "data-[press-motion=kick]:not-data-disabled:active:[--carousel-nav-arrow-press:calc(0.375rem*var(--carousel-nav-arrow-sign)*var(--carousel-nav-live))]",
 ]
 
 /** Rides along with the arrow, by the arrow motions' own distances. */
@@ -382,8 +384,8 @@ function CarouselNavButton({
       className={cn(
         navMotionClasses,
         previous
-          ? "start-2 [--carousel-nav-sign:-1] rtl:[--carousel-nav-sign:1]"
-          : "end-2 [--carousel-nav-sign:1] rtl:[--carousel-nav-sign:-1]",
+          ? "start-2 [--carousel-nav-arrow-sign:-1] [--carousel-nav-sign:-1] rtl:[--carousel-nav-sign:1]"
+          : "end-2 [--carousel-nav-arrow-sign:1] [--carousel-nav-sign:1] rtl:[--carousel-nav-sign:-1]",
         className,
       )}
       onPointerEnter={(event) => {

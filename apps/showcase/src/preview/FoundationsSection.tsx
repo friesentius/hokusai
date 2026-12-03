@@ -59,7 +59,20 @@ function ColourPanel() {
         ))}
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-3 text-[0.8125rem]">
-        {(["border", "input", "control", "ring", "overlay"] as const).map((name) => (
+        {(
+          [
+            "border",
+            "input",
+            "control",
+            "ring",
+            "overlay",
+            "chart-1",
+            "chart-2",
+            "chart-3",
+            "chart-4",
+            "chart-5",
+          ] as const
+        ).map((name) => (
           <span key={name} className="flex items-center gap-2 text-muted-foreground">
             <span
               aria-hidden

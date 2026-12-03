@@ -168,7 +168,8 @@ function NewInBatch({
           </li>
         ))}
       </ul>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+      {/* Dense, so a half-width block fills the hole a full-width one leaves beside the one before it. */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-flow-row-dense xl:grid-cols-2">
         {entries.map((entry) => (
           <div key={entry.slug} className={cn(entry.wide && "xl:col-span-2")}>
             <entry.Demo />

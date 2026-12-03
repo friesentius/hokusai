@@ -56,6 +56,11 @@
           "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)",
           "radius-sm": "calc(var(--radius) * 0.6)",
           "radius-md": "calc(var(--radius) * 0.8)",
           "radius-lg": "var(--radius)",
@@ -100,7 +105,12 @@
           "input": "oklch(0.87 0.006 260)",
           "control": "oklch(0.62 0.008 260)",
           "ring": "oklch(0.58 0.04 260)",
-          "overlay": "oklch(0.18 0.01 260 / 0.28)"
+          "overlay": "oklch(0.18 0.01 260 / 0.28)",
+          "chart-1": "oklch(0.52 0.13 255)",
+          "chart-2": "oklch(0.62 0.13 70)",
+          "chart-3": "oklch(0.57 0.11 185)",
+          "chart-4": "oklch(0.56 0.15 30)",
+          "chart-5": "oklch(0.5 0.12 300)"
         },
         "dark": {
           "background": "oklch(0.16 0.004 260)",
@@ -127,7 +137,12 @@
           "input": "oklch(1 0 0 / 0.15)",
           "control": "oklch(1 0 0 / 0.4)",
           "ring": "oklch(0.68 0.04 260)",
-          "overlay": "oklch(0.05 0 0 / 0.6)"
+          "overlay": "oklch(0.05 0 0 / 0.6)",
+          "chart-1": "oklch(0.66 0.13 255)",
+          "chart-2": "oklch(0.69 0.12 75)",
+          "chart-3": "oklch(0.62 0.11 185)",
+          "chart-4": "oklch(0.63 0.15 30)",
+          "chart-5": "oklch(0.62 0.12 300)"
         }
       },
       "css": {
@@ -201,7 +216,14 @@
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
           "--carousel-nav-hover-motion": "initial",
-          "--carousel-nav-press-motion": "initial"
+          "--carousel-nav-press-motion": "initial",
+          "--alert-radius": "initial",
+          "--stepper-radius": "initial",
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial",
+          "--sortable-list-radius": "initial",
+          "--composer-radius": "initial",
+          "--chart-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -368,6 +390,11 @@
           "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)",
           "radius-sm": "calc(var(--radius) * 0.6)",
           "radius-md": "calc(var(--radius) * 0.8)",
           "radius-lg": "var(--radius)",
@@ -412,7 +439,12 @@
           "input": "oklch(0.845 0.026 66)",
           "control": "oklch(0.6 0.03 62)",
           "ring": "oklch(0.6 0.15 42)",
-          "overlay": "oklch(0.28 0.04 45 / 0.3)"
+          "overlay": "oklch(0.28 0.04 45 / 0.3)",
+          "chart-1": "oklch(0.58 0.15 40)",
+          "chart-2": "oklch(0.53 0.11 235)",
+          "chart-3": "oklch(0.61 0.13 85)",
+          "chart-4": "oklch(0.5 0.12 340)",
+          "chart-5": "oklch(0.57 0.12 140)"
         },
         "dark": {
           "background": "oklch(0.19 0.012 50)",
@@ -439,7 +471,12 @@
           "input": "oklch(0.95 0.03 75 / 0.17)",
           "control": "oklch(0.95 0.03 75 / 0.4)",
           "ring": "oklch(0.74 0.13 48)",
-          "overlay": "oklch(0.1 0.02 45 / 0.6)"
+          "overlay": "oklch(0.1 0.02 45 / 0.6)",
+          "chart-1": "oklch(0.68 0.14 45)",
+          "chart-2": "oklch(0.64 0.11 235)",
+          "chart-3": "oklch(0.69 0.12 85)",
+          "chart-4": "oklch(0.62 0.12 340)",
+          "chart-5": "oklch(0.66 0.12 140)"
         }
       },
       "css": {
@@ -514,7 +551,14 @@
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
           "--carousel-nav-hover-motion": "initial",
-          "--carousel-nav-press-motion": "initial"
+          "--carousel-nav-press-motion": "initial",
+          "--alert-radius": "initial",
+          "--stepper-radius": "initial",
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial",
+          "--sortable-list-radius": "initial",
+          "--composer-radius": "initial",
+          "--chart-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -681,6 +725,11 @@
           "color-control": "var(--control)",
           "color-ring": "var(--ring)",
           "color-overlay": "var(--overlay)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)",
           "radius-sm": "calc(var(--radius) * 0.6)",
           "radius-md": "calc(var(--radius) * 0.8)",
           "radius-lg": "var(--radius)",
@@ -725,7 +774,12 @@
           "input": "oklch(0.17 0 0)",
           "control": "oklch(0.17 0 0)",
           "ring": "oklch(0.55 0.18 122)",
-          "overlay": "oklch(0.17 0 0 / 0.45)"
+          "overlay": "oklch(0.17 0 0 / 0.45)",
+          "chart-1": "oklch(0.58 0.15 140)",
+          "chart-2": "oklch(0.5 0.2 262)",
+          "chart-3": "oklch(0.61 0.13 75)",
+          "chart-4": "oklch(0.48 0.17 305)",
+          "chart-5": "oklch(0.58 0.19 35)"
         },
         "dark": {
           "background": "oklch(0.15 0 0)",
@@ -752,7 +806,12 @@
           "input": "oklch(0.84 0.006 95)",
           "control": "oklch(0.84 0.006 95)",
           "ring": "oklch(0.72 0.17 122)",
-          "overlay": "oklch(0.05 0 0 / 0.7)"
+          "overlay": "oklch(0.05 0 0 / 0.7)",
+          "chart-1": "oklch(0.68 0.16 140)",
+          "chart-2": "oklch(0.62 0.17 258)",
+          "chart-3": "oklch(0.7 0.13 80)",
+          "chart-4": "oklch(0.6 0.16 305)",
+          "chart-5": "oklch(0.66 0.18 35)"
         }
       },
       "css": {
@@ -830,7 +889,14 @@
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
           "--carousel-nav-hover-motion": "initial",
-          "--carousel-nav-press-motion": "initial"
+          "--carousel-nav-press-motion": "initial",
+          "--alert-radius": "initial",
+          "--stepper-radius": "initial",
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial",
+          "--sortable-list-radius": "initial",
+          "--composer-radius": "initial",
+          "--chart-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -980,7 +1046,12 @@
           "input": "oklch(0.87 0.006 260)",
           "control": "oklch(0.62 0.008 260)",
           "ring": "oklch(0.58 0.04 260)",
-          "overlay": "oklch(0.18 0.01 260 / 0.28)"
+          "overlay": "oklch(0.18 0.01 260 / 0.28)",
+          "chart-1": "oklch(0.52 0.13 255)",
+          "chart-2": "oklch(0.62 0.13 70)",
+          "chart-3": "oklch(0.57 0.11 185)",
+          "chart-4": "oklch(0.56 0.15 30)",
+          "chart-5": "oklch(0.5 0.12 300)"
         },
         "dark": {
           "background": "oklch(0.16 0.004 260)",
@@ -1007,7 +1078,12 @@
           "input": "oklch(1 0 0 / 0.15)",
           "control": "oklch(1 0 0 / 0.4)",
           "ring": "oklch(0.68 0.04 260)",
-          "overlay": "oklch(0.05 0 0 / 0.6)"
+          "overlay": "oklch(0.05 0 0 / 0.6)",
+          "chart-1": "oklch(0.66 0.13 255)",
+          "chart-2": "oklch(0.69 0.12 75)",
+          "chart-3": "oklch(0.62 0.11 185)",
+          "chart-4": "oklch(0.63 0.15 30)",
+          "chart-5": "oklch(0.62 0.12 300)"
         }
       },
       "css": {
@@ -1081,7 +1157,14 @@
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
           "--carousel-nav-hover-motion": "initial",
-          "--carousel-nav-press-motion": "initial"
+          "--carousel-nav-press-motion": "initial",
+          "--alert-radius": "initial",
+          "--stepper-radius": "initial",
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial",
+          "--sortable-list-radius": "initial",
+          "--composer-radius": "initial",
+          "--chart-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1129,7 +1212,12 @@
           "input": "oklch(0.845 0.026 66)",
           "control": "oklch(0.6 0.03 62)",
           "ring": "oklch(0.6 0.15 42)",
-          "overlay": "oklch(0.28 0.04 45 / 0.3)"
+          "overlay": "oklch(0.28 0.04 45 / 0.3)",
+          "chart-1": "oklch(0.58 0.15 40)",
+          "chart-2": "oklch(0.53 0.11 235)",
+          "chart-3": "oklch(0.61 0.13 85)",
+          "chart-4": "oklch(0.5 0.12 340)",
+          "chart-5": "oklch(0.57 0.12 140)"
         },
         "dark": {
           "background": "oklch(0.19 0.012 50)",
@@ -1156,7 +1244,12 @@
           "input": "oklch(0.95 0.03 75 / 0.17)",
           "control": "oklch(0.95 0.03 75 / 0.4)",
           "ring": "oklch(0.74 0.13 48)",
-          "overlay": "oklch(0.1 0.02 45 / 0.6)"
+          "overlay": "oklch(0.1 0.02 45 / 0.6)",
+          "chart-1": "oklch(0.68 0.14 45)",
+          "chart-2": "oklch(0.64 0.11 235)",
+          "chart-3": "oklch(0.69 0.12 85)",
+          "chart-4": "oklch(0.62 0.12 340)",
+          "chart-5": "oklch(0.66 0.12 140)"
         }
       },
       "css": {
@@ -1231,7 +1324,14 @@
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
           "--carousel-nav-hover-motion": "initial",
-          "--carousel-nav-press-motion": "initial"
+          "--carousel-nav-press-motion": "initial",
+          "--alert-radius": "initial",
+          "--stepper-radius": "initial",
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial",
+          "--sortable-list-radius": "initial",
+          "--composer-radius": "initial",
+          "--chart-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1279,7 +1379,12 @@
           "input": "oklch(0.17 0 0)",
           "control": "oklch(0.17 0 0)",
           "ring": "oklch(0.55 0.18 122)",
-          "overlay": "oklch(0.17 0 0 / 0.45)"
+          "overlay": "oklch(0.17 0 0 / 0.45)",
+          "chart-1": "oklch(0.58 0.15 140)",
+          "chart-2": "oklch(0.5 0.2 262)",
+          "chart-3": "oklch(0.61 0.13 75)",
+          "chart-4": "oklch(0.48 0.17 305)",
+          "chart-5": "oklch(0.58 0.19 35)"
         },
         "dark": {
           "background": "oklch(0.15 0 0)",
@@ -1306,7 +1411,12 @@
           "input": "oklch(0.84 0.006 95)",
           "control": "oklch(0.84 0.006 95)",
           "ring": "oklch(0.72 0.17 122)",
-          "overlay": "oklch(0.05 0 0 / 0.7)"
+          "overlay": "oklch(0.05 0 0 / 0.7)",
+          "chart-1": "oklch(0.68 0.16 140)",
+          "chart-2": "oklch(0.62 0.17 258)",
+          "chart-3": "oklch(0.7 0.13 80)",
+          "chart-4": "oklch(0.6 0.16 305)",
+          "chart-5": "oklch(0.66 0.18 35)"
         }
       },
       "css": {
@@ -1384,7 +1494,14 @@
           "--calendar-month-motion": "initial",
           "--calendar-month-motion-axis": "initial",
           "--carousel-nav-hover-motion": "initial",
-          "--carousel-nav-press-motion": "initial"
+          "--carousel-nav-press-motion": "initial",
+          "--alert-radius": "initial",
+          "--stepper-radius": "initial",
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial",
+          "--sortable-list-radius": "initial",
+          "--composer-radius": "initial",
+          "--chart-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -3127,6 +3244,228 @@
           "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
           "shadow-input": "var(--input-shadow, var(--elevation-control))",
           "color-input-background": "var(--input-background, transparent)"
+        }
+      }
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "An inline message about the page or a form: a tone disc, a title, a detail, an action and a dismiss.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-alert": "var(--alert-radius, var(--radius))",
+          "radius-alert-mark": "var(--badge-radius, calc(var(--radius) * 9999))"
+        }
+      }
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input group",
+      "description": "One text field with addons inside its border: an icon, a prefix or suffix, a button or a keyboard hint.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Where a multi-step flow is: numbered steps joined by a line, done ones ticked, the current one ringed.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-stepper": "var(--stepper-radius, calc(var(--radius) * 9999))",
+          "radius-stepper-trigger": "var(--button-radius, calc(var(--radius) * 0.8))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "A removable chip for an applied filter, a recipient, a tag or an attachment, popping in and out.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/chip.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-chip": "var(--chip-radius, var(--badge-radius, calc(var(--radius) * 9999)))",
+          "radius-chip-remove": "max(0px, calc(var(--chip-radius, var(--badge-radius, calc(var(--radius) * 9999))) - var(--spacing)))"
+        }
+      }
+    },
+    {
+      "name": "file-drop-zone",
+      "type": "registry:ui",
+      "title": "File drop zone",
+      "description": "A place to drop files or click to browse, checking type, size and count, with drag and error states.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/file-drop-zone.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-file-drop-zone": "var(--file-drop-zone-radius, var(--card-radius, calc(var(--radius) * 1.4)))",
+          "radius-file-drop-zone-icon": "var(--button-radius, calc(var(--radius) * 0.8))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable list",
+      "description": "A list people put in their own order, by dragging a handle or by keyboard, with every step announced.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-sortable-item": "var(--sortable-list-radius, var(--radius))",
+          "radius-sortable-handle": "max(0px, calc(var(--sortable-list-radius, var(--radius)) - var(--spacing) * 2))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "A message composer for a chat or an agent: a growing field, attachments, a footer of tools, and Send that turns into Stop.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/composer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/chip.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-composer": "var(--composer-radius, var(--input-radius, calc(var(--radius) * 0.8)))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "recharts@^3.10.1",
+        "react-is"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-chart-1": "var(--chart-1, var(--primary))",
+          "color-chart-2": "var(--chart-2, color-mix(in oklab, var(--primary) 55%, var(--muted-foreground)))",
+          "color-chart-3": "var(--chart-3, var(--muted-foreground))",
+          "color-chart-4": "var(--chart-4, color-mix(in oklab, var(--primary) 75%, var(--background)))",
+          "color-chart-5": "var(--chart-5, color-mix(in oklab, var(--muted-foreground) 70%, var(--background)))",
+          "radius-chart-bar": "var(--chart-radius, calc(var(--radius) * 0.5))",
+          "radius-chart-swatch": "calc(var(--chart-radius, calc(var(--radius) * 0.5)) * 0.5)",
+          "radius-chart-empty": "var(--card-radius, calc(var(--radius) * 1.4))",
+          "radius-tooltip": "calc(var(--popover-radius, var(--radius)) * 0.75)",
+          "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
         }
       }
     },

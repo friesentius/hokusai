@@ -35,6 +35,11 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 | `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface. |
 | `--ring` | `bg-ring` `text-ring` `border-ring` | Keyboard focus outline. |
 | `--overlay` | `bg-overlay` `text-overlay` `border-overlay` | Backdrop behind modal surfaces. |
+| `--chart-1` | `bg-chart-1` `text-chart-1` `border-chart-1` | First data series in a chart, and the colour of a chart with one. The five chart colours are taken in order, never by rank; each reaches 3:1 on every surface and its neighbours stay apart with colour vision deficiency. |
+| `--chart-2` | `bg-chart-2` `text-chart-2` `border-chart-2` | Second data series in a chart. |
+| `--chart-3` | `bg-chart-3` `text-chart-3` `border-chart-3` | Third data series in a chart. |
+| `--chart-4` | `bg-chart-4` `text-chart-4` `border-chart-4` | Fourth data series in a chart. |
+| `--chart-5` | `bg-chart-5` `text-chart-5` `border-chart-5` | Fifth data series in a chart. |
 
 ## Elevation
 
@@ -152,6 +157,13 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--calendar-month-motion-axis` | `Calendar` month slide axis, `Calendar` and `DatePicker` `monthMotionAxis` | `0` | Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one. |
 | `--carousel-nav-hover-motion` | `CarouselPrevious` and `CarouselNext` hover motion, their own `hoverMotion` | `none` | How CarouselPrevious and CarouselNext move while hovered: `none` (colour only), `lift`, `nudge` toward the slide they lead to, `arrow` (only the arrow leans ahead), `grow`, `glow` or `fill` (a primary fill wipes across in the arrow's direction). Reduced motion drops every distance and scale and keeps the colour. A nav button's own `hoverMotion` sets it for one. |
 | `--carousel-nav-press-motion` | `CarouselPrevious` and `CarouselNext` press motion, their own `pressMotion` | `preset` | How CarouselPrevious and CarouselNext move while pressed: `preset` (the preset's own press, as any Button), `none`, `squash`, `push` toward the slide they lead to, `sink`, `spring` (squash, then back on the enter curve over the slow duration), `kick` (the arrow shoots ahead) or `pulse` (a ring ripples out on each click). Reduced motion drops every distance and scale. A nav button's own `pressMotion` sets it for one. |
+| `--alert-radius` | `rounded-alert` | `var(--radius)` | Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark. |
+| `--stepper-radius` | `rounded-stepper` | `calc(var(--radius) * 9999)` | Corner radius of a stepper's step indicators: round in rounded presets, square in square ones. |
+| `--chip-radius` | `rounded-chip` `rounded-chip-remove` | `var(--badge-radius, calc(var(--radius) * 9999))` | Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter. |
+| `--file-drop-zone-radius` | `rounded-file-drop-zone` | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners. |
+| `--sortable-list-radius` | `rounded-sortable-item` `rounded-sortable-handle` | `var(--radius)` | Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter. |
+| `--composer-radius` | `rounded-composer` | `var(--input-radius, calc(var(--radius) * 0.8))` | Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons keep the button radius. |
+| `--chart-radius` | `rounded-chart-bar` `rounded-chart-swatch` | `calc(var(--radius) * 0.5)` | Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it. |
 
 ## Presets
 

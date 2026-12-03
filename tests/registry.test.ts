@@ -108,7 +108,12 @@ describe.each(
   const installed = installedWith(entry)
 
   it("declares every package and Hokusai item its files import", () => {
-    const packages = new Set(installed.flatMap((each) => each.dependencies ?? []))
+    // A dependency may pin a range, as recharts@^3 does; the package is the name before it.
+    const packages = new Set(
+      installed.flatMap((each) =>
+        (each.dependencies ?? []).map((dependency) => dependency.replace(/(?<=.)@.*$/, "")),
+      ),
+    )
     const names = new Set(installed.map((each) => each.name))
     for (const source of sources) {
       const { module, errors } = parseSync(source, readFileSync(path.join(root, source), "utf8"))

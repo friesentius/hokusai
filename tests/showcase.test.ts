@@ -38,27 +38,14 @@ describe("showcase pages", () => {
 
   it("lists the newest batch on the New page", () => {
     expect(latest.map((entry) => entry.slug)).toEqual([
-      "separator",
-      "aspect-ratio",
-      "breadcrumb",
-      "context-menu",
-      "hover-card",
-      "menubar",
-      "navigation-menu",
-      "one-time-code-input",
-      "drawer",
-      "calendar",
-      "date-picker",
-      "command-palette",
-      "sidebar",
-      "pagination",
-      "collapsible",
-      "empty-state",
-      "scroll-area",
-      "resizable",
-      "carousel",
-      "spinner",
-      "kbd",
+      "alert",
+      "input-group",
+      "stepper",
+      "chip",
+      "file-drop-zone",
+      "sortable-list",
+      "composer",
+      "chart",
     ])
   })
 

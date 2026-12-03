@@ -8,6 +8,14 @@ import {
   AlertDialogBlock,
   ApprovalCardBlock,
   PromptBarBlock,
+  AlertBlock,
+  ChartBlock,
+  ComposerBlock,
+  SortableListBlock,
+  FileDropZoneBlock,
+  ChipBlock,
+  StepperBlock,
+  InputGroupBlock,
   AnimatedGridPatternBlock,
   AspectRatioBlock,
   AuroraTextBlock,
@@ -84,6 +92,7 @@ export const batches: Record<number, string> = {
   3: "Batch 3",
   4: "Batch 4",
   5: "Batch 5",
+  6: "Batch 6",
 }
 
 export interface Entry {
@@ -636,6 +645,78 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: PromptBarBlock,
+  },
+  {
+    slug: "alert",
+    title: "Alert",
+    summary: "An inline message about the page or a form, with a tone, an action and a dismiss.",
+    group: "Display",
+    batch: 6,
+    Demo: AlertBlock,
+  },
+  {
+    slug: "input-group",
+    title: "Input group",
+    summary: "One field with an icon, a prefix or suffix, a button or a hint inside its border.",
+    group: "Forms",
+    batch: 6,
+    Demo: InputGroupBlock,
+  },
+  {
+    slug: "stepper",
+    title: "Stepper",
+    summary:
+      "Where a multi-step flow is: numbered steps joined by a line that fills as each is done.",
+    group: "Navigation",
+    batch: 6,
+    wide: true,
+    Demo: StepperBlock,
+  },
+  {
+    slug: "chip",
+    title: "Chip",
+    summary: "A value someone chose and can take back: a filter, a recipient, a tag.",
+    group: "Display",
+    batch: 6,
+    Demo: ChipBlock,
+  },
+  {
+    slug: "file-drop-zone",
+    title: "File drop zone",
+    summary: "Drop files or click to browse, with type, size and count limits and clear refusals.",
+    group: "Forms",
+    batch: 6,
+    wide: true,
+    Demo: FileDropZoneBlock,
+  },
+  {
+    slug: "sortable-list",
+    title: "Sortable list",
+    summary:
+      "A list people reorder by dragging a handle or with the keyboard, every step announced.",
+    group: "Display",
+    batch: 6,
+    Demo: SortableListBlock,
+  },
+  {
+    slug: "composer",
+    title: "Composer",
+    summary:
+      "A chat message composer: a growing field, attachments, tools, and Send that turns into Stop.",
+    group: "Forms",
+    batch: 6,
+    wide: true,
+    Demo: ComposerBlock,
+  },
+  {
+    slug: "chart",
+    title: "Chart",
+    summary:
+      "Line, area and bar charts in the preset's chart colours, with a tooltip and a data table.",
+    group: "Display",
+    batch: 6,
+    wide: true,
+    Demo: ChartBlock,
   },
 ]
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { DirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ArchiveIcon,
@@ -11,6 +11,9 @@ import {
   CopyIcon,
   DownloadIcon,
   EyeIcon,
+  EyeOffIcon,
+  LinkIcon,
+  PaperclipIcon,
   SendIcon,
   SlidersHorizontalIcon,
   InfoIcon,
@@ -22,6 +25,7 @@ import {
   LogOutIcon,
   Maximize2Icon,
   PlusIcon,
+  RotateCcwIcon,
   RotateCwIcon,
   SearchIcon,
   SettingsIcon,
@@ -81,6 +85,45 @@ import { ThinkingState } from "@/components/ui/thinking-state"
 import { TaskRow, TaskRows } from "@/components/ui/task-rows"
 import { ApprovalCard } from "@/components/ui/approval-card"
 import { PromptBar } from "@/components/ui/prompt-bar"
+import { Alert, AlertAction, AlertClose, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from "@/components/ui/input-group"
+import {
+  Stepper,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger,
+} from "@/components/ui/stepper"
+import { Chip, ChipGroup } from "@/components/ui/chip"
+import { Chart, type ChartRow } from "@/components/ui/chart"
+import {
+  FileDropZone,
+  FileDropZoneArea,
+  FileDropZoneDescription,
+  FileDropZoneErrors,
+  FileDropZoneIcon,
+  FileDropZoneTitle,
+  formatBytes,
+} from "@/components/ui/file-drop-zone"
+import { SortableHandle, SortableItem, SortableList } from "@/components/ui/sortable-list"
+import {
+  Composer,
+  ComposerAttachments,
+  ComposerButton,
+  ComposerFooter,
+  ComposerInput,
+  ComposerSubmit,
+  ComposerTools,
+} from "@/components/ui/composer"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4338,6 +4381,841 @@ export function PromptBarBlock() {
       <div className="flex flex-col gap-4">
         <PromptBar className="max-w-md" onSubmit={() => {}} />
         <PromptBar className="max-w-md" disabled defaultValue="Sending..." />
+      </div>
+    </Block>
+  )
+}
+
+export function AlertBlock() {
+  const [stockOpen, setStockOpen] = useState(true)
+  return (
+    <Block
+      id="component-alert"
+      title="Alert"
+      note="An inline message about the page or a form. Dismiss the stock alert and show it again to watch it leave and enter on the rise pattern; reduced motion keeps only the fade."
+    >
+      <div className="flex flex-col gap-4">
+        <Alert variant="destructive">
+          <AlertTitle>Proof 4 could not be sent to press</AlertTitle>
+          <AlertDescription>
+            Hokuto Offset rejected the file: two images are below 300 dpi.
+          </AlertDescription>
+          <AlertAction>
+            <Button variant="outline" size="sm">
+              <RotateCwIcon aria-hidden />
+              Retry
+            </Button>
+          </AlertAction>
+        </Alert>
+        <Alert variant="warning" open={stockOpen} onOpenChange={setStockOpen}>
+          <AlertTitle>Munken Pure 120 gsm is running low</AlertTitle>
+          <AlertDescription>
+            420 sheets left, enough for the Autumn catalogue but not the reprint.
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm">Reorder stock</Button>
+          </AlertAction>
+          <AlertClose />
+        </Alert>
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          disabled={stockOpen}
+          onClick={() => setStockOpen(true)}
+        >
+          Show the stock alert again
+        </Button>
+        <Alert variant="success">
+          <AlertTitle>Imported 48 orders from the spring catalogue</AlertTitle>
+          <AlertDescription>Every order kept its paper stock and delivery date.</AlertDescription>
+        </Alert>
+        <Alert>
+          <AlertTitle>Proofs now keep their comments when you upload a new version</AlertTitle>
+          <AlertClose />
+        </Alert>
+        <RightToLeft>
+          <Alert variant="warning">
+            <AlertTitle>Right to left</AlertTitle>
+            <AlertDescription>The disc, the action and the close button mirror</AlertDescription>
+            <AlertAction>
+              <Button variant="outline" size="sm">
+                Review
+              </Button>
+            </AlertAction>
+            <AlertClose />
+          </Alert>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+function PasswordField() {
+  const [shown, setShown] = useState(false)
+  return (
+    <Field>
+      <FieldLabel>Studio password</FieldLabel>
+      <InputGroup>
+        <InputGroupInput
+          type={shown ? "text" : "password"}
+          defaultValue="kanagawa-wave-1831"
+          autoComplete="off"
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            size="icon"
+            aria-label={shown ? "Hide password" : "Show password"}
+            aria-pressed={shown}
+            onClick={() => setShown((value) => !value)}
+          >
+            {shown ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </Field>
+  )
+}
+
+function ShareLinkField() {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 1600)
+    return () => clearTimeout(timer)
+  }, [copied])
+  return (
+    <Field>
+      <FieldLabel>Proof link</FieldLabel>
+      <InputGroup>
+        <InputGroupAddon>
+          <LinkIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput readOnly defaultValue="hokusai.studio/p/autumn-4" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton onClick={() => setCopied(true)}>
+            {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+            {copied ? "Copied" : "Copy"}
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </Field>
+  )
+}
+
+export function InputGroupBlock() {
+  return (
+    <Block
+      id="component-input-group"
+      title="Input group"
+      note="Icons, units, buttons and hints inside one field. Tab into each: the ring goes around the whole group, and a click on an addon puts the caret in the field."
+    >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>Search runs</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput type="search" placeholder="Run, client or stock" />
+            <InputGroupAddon align="inline-end">
+              <KbdGroup>
+                <Kbd>⌘</Kbd>
+                <Kbd>K</Kbd>
+              </KbdGroup>
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+        <Field>
+          <FieldLabel>Paper weight</FieldLabel>
+          <InputGroup>
+            <InputGroupInput defaultValue="120" inputMode="numeric" autoComplete="off" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>gsm</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+          <FieldDescription>Between 60 and 350 for the Heidelberg.</FieldDescription>
+        </Field>
+        <PasswordField />
+        <ShareLinkField />
+        <Field>
+          <FieldLabel>Shop address</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <InputGroupText>https://</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput defaultValue="hokuto-offset.jp" autoComplete="off" />
+          </InputGroup>
+        </Field>
+        <Field invalid>
+          <FieldLabel>Copies</FieldLabel>
+          <InputGroup>
+            <InputGroupInput defaultValue="120" inputMode="numeric" autoComplete="off" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>copies</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+          <FieldError>Enter at least 250 copies for offset.</FieldError>
+        </Field>
+        <Field className="sm:col-span-2">
+          <FieldLabel>Note to the printer</FieldLabel>
+          <InputGroup>
+            <InputGroupTextarea placeholder="Trim marks, spot colours, delivery notes" />
+            <InputGroupAddon align="block-end" className="justify-between">
+              <InputGroupButton>
+                <PaperclipIcon aria-hidden />
+                Attach a file
+              </InputGroupButton>
+              <InputGroupText className="pe-1.5 text-xs">Read by Hokuto Offset</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+        <Field disabled>
+          <FieldLabel>Print shop</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput defaultValue="Hokuto Offset" />
+          </InputGroup>
+          <FieldDescription>Set by your studio owner.</FieldDescription>
+        </Field>
+        <RightToLeft>
+          <Field>
+            <FieldLabel>Right to left</FieldLabel>
+            <InputGroup>
+              <InputGroupAddon>
+                <SearchIcon aria-hidden />
+              </InputGroupAddon>
+              <InputGroupInput placeholder="Search runs" />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>Runs only</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+const setupSteps = [
+  { title: "Your studio", description: "Name and size" },
+  { title: "Presses", description: "What you print on" },
+  { title: "Invite team", description: "Who runs the jobs" },
+  { title: "Finish", description: "Review and start" },
+]
+
+function SetupStepper({
+  value,
+  onValueChange,
+  descriptions = false,
+  label = "Setup progress",
+}: {
+  value: number
+  onValueChange?: (step: number) => void
+  descriptions?: boolean
+  label?: string
+}) {
+  return (
+    <Stepper value={value} onValueChange={onValueChange} aria-label={label}>
+      {setupSteps.map((step, index) => (
+        <StepperItem key={step.title} step={index}>
+          <StepperTrigger>
+            <StepperIndicator />
+            <StepperTitle>{step.title}</StepperTitle>
+            {descriptions ? <StepperDescription>{step.description}</StepperDescription> : null}
+          </StepperTrigger>
+          {index < setupSteps.length - 1 ? <StepperSeparator /> : null}
+        </StepperItem>
+      ))}
+    </Stepper>
+  )
+}
+
+const proofSteps = [
+  { title: "Upload artwork", description: "Autumn catalogue, 48 pages" },
+  { title: "Preflight", description: "Two images below 300 dpi" },
+  { title: "Proof approved", description: "Waiting for Ren Okada" },
+  { title: "On press", description: "Hokuto Offset, Thursday" },
+]
+
+export function StepperBlock() {
+  const [step, setStep] = useState(1)
+  return (
+    <Block
+      id="component-stepper"
+      title="Stepper"
+      note="Continue to watch the line fill and the tick pop in; click a done step to go back. Narrow, only the current step keeps its title. Reduced motion fills the line at once."
+    >
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-5">
+          <SetupStepper value={step} onValueChange={setStep} />
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={step === 0}
+              onClick={() => setStep((value) => Math.max(0, value - 1))}
+            >
+              Back
+            </Button>
+            <Button
+              size="sm"
+              disabled={step === setupSteps.length}
+              onClick={() => setStep((value) => Math.min(setupSteps.length, value + 1))}
+            >
+              {step >= setupSteps.length - 1 ? "Finish setup" : "Continue"}
+            </Button>
+          </div>
+        </div>
+        <Example label="With descriptions">
+          <SetupStepper value={2} descriptions label="Setup progress with descriptions" />
+        </Example>
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+          <Example label="Vertical, with a step that needs attention">
+            <Stepper value={2} orientation="vertical" aria-label="Proof 4">
+              {proofSteps.map((each, index) => (
+                <StepperItem key={each.title} step={index} invalid={index === 1}>
+                  <StepperTrigger>
+                    <StepperIndicator />
+                    <StepperTitle>{each.title}</StepperTitle>
+                    <StepperDescription>{each.description}</StepperDescription>
+                  </StepperTrigger>
+                  {index < proofSteps.length - 1 ? <StepperSeparator /> : null}
+                </StepperItem>
+              ))}
+            </Stepper>
+          </Example>
+          <div className="flex flex-col gap-8">
+            <Example label="Narrow: the current step keeps its title">
+              <div className="w-64 max-w-full">
+                <SetupStepper value={1} label="Setup progress, narrow" />
+              </div>
+            </Example>
+            <RightToLeft>
+              <Example label="Right to left">
+                <SetupStepper value={2} label="Setup progress, right to left" />
+              </Example>
+            </RightToLeft>
+          </div>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+const allFilters = [
+  "On press",
+  "Proofing",
+  "Owner: Ren Okada",
+  "500 to 2,000 copies",
+  "Munken Pure",
+]
+
+export function ChipBlock() {
+  const [filters, setFilters] = useState(allFilters.slice(0, 4))
+  const [invitees, setInvitees] = useState(["Ren Okada", "Ana Ferreira", "Hokuto Offset"])
+  const [rtlFilters, setRtlFilters] = useState(["On press", "Proofing"])
+  const missing = allFilters.filter((filter) => !filters.includes(filter))
+  return (
+    <Block
+      id="component-chip"
+      title="Chip"
+      note="Remove a filter with its button, or Backspace on it: the chip pops out and focus moves to the next one. Add one back to watch it pop in; reduced motion keeps only the fade."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Applied filters">
+          <div className="flex w-full flex-col gap-3">
+            <ChipGroup aria-label="Applied filters">
+              {filters.map((filter) => (
+                <Chip
+                  key={filter}
+                  onRemove={() =>
+                    setFilters((current) => current.filter((each) => each !== filter))
+                  }
+                >
+                  {filter}
+                </Chip>
+              ))}
+            </ChipGroup>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={missing.length === 0}
+                onClick={() => setFilters((current) => [...current, missing[0]!])}
+              >
+                <PlusIcon aria-hidden />
+                Add a filter
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={filters.length === 0}
+                onClick={() => setFilters([])}
+              >
+                Clear all
+              </Button>
+            </div>
+          </div>
+        </Example>
+        <Example label="Outline and small: recipients">
+          <ChipGroup aria-label="Recipients">
+            {invitees.map((name) => (
+              <Chip
+                key={name}
+                variant="outline"
+                size="sm"
+                onRemove={() => setInvitees((current) => current.filter((each) => each !== name))}
+              >
+                {name}
+              </Chip>
+            ))}
+          </ChipGroup>
+        </Example>
+        <Example label="Without a remove button, and disabled">
+          <Chip>Spot colour</Chip>
+          <Chip variant="outline">Foil title</Chip>
+          <Chip disabled onRemove={() => {}}>
+            Locked by Ren Okada
+          </Chip>
+        </Example>
+        <RightToLeft>
+          <Example label="Right to left">
+            <ChipGroup aria-label="Applied filters, right to left">
+              {rtlFilters.map((filter) => (
+                <Chip
+                  key={filter}
+                  onRemove={() =>
+                    setRtlFilters((current) => current.filter((each) => each !== filter))
+                  }
+                >
+                  {filter}
+                </Chip>
+              ))}
+            </ChipGroup>
+          </Example>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+export function FileDropZoneBlock() {
+  const nextId = useRef(1)
+  const [files, setFiles] = useState<Array<{ id: number; name: string; size: number }>>([
+    { id: 0, name: "autumn-catalogue-cover.pdf", size: 18_400_000 },
+  ])
+  return (
+    <Block
+      id="component-file-drop-zone"
+      title="File drop zone"
+      note="Drag files over the first zone, or click it (or press Enter) to browse. Images and PDFs up to 50 MB, four at a time: anything else is refused with a reason. The icon lifts while files it takes are over it."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="flex flex-col gap-4 sm:col-span-2">
+          <FileDropZone
+            accept="application/pdf,image/*"
+            maxSize={50_000_000}
+            maxFiles={4}
+            multiple
+            onFilesAccepted={(added) => {
+              const entries = added.map((file) => ({
+                id: nextId.current++,
+                name: file.name,
+                size: file.size,
+              }))
+              setFiles((current) => [...current, ...entries])
+            }}
+          >
+            <FileDropZoneArea>
+              <FileDropZoneIcon />
+              <FileDropZoneTitle>Drop artwork here, or click to browse</FileDropZoneTitle>
+              <FileDropZoneDescription>
+                PDF or images, up to 50 MB each, four at a time
+              </FileDropZoneDescription>
+            </FileDropZoneArea>
+            <FileDropZoneErrors />
+          </FileDropZone>
+          {files.length > 0 ? (
+            <ChipGroup aria-label="Artwork for proof 4">
+              {files.map((file) => (
+                <Chip
+                  key={file.id}
+                  variant="outline"
+                  removeLabel={`Remove ${file.name}`}
+                  onRemove={() =>
+                    setFiles((current) => current.filter((each) => each.id !== file.id))
+                  }
+                >
+                  {file.name}
+                  <span className="ms-1.5 font-normal text-muted-foreground tabular-nums">
+                    {formatBytes(file.size, "en")}
+                  </span>
+                </Chip>
+              ))}
+            </ChipGroup>
+          ) : null}
+        </div>
+        <Example label="Invalid: a required file is missing">
+          <FileDropZone accept="application/pdf" invalid className="w-full">
+            <FileDropZoneArea className="min-h-32">
+              <FileDropZoneTitle>Drop the cover as a PDF</FileDropZoneTitle>
+              <FileDropZoneDescription>One file, up to 20 MB</FileDropZoneDescription>
+            </FileDropZoneArea>
+            <p className="text-[0.8125rem] text-destructive">
+              Add the cover before sending proof 4 to press.
+            </p>
+          </FileDropZone>
+        </Example>
+        <Example label="Disabled">
+          <FileDropZone disabled className="w-full">
+            <FileDropZoneArea className="min-h-32">
+              <FileDropZoneTitle>Uploads open once the proof is approved</FileDropZoneTitle>
+              <FileDropZoneDescription>Ren Okada approves proofs</FileDropZoneDescription>
+            </FileDropZoneArea>
+          </FileDropZone>
+        </Example>
+        <div className="sm:col-span-2">
+          <RightToLeft>
+            <Example label="Right to left">
+              <FileDropZone className="w-full">
+                <FileDropZoneArea className="min-h-32" />
+              </FileDropZone>
+            </Example>
+          </RightToLeft>
+        </div>
+      </div>
+    </Block>
+  )
+}
+
+const printQueue = [
+  { id: "autumn", name: "Autumn catalogue", copies: 2400, status: "On press" },
+  { id: "lookbook", name: "Spring lookbook", copies: 800, status: "Proofing" },
+  { id: "menus", name: "Kamakura Bistro menus", copies: 250, status: "Ready" },
+  { id: "posters", name: "Enoshima festival posters", copies: 120, status: "Ready" },
+  { id: "cards", name: "Ren Okada business cards", copies: 500, status: "Ready" },
+] as const
+
+const queueStatus = { "On press": "success", Proofing: "warning", Ready: "outline" } as const
+
+export function SortableListBlock() {
+  const [order, setOrder] = useState<string[]>(printQueue.map((job) => job.id))
+  const [stages, setStages] = useState(["Prepress", "Plates", "Printing", "Binding"])
+  return (
+    <Block
+      id="component-sortable-list"
+      title="Sortable list"
+      note="Drag a grip to reorder the print queue; the others glide aside. Or Tab to a grip, press Space, move with the arrow keys and press Space again; Escape puts it back. Reduced motion moves them at once."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="flex flex-col gap-3 sm:col-span-2">
+          <SortableList value={order} onValueChange={setOrder} aria-label="Print queue">
+            {order.map((id) => {
+              const job = printQueue.find((each) => each.id === id)!
+              return (
+                <SortableItem key={id} value={id} label={job.name}>
+                  <SortableHandle />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">{job.name}</span>
+                    <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
+                      {countFormat.format(job.copies)} copies
+                    </span>
+                  </span>
+                  <Badge variant={queueStatus[job.status]}>{job.status}</Badge>
+                </SortableItem>
+              )
+            })}
+          </SortableList>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start"
+            disabled={order.every((id, index) => id === printQueue[index]!.id)}
+            onClick={() => setOrder(printQueue.map((job) => job.id))}
+          >
+            <RotateCcwIcon aria-hidden />
+            Reset the order
+          </Button>
+        </div>
+        <Example label="A step that cannot be picked up">
+          <SortableList
+            value={stages}
+            onValueChange={setStages}
+            aria-label="Production stages"
+            className="w-full"
+          >
+            {stages.map((stage) => (
+              <SortableItem key={stage} value={stage} disabled={stage === "Prepress"}>
+                <SortableHandle />
+                {stage}
+              </SortableItem>
+            ))}
+          </SortableList>
+        </Example>
+        <RightToLeft>
+          <Example label="Right to left">
+            <SortableList
+              value={["Cover", "Contents", "Index"]}
+              onValueChange={() => {}}
+              aria-label="Sections, right to left"
+              className="w-full"
+            >
+              {["Cover", "Contents", "Index"].map((section) => (
+                <SortableItem key={section} value={section}>
+                  <SortableHandle />
+                  {section}
+                </SortableItem>
+              ))}
+            </SortableList>
+          </Example>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+const briefFiles = ["autumn-brief.pdf", "cover-sketch.png", "paper-samples.jpg"]
+
+function ChatComposer() {
+  const [attachments, setAttachments] = useState(["autumn-brief.pdf"])
+  const [sent, setSent] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!busy) return
+    const timer = setTimeout(() => setBusy(false), 3000)
+    return () => clearTimeout(timer)
+  }, [busy])
+  const next = briefFiles.find((file) => !attachments.includes(file))
+  return (
+    <div className="flex flex-col gap-3">
+      {sent ? (
+        <p className="self-end rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+          {sent}
+        </p>
+      ) : null}
+      <Composer
+        busy={busy}
+        onStop={() => setBusy(false)}
+        onSubmit={(text) => {
+          setSent(text)
+          setAttachments([])
+          setBusy(true)
+        }}
+      >
+        <ComposerAttachments>
+          {attachments.map((file) => (
+            <Chip
+              key={file}
+              size="sm"
+              variant="outline"
+              onRemove={() => setAttachments((current) => current.filter((each) => each !== file))}
+            >
+              <PaperclipIcon aria-hidden className="me-1 inline size-3 align-[-0.125em]" />
+              {file}
+            </Chip>
+          ))}
+        </ComposerAttachments>
+        <ComposerInput placeholder="Ask about the Autumn catalogue" />
+        <ComposerFooter>
+          <ComposerTools>
+            <ComposerButton
+              aria-label="Attach a file"
+              disabled={!next}
+              onClick={() => next && setAttachments((current) => [...current, next])}
+            >
+              <PaperclipIcon aria-hidden />
+            </ComposerButton>
+            <span className="ms-1 hidden items-center gap-1 sm:flex">
+              <Kbd>Enter</Kbd> to send
+            </span>
+          </ComposerTools>
+          <ComposerSubmit />
+        </ComposerFooter>
+      </Composer>
+    </div>
+  )
+}
+
+export function ComposerBlock() {
+  return (
+    <Block
+      id="component-composer"
+      title="Composer"
+      note="Type and press Enter (Shift+Enter for a new line), or attach a file first. While the reply is on its way, Send turns into Stop; the icon pops between the two."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <ChatComposer />
+        </div>
+        <Example label="Disabled">
+          <Composer disabled className="w-full">
+            <ComposerInput placeholder="Ren Okada is replying" />
+            <ComposerFooter>
+              <ComposerTools>
+                <ComposerButton aria-label="Attach a file">
+                  <PaperclipIcon aria-hidden />
+                </ComposerButton>
+              </ComposerTools>
+              <ComposerSubmit />
+            </ComposerFooter>
+          </Composer>
+        </Example>
+        <RightToLeft>
+          <Example label="Right to left">
+            <Composer className="w-full">
+              <ComposerInput placeholder="Message" />
+              <ComposerFooter>
+                <ComposerTools>
+                  <ComposerButton aria-label="Attach a file">
+                    <PaperclipIcon aria-hidden />
+                  </ComposerButton>
+                </ComposerTools>
+                <ComposerSubmit />
+              </ComposerFooter>
+            </Composer>
+          </Example>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+const sheetsPrinted: ChartRow[] = [
+  { month: "Jan", offset: 182, digital: 64, riso: 21 },
+  { month: "Feb", offset: 168, digital: 71, riso: 26 },
+  { month: "Mar", offset: 204, digital: 78, riso: 30 },
+  { month: "Apr", offset: 221, digital: 74, riso: 41 },
+  { month: "May", offset: 196, digital: 88, riso: 38 },
+  { month: "Jun", offset: 175, digital: 95, riso: 33 },
+  { month: "Jul", offset: 158, digital: 102, riso: 29 },
+  { month: "Aug", offset: 149, digital: 97, riso: 35 },
+  { month: "Sep", offset: 213, digital: 109, riso: 44 },
+  { month: "Oct", offset: 246, digital: 118, riso: 52 },
+  { month: "Nov", offset: 262, digital: 126, riso: 47 },
+  { month: "Dec", offset: 231, digital: 113, riso: 39 },
+]
+
+const presses = [
+  { key: "offset", label: "Offset" },
+  { key: "digital", label: "Digital" },
+  { key: "riso", label: "Risograph" },
+]
+
+const thousands = (value: number) =>
+  value === 0 ? "0" : `${new Intl.NumberFormat().format(value)}k`
+
+const jobsPerWeek: ChartRow[] = [
+  { week: "W36", jobs: 14 },
+  { week: "W37", jobs: 19 },
+  { week: "W38", jobs: 17 },
+  { week: "W39", jobs: 23 },
+  { week: "W40", jobs: 21 },
+  { week: "W41", jobs: 28 },
+]
+
+function PressChart() {
+  const [type, setType] = useState<"line" | "area" | "bar">("line")
+  const [range, setRange] = useState("12")
+  const [stacked, setStacked] = useState(false)
+  const data = sheetsPrinted.slice(-Number(range))
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sheets printed</CardTitle>
+        <CardDescription>Thousands of sheets a month, by press.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <ToggleGroup
+            size="sm"
+            value={[type]}
+            onValueChange={(next) => next.length > 0 && setType(next[0] as typeof type)}
+            aria-label="Chart type"
+          >
+            <ToggleGroupItem value="line">Line</ToggleGroupItem>
+            <ToggleGroupItem value="area">Area</ToggleGroupItem>
+            <ToggleGroupItem value="bar">Bar</ToggleGroupItem>
+          </ToggleGroup>
+          <ToggleGroup
+            size="sm"
+            value={[range]}
+            onValueChange={(next) => next.length > 0 && setRange(next[0]!)}
+            aria-label="Range"
+          >
+            <ToggleGroupItem value="6">6 months</ToggleGroupItem>
+            <ToggleGroupItem value="12">12 months</ToggleGroupItem>
+          </ToggleGroup>
+          <Field orientation="horizontal" className="w-auto gap-2" disabled={type === "line"}>
+            <Switch checked={stacked} onCheckedChange={setStacked} />
+            <FieldLabel>Stacked</FieldLabel>
+          </Field>
+        </div>
+        <Chart
+          key={type}
+          type={type}
+          aria-label="Sheets printed a month, by press"
+          data={data}
+          index="month"
+          indexLabel="Month"
+          series={presses}
+          stacked={stacked && type !== "line"}
+          valueFormatter={thousands}
+        />
+      </CardContent>
+    </Card>
+  )
+}
+
+export function ChartBlock() {
+  return (
+    <Block
+      id="component-chart"
+      title="Chart"
+      note="Point at the plot, or focus it and use the Left and Right arrow keys, to read each month. Switch the range to watch the series move to their new values."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <PressChart />
+        </div>
+        <Example label="One series, no legend">
+          <Chart
+            type="bar"
+            className="h-56"
+            aria-label="Print jobs a week"
+            data={jobsPerWeek}
+            index="week"
+            indexLabel="Week"
+            series={[{ key: "jobs", label: "Jobs" }]}
+          />
+        </Example>
+        <Example label="Nothing to show yet">
+          <Chart
+            className="h-56"
+            aria-label="Reprints a week"
+            data={[]}
+            index="week"
+            series={[{ key: "reprints", label: "Reprints" }]}
+            empty="No reprints this quarter"
+          />
+        </Example>
+        <div className="sm:col-span-2">
+          <RightToLeft>
+            <Example label="Right to left">
+              <Chart
+                type="area"
+                className="h-56"
+                aria-label="Sheets printed a month, by press"
+                data={sheetsPrinted.slice(-6)}
+                index="month"
+                series={presses.slice(0, 2)}
+                valueFormatter={thousands}
+              />
+            </Example>
+          </RightToLeft>
+        </div>
       </div>
     </Block>
   )

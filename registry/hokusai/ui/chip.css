@@ -1,0 +1,13 @@
+/*
+ * Chip component tokens. A chip is round in rounded presets and square in
+ * square ones; unset, it follows the badge, a label of the same size. Its
+ * remove button sits one spacing unit inside, with corners that much tighter
+ * so they stay concentric. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-chip: var(--chip-radius, var(--badge-radius, calc(var(--radius) * 9999)));
+  /* prettier-ignore */
+  --radius-chip-remove: max(0px, calc(var(--chip-radius, var(--badge-radius, calc(var(--radius) * 9999))) - var(--spacing)));
+}

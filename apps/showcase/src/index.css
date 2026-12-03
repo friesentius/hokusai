@@ -47,6 +47,14 @@
 @import "../../../registry/hokusai/ui/loading-state.css";
 @import "../../../registry/hokusai/ui/thinking-state.css";
 @import "../../../registry/hokusai/ui/prompt-bar.css";
+@import "../../../registry/hokusai/ui/alert.css";
+@import "../../../registry/hokusai/ui/input-group.css";
+@import "../../../registry/hokusai/ui/stepper.css";
+@import "../../../registry/hokusai/ui/chip.css";
+@import "../../../registry/hokusai/ui/file-drop-zone.css";
+@import "../../../registry/hokusai/ui/sortable-list.css";
+@import "../../../registry/hokusai/ui/composer.css";
+@import "../../../registry/hokusai/ui/chart.css";
 
 @source "../../../registry";
 

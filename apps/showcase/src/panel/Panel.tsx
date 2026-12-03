@@ -65,6 +65,7 @@ const colorGroups: Array<{ title: string; tokens: ColorToken[] }> = [
     ],
   },
   { title: "Lines and overlay", tokens: ["border", "input", "control", "ring", "overlay"] },
+  { title: "Chart series", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] },
 ]
 
 const easingOptions = [
@@ -472,6 +473,13 @@ export function Panel({ builder }: { builder: Builder }) {
               "border-beam-radius",
               "magic-card-size",
               "bento-grid-row",
+              "alert-radius",
+              "stepper-radius",
+              "chip-radius",
+              "file-drop-zone-radius",
+              "sortable-list-radius",
+              "composer-radius",
+              "chart-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -602,6 +610,65 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 The box of a contained accordion and the focus ring of its headings. Unset, 1.4
                 times the radius above, like a card.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Message composers</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("composer-radius") ||
+                  valueOf("input-radius") ||
+                  scaledRem(valueOf("radius"), 0.8)
+                }
+                changed={changed.has("composer-radius")}
+                onChange={(value) => setToken("composer-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The box a chat message is written in. Unset, it follows the text fields; its buttons
+                keep the button corners.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Charts</h3>
+              <Slider
+                label="Bar corner radius"
+                value={valueOf("chart-radius") || scaledRem(valueOf("radius"), 0.5)}
+                changed={changed.has("chart-radius")}
+                onChange={(value) => setToken("chart-radius", value)}
+                min={0}
+                max={1}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The data end of each bar; the end on the baseline stays square. Unset, half the
+                radius above. Series colours are chart-1 to chart-5, under Colour.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">File drop zones</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("file-drop-zone-radius") ||
+                  valueOf("card-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("file-drop-zone-radius")}
+                onChange={(value) => setToken("file-drop-zone-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The dashed area files are dropped on. Unset, it follows the cards, a box of the same
+                size.
               </p>
             </div>
             <div className="flex flex-col gap-4">
@@ -914,6 +981,39 @@ export function Panel({ builder }: { builder: Builder }) {
                 />
               </div>
             </Corners>
+            <Corners
+              builder={builder}
+              token="alert-radius"
+              title="Alerts"
+              unset="radius"
+              radius="var(--radius)"
+              note="The box of an inline alert. Radius follows the radius above; its tone disc keeps the badges' corners."
+            />
+            <Corners
+              builder={builder}
+              token="stepper-radius"
+              title="Steppers"
+              unset="pill"
+              radius="calc(var(--radius) * 0.6)"
+              labels={{ pill: "Round" }}
+              note="The numbered indicator of each step in a stepper. Round follows the radius above: square when it is zero."
+            />
+            <Corners
+              builder={builder}
+              token="chip-radius"
+              title="Chips"
+              unset="pill"
+              radius="calc(var(--radius) * 0.6)"
+              note="Removable chips: applied filters, recipients, tags. Pill follows the badges, so it is square when they are; the remove button stays concentric."
+            />
+            <Corners
+              builder={builder}
+              token="sortable-list-radius"
+              title="Sortable lists"
+              unset="radius"
+              radius="var(--radius)"
+              note="The rows of a list people reorder. Radius follows the radius above; each grip handle stays concentric inside its row."
+            />
             <Corners
               builder={builder}
               token="kbd-radius"

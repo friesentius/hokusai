@@ -30,6 +30,11 @@ export const colorTokens = [
   "control",
   "ring",
   "overlay",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
 ] as const
 
 export const elevationTokens = [
@@ -112,6 +117,13 @@ export const componentTokens = [
   "calendar-month-motion-axis",
   "carousel-nav-hover-motion",
   "carousel-nav-press-motion",
+  "alert-radius",
+  "stepper-radius",
+  "chip-radius",
+  "file-drop-zone-radius",
+  "sortable-list-radius",
+  "composer-radius",
+  "chart-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -175,6 +187,14 @@ export const tokens: readonly TokenDefinition[] = [
   ),
   color("ring", "Keyboard focus outline."),
   color("overlay", "Backdrop behind modal surfaces."),
+  color(
+    "chart-1",
+    "First data series in a chart, and the colour of a chart with one. The five chart colours are taken in order, never by rank; each reaches 3:1 on every surface and its neighbours stay apart with colour vision deficiency.",
+  ),
+  color("chart-2", "Second data series in a chart."),
+  color("chart-3", "Third data series in a chart."),
+  color("chart-4", "Fourth data series in a chart."),
+  color("chart-5", "Fifth data series in a chart."),
   {
     name: "elevation-control",
     group: "elevation",
@@ -732,6 +752,69 @@ export const tokens: readonly TokenDefinition[] = [
       "How CarouselPrevious and CarouselNext move while pressed: `preset` (the preset's own press, as any Button), `none`, `squash`, `push` toward the slide they lead to, `sink`, `spring` (squash, then back on the enter curve over the slow duration), `kick` (the arrow shoots ahead) or `pulse` (a ring ripples out on each click). Reduced motion drops every distance and scale. A nav button's own `pressMotion` sets it for one.",
     fallback: "preset",
   },
+  {
+    name: "alert-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark.",
+    fallback: "var(--radius)",
+  },
+  {
+    name: "stepper-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a stepper's step indicators: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "chip-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter.",
+    fallback: "var(--badge-radius, calc(var(--radius) * 9999))",
+  },
+  {
+    name: "file-drop-zone-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners.",
+    fallback: "var(--card-radius, calc(var(--radius) * 1.4))",
+  },
+  {
+    name: "sortable-list-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter.",
+    fallback: "var(--radius)",
+  },
+  {
+    name: "composer-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons keep the button radius.",
+    fallback: "var(--input-radius, calc(var(--radius) * 0.8))",
+  },
+  {
+    name: "chart-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it.",
+    fallback: "calc(var(--radius) * 0.5)",
+  },
 ]
 
 export const tokenByName: ReadonlyMap<TokenName, TokenDefinition> = new Map(
@@ -769,4 +852,8 @@ export const uiContrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> =
   ["control", "card"],
   ["control", "popover"],
   ["control", "muted"],
+  // A series is found by its colour against the plot and the tooltip around it.
+  ...(["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] as const).flatMap((series) =>
+    (["background", "card", "popover"] as const).map((fill) => [series, fill] as const),
+  ),
 ]

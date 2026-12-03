@@ -3,14 +3,14 @@
   "name": "marketing-layout",
   "type": "registry:block",
   "title": "Marketing layout",
-  "description": "The centred container that a product site's header and sections share.",
+  "description": "The container and section intro (eyebrow, title, lede) that marketing sections share.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "files": [
     {
       "path": "registry/hokusai/blocks/marketing-layout.tsx",
       "type": "registry:component",
       "target": "@components/blocks/marketing-layout.tsx",
-      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** The page's horizontal frame: a centred column with the page's side padding. */\nexport function Container({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div className={cn(\"mx-auto w-full max-w-6xl px-5 sm:px-8\", className)} {...props} />\n}\n"
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** The heading block every marketing section opens with: eyebrow, title and a short lede. */\nexport function SectionIntro({\n  eyebrow,\n  title,\n  children,\n  align = \"center\",\n}: {\n  eyebrow?: string\n  title: React.ReactNode\n  children?: React.ReactNode\n  align?: \"center\" | \"start\"\n}) {\n  return (\n    <div\n      className={cn(\n        \"flex max-w-2xl flex-col gap-3\",\n        align === \"center\" && \"mx-auto items-center text-center\",\n      )}\n    >\n      {eyebrow ? (\n        <p className=\"text-[0.8125rem] font-medium text-muted-foreground\">{eyebrow}</p>\n      ) : null}\n      <h2 className=\"type-heading text-3xl text-balance sm:text-4xl\">{title}</h2>\n      {children ? (\n        <p className=\"text-base text-pretty text-muted-foreground sm:text-lg\">{children}</p>\n      ) : null}\n    </div>\n  )\n}\n\n/** The page's horizontal frame: a centred column with the page's side padding. */\nexport function Container({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div className={cn(\"mx-auto w-full max-w-6xl px-5 sm:px-8\", className)} {...props} />\n}\n"
     }
   ],
   "registryDependencies": [

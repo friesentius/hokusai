@@ -7,16 +7,23 @@ import { CommentThreadExample } from "@/components/blocks/comment-thread"
 import { DashboardPage } from "@/components/blocks/dashboard"
 import { DataTablePage, type TableState } from "@/components/blocks/data-table"
 import { FileUploadExample } from "@/components/blocks/file-upload"
+import { Hero } from "@/components/blocks/hero"
 import { KanbanPage } from "@/components/blocks/kanban"
+import { LandingPage } from "@/components/blocks/landing-page"
 import { ListDetailPage } from "@/components/blocks/list-detail"
 import { SearchResultsPage } from "@/components/blocks/search-results"
 import { StatCardsExample } from "@/components/blocks/stat-cards"
 import { AppShellExample } from "@/components/blocks/app-shell"
+import { BillingPage } from "@/components/blocks/billing"
+import { CheckoutPage } from "@/components/blocks/checkout"
 import { CommandSearchExample } from "@/components/blocks/command-search"
 import { ConfirmFlows } from "@/components/blocks/confirm-flows"
+import { CtaBand } from "@/components/blocks/cta-band"
 import { DescriptionListExample } from "@/components/blocks/description-list"
 import { EmptyStates } from "@/components/blocks/empty-states"
 import { ErrorStates } from "@/components/blocks/error-states"
+import { FaqSection } from "@/components/blocks/faq"
+import { FeatureGrid } from "@/components/blocks/feature-grid"
 import { FiltersPanel } from "@/components/blocks/filters-panel"
 import { FormSectionExample } from "@/components/blocks/form-section"
 import { LoadingSkeleton } from "@/components/blocks/loading"
@@ -26,15 +33,22 @@ import { NotFoundPage } from "@/components/blocks/not-found"
 import { NotificationsExample } from "@/components/blocks/notifications"
 import { OnboardingChecklistExample } from "@/components/blocks/onboarding-checklist"
 import { PageHeaderExample } from "@/components/blocks/page-header"
+import { PlanPickerExample } from "@/components/blocks/plan-picker"
+import { PricingSection } from "@/components/blocks/pricing"
+import { ProfilePage } from "@/components/blocks/profile"
 import { ResetPasswordPage } from "@/components/blocks/reset-password"
 import { SchedulePage } from "@/components/blocks/schedule"
 import { SectionedFormPage } from "@/components/blocks/sectioned-form"
 import { ServerErrorPage } from "@/components/blocks/server-error"
+import { SettingsPage } from "@/components/blocks/settings"
 import { SignInPage } from "@/components/blocks/sign-in"
 import { SignUpPage } from "@/components/blocks/sign-up"
+import { SiteFooter } from "@/components/blocks/site-footer"
 import { SiteHeaderExample } from "@/components/blocks/site-header"
 import { StackedList } from "@/components/blocks/stacked-list"
 import { StepperWizardPage } from "@/components/blocks/stepper-wizard"
+import { TeamMembersExample } from "@/components/blocks/team-members"
+import { Testimonials } from "@/components/blocks/testimonials"
 import { TimelineExample } from "@/components/blocks/timeline"
 import { VerifyCodePage } from "@/components/blocks/verify-code"
 
@@ -167,6 +181,28 @@ export const patterns: readonly Pattern[] = (
     /* Files and media */
     { id: "file-upload", kind: "section", render: () => <FileUploadExample /> },
     { id: "media-gallery", kind: "section", render: () => <MediaGalleryExample /> },
+
+    /* Account, team and billing */
+    { id: "settings", kind: "page", render: () => <SettingsPage /> },
+    { id: "profile", kind: "page", render: () => <ProfilePage /> },
+    { id: "team-members", kind: "section", render: () => <TeamMembersExample /> },
+    { id: "plan-picker", kind: "section", render: () => <PlanPickerExample /> },
+    { id: "billing", kind: "page", render: () => <BillingPage /> },
+    { id: "checkout", kind: "page", render: () => <CheckoutPage /> },
+
+    /* Marketing sections */
+    { id: "landing-page", kind: "page", render: () => <LandingPage /> },
+    { id: "hero", kind: "section", render: () => <Hero /> },
+    { id: "feature-grid", kind: "section", render: () => <FeatureGrid /> },
+    { id: "pricing", kind: "section", render: () => <PricingSection /> },
+    {
+      id: "testimonials",
+      kind: "section",
+      render: (state) => <Testimonials variant={state === "marquee" ? "marquee" : "grid"} />,
+    },
+    { id: "faq", kind: "section", render: () => <FaqSection /> },
+    { id: "cta-band", kind: "section", render: () => <CtaBand /> },
+    { id: "site-footer", kind: "section", render: () => <SiteFooter /> },
 
     /* States and system pages */
     {

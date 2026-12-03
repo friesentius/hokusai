@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero",
+  "type": "registry:block",
+  "title": "Hero",
+  "description": "An announcement, the promise, two actions and the product in view.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/hero.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/hero.tsx",
+      "content": "import { ArrowRightIcon, CheckIcon } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Card, CardDescription, CardFooter, CardHeader, CardTitle } from \"@/components/ui/card\"\n\nimport { Artwork } from \"@/components/blocks/artwork\"\nimport { Container } from \"@/components/blocks/marketing-layout\"\nimport { StatCard, stats } from \"@/components/blocks/stat-cards\"\n\nfunction HeroVisual() {\n  return (\n    <div className=\"relative grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]\">\n      <Card className=\"gap-4 overflow-hidden pt-0 shadow-overlay\">\n        <div className=\"aspect-[16/9] border-b\">\n          <Artwork seed={3} />\n        </div>\n        <CardHeader>\n          <CardDescription>Proof 3 · Autumn catalogue</CardDescription>\n          <CardTitle className=\"text-lg\">Cover and spine, 4 pages</CardTitle>\n        </CardHeader>\n        <CardFooter className=\"gap-2\">\n          <Button variant=\"outline\" size=\"sm\">\n            Request changes\n          </Button>\n          <Button size=\"sm\">\n            <CheckIcon aria-hidden />\n            Approve proof\n          </Button>\n        </CardFooter>\n      </Card>\n      <div className=\"hidden flex-col gap-4 sm:flex\">\n        <StatCard stat={stats[1]!} />\n        <StatCard stat={stats[2]!} />\n      </div>\n    </div>\n  )\n}\n\n/** The opening section: an announcement, the promise, two actions and the product in view. */\nexport function Hero() {\n  return (\n    <section className=\"relative isolate overflow-hidden border-b\">\n      <div\n        aria-hidden\n        className=\"absolute inset-0 -z-10 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent_80%)] [background-size:24px_24px] opacity-70\"\n      />\n      <Container className=\"flex flex-col gap-12 py-16 sm:py-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16\">\n        <div className=\"flex flex-col items-start gap-6\">\n          <Badge\n            variant=\"outline\"\n            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The badge's text names the link.\n            render={<a href=\"/changelog\" />}\n            className=\"h-7 gap-1.5 px-3 text-[0.8125rem]\"\n          >\n            New: proofing on phones\n            <ArrowRightIcon aria-hidden className=\"rtl:-scale-x-100\" />\n          </Badge>\n          <h1 className=\"type-heading text-4xl leading-[1.05] text-balance sm:text-5xl lg:text-6xl\">\n            Every print run, from first proof to pallet.\n          </h1>\n          <p className=\"max-w-xl text-lg text-pretty text-muted-foreground\">\n            Tidewater keeps quotes, proofs, presses and shipping in one place, so your studio spends\n            its time printing, not chasing emails.\n          </p>\n          <div className=\"flex flex-wrap gap-3\">\n            <Button size=\"lg\">Start free for 14 days</Button>\n            <Button size=\"lg\" variant=\"outline\">\n              Book a walkthrough\n            </Button>\n          </div>\n          <p className=\"text-[0.8125rem] text-muted-foreground\">\n            No card needed. Trusted by 400 studios in 12 countries.\n          </p>\n        </div>\n        <HeroVisual />\n      </Container>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/artwork.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/marketing-layout.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/stat-cards.json"
+  ],
+  "categories": [
+    "marketing"
+  ]
+}

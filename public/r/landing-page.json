@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "landing-page",
+  "type": "registry:block",
+  "title": "Landing page",
+  "description": "The sections above composed into one product page: header, hero, features, testimonials, pricing, questions, the closing ask and the footer.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/landing-page.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/landing-page.tsx",
+      "content": "import { CtaBand } from \"@/components/blocks/cta-band\"\nimport { FaqSection } from \"@/components/blocks/faq\"\nimport { FeatureGrid } from \"@/components/blocks/feature-grid\"\nimport { Hero } from \"@/components/blocks/hero\"\nimport { PricingSection } from \"@/components/blocks/pricing\"\nimport { SiteFooter } from \"@/components/blocks/site-footer\"\nimport { SiteHeader } from \"@/components/blocks/site-header\"\nimport { Testimonials } from \"@/components/blocks/testimonials\"\n\n/** The sections above, composed into one product landing page. */\nexport function LandingPage() {\n  return (\n    <div className=\"bg-background\">\n      <SiteHeader />\n      <main>\n        <Hero />\n        <FeatureGrid />\n        <Testimonials />\n        <PricingSection />\n        <FaqSection />\n        <CtaBand />\n      </main>\n      <SiteFooter />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/cta-band.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/faq.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/feature-grid.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/hero.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/pricing.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/site-footer.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/site-header.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/testimonials.json"
+  ],
+  "categories": [
+    "marketing"
+  ]
+}

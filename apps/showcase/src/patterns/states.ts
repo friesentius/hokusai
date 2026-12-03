@@ -62,6 +62,10 @@ export const patternStates: Readonly<Record<string, readonly PatternState[]>> = 
     { id: "closed", label: "Closed" },
     { id: "open", label: "Open" },
   ],
+  testimonials: [
+    { id: "grid", label: "Grid" },
+    { id: "marquee", label: "Marquee" },
+  ],
   "data-table": [
     { id: "data", label: "Data" },
     { id: "loading", label: "Loading" },

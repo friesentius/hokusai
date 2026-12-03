@@ -139,7 +139,7 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 
 Before you compose a screen or a section, look for a pattern: a page or section already built from the components, installed as a block. Full list with each block's exports: [references/patterns.md](references/patterns.md).
 
-- **Start from the closest one.** A sign-in page, a data table, a dashboard, an empty state or an app shell is `npx shadcn@latest add @hokusai/<name>` away. It installs into `src/components/blocks/` with every component and block it uses, so the composition, spacing, states and responsive behaviour come with it.
+- **Start from the closest one.** A sign-in page, a data table, a settings page, a pricing section, an empty state or an app shell is `npx shadcn@latest add @hokusai/<name>` away. It installs into `src/components/blocks/` with every component and block it uses, so the composition, spacing, states and responsive behaviour come with it.
 - **Change the content, keep the composition.** Each block ships with sample content (`sample-data.ts`, a print studio). Replace the data, copy and links with your own; keep the layout, the order of actions and the states unless the product needs something else.
 - **Pages and sections.** Page blocks (`SignInPage`, `NoPermission`, `AppShell`) fill the screen; section blocks (`FormSection`, `PageHeader`, `EmptyStates`) sit inside one. The `Example` exports show a section in place.
 - **States are props.** Blocks that have states take them as props, such as `<SignInPage state="error" />` or `<ConfirmFlows open="delete" />`, so you can see every state before wiring your own logic.

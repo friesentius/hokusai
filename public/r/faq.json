@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "faq",
+  "type": "registry:block",
+  "title": "FAQ",
+  "description": "Common questions in an accordion beside the heading, stacked on narrow screens.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/faq.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/faq.tsx",
+      "content": "import {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n} from \"@/components/ui/accordion\"\n\nimport { Container, SectionIntro } from \"@/components/blocks/marketing-layout\"\n\nconst questions = [\n  [\n    \"Can clients approve proofs without an account?\",\n    \"Yes. They get a link that works on any device, and their approval is recorded with their name, time and the exact proof version.\",\n  ],\n  [\n    \"Does it work with our existing prepress software?\",\n    \"Tidewater takes PDF/X files from any workflow and hands imposed files back. Hot folders connect it to most RIPs.\",\n  ],\n  [\n    \"What happens to our files if we leave?\",\n    \"You can export every run, proof and file as a zip at any time, and we keep them for 90 days after you cancel.\",\n  ],\n  [\n    \"Is there a discount for co-operatives or schools?\",\n    \"Yes, 40% off any plan for non-profit studios, schools and print co-operatives. Ask us when you sign up.\",\n  ],\n]\n\n/** Common questions: the heading beside an accordion on wide screens, stacked on narrow ones. */\nexport function FaqSection() {\n  return (\n    <section className=\"border-b py-16 sm:py-24\">\n      <Container className=\"grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16\">\n        <SectionIntro align=\"start\" eyebrow=\"Questions\" title=\"Things studios ask us\">\n          Anything else? Write to hello@tidewater.press and a person answers within a day.\n        </SectionIntro>\n        <Accordion defaultValue={[\"0\"]}>\n          {questions.map(([question, answer], index) => (\n            <AccordionItem key={question} value={String(index)}>\n              <AccordionTrigger>{question}</AccordionTrigger>\n              <AccordionContent>{answer}</AccordionContent>\n            </AccordionItem>\n          ))}\n        </Accordion>\n      </Container>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/accordion.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/marketing-layout.json"
+  ],
+  "categories": [
+    "marketing"
+  ]
+}

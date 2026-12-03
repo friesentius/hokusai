@@ -70,6 +70,30 @@ Getting files in, and showing the images and documents that come back.
 - **File upload** (`@hokusai/file-upload`): A drop zone that is also the file picker's button, and each file's progress, success or error with retry. Exports `FileUpload`, `FileUploadExample`.
 - **Media gallery** (`@hokusai/media-gallery`): A grid of images with selection for bulk download and a lightbox with previous and next. Exports `MediaGallery`, `MediaGalleryExample`.
 
+## Account, team and billing
+
+Settings, profiles, members, plans, invoices and paying.
+
+- **Settings page** (`@hokusai/settings`): Section nav beside grouped settings (a scrolling row on narrow screens). Switches and the theme save at once with a toast; fields wait for the save bar with save and discard. Exports `SettingRow`, `SettingsPage`.
+- **Profile** (`@hokusai/profile`): A person's page: banner, overlapping avatar, facts and actions, key numbers, and tabs for about and activity. Exports `ProfilePage`.
+- **Team members** (`@hokusai/team-members`): Seats used, members with a role picker per row, pending invites with resend and revoke, and an invite dialog. Exports `TeamMembers`, `TeamMembersExample`.
+- **Plan picker** (`@hokusai/plan-picker`): Changing plan inside the app: plans as radio cards, the current one marked, monthly or yearly, and what the change costs. Exports `plans`, `yearlyPrice`, `BillingPeriodToggle`, `PlanPicker`, `PlanPickerExample`.
+- **Billing** (`@hokusai/billing`): The plan with usage against its limits, the payment method, and invoices to download. Exports `BillingPage`.
+- **Checkout** (`@hokusai/checkout`): Contact, delivery, delivery speed as radio cards and payment beside the order summary; on phones the summary folds into a bar at the top. Exports `CheckoutPage`.
+
+## Marketing sections
+
+The sections of a product site, and a landing page composed from them.
+
+- **Hero** (`@hokusai/hero`): An announcement, the promise, two actions and the product in view. Exports `Hero`.
+- **Feature grid** (`@hokusai/feature-grid`): Six features with an icon, a title and a sentence each; three, two then one across. Exports `FeatureGrid`.
+- **Pricing** (`@hokusai/pricing`): Public plans with a monthly or yearly toggle, the recommended plan raised. Exports `PricingSection`.
+- **Testimonials** (`@hokusai/testimonials`): Customers in their own words, each with a face, a name and a role: three in a grid, or a longer list in two marquee rows that pause under the pointer and hold still for reduced motion. Exports `Testimonials`.
+- **FAQ** (`@hokusai/faq`): Common questions in an accordion beside the heading, stacked on narrow screens. Exports `FaqSection`.
+- **Call to action** (`@hokusai/cta-band`): The closing ask on the primary fill: one line, one sentence and the primary action. Exports `CtaBand`.
+- **Site footer** (`@hokusai/site-footer`): Link columns, a newsletter sign-up and the legal line. Exports `SiteFooter`.
+- **Landing page** (`@hokusai/landing-page`): The sections above composed into one product page: header, hero, features, testimonials, pricing, questions, the closing ask and the footer. Exports `LandingPage`.
+
 ## States and system pages
 
 Empty, loading, error and no-access states, and the pages outside the app.
@@ -91,5 +115,5 @@ Installed with the patterns that use them. Sample data is the content to replace
 - **System page** (`@hokusai/system-page`): The frame for pages outside the app: the mark, a code or icon, a title, next steps and actions. Exports `SystemPage`.
 - **Auth layout** (`@hokusai/auth-layout`): The frame for sign-in pages: the form on the start side and a quote panel from the large breakpoint. Exports `AuthLayout`, `OrDivider`, `InlineLink`, `BackToSignIn`.
 - **Save bar** (`@hokusai/save-bar`): A bar that sticks to the foot of a form while it has unsaved changes, with discard and save. Exports `SaveBar`.
-- **Marketing layout** (`@hokusai/marketing-layout`): The centred container that a product site's header and sections share. Exports `Container`.
+- **Marketing layout** (`@hokusai/marketing-layout`): The container and section intro (eyebrow, title, lede) that marketing sections share. Exports `SectionIntro`, `Container`.
 - **Artwork** (`@hokusai/artwork`): Generated placeholder artwork in the theme's colours, for galleries, covers and avatars. Exports `Artwork`.

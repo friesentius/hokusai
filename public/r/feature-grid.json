@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature-grid",
+  "type": "registry:block",
+  "title": "Feature grid",
+  "description": "Six features with an icon, a title and a sentence each; three, two then one across.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/feature-grid.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/feature-grid.tsx",
+      "content": "import {\n  CalendarRangeIcon,\n  FileCheck2Icon,\n  LayersIcon,\n  ReceiptTextIcon,\n  ShieldCheckIcon,\n  SquareKanbanIcon,\n} from \"lucide-react\"\n\nimport { Container, SectionIntro } from \"@/components/blocks/marketing-layout\"\n\nconst features = [\n  {\n    icon: FileCheck2Icon,\n    title: \"Proofs clients actually answer\",\n    body: \"A link that opens on any phone, with approve, mark up and compare to the last round.\",\n  },\n  {\n    icon: SquareKanbanIcon,\n    title: \"One board for every run\",\n    body: \"See what is in prepress, on press and in finishing without asking around.\",\n  },\n  {\n    icon: CalendarRangeIcon,\n    title: \"Press time, booked\",\n    body: \"Book presses by the hour. Conflicts and maintenance show up before the morning.\",\n  },\n  {\n    icon: LayersIcon,\n    title: \"Paper that is there\",\n    body: \"Stock levels per sheet size, and an order nudge when a run would go short.\",\n  },\n  {\n    icon: ReceiptTextIcon,\n    title: \"Quote to invoice\",\n    body: \"The quote becomes the run and the run becomes the invoice. Nothing typed twice.\",\n  },\n  {\n    icon: ShieldCheckIcon,\n    title: \"Files kept safe\",\n    body: \"Every proof and print file versioned and kept for seven years, encrypted at rest.\",\n  },\n]\n\n/** What the product does, as six short features in a grid: three across, two, then one. */\nexport function FeatureGrid() {\n  return (\n    <section className=\"border-b py-16 sm:py-24\">\n      <Container className=\"flex flex-col gap-12\">\n        <SectionIntro eyebrow=\"Built for print\" title=\"The studio's whole day in one place\">\n          Made with presses, binderies and design studios, for the work between the quote and the\n          delivery.\n        </SectionIntro>\n        <ul className=\"grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3\">\n          {features.map((feature) => (\n            <li key={feature.title} className=\"flex flex-col gap-3\">\n              <span className=\"flex size-10 items-center justify-center rounded-lg border bg-card text-foreground shadow-control\">\n                <feature.icon aria-hidden className=\"size-5\" />\n              </span>\n              <h3 className=\"text-base font-medium\">{feature.title}</h3>\n              <p className=\"text-[0.9375rem] text-pretty text-muted-foreground\">{feature.body}</p>\n            </li>\n          ))}\n        </ul>\n      </Container>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/marketing-layout.json"
+  ],
+  "categories": [
+    "marketing"
+  ]
+}

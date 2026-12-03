@@ -132,7 +132,7 @@ export function PlanPicker() {
                   <FieldLabel className="flex flex-col items-start gap-1 after:absolute after:inset-0">
                     <span className="flex items-center gap-2 font-medium">
                       {plan.name}
-                      {isCurrent(plan) ? <Badge variant="outline">Current</Badge> : null}
+                      {plan.id === "studio" ? <Badge variant="outline">Current</Badge> : null}
                     </span>
                     <span className="text-[0.8125rem] font-normal text-muted-foreground">
                       {plan.description}

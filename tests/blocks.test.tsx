@@ -252,6 +252,8 @@ describe("the plan picker block", () => {
     expect(screen.getByText("$159")).toBeInTheDocument()
     // Press house yearly is $199 x 0.8 x 12 = $1,910.40 for the year.
     expect(screen.getByText("$1,910")).toBeInTheDocument()
+    // The account is on Studio, so its card is marked current in either period.
+    expect(screen.getByRole("radio", { name: /Studio/ })).toHaveAccessibleName(/Current/)
     await user.click(screen.getByRole("button", { name: "Monthly" }))
     // The card's price, and the summary's charge from today.
     expect(screen.getAllByText("$199")).toHaveLength(2)

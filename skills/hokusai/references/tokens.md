@@ -162,7 +162,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--chip-radius` | `rounded-chip` `rounded-chip-remove` | `var(--badge-radius, calc(var(--radius) * 9999))` | Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter. |
 | `--file-drop-zone-radius` | `rounded-file-drop-zone` | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners. |
 | `--sortable-list-radius` | `rounded-sortable-item` `rounded-sortable-handle` | `var(--radius)` | Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter. |
-| `--composer-radius` | `rounded-composer` `rounded-composer-inset` | `var(--input-radius, calc(var(--radius) * 0.8))` | Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons sit two spacing units inside, with corners that much tighter. |
+| `--composer-radius` | `rounded-composer` | `var(--input-radius, calc(var(--radius) * 0.8))` | Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons keep the button radius. |
 | `--chart-radius` | `rounded-chart-bar` `rounded-chart-swatch` | `calc(var(--radius) * 0.5)` | Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it. |
 
 ## Presets

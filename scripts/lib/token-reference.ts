@@ -110,7 +110,7 @@ const usage: Partial<Record<string, string>> = {
   "chip-radius": "`rounded-chip` `rounded-chip-remove`",
   "file-drop-zone-radius": "`rounded-file-drop-zone`",
   "sortable-list-radius": "`rounded-sortable-item` `rounded-sortable-handle`",
-  "composer-radius": "`rounded-composer` `rounded-composer-inset`",
+  "composer-radius": "`rounded-composer`",
   "chart-radius": "`rounded-chart-bar` `rounded-chart-swatch`",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":

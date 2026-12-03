@@ -48,7 +48,6 @@ const twMerge = extendTailwindMerge<"hokusai-motion">({
         "chart-empty",
         "chart-swatch",
         "chart-bar",
-        "composer-inset",
         "composer",
         "sortable-handle",
         "sortable-item",

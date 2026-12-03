@@ -211,9 +211,8 @@ function ComposerTools({ className, ...props }: React.ComponentProps<"div">) {
 type ComposerButtonProps = Omit<React.ComponentProps<typeof Button>, "size">
 
 /**
- * A tool in the footer: a ghost icon Button, two spacing units inside the
- * composer with corners that much tighter, so they stay concentric. Give it
- * an `aria-label`.
+ * A tool in the footer: a ghost icon Button, with the button radius at its
+ * corners like every other Button. Give it an `aria-label`.
  */
 function ComposerButton({
   className,
@@ -229,7 +228,7 @@ function ComposerButton({
       variant={variant}
       size="icon-sm"
       disabled={composer.disabled || disabled}
-      className={cn("rounded-composer-inset text-muted-foreground shadow-none", className)}
+      className={cn("text-muted-foreground shadow-none", className)}
       {...props}
     />
   )
@@ -265,7 +264,7 @@ function ComposerSubmit({
       aria-label={stopping ? stopLabel : sendLabel}
       disabled={composer.disabled || (!stopping && !composer.canSubmit)}
       className={cn(
-        "ms-auto rounded-composer-inset",
+        "ms-auto",
         // A disabled composer already dims as a whole; do not dim Send again on top of it.
         "in-data-disabled:opacity-100!",
         className,

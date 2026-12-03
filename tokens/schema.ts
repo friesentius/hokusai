@@ -803,7 +803,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "length",
     perMode: false,
     description:
-      "Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons sit two spacing units inside, with corners that much tighter.",
+      "Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons keep the button radius.",
     fallback: "var(--input-radius, calc(var(--radius) * 0.8))",
   },
   {

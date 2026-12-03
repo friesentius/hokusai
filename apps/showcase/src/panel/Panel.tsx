@@ -630,7 +630,7 @@ export function Panel({ builder }: { builder: Builder }) {
               />
               <p className="text-xs/relaxed text-muted-foreground">
                 The box a chat message is written in. Unset, it follows the text fields; its buttons
-                stay concentric inside it.
+                keep the button corners.
               </p>
             </div>
             <div className="flex flex-col gap-4">

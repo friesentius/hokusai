@@ -139,15 +139,17 @@ describe("Composer", () => {
     expect(screen.getByRole("list", { name: "Attachments" })).toHaveClass("empty:hidden")
   })
 
-  it("rounds with --composer-radius, following the Input, with concentric buttons", async () => {
+  it("rounds with --composer-radius, following the Input, and its buttons like every Button", async () => {
     const style = await styleFor(sources)
     render(<Chat />)
     const form = field().closest("form")!
     expect(style(form)["border-radius"]).toBe(
       "var(--composer-radius, var(--input-radius, calc(var(--radius) * .8)))",
     )
-    expect(style(send())["border-radius"]).toBe(
-      "max(0px, calc(var(--composer-radius, var(--input-radius, calc(var(--radius) * .8))) - var(--spacing) * 2))",
+    const button = "var(--button-radius, calc(var(--radius) * .8))"
+    expect(style(send())["border-radius"]).toBe(button)
+    expect(style(screen.getByRole("button", { name: "Attach a file" }))["border-radius"]).toBe(
+      button,
     )
   })
 })

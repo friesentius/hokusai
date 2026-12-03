@@ -1,6 +1,7 @@
 import * as React from "react"
 import {
   ArrowLeftIcon,
+  CheckCheckIcon,
   CheckIcon,
   FileImageIcon,
   FileTextIcon,
@@ -51,11 +52,14 @@ interface Message {
 interface Conversation {
   id: string
   name: string
-  preview: string
-  when: string
+  /** Who they work for, under their name in the thread. */
+  company: string
+  /** The day of the thread so far: `Today`, `Yesterday`, a weekday or a date. */
+  day: string
+  /** Their messages since you last read the thread. */
   unread: number
   online?: boolean
-  /** The thread so far, oldest first. The last message matches the preview. */
+  /** The thread so far, oldest first, all on `day`. */
   messages: Message[]
 }
 
@@ -63,8 +67,8 @@ const conversations: Conversation[] = [
   {
     id: "hana",
     name: "Hana Ishikawa",
-    preview: "Go ahead and print.",
-    when: "10:42",
+    company: "Kamakura Bindery",
+    day: "Today",
     unread: 2,
     online: true,
     messages: [
@@ -97,35 +101,35 @@ const conversations: Conversation[] = [
     ],
   },
   {
-    id: "daichi",
-    name: "Daichi Mori",
-    preview: "Pallets go out Thursday at 8.",
-    when: "09:15",
+    id: "yui",
+    name: "Yui Sato",
+    company: "Hokuto Offset",
+    day: "Today",
     unread: 0,
+    online: true,
     messages: [
       {
         id: "m1",
-        mine: true,
-        text: "Morning Daichi. The postcards finish trimming on Wednesday. Can you collect Thursday?",
+        mine: false,
+        text: "Morning! Are the winter postcards still on track?",
         time: "08:52",
       },
       {
         id: "m2",
-        mine: false,
-        text: "Thursday works. How many pallets should I plan for?",
+        mine: true,
+        text: "They finish trimming today, then go out on two pallets, shrink-wrapped and labelled.",
         time: "09:06",
       },
-      { id: "m3", mine: true, text: "Two, shrink-wrapped and labelled.", time: "09:11" },
-      { id: "m4", mine: false, text: "Pallets go out Thursday at 8.", time: "09:15" },
+      { id: "m3", mine: false, text: "Great. When should our dock expect them?", time: "09:11" },
+      { id: "m4", mine: true, text: "Pallets go out Thursday at 8.", time: "09:15" },
     ],
   },
   {
-    id: "yui",
-    name: "Yui Sato",
-    preview: "You: Sending the revised quote today.",
-    when: "Yesterday",
+    id: "daichi",
+    name: "Daichi Mori",
+    company: "Kanagawa Freight",
+    day: "Yesterday",
     unread: 0,
-    online: true,
     messages: [
       {
         id: "m1",
@@ -151,9 +155,9 @@ const conversations: Conversation[] = [
   {
     id: "kenji",
     name: "Kenji Aoki",
-    preview: "Can we push the report a week?",
-    when: "Mon",
-    unread: 1,
+    company: "Seto Ceramics",
+    day: "Mon",
+    unread: 2,
     messages: [
       {
         id: "m1",
@@ -173,20 +177,20 @@ const conversations: Conversation[] = [
   {
     id: "emi",
     name: "Emi Nakamura",
-    preview: "The sleeves look beautiful.",
-    when: "Dec 1",
+    company: "Uji Tea House",
+    day: "Dec 1",
     unread: 0,
     messages: [
       {
         id: "m1",
         mine: true,
-        text: "The record sleeves came off the foil press this morning.",
+        text: "The first tea sleeve proofs came off the foil press this morning.",
         time: "10:12",
       },
       {
         id: "m2",
         mine: true,
-        file: { name: "sleeve-samples.jpg", size: "4.8 MB" },
+        file: { name: "sleeve-proofs.jpg", size: "4.8 MB" },
         time: "10:14",
       },
       { id: "m3", mine: false, text: "The sleeves look beautiful.", time: "10:40" },
@@ -194,7 +198,25 @@ const conversations: Conversation[] = [
   },
 ]
 
-function ConversationList({ active, onOpen }: { active: string; onOpen: (id: string) => void }) {
+/** The list line for a thread: its last message, prefixed with `You:` when it is yours. */
+function preview(messages: Message[]) {
+  const last = messages.at(-1)
+  if (!last) return ""
+  const text = last.text ?? last.file?.name ?? ""
+  return last.mine ? `You: ${text}` : text
+}
+
+function ConversationList({
+  active,
+  sent,
+  unread,
+  onOpen,
+}: {
+  active: string
+  sent: Record<string, Message[]>
+  unread: (conversation: Conversation) => number
+  onOpen: (id: string) => void
+}) {
   return (
     <div className="flex min-h-0 flex-col">
       <div className="flex flex-col gap-3 border-b p-4">
@@ -211,7 +233,12 @@ function ConversationList({ active, onOpen }: { active: string; onOpen: (id: str
         </InputGroup>
       </div>
       <ul className="flex flex-col gap-0.5 overflow-y-auto p-2">
-        {conversations.map((conversation) => (
+        {conversations.map((conversation) => {
+          const mine = sent[conversation.id] ?? []
+          const messages = [...conversation.messages, ...mine]
+          const today = mine.length > 0 || conversation.day === "Today"
+          const count = unread(conversation)
+          return (
           <li key={conversation.id}>
             <button
               type="button"
@@ -239,22 +266,22 @@ function ConversationList({ active, onOpen }: { active: string; onOpen: (id: str
                   <span
                     className={cn(
                       "truncate text-sm",
-                      conversation.unread ? "font-semibold" : "font-medium",
+                      count ? "font-semibold" : "font-medium",
                     )}
                   >
                     {conversation.name}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {conversation.when}
+                    {today ? messages.at(-1)?.time : conversation.day}
                   </span>
                 </span>
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate text-[0.8125rem] text-muted-foreground">
-                    {conversation.preview}
+                    {preview(messages)}
                   </span>
-                  {conversation.unread ? (
+                  {count ? (
                     <Badge className="h-5 min-w-5 justify-center px-1.5 tabular-nums">
-                      {conversation.unread}
+                      {count}
                       <span className="sr-only"> unread</span>
                     </Badge>
                   ) : null}
@@ -262,7 +289,8 @@ function ConversationList({ active, onOpen }: { active: string; onOpen: (id: str
               </span>
             </button>
           </li>
-        ))}
+          )
+        })}
       </ul>
     </div>
   )
@@ -273,7 +301,7 @@ function fileType(name: string) {
   return name.slice(name.lastIndexOf(".") + 1).toUpperCase()
 }
 
-function Bubble({ message, name }: { message: Message; name: string }) {
+function Bubble({ message, name, read }: { message: Message; name: string; read: boolean }) {
   const type = message.file ? fileType(message.file.name) : ""
   const FileIcon = ["JPG", "JPEG", "PNG", "GIF", "WEBP"].includes(type)
     ? FileImageIcon
@@ -323,8 +351,12 @@ function Bubble({ message, name }: { message: Message; name: string }) {
           {message.time}
           {message.mine ? (
             <>
-              <CheckIcon aria-hidden className="size-3" />
-              <span className="sr-only">Read</span>
+              {read ? (
+                <CheckCheckIcon aria-hidden className="size-3" />
+              ) : (
+                <CheckIcon aria-hidden className="size-3" />
+              )}
+              <span className="sr-only">{read ? "Read" : "Sent"}</span>
             </>
           ) : null}
         </span>
@@ -333,8 +365,39 @@ function Bubble({ message, name }: { message: Message; name: string }) {
   )
 }
 
-function Thread({ conversation, onBack }: { conversation: Conversation; onBack?: () => void }) {
-  const [messages, setMessages] = React.useState(conversation.messages)
+function DaySeparator({ day }: { day: string }) {
+  return (
+    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      <Separator className="flex-1" />
+      {day}
+      <Separator className="flex-1" />
+    </div>
+  )
+}
+
+function Thread({
+  conversation,
+  sent,
+  onSend,
+  onBack,
+}: {
+  conversation: Conversation
+  /** Messages you sent today, after the thread so far. */
+  sent: Message[]
+  onSend: (text: string) => void
+  onBack?: () => void
+}) {
+  // Today's messages join the thread's day, or start a day of their own under it.
+  const days =
+    conversation.day === "Today"
+      ? [{ day: "Today", messages: [...conversation.messages, ...sent] }]
+      : [
+          { day: conversation.day, messages: conversation.messages },
+          ...(sent.length > 0 ? [{ day: "Today", messages: sent }] : []),
+        ]
+  const all = days.flatMap((group) => group.messages)
+  // Yours are read once they have replied after them.
+  const lastTheirs = all.findLastIndex((message) => !message.mine)
   const scroller = React.useRef<HTMLDivElement>(null)
   // Keep the newest message in view. Scrolls only this pane, never the page or a parent frame.
   const toNewest = React.useCallback(() => {
@@ -356,7 +419,7 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack?:
         <div className="flex min-w-0 flex-1 flex-col">
           <h2 className="truncate text-sm font-medium">{conversation.name}</h2>
           <p className="truncate text-xs text-muted-foreground">
-            Kamakura Bindery · {conversation.online ? "Online" : "Away"}
+            {conversation.company} · {conversation.online ? "Online" : "Away"}
           </p>
         </div>
         <Button variant="ghost" size="icon-sm" aria-label="Call">
@@ -368,26 +431,28 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack?:
       </header>
       <div ref={scroller} className="flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <Separator className="flex-1" />
-            Today
-            <Separator className="flex-1" />
-          </div>
-          <ol className="flex flex-col gap-3">
-            {messages.map((message) => (
-              <Bubble key={message.id} message={message} name={conversation.name} />
-            ))}
-          </ol>
+          {days.map((group) => (
+            <React.Fragment key={group.day}>
+              <DaySeparator day={group.day} />
+              <ol className="flex flex-col gap-3">
+                {group.messages.map((message) => (
+                  <Bubble
+                    key={message.id}
+                    message={message}
+                    name={conversation.name}
+                    read={all.indexOf(message) < lastTheirs}
+                  />
+                ))}
+              </ol>
+            </React.Fragment>
+          ))}
         </div>
       </div>
       <div className="shrink-0 border-t p-3 sm:p-4">
         <Composer
           className="mx-auto max-w-3xl"
           onSubmit={(text) => {
-            setMessages((list) => [
-              ...list,
-              { id: String(list.length + 1), mine: true, text, time: "10:45" },
-            ])
+            onSend(text)
             requestAnimationFrame(toNewest)
           }}
         >
@@ -418,8 +483,16 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack?:
 export function ChatPage({ state = "thread" }: { state?: "thread" | "list" }) {
   const narrow = useMediaQuery("(max-width: 767px)")
   const [active, setActive] = React.useState<string | null>(state === "thread" ? "hana" : null)
+  // Opening a conversation reads it; sending adds to it. Both last while you switch between them.
+  const [opened, setOpened] = React.useState<Set<string>>(() => new Set(active ? [active] : []))
+  const [sent, setSent] = React.useState<Record<string, Message[]>>({})
   const conversation = conversations.find((each) => each.id === active)
-  const unread = conversations.filter((each) => each.unread).length
+  const unreadIn = (each: Conversation) => (opened.has(each.id) ? 0 : each.unread)
+  const unread = conversations.filter(unreadIn).length
+  const open = (id: string) => {
+    setActive(id)
+    setOpened((set) => new Set(set).add(id))
+  }
   return (
     <AppShell
       active="messages"
@@ -429,7 +502,12 @@ export function ChatPage({ state = "thread" }: { state?: "thread" | "list" }) {
       <div className="grid h-full min-h-0 grid-cols-1 md:grid-cols-[18rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)]">
         {!narrow || !conversation ? (
           <aside className="flex min-h-0 flex-col border-e">
-            <ConversationList active={active ?? ""} onOpen={setActive} />
+            <ConversationList
+              active={active ?? ""}
+              sent={sent}
+              unread={unreadIn}
+              onOpen={open}
+            />
           </aside>
         ) : null}
         {conversation ? (
@@ -437,6 +515,14 @@ export function ChatPage({ state = "thread" }: { state?: "thread" | "list" }) {
             <Thread
               key={conversation.id}
               conversation={conversation}
+              sent={sent[conversation.id] ?? []}
+              onSend={(text) =>
+                setSent((all) => {
+                  const list = all[conversation.id] ?? []
+                  const message = { id: `sent-${list.length + 1}`, mine: true, text, time: "10:45" }
+                  return { ...all, [conversation.id]: [...list, message] }
+                })
+              }
               onBack={narrow ? () => setActive(null) : undefined}
             />
           </section>

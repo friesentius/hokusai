@@ -164,7 +164,7 @@ export function NotificationsPopover({ defaultOpen = false }: { defaultOpen?: bo
             <TabsTrigger value="mentions">Mentions</TabsTrigger>
           </TabsList>
         </Tabs>
-        <div className="max-h-80 overflow-y-auto border-t">
+        <div className="max-h-88 overflow-y-auto border-t">
           <NotificationList
             filter={filter}
             read={read}

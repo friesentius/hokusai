@@ -33,13 +33,14 @@ export function SaveBar({
     const element = bar.current
     if (!open || !element) return
     const root = element.ownerDocument.documentElement
-    const observer = new ResizeObserver(() => {
-      // Its height and a gap, so the toasts sit just above it.
+    // Its height and a gap, so the toasts sit just above it.
+    const lift = () =>
       root.style.setProperty("--toast-lift", `calc(${element.offsetHeight}px + var(--spacing) * 3)`)
-    })
-    observer.observe(element)
+    lift()
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(lift)
+    observer?.observe(element)
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       root.style.removeProperty("--toast-lift")
     }
   }, [open])

@@ -112,6 +112,7 @@ export const componentTokens = [
   "calendar-month-motion-axis",
   "carousel-nav-hover-motion",
   "carousel-nav-press-motion",
+  "alert-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -731,6 +732,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "How CarouselPrevious and CarouselNext move while pressed: `preset` (the preset's own press, as any Button), `none`, `squash`, `push` toward the slide they lead to, `sink`, `spring` (squash, then back on the enter curve over the slow duration), `kick` (the arrow shoots ahead) or `pulse` (a ring ripples out on each click). Reduced motion drops every distance and scale. A nav button's own `pressMotion` sets it for one.",
     fallback: "preset",
+  },
+  {
+    name: "alert-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark.",
+    fallback: "var(--radius)",
   },
 ]
 

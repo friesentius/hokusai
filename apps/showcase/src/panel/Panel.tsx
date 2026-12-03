@@ -472,6 +472,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "border-beam-radius",
               "magic-card-size",
               "bento-grid-row",
+              "alert-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -914,6 +915,14 @@ export function Panel({ builder }: { builder: Builder }) {
                 />
               </div>
             </Corners>
+            <Corners
+              builder={builder}
+              token="alert-radius"
+              title="Alerts"
+              unset="radius"
+              radius="var(--radius)"
+              note="The box of an inline alert. Radius follows the radius above; its tone disc keeps the badges' corners."
+            />
             <Corners
               builder={builder}
               token="kbd-radius"

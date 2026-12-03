@@ -8,6 +8,7 @@ import {
   AlertDialogBlock,
   ApprovalCardBlock,
   PromptBarBlock,
+  AlertBlock,
   AnimatedGridPatternBlock,
   AspectRatioBlock,
   AuroraTextBlock,
@@ -84,6 +85,7 @@ export const batches: Record<number, string> = {
   3: "Batch 3",
   4: "Batch 4",
   5: "Batch 5",
+  6: "Batch 6",
 }
 
 export interface Entry {
@@ -636,6 +638,14 @@ export const catalogue: readonly Entry[] = [
     group: "Effects",
     batch: 5,
     Demo: PromptBarBlock,
+  },
+  {
+    slug: "alert",
+    title: "Alert",
+    summary: "An inline message about the page or a form, with a tone, an action and a dismiss.",
+    group: "Display",
+    batch: 6,
+    Demo: AlertBlock,
   },
 ]
 

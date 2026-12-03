@@ -81,6 +81,7 @@ import { ThinkingState } from "@/components/ui/thinking-state"
 import { TaskRow, TaskRows } from "@/components/ui/task-rows"
 import { ApprovalCard } from "@/components/ui/approval-card"
 import { PromptBar } from "@/components/ui/prompt-bar"
+import { Alert, AlertAction, AlertClose, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4338,6 +4339,71 @@ export function PromptBarBlock() {
       <div className="flex flex-col gap-4">
         <PromptBar className="max-w-md" onSubmit={() => {}} />
         <PromptBar className="max-w-md" disabled defaultValue="Sending..." />
+      </div>
+    </Block>
+  )
+}
+
+export function AlertBlock() {
+  const [stockOpen, setStockOpen] = useState(true)
+  return (
+    <Block
+      id="component-alert"
+      title="Alert"
+      note="An inline message about the page or a form. Dismiss the stock alert and show it again to watch it leave and enter on the rise pattern; reduced motion keeps only the fade."
+    >
+      <div className="flex flex-col gap-4">
+        <Alert variant="destructive">
+          <AlertTitle>Proof 4 could not be sent to press</AlertTitle>
+          <AlertDescription>
+            Hokuto Offset rejected the file: two images are below 300 dpi.
+          </AlertDescription>
+          <AlertAction>
+            <Button variant="outline" size="sm">
+              <RotateCwIcon aria-hidden />
+              Retry
+            </Button>
+          </AlertAction>
+        </Alert>
+        <Alert variant="warning" open={stockOpen} onOpenChange={setStockOpen}>
+          <AlertTitle>Munken Pure 120 gsm is running low</AlertTitle>
+          <AlertDescription>
+            420 sheets left, enough for the Autumn catalogue but not the reprint.
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm">Reorder stock</Button>
+          </AlertAction>
+          <AlertClose />
+        </Alert>
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          disabled={stockOpen}
+          onClick={() => setStockOpen(true)}
+        >
+          Show the stock alert again
+        </Button>
+        <Alert variant="success">
+          <AlertTitle>Imported 48 orders from the spring catalogue</AlertTitle>
+          <AlertDescription>Every order kept its paper stock and delivery date.</AlertDescription>
+        </Alert>
+        <Alert>
+          <AlertTitle>Proofs now keep their comments when you upload a new version</AlertTitle>
+          <AlertClose />
+        </Alert>
+        <RightToLeft>
+          <Alert variant="warning">
+            <AlertTitle>Right to left</AlertTitle>
+            <AlertDescription>The disc, the action and the close button mirror</AlertDescription>
+            <AlertAction>
+              <Button variant="outline" size="sm">
+                Review
+              </Button>
+            </AlertAction>
+            <AlertClose />
+          </Alert>
+        </RightToLeft>
       </div>
     </Block>
   )

@@ -712,6 +712,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/prompt-bar.css",
   },
   {
+    name: "alert",
+    type: "registry:ui",
+    title: "Alert",
+    description:
+      "An inline message about the page or a form: a tone disc, a title, a detail, an action and a dismiss.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/alert.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/alert.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

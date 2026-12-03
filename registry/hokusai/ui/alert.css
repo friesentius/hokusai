@@ -1,0 +1,10 @@
+/*
+ * Alert component tokens. The box is a quiet panel in the page, rounded like
+ * the radius; its tone disc is a small status mark, round in rounded presets
+ * and square in square ones like a badge, whose token it reads, redeclared
+ * here so it installs on its own. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-alert: var(--alert-radius, var(--radius));
+  --radius-alert-mark: var(--badge-radius, calc(var(--radius) * 9999));
+}

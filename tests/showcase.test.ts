@@ -37,29 +37,7 @@ describe("showcase pages", () => {
   })
 
   it("lists the newest batch on the New page", () => {
-    expect(latest.map((entry) => entry.slug)).toEqual([
-      "separator",
-      "aspect-ratio",
-      "breadcrumb",
-      "context-menu",
-      "hover-card",
-      "menubar",
-      "navigation-menu",
-      "one-time-code-input",
-      "drawer",
-      "calendar",
-      "date-picker",
-      "command-palette",
-      "sidebar",
-      "pagination",
-      "collapsible",
-      "empty-state",
-      "scroll-area",
-      "resizable",
-      "carousel",
-      "spinner",
-      "kbd",
-    ])
+    expect(latest.map((entry) => entry.slug)).toEqual(["alert"])
   })
 
   it("compiles every component's keyframes and theme tokens into the showcase's stylesheet", async () => {

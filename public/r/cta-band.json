@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cta-band",
+  "type": "registry:block",
+  "title": "Call to action",
+  "description": "The closing ask on the primary fill: one line, one sentence and the primary action.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/cta-band.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/cta-band.tsx",
+      "content": "import { ArrowRightIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nimport { Container } from \"@/components/blocks/marketing-layout\"\n\n/** The closing ask: one line, one sentence and the primary action, on the primary fill. */\nexport function CtaBand() {\n  return (\n    <section className=\"py-16 sm:py-24\">\n      <Container>\n        <div className=\"flex flex-col items-start gap-6 rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-12 sm:py-14 lg:flex-row lg:items-center lg:justify-between\">\n          <div className=\"flex max-w-xl flex-col gap-3\">\n            <h2 className=\"type-heading text-3xl text-balance\">\n              Send your next run through Tidewater\n            </h2>\n            <p className=\"text-pretty opacity-90\">\n              Set up in an afternoon. Import last season's jobs from a spreadsheet.\n            </p>\n          </div>\n          <div className=\"flex flex-wrap gap-3\">\n            <Button size=\"lg\" variant=\"secondary\">\n              Start free\n            </Button>\n            <Button\n              size=\"lg\"\n              variant=\"ghost\"\n              className=\"text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground\"\n            >\n              Book a walkthrough\n              <ArrowRightIcon aria-hidden className=\"rtl:-scale-x-100\" />\n            </Button>\n          </div>\n        </div>\n      </Container>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/marketing-layout.json"
+  ],
+  "categories": [
+    "marketing"
+  ]
+}

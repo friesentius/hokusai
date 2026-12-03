@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AppShellExample } from "@/components/blocks/app-shell"
 import { ChatPage } from "@/components/blocks/chat"
+import { CheckoutPage } from "@/components/blocks/checkout"
 import { ConfirmFlows } from "@/components/blocks/confirm-flows"
 import { DataTablePage } from "@/components/blocks/data-table"
 import { EmptyStates } from "@/components/blocks/empty-states"
@@ -13,6 +14,7 @@ import { FiltersPanel } from "@/components/blocks/filters-panel"
 import { KanbanBoard } from "@/components/blocks/kanban"
 import { NoPermission } from "@/components/blocks/no-permission"
 import { NotificationsExample } from "@/components/blocks/notifications"
+import { PlanPickerExample } from "@/components/blocks/plan-picker"
 import { SectionedFormPage } from "@/components/blocks/sectioned-form"
 import { SignInPage } from "@/components/blocks/sign-in"
 import { StepperWizardPage } from "@/components/blocks/stepper-wizard"
@@ -219,6 +221,22 @@ describe("the notifications block", () => {
   })
 })
 
+describe("the plan picker block", () => {
+  it("prices the plans by the period chosen, and names the change on its button", async () => {
+    const user = userEvent.setup()
+    renderBlock(<PlanPickerExample />)
+    expect(screen.getByText("$159")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Monthly" }))
+    // The card's price, and the summary's charge from today.
+    expect(screen.getAllByText("$199")).toHaveLength(2)
+    expect(screen.queryByText("$159")).not.toBeInTheDocument()
+    await user.click(screen.getByRole("radio", { name: /Starter/ }))
+    expect(screen.getByRole("button", { name: "Switch to Starter" })).toBeEnabled()
+    await user.click(screen.getByRole("radio", { name: /Studio/ }))
+    expect(screen.getByRole("button", { name: "Switch to Studio" })).toBeDisabled()
+  })
+})
+
 describe("the data table block", () => {
   it("says the runs could not load, with a retry, and loads them again", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -264,5 +282,15 @@ describe("the messaging block", () => {
     )
     expect(screen.getByText("Pallet leaves at 4")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Message Hana" })).toHaveValue("")
+  })
+})
+
+describe("the checkout block", () => {
+  it("applies a discount code from the field's own button", () => {
+    renderBlock(<CheckoutPage />)
+    const code = screen.getByRole("textbox", { name: "Discount code" })
+    expect(code.closest("[data-slot=input-group]")).toContainElement(
+      screen.getByRole("button", { name: "Apply" }),
+    )
   })
 })

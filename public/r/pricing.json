@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pricing",
+  "type": "registry:block",
+  "title": "Pricing",
+  "description": "Public plans with a monthly or yearly toggle, the recommended plan raised.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/pricing.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/pricing.tsx",
+      "content": "import * as React from \"react\"\nimport { CheckIcon } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\nimport { cn } from \"@/lib/utils\"\n\nimport { BillingPeriodToggle, plans, yearlyPrice } from \"@/components/blocks/plan-picker\"\nimport { Container, SectionIntro } from \"@/components/blocks/marketing-layout\"\n\n/** Public pricing: the period toggle and the plans as cards, the recommended one raised. */\nexport function PricingSection() {\n  const [period, setPeriod] = React.useState(\"monthly\")\n  return (\n    <section className=\"border-b py-16 sm:py-24\">\n      <Container className=\"flex flex-col items-center gap-10\">\n        <SectionIntro eyebrow=\"Pricing\" title=\"Simple plans that grow with the studio\">\n          Every plan has client proofing and unlimited runs. Pay for seats and presses, not\n          features.\n        </SectionIntro>\n        <BillingPeriodToggle value={period} onChange={setPeriod} />\n        <ul className=\"grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-3\">\n          {plans.map((plan) => (\n            <li key={plan.id} className=\"flex\">\n              <Card\n                className={cn(\n                  \"w-full\",\n                  plan.recommended && \"border-primary shadow-overlay lg:-my-4 lg:py-10\",\n                )}\n              >\n                <CardHeader>\n                  <CardTitle className=\"flex items-center gap-2 text-lg\">\n                    {plan.name}\n                    {plan.recommended ? <Badge className=\"font-sans\">Most popular</Badge> : null}\n                  </CardTitle>\n                  <CardDescription>{plan.description}</CardDescription>\n                </CardHeader>\n                <CardContent className=\"flex flex-1 flex-col gap-6\">\n                  <p className=\"flex items-baseline gap-1.5\">\n                    <span className=\"type-heading text-4xl tabular-nums\">\n                      ${period === \"yearly\" ? yearlyPrice(plan) : plan.monthly}\n                    </span>\n                    <span className=\"text-sm text-muted-foreground\">\n                      per month{period === \"yearly\" ? \", billed yearly\" : \"\"}\n                    </span>\n                  </p>\n                  <ul className=\"flex flex-col gap-2.5 text-sm\">\n                    {plan.features.map((feature) => (\n                      <li key={feature} className=\"flex items-start gap-2.5\">\n                        <CheckIcon\n                          aria-hidden\n                          className=\"mt-0.5 size-4 shrink-0 text-muted-foreground\"\n                        />\n                        {feature}\n                      </li>\n                    ))}\n                  </ul>\n                </CardContent>\n                <CardFooter>\n                  <Button className=\"w-full\" variant={plan.recommended ? \"default\" : \"outline\"}>\n                    {plan.id === \"press-house\" ? \"Talk to us\" : `Start with ${plan.name}`}\n                  </Button>\n                </CardFooter>\n              </Card>\n            </li>\n          ))}\n        </ul>\n      </Container>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/marketing-layout.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/plan-picker.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "categories": [
+    "marketing"
+  ]
+}

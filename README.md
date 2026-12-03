@@ -5,7 +5,7 @@ Hokusai is a design system for React and Tailwind CSS, made to be used by coding
 - **Tokens, not themes.** One token layer covers colour, radius, density, typography, elevation, focus and motion. Every value can be overridden per project, per subtree, per component or per instance.
 - **Presets for any style.** A preset is one complete set of token values for light and dark. Three ship today, and the showcase builds new ones live.
 - **Own components on Base UI.** Base UI supplies behaviour and accessibility. Hokusai supplies the look and the feel, entirely through tokens.
-- **Patterns to start from.** Pages and sections composed from the components (an app shell, sign-in, an edit form with a save bar, a data table, a dashboard, empty and error states) install as blocks, so agents start from proven layouts instead of inventing new ones.
+- **Patterns to start from.** Pages and sections composed from the components (an app shell, sign-in, an edit form with a save bar, a data table, a dashboard, settings, a pricing section, empty and error states) install as blocks, so agents start from proven layouts instead of inventing new ones.
 - **Motion as part of the system.** Named durations and curves, shared enter, exit and press patterns, interruptible transitions, and reduced motion built in.
 - **A shadcn-compatible registry.** One `npx shadcn` command installs the system into a project. The code lands in your repo, so it is yours to change.
 - **An agent skill.** `skills/hokusai/SKILL.md` teaches coding agents how to install Hokusai, pick or make a preset, and compose UI that stays coherent.
@@ -34,7 +34,7 @@ Patterns are pages and sections built from the components, published as blocks. 
 npx shadcn@latest add @hokusai/app-shell @hokusai/sign-in @hokusai/sectioned-form @hokusai/empty-states
 ```
 
-They cover shells and navigation, authentication, forms and flows, data and lists, dashboards and activity, messaging and comments, files and media, and states and system pages. The full list, with what each block exports, is in [skills/hokusai/references/patterns.md](skills/hokusai/references/patterns.md); the showcase shows every one live at phone, tablet and desktop widths (`#/patterns`).
+They cover shells and navigation, authentication, forms and flows, data and lists, dashboards and activity, messaging and comments, files and media, account, team and billing, marketing sections, and states and system pages. The full list, with what each block exports, is in [skills/hokusai/references/patterns.md](skills/hokusai/references/patterns.md); the showcase shows every one live at phone, tablet and desktop widths (`#/patterns`).
 
 ## Presets
 

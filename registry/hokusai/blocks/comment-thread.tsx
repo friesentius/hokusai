@@ -73,6 +73,13 @@ function CommentItem({
   onReply?: (text: string) => void
 }) {
   const [replying, setReplying] = React.useState(false)
+  const replyButton = React.useRef<HTMLButtonElement>(null)
+  const sentReply = React.useRef(false)
+  React.useLayoutEffect(() => {
+    if (replying || !sentReply.current) return
+    sentReply.current = false
+    replyButton.current?.focus()
+  }, [replying])
   return (
     <li className="flex gap-3">
       <Avatar size={depth ? "sm" : "default"}>
@@ -96,6 +103,7 @@ function CommentItem({
         {depth === 0 ? (
           <div className="-ms-2 flex gap-1">
             <Button
+              ref={replyButton}
               variant="ghost"
               size="sm"
               onClick={() => setReplying((value) => !value)}
@@ -122,6 +130,7 @@ function CommentItem({
           <Composer
             onSubmit={(text) => {
               onReply?.(text)
+              sentReply.current = true
               setReplying(false)
             }}
           >

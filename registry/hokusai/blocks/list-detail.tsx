@@ -177,19 +177,25 @@ function ClientDetail({ client }: { client: Client }) {
           />
         </TabsContent>
         <TabsContent value="runs" className="pt-5">
-          <ul className="flex flex-col divide-y rounded-lg border">
-            {(clientRuns.length ? clientRuns : runs.slice(0, 2)).map((run) => (
-              <li key={run.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-medium">{run.name}</span>
-                  <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
-                    {count(run.copies)} copies · due {run.due}
-                  </span>
-                </div>
-                <Badge variant={statusVariant[run.status]}>{run.status}</Badge>
-              </li>
-            ))}
-          </ul>
+          {clientRuns.length ? (
+            <ul className="flex flex-col divide-y rounded-lg border">
+              {clientRuns.map((run) => (
+                <li key={run.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-medium">{run.name}</span>
+                    <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
+                      {count(run.copies)} copies · due {run.due}
+                    </span>
+                  </div>
+                  <Badge variant={statusVariant[run.status]}>{run.status}</Badge>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+              No runs yet
+            </p>
+          )}
         </TabsContent>
         <TabsContent value="history" className="pt-5">
           <Timeline events={runHistory.slice(0, 4)} />

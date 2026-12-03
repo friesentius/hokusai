@@ -114,6 +114,15 @@ import {
   formatBytes,
 } from "@/components/ui/file-drop-zone"
 import { SortableHandle, SortableItem, SortableList } from "@/components/ui/sortable-list"
+import {
+  Composer,
+  ComposerAttachments,
+  ComposerButton,
+  ComposerFooter,
+  ComposerInput,
+  ComposerSubmit,
+  ComposerTools,
+} from "@/components/ui/composer"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4948,6 +4957,112 @@ export function SortableListBlock() {
                 </SortableItem>
               ))}
             </SortableList>
+          </Example>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+const briefFiles = ["autumn-brief.pdf", "cover-sketch.png", "paper-samples.jpg"]
+
+function ChatComposer() {
+  const [attachments, setAttachments] = useState(["autumn-brief.pdf"])
+  const [sent, setSent] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!busy) return
+    const timer = setTimeout(() => setBusy(false), 3000)
+    return () => clearTimeout(timer)
+  }, [busy])
+  const next = briefFiles.find((file) => !attachments.includes(file))
+  return (
+    <div className="flex flex-col gap-3">
+      {sent ? (
+        <p className="self-end rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+          {sent}
+        </p>
+      ) : null}
+      <Composer
+        busy={busy}
+        onStop={() => setBusy(false)}
+        onSubmit={(text) => {
+          setSent(text)
+          setAttachments([])
+          setBusy(true)
+        }}
+      >
+        <ComposerAttachments>
+          {attachments.map((file) => (
+            <Chip
+              key={file}
+              size="sm"
+              variant="outline"
+              onRemove={() => setAttachments((current) => current.filter((each) => each !== file))}
+            >
+              <PaperclipIcon aria-hidden className="me-1 inline size-3 align-[-0.125em]" />
+              {file}
+            </Chip>
+          ))}
+        </ComposerAttachments>
+        <ComposerInput placeholder="Ask about the Autumn catalogue" />
+        <ComposerFooter>
+          <ComposerTools>
+            <ComposerButton
+              aria-label="Attach a file"
+              disabled={!next}
+              onClick={() => next && setAttachments((current) => [...current, next])}
+            >
+              <PaperclipIcon aria-hidden />
+            </ComposerButton>
+            <span className="ms-1 hidden items-center gap-1 sm:flex">
+              <Kbd>Enter</Kbd> to send
+            </span>
+          </ComposerTools>
+          <ComposerSubmit />
+        </ComposerFooter>
+      </Composer>
+    </div>
+  )
+}
+
+export function ComposerBlock() {
+  return (
+    <Block
+      id="component-composer"
+      title="Composer"
+      note="Type and press Enter (Shift+Enter for a new line), or attach a file first. While the reply is on its way, Send turns into Stop; the icon pops between the two."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <ChatComposer />
+        </div>
+        <Example label="Disabled">
+          <Composer disabled className="w-full">
+            <ComposerInput placeholder="Ren Okada is replying" />
+            <ComposerFooter>
+              <ComposerTools>
+                <ComposerButton aria-label="Attach a file">
+                  <PaperclipIcon aria-hidden />
+                </ComposerButton>
+              </ComposerTools>
+              <ComposerSubmit />
+            </ComposerFooter>
+          </Composer>
+        </Example>
+        <RightToLeft>
+          <Example label="Right to left">
+            <Composer className="w-full">
+              <ComposerInput placeholder="Message" />
+              <ComposerFooter>
+                <ComposerTools>
+                  <ComposerButton aria-label="Attach a file">
+                    <PaperclipIcon aria-hidden />
+                  </ComposerButton>
+                </ComposerTools>
+                <ComposerSubmit />
+              </ComposerFooter>
+            </Composer>
           </Example>
         </RightToLeft>
       </div>

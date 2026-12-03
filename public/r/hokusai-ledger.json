@@ -207,7 +207,8 @@
       "--stepper-radius": "initial",
       "--chip-radius": "initial",
       "--file-drop-zone-radius": "initial",
-      "--sortable-list-radius": "initial"
+      "--sortable-list-radius": "initial",
+      "--composer-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

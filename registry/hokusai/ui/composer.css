@@ -1,0 +1,15 @@
+/*
+ * Composer component tokens. The composer is a form field, so unset it reads
+ * the Input's tokens, redeclared here so it installs on its own; its buttons
+ * sit two spacing units inside it, so their corners are that much tighter and
+ * stay concentric. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-composer: var(--composer-radius, var(--input-radius, calc(var(--radius) * 0.8)));
+  /* prettier-ignore */
+  --radius-composer-inset: max(0px, calc(var(--composer-radius, var(--input-radius, calc(var(--radius) * 0.8))) - var(--spacing) * 2));
+  --shadow-input: var(--input-shadow, var(--elevation-control));
+  --color-input-background: var(--input-background, transparent);
+}

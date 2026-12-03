@@ -44,6 +44,7 @@ describe("showcase pages", () => {
       "chip",
       "file-drop-zone",
       "sortable-list",
+      "composer",
     ])
   })
 

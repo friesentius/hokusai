@@ -778,6 +778,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/sortable-list.css",
   },
   {
+    name: "composer",
+    type: "registry:ui",
+    title: "Composer",
+    description:
+      "A message composer for a chat or an agent: a growing field, attachments, a footer of tools, and Send that turns into Stop.",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button", "chip"],
+    files: [{ path: "registry/hokusai/ui/composer.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/composer.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

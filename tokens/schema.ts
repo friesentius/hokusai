@@ -117,6 +117,7 @@ export const componentTokens = [
   "chip-radius",
   "file-drop-zone-radius",
   "sortable-list-radius",
+  "composer-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -781,6 +782,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter.",
     fallback: "var(--radius)",
+  },
+  {
+    name: "composer-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons sit two spacing units inside, with corners that much tighter.",
+    fallback: "var(--input-radius, calc(var(--radius) * 0.8))",
   },
 ]
 

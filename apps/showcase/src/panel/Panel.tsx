@@ -477,6 +477,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "chip-radius",
               "file-drop-zone-radius",
               "sortable-list-radius",
+              "composer-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -607,6 +608,27 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 The box of a contained accordion and the focus ring of its headings. Unset, 1.4
                 times the radius above, like a card.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Message composers</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("composer-radius") ||
+                  valueOf("input-radius") ||
+                  scaledRem(valueOf("radius"), 0.8)
+                }
+                changed={changed.has("composer-radius")}
+                onChange={(value) => setToken("composer-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The box a chat message is written in. Unset, it follows the text fields; its buttons
+                stay concentric inside it.
               </p>
             </div>
             <div className="flex flex-col gap-4">

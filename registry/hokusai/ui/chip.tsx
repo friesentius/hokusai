@@ -111,7 +111,7 @@ function Chip({
     removed.current = true
     const element = ref.current
     // Where focus goes once the chip is gone: the next chip's remove button, else the previous.
-    const list = element?.closest("[data-slot=chip-group]")
+    const list = group ? (element?.parentElement ?? null) : null
     const buttons = list
       ? [...list.querySelectorAll<HTMLElement>("[data-slot=chip-remove]:not(:disabled)")]
       : []

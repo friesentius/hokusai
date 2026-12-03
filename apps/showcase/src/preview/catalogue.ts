@@ -9,6 +9,7 @@ import {
   ApprovalCardBlock,
   PromptBarBlock,
   AlertBlock,
+  ComposerBlock,
   SortableListBlock,
   FileDropZoneBlock,
   ChipBlock,
@@ -693,6 +694,15 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 6,
     Demo: SortableListBlock,
+  },
+  {
+    slug: "composer",
+    title: "Composer",
+    summary:
+      "A chat message composer: a growing field, attachments, tools, and Send that turns into Stop.",
+    group: "Forms",
+    batch: 6,
+    Demo: ComposerBlock,
   },
 ]
 

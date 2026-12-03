@@ -24,9 +24,7 @@ const blockRules = rules.map(
     ] as const,
 )
 
-const blocks = sourceItems.filter(
-  (item) => item.type === "registry:block" || item.type === "registry:hook",
-)
+const blocks = sourceItems.filter((item) => item.type === "registry:block")
 
 describe.each(blocks.map((item) => [item.name, item.files.map((file) => file.path)] as const))(
   "the %s block",

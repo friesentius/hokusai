@@ -103,7 +103,7 @@ function installedWith(source: SourceItem): SourceItem[] {
 
 describe.each(
   sourceItems
-    .filter((entry) => ["registry:ui", "registry:block", "registry:hook"].includes(entry.type))
+    .filter((entry) => ["registry:ui", "registry:block"].includes(entry.type))
     .map((entry) => [entry.name, entry]),
 )("the %s item installed on its own", (_name, entry) => {
   const sources = entry.files.map((file) => file.path)
@@ -130,7 +130,7 @@ describe.each(
       ]
       for (const specifier of specifiers) {
         if (specifier === "react") continue
-        const local = /^@\/(?:components\/(?:ui|blocks)|lib|hooks)\/(.+)$/.exec(specifier)
+        const local = /^@\/(?:components\/(?:ui|blocks)|lib)\/(.+)$/.exec(specifier)
         if (local) {
           expect(names, `${source} imports ${specifier}`).toContain(local[1])
           continue

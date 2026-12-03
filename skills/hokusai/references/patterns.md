@@ -48,9 +48,9 @@ Empty, loading, error and no-access states, and the pages outside the app.
 
 Installed with the patterns that use them. Sample data is the content to replace.
 
-- **Sample data** (`@hokusai/sample-data`): Sample content for the blocks: a print studio's people, runs and formatting helpers. Replace it with your own. Exports `people`, `me`, `initials`, `runs`, `statusVariant`, `money`, `count`, `personNamed`.
+- **Sample data** (`@hokusai/sample-data`): Sample content for the blocks: a print studio's people, runs and formatting helpers. Replace it with your own. Exports `people`, `me`, `initials`, `runs`, `statusVariant`, `count`.
 - **Brand mark** (`@hokusai/brand-mark`): The product's mark as initials on the primary fill, a stand-in for your logo in shells and sign-in pages. Exports `BrandMark`.
 - **System page** (`@hokusai/system-page`): The frame for pages outside the app: the mark, a code or icon, a title, next steps and actions. Exports `SystemPage`.
 - **Auth layout** (`@hokusai/auth-layout`): The frame for sign-in pages: the form on the start side and a quote panel from the large breakpoint. Exports `AuthLayout`, `OrDivider`, `InlineLink`, `BackToSignIn`.
 - **Save bar** (`@hokusai/save-bar`): A bar that sticks to the foot of a form while it has unsaved changes, with discard and save. Exports `SaveBar`.
-- **Marketing layout** (`@hokusai/marketing-layout`): The container and section intro (eyebrow, title, lede) that marketing sections share. Exports `SectionIntro`, `Container`.
+- **Marketing layout** (`@hokusai/marketing-layout`): The centred container that a product site's header and sections share. Exports `Container`.

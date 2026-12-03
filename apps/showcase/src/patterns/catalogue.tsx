@@ -150,7 +150,7 @@ export function patternNamed(id: string | null | undefined): Pattern | undefined
 
 /**
  * What a pattern is built from: the components and the other blocks it installs, by title.
- * Sample data and the hook are left out, as plumbing rather than parts.
+ * Sample data is left out, as plumbing rather than a part.
  */
 export function partsOf(pattern: Pattern): string[] {
   return (itemOf(pattern).registryDependencies ?? [])

@@ -112,8 +112,7 @@ export const blockItems: SourceItem[] = [
     name: "marketing-layout",
     type: "registry:block",
     title: "Marketing layout",
-    description:
-      "The container and section intro (eyebrow, title, lede) that marketing sections share.",
+    description: "The centred container that a product site's header and sections share.",
     registryDependencies: ["utils"],
     files: [
       {

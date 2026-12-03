@@ -52,6 +52,7 @@
 @import "../../../registry/hokusai/ui/stepper.css";
 @import "../../../registry/hokusai/ui/chip.css";
 @import "../../../registry/hokusai/ui/file-drop-zone.css";
+@import "../../../registry/hokusai/ui/sortable-list.css";
 
 @source "../../../registry";
 

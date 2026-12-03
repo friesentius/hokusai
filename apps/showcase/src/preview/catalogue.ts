@@ -9,6 +9,7 @@ import {
   ApprovalCardBlock,
   PromptBarBlock,
   AlertBlock,
+  SortableListBlock,
   FileDropZoneBlock,
   ChipBlock,
   StepperBlock,
@@ -683,6 +684,15 @@ export const catalogue: readonly Entry[] = [
     group: "Forms",
     batch: 6,
     Demo: FileDropZoneBlock,
+  },
+  {
+    slug: "sortable-list",
+    title: "Sortable list",
+    summary:
+      "A list people reorder by dragging a handle or with the keyboard, every step announced.",
+    group: "Display",
+    batch: 6,
+    Demo: SortableListBlock,
   },
 ]
 

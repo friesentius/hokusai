@@ -767,6 +767,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/file-drop-zone.css",
   },
   {
+    name: "sortable-list",
+    type: "registry:ui",
+    title: "Sortable list",
+    description:
+      "A list people put in their own order, by dragging a handle or by keyboard, with every step announced.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/sortable-list.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/sortable-list.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -156,6 +156,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--stepper-radius` | `rounded-stepper` | `calc(var(--radius) * 9999)` | Corner radius of a stepper's step indicators: round in rounded presets, square in square ones. |
 | `--chip-radius` | `rounded-chip` `rounded-chip-remove` | `var(--badge-radius, calc(var(--radius) * 9999))` | Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter. |
 | `--file-drop-zone-radius` | `rounded-file-drop-zone` | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners. |
+| `--sortable-list-radius` | `rounded-sortable-item` `rounded-sortable-handle` | `var(--radius)` | Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter. |
 
 ## Presets
 

@@ -1,0 +1,14 @@
+/*
+ * Sortable list component tokens. Each item is a small bordered surface,
+ * rounded like the radius; its handle sits two spacing units inside, with
+ * corners that much tighter so they stay concentric. A lifted item's border
+ * takes the global `control` colour. Unset tokens fall back to the global
+ * ones.
+ */
+@theme inline {
+  --radius-sortable-item: var(--sortable-list-radius, var(--radius));
+  /* One line, so the installed stylesheet reads it as written. */
+  /* prettier-ignore */
+  --radius-sortable-handle: max(0px, calc(var(--sortable-list-radius, var(--radius)) - var(--spacing) * 2));
+  --color-control: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent));
+}

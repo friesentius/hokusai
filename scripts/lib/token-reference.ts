@@ -109,6 +109,7 @@ const usage: Partial<Record<string, string>> = {
   "stepper-radius": "`rounded-stepper`",
   "chip-radius": "`rounded-chip` `rounded-chip-remove`",
   "file-drop-zone-radius": "`rounded-file-drop-zone`",
+  "sortable-list-radius": "`rounded-sortable-item` `rounded-sortable-handle`",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":
     "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",

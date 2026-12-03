@@ -25,6 +25,7 @@ import {
   LogOutIcon,
   Maximize2Icon,
   PlusIcon,
+  RotateCcwIcon,
   RotateCwIcon,
   SearchIcon,
   SettingsIcon,
@@ -112,6 +113,7 @@ import {
   FileDropZoneTitle,
   formatBytes,
 } from "@/components/ui/file-drop-zone"
+import { SortableHandle, SortableItem, SortableList } from "@/components/ui/sortable-list"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4862,6 +4864,92 @@ export function FileDropZoneBlock() {
             </Example>
           </RightToLeft>
         </div>
+      </div>
+    </Block>
+  )
+}
+
+const printQueue = [
+  { id: "autumn", name: "Autumn catalogue", copies: 2400, status: "On press" },
+  { id: "lookbook", name: "Spring lookbook", copies: 800, status: "Proofing" },
+  { id: "menus", name: "Kamakura Bistro menus", copies: 250, status: "Ready" },
+  { id: "posters", name: "Enoshima festival posters", copies: 120, status: "Ready" },
+  { id: "cards", name: "Ren Okada business cards", copies: 500, status: "Ready" },
+] as const
+
+const queueStatus = { "On press": "success", Proofing: "warning", Ready: "outline" } as const
+
+export function SortableListBlock() {
+  const [order, setOrder] = useState<string[]>(printQueue.map((job) => job.id))
+  const [stages, setStages] = useState(["Prepress", "Plates", "Printing", "Binding"])
+  return (
+    <Block
+      id="component-sortable-list"
+      title="Sortable list"
+      note="Drag a grip to reorder the print queue; the others glide aside. Or Tab to a grip, press Space, move with the arrow keys and press Space again; Escape puts it back. Reduced motion moves them at once."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="flex flex-col gap-3 sm:col-span-2">
+          <SortableList value={order} onValueChange={setOrder} aria-label="Print queue">
+            {order.map((id) => {
+              const job = printQueue.find((each) => each.id === id)!
+              return (
+                <SortableItem key={id} value={id} label={job.name}>
+                  <SortableHandle />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">{job.name}</span>
+                    <span className="text-[0.8125rem] text-muted-foreground tabular-nums">
+                      {countFormat.format(job.copies)} copies
+                    </span>
+                  </span>
+                  <Badge variant={queueStatus[job.status]}>{job.status}</Badge>
+                </SortableItem>
+              )
+            })}
+          </SortableList>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start"
+            disabled={order.every((id, index) => id === printQueue[index]!.id)}
+            onClick={() => setOrder(printQueue.map((job) => job.id))}
+          >
+            <RotateCcwIcon aria-hidden />
+            Reset the order
+          </Button>
+        </div>
+        <Example label="A step that cannot be picked up">
+          <SortableList
+            value={stages}
+            onValueChange={setStages}
+            aria-label="Production stages"
+            className="w-full"
+          >
+            {stages.map((stage) => (
+              <SortableItem key={stage} value={stage} disabled={stage === "Prepress"}>
+                <SortableHandle />
+                {stage}
+              </SortableItem>
+            ))}
+          </SortableList>
+        </Example>
+        <RightToLeft>
+          <Example label="Right to left">
+            <SortableList
+              value={["Cover", "Contents", "Index"]}
+              onValueChange={() => {}}
+              aria-label="Sections, right to left"
+              className="w-full"
+            >
+              {["Cover", "Contents", "Index"].map((section) => (
+                <SortableItem key={section} value={section}>
+                  <SortableHandle />
+                  {section}
+                </SortableItem>
+              ))}
+            </SortableList>
+          </Example>
+        </RightToLeft>
       </div>
     </Block>
   )

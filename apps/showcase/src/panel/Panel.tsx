@@ -476,6 +476,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "stepper-radius",
               "chip-radius",
               "file-drop-zone-radius",
+              "sortable-list-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -963,6 +964,14 @@ export function Panel({ builder }: { builder: Builder }) {
               unset="pill"
               radius="calc(var(--radius) * 0.6)"
               note="Removable chips: applied filters, recipients, tags. Pill follows the badges, so it is square when they are; the remove button stays concentric."
+            />
+            <Corners
+              builder={builder}
+              token="sortable-list-radius"
+              title="Sortable lists"
+              unset="radius"
+              radius="var(--radius)"
+              note="The rows of a list people reorder. Radius follows the radius above; each grip handle stays concentric inside its row."
             />
             <Corners
               builder={builder}

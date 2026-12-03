@@ -1,6 +1,6 @@
 ---
 name: hokusai
-description: Build React + Tailwind interfaces with Hokusai's tokens, presets, motion system and Base UI components so agent-made UI looks coherent and hand-crafted. Use when creating, restyling or reviewing UI in a project that uses Hokusai (components.json lists an @hokusai registry, or the stylesheet defines --motion-base and --typeface-sans), when setting Hokusai up in a React + Tailwind project, or when choosing or creating a Hokusai preset.
+description: Build React + Tailwind interfaces with Hokusai's tokens, presets, motion system, Base UI components and page patterns so agent-made UI looks coherent and hand-crafted. Use when creating, restyling or reviewing UI in a project that uses Hokusai (components.json lists an @hokusai registry, or the stylesheet defines --motion-base and --typeface-sans), when setting Hokusai up in a React + Tailwind project, or when choosing or creating a Hokusai preset.
 ---
 
 # Hokusai
@@ -134,6 +134,16 @@ npx shadcn@latest add @hokusai/preset-ember
 | One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `className="rounded-none"` replaces `rounded-button`. An arbitrary property works too: `className="[--primary:var(--destructive)]"`.                                                                                                                                                                |
 
 Every Hokusai component sets `data-slot` (and Button also `data-variant` and `data-size`), so a stylesheet can target `[data-slot="button"][data-variant="outline"]` when a token is not enough.
+
+## Patterns
+
+Before you compose a screen or a section, look for a pattern: a page or section already built from the components, installed as a block. Full list with each block's exports: [references/patterns.md](references/patterns.md).
+
+- **Start from the closest one.** A sign-in page, a settings form, an empty state or an app shell is `npx shadcn@latest add @hokusai/<name>` away. It installs into `src/components/blocks/` with every component and block it uses, so the composition, spacing, states and responsive behaviour come with it.
+- **Change the content, keep the composition.** Each block ships with sample content (`sample-data.ts`, a print studio). Replace the data, copy and links with your own; keep the layout, the order of actions and the states unless the product needs something else.
+- **Pages and sections.** Page blocks (`SignInPage`, `NoPermission`, `AppShell`) fill the screen; section blocks (`FormSection`, `PageHeader`, `EmptyStates`) sit inside one. The `Example` exports show a section in place.
+- **States are props.** Blocks that have states take them as props, such as `<SignInPage state="error" />` or `<ConfirmFlows open="delete" />`, so you can see every state before wiring your own logic.
+- **Compose new screens from the same parts.** A screen no pattern covers still starts inside `AppShell` with a `PageHeader`, groups fields in `FormSection`s, and uses `EmptyStates` and `Alert` for its empty and error states.
 
 ## Components
 
@@ -400,6 +410,7 @@ Decorative, ambient pieces, catalogued separately from components. Same token ru
 
 ## Before you finish
 
+- [ ] The screen starts from the closest pattern in [references/patterns.md](references/patterns.md), or says why none fits.
 - [ ] No palette colours, hex values, `dark:` variants, numeric durations or stock easings in UI code.
 - [ ] Every surface has a role (`background`, `card`, `popover`) and its foreground.
 - [ ] Each region has one primary action and buttons that say what they do.

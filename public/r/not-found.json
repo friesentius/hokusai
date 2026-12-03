@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "not-found",
+  "type": "registry:block",
+  "title": "404 page",
+  "description": "A page that does not exist: said plainly, with the way back and a search.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/not-found.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/not-found.tsx",
+      "content": "import { ArrowLeftIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Kbd } from \"@/components/ui/kbd\"\n\nimport { SystemPage } from \"@/components/blocks/system-page\"\n\n/** A page that does not exist: say so plainly, and offer the way back and a search. */\nexport function NotFoundPage() {\n  return (\n    <SystemPage\n      code=\"404\"\n      title=\"This page is not here\"\n      actions={\n        <>\n          <Button>\n            <ArrowLeftIcon aria-hidden className=\"rtl:-scale-x-100\" />\n            Back to dashboard\n          </Button>\n          <Button variant=\"outline\">\n            Search <Kbd>⌘K</Kbd>\n          </Button>\n        </>\n      }\n    >\n      The link may be old, or the run may have been archived. Check the address, or search for what\n      you were after.\n    </SystemPage>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/system-page.json"
+  ],
+  "categories": [
+    "states"
+  ]
+}

@@ -4,21 +4,28 @@
  * `css` source into the cssVars/css fields of the published JSON.
  */
 
+import { blockItems } from "./blocks.ts"
+
 export interface SourceFile {
   path: string
-  type: "registry:ui" | "registry:lib" | "registry:file"
-  /** Install path, required for registry:file. "~/" is the project root. */
+  type: "registry:ui" | "registry:lib" | "registry:component" | "registry:hook" | "registry:file"
+  /**
+   * Install path, required for registry:file. "~/" is the project root; "@components/" is the
+   * project's components alias, where blocks go.
+   */
   target?: string
 }
 
 export interface SourceItem {
   name: string
-  type: "registry:ui" | "registry:lib" | "registry:item"
+  type: "registry:ui" | "registry:lib" | "registry:block" | "registry:hook" | "registry:item"
   title: string
   description: string
   dependencies?: string[]
   /** Other Hokusai items, by name. Published as full URLs so they never resolve to shadcn/ui. */
   registryDependencies?: string[]
+  /** A pattern block's category, such as "auth" or "forms"; the showcase groups patterns by it. */
+  categories?: string[]
   files: SourceFile[]
   /** CSS source whose `@theme inline` becomes the item's component tokens. */
   css?: string
@@ -815,7 +822,13 @@ export const sourceItems: SourceItem[] = [
         type: "registry:file",
         target: "~/.claude/skills/hokusai/references/tokens.md",
       },
+      {
+        path: "skills/hokusai/references/patterns.md",
+        type: "registry:file",
+        target: "~/.claude/skills/hokusai/references/patterns.md",
+      },
     ],
     docs: "The Hokusai skill is in .claude/skills/hokusai. Other agents: copy that folder to wherever your agent reads skills.",
   },
+  ...blockItems,
 ]

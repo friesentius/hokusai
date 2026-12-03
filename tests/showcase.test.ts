@@ -5,6 +5,8 @@ import { Scanner } from "@tailwindcss/oxide"
 import { parse } from "postcss"
 import { describe, expect, it } from "vitest"
 
+import { categories, patterns } from "../apps/showcase/src/patterns/catalogue.tsx"
+import { frameHref } from "../apps/showcase/src/patterns/frame-protocol.ts"
 import { catalogue, latest } from "../apps/showcase/src/preview/catalogue.ts"
 import { hrefOf, parseRoute, type Route } from "../apps/showcase/src/routes.ts"
 import { sourceItems } from "../registry/items.ts"
@@ -20,6 +22,8 @@ describe("showcase pages", () => {
     ["#/", { page: "overview" }],
     ["#/components", { page: "components" }],
     ["#/components/toggle-group", { page: "component", slug: "toggle-group" }],
+    ["#/patterns", { page: "patterns" }],
+    ["#/patterns/sign-in", { page: "pattern", slug: "sign-in" }],
     ["#/new", { page: "new" }],
     ["#/foundations", { page: "foundations" }],
     ["#/nowhere", { page: "overview" }],
@@ -34,6 +38,25 @@ describe("showcase pages", () => {
       .map((item) => item.name)
     expect(catalogue.map((entry) => entry.slug).toSorted()).toEqual(components.toSorted())
     expect(new Set(catalogue.map((entry) => entry.slug)).size).toBe(catalogue.length)
+  })
+
+  it("shows every pattern block on the Patterns page, in a category it lists", () => {
+    const blocks = sourceItems.filter((item) => item.type === "registry:block" && item.categories)
+    expect(patterns.map((pattern) => pattern.id).toSorted()).toEqual(
+      blocks.map((item) => item.name).toSorted(),
+    )
+    const listed = new Set<string>(categories.map((category) => category.id))
+    for (const block of blocks) expect(listed, block.name).toContain(block.categories?.[0])
+  })
+
+  it("gives each pattern state its own address, for frames and screenshots", () => {
+    expect(frameHref({ id: "sign-in", state: "error", preset: "ember", mode: "dark" })).toBe(
+      "./?pattern=sign-in&state=error&preset=ember&mode=dark",
+    )
+    for (const pattern of patterns) {
+      const states = pattern.states?.map((state) => state.id) ?? []
+      expect(new Set(states).size, pattern.id).toBe(states.length)
+    }
   })
 
   it("lists the newest batch on the New page", () => {

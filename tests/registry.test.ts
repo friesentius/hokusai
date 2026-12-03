@@ -102,7 +102,9 @@ function installedWith(source: SourceItem): SourceItem[] {
 }
 
 describe.each(
-  sourceItems.filter((entry) => entry.type === "registry:ui").map((entry) => [entry.name, entry]),
+  sourceItems
+    .filter((entry) => ["registry:ui", "registry:block", "registry:hook"].includes(entry.type))
+    .map((entry) => [entry.name, entry]),
 )("the %s item installed on its own", (_name, entry) => {
   const sources = entry.files.map((file) => file.path)
   const installed = installedWith(entry)
@@ -128,7 +130,7 @@ describe.each(
       ]
       for (const specifier of specifiers) {
         if (specifier === "react") continue
-        const local = /^@\/(?:components\/ui|lib)\/(.+)$/.exec(specifier)
+        const local = /^@\/(?:components\/(?:ui|blocks)|lib|hooks)\/(.+)$/.exec(specifier)
         if (local) {
           expect(names, `${source} imports ${specifier}`).toContain(local[1])
           continue
@@ -144,6 +146,35 @@ describe.each(
   it("brings the component tokens its classes use", async () => {
     const own = installed.flatMap((each) => (each.css ? [each.css] : []))
     expect(await compileFor(sources, own)).toBe(await compileFor(sources))
+  })
+})
+
+describe("the blocks", () => {
+  const blocks = sourceItems.filter((entry) => entry.type === "registry:block")
+
+  it("install into the components alias's blocks folder, under their own names", () => {
+    for (const block of blocks) {
+      for (const file of block.files) {
+        expect(file.type, block.name).toBe("registry:component")
+        expect(file.path, block.name).toMatch(/^registry\/hokusai\/blocks\/[a-z-]+\.tsx?$/)
+        expect(file.target, block.name).toBe(`@components/blocks/${path.basename(file.path)}`)
+      }
+    }
+  })
+
+  it("never start a file with a comment, which the shadcn CLI strips on install", () => {
+    for (const block of blocks) {
+      for (const file of block.files) {
+        const source = readFileSync(path.join(root, file.path), "utf8")
+        expect(source.trimStart(), file.path).not.toMatch(/^(?:\/\/|\/\*)/)
+      }
+    }
+  })
+
+  it("name a category only on the patterns, never on the pieces they share", () => {
+    const patterns = blocks.filter((block) => block.categories)
+    for (const pattern of patterns) expect(pattern.categories, pattern.name).toHaveLength(1)
+    expect(patterns.length).toBeGreaterThan(0)
   })
 })
 

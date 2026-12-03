@@ -3,8 +3,9 @@
  *
  * 1. Scaffold a fresh Vite + React + TypeScript app and add Tailwind CSS v4.
  * 2. Serve a build of this registry over HTTP.
- * 3. `shadcn init <registry>/hokusai.json`, then add the components and the agent skill.
- * 4. Check the installed files are Hokusai's, render them in the app and run its production build.
+ * 3. `shadcn init <registry>/hokusai.json`, then add the components, the blocks and the agent skill.
+ * 4. Check the installed files are Hokusai's, render them in the app and run its production build,
+ *    which type-checks every installed block.
  * 5. Check that switching preset (init sumi, add preset-ember) equals a fresh init of hokusai-ember.
  * 6. Install a preset exported from the builder from a local file.
  *
@@ -22,6 +23,7 @@ import { parseArgs } from "node:util"
 
 import { parse } from "postcss"
 
+import { sourceItems } from "../registry/items.ts"
 import { typefaces } from "../tokens/fonts.ts"
 import { definePreset } from "../tokens/preset.ts"
 import { sumi } from "../tokens/presets/index.ts"
@@ -503,6 +505,22 @@ try {
     const source = readFileSync(path.join(repo, `registry/hokusai/ui/${name}.tsx`), "utf8")
     assert(installed === source, `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`)
   }
+  step("shadcn add every block and hook")
+  const blocks = sourceItems.filter(
+    (item) => item.type === "registry:block" || item.type === "registry:hook",
+  )
+  await run(shadcn, ["add", ...blocks.map((item) => `@hokusai/${item.name}`), "--yes"], app)
+  for (const item of blocks) {
+    for (const file of item.files) {
+      const target = file.target
+        ? file.target.replace(/^@components\//, "src/components/")
+        : `src/hooks/${path.basename(file.path)}`
+      const installed = readFileSync(path.join(app, target), "utf8")
+      const source = readFileSync(path.join(repo, file.path), "utf8")
+      assert(installed === source, `${target} is Hokusai's ${item.name} block, unchanged`)
+    }
+  }
+
   const utils = readFileSync(path.join(app, "src/lib/utils.ts"), "utf8")
   assert(utils.includes("extendTailwindMerge"), "src/lib/utils.ts is Hokusai's cn()")
 
@@ -524,7 +542,7 @@ try {
 
   step("shadcn add @hokusai/skill")
   await run(shadcn, ["add", "@hokusai/skill", "--yes"], app)
-  for (const file of ["SKILL.md", "references/tokens.md"]) {
+  for (const file of ["SKILL.md", "references/tokens.md", "references/patterns.md"]) {
     const installed = readFileSync(path.join(app, ".claude/skills/hokusai", file), "utf8")
     const source = readFileSync(path.join(repo, "skills/hokusai", file), "utf8")
     assert(installed === source, `.claude/skills/hokusai/${file} is the Hokusai skill`)

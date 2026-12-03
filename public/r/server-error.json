@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "server-error",
+  "type": "registry:block",
+  "title": "Error and maintenance pages",
+  "description": "A server error with a reference to quote, and planned maintenance with the time it ends.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/server-error.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/server-error.tsx",
+      "content": "import { RotateCwIcon, WrenchIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nimport { SystemPage } from \"@/components/blocks/system-page\"\n\n/** A server error, or planned maintenance with a time it ends. */\nexport function ServerErrorPage({ state = \"error\" }: { state?: \"error\" | \"maintenance\" }) {\n  if (state === \"maintenance\") {\n    return (\n      <SystemPage\n        icon={<WrenchIcon aria-hidden />}\n        title=\"Back at 06:00 Tokyo time\"\n        actions={<Button variant=\"outline\">Check the status page</Button>}\n      >\n        Tidewater is down for planned maintenance while we move to faster servers. Runs on press\n        keep printing; proofs sent before 04:00 are safe.\n      </SystemPage>\n    )\n  }\n  return (\n    <SystemPage\n      code=\"500\"\n      title=\"Something went wrong on our side\"\n      actions={\n        <>\n          <Button>\n            <RotateCwIcon aria-hidden />\n            Try again\n          </Button>\n          <Button variant=\"outline\">Check the status page</Button>\n        </>\n      }\n    >\n      <p>Your work is saved. Try again in a minute; if it keeps happening, send us this code.</p>\n      <p className=\"mt-3 font-mono text-xs\">ref 7f2a-91c0</p>\n    </SystemPage>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/system-page.json"
+  ],
+  "categories": [
+    "states"
+  ]
+}

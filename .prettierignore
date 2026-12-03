@@ -2,6 +2,7 @@
 public/r
 registry.json
 skills/hokusai/references/tokens.md
+skills/hokusai/references/patterns.md
 
 dist
 package-lock.json

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "verify-code",
+  "type": "registry:block",
+  "title": "Verify code",
+  "description": "A six-digit code in two groups, with a resend countdown and an inline error.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/verify-code.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/verify-code.tsx",
+      "content": "import * as React from \"react\"\nimport { MailCheckIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError } from \"@/components/ui/field\"\nimport {\n  OneTimeCodeInput,\n  OneTimeCodeInputSeparator,\n  OneTimeCodeInputSlot,\n} from \"@/components/ui/one-time-code-input\"\n\nimport { AuthLayout, BackToSignIn } from \"@/components/blocks/auth-layout\"\n\n/**\n * A six-digit code in two groups, with a resend countdown. `state=\"error\"` shows a wrong code.\n */\nexport function VerifyCodePage({ state = \"default\" }: { state?: \"default\" | \"error\" }) {\n  const wrong = state === \"error\"\n  const [seconds, setSeconds] = React.useState(42)\n  React.useEffect(() => {\n    if (seconds === 0) return\n    const timer = window.setTimeout(() => setSeconds((value) => value - 1), 1000)\n    return () => window.clearTimeout(timer)\n  }, [seconds])\n  return (\n    <AuthLayout\n      icon={<MailCheckIcon aria-hidden />}\n      title=\"Enter the code we emailed you\"\n      description={\n        <>\n          Six digits, sent to{\" \"}\n          <span className=\"font-medium text-foreground\">mika@tidewater.press</span>.\n        </>\n      }\n      footer={<BackToSignIn />}\n    >\n      <form className=\"flex flex-col gap-5\" onSubmit={(event) => event.preventDefault()}>\n        <Field invalid={wrong} className=\"items-center\">\n          <OneTimeCodeInput\n            length={6}\n            defaultValue={wrong ? \"482913\" : \"4829\"}\n            aria-label=\"Verification code\"\n          >\n            <OneTimeCodeInputSlot />\n            <OneTimeCodeInputSlot />\n            <OneTimeCodeInputSlot />\n            <OneTimeCodeInputSeparator />\n            <OneTimeCodeInputSlot />\n            <OneTimeCodeInputSlot />\n            <OneTimeCodeInputSlot />\n          </OneTimeCodeInput>\n          {wrong ? <FieldError>That doesn't look right. Please try again.</FieldError> : null}\n        </Field>\n        <Button type=\"submit\" size=\"lg\" className=\"w-full\">\n          Verify email\n        </Button>\n        <p className=\"text-center text-sm text-muted-foreground tabular-nums\">\n          {seconds > 0 ? (\n            <>Send a new code in 0:{String(seconds).padStart(2, \"0\")}</>\n          ) : (\n            <Button variant=\"link\" className=\"h-auto p-0 text-sm\" onClick={() => setSeconds(60)}>\n              Send a new code\n            </Button>\n          )}\n        </p>\n      </form>\n    </AuthLayout>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/auth-layout.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/one-time-code-input.json"
+  ],
+  "categories": [
+    "auth"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "onboarding-checklist",
+  "type": "registry:block",
+  "title": "Onboarding checklist",
+  "description": "A get-started card with progress, done steps ticked and the next one's action made primary.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/onboarding-checklist.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/onboarding-checklist.tsx",
+      "content": "import * as React from \"react\"\nimport { CheckIcon } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\nimport { Progress, ProgressLabel, ProgressValue } from \"@/components/ui/progress\"\nimport { cn } from \"@/lib/utils\"\n\nconst tasks = [\n  { id: \"studio\", title: \"Create your studio\", hint: \"Name, address and tax details.\", done: true },\n  {\n    id: \"presses\",\n    title: \"Add your presses\",\n    hint: \"So runs can be scheduled against them.\",\n    done: true,\n  },\n  {\n    id: \"team\",\n    title: \"Invite your team\",\n    hint: \"Prepress, press operators and finishing.\",\n    done: false,\n    action: \"Invite\",\n  },\n  {\n    id: \"run\",\n    title: \"Create your first run\",\n    hint: \"Or import last season's jobs from a spreadsheet.\",\n    done: false,\n    action: \"New run\",\n  },\n  {\n    id: \"billing\",\n    title: \"Add a payment method\",\n    hint: \"Needed before a run goes to press.\",\n    done: false,\n    action: \"Add card\",\n  },\n]\n\n/** A \"get started\" card that tracks the first things a new account should do. */\nexport function OnboardingChecklist() {\n  const [done, setDone] = React.useState(\n    () => new Set(tasks.filter((task) => task.done).map((task) => task.id)),\n  )\n  const next = tasks.find((task) => !done.has(task.id))\n  return (\n    <Card>\n      <CardHeader>\n        {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}\n        <CardTitle render={<h2 />}>Get started with Tidewater</CardTitle>\n        <CardDescription>\n          A few things to set up before your first run goes to press.\n        </CardDescription>\n        <CardAction>\n          <Button variant=\"ghost\" size=\"sm\">\n            Dismiss\n          </Button>\n        </CardAction>\n      </CardHeader>\n      <CardContent className=\"flex flex-col gap-5\">\n        <Progress value={done.size} max={tasks.length}>\n          <ProgressLabel>Setup</ProgressLabel>\n          <ProgressValue>{(_, value) => `${value} of ${tasks.length} done`}</ProgressValue>\n        </Progress>\n      </CardContent>\n      <ul className=\"-mb-6 border-t\">\n        {tasks.map((task) => {\n          const isDone = done.has(task.id)\n          const isNext = task.id === next?.id\n          return (\n            <li\n              key={task.id}\n              className=\"flex items-center gap-4 border-b px-6 py-4 last:border-b-0\"\n            >\n              <span\n                className={cn(\n                  \"flex size-6 shrink-0 items-center justify-center rounded-pill border\",\n                  isDone ? \"border-success bg-success text-success-foreground\" : \"border-control\",\n                )}\n              >\n                {isDone ? <CheckIcon aria-hidden className=\"size-3.5 stroke-3\" /> : null}\n              </span>\n              <div className=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n                <p\n                  className={cn(\n                    \"text-sm font-medium\",\n                    isDone && \"text-muted-foreground line-through\",\n                  )}\n                >\n                  {task.title}\n                  {isDone ? <span className=\"sr-only\"> (done)</span> : null}\n                </p>\n                <p className=\"text-[0.8125rem] text-muted-foreground\">{task.hint}</p>\n              </div>\n              {!isDone && task.action ? (\n                <Button\n                  size=\"sm\"\n                  variant={isNext ? \"default\" : \"outline\"}\n                  onClick={() => setDone((set) => new Set(set).add(task.id))}\n                >\n                  {task.action}\n                </Button>\n              ) : isDone ? (\n                <Badge variant=\"success\">Done</Badge>\n              ) : null}\n            </li>\n          )\n        })}\n      </ul>\n    </Card>\n  )\n}\n\n/** The checklist in a page's column, where it sits on a new account's dashboard. */\nexport function OnboardingChecklistExample() {\n  return (\n    <div className=\"mx-auto max-w-2xl p-4 sm:p-8\">\n      <OnboardingChecklist />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/progress.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "categories": [
+    "forms"
+  ]
+}

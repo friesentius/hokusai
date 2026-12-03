@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sign-up",
+  "type": "registry:block",
+  "title": "Sign up",
+  "description": "Name and studio side by side, email, password with its rule as a hint, and the terms, with inline errors in place of the hints.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/sign-up.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/sign-up.tsx",
+      "content": "import { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport {\n  Field,\n  FieldContent,\n  FieldDescription,\n  FieldError,\n  FieldLabel,\n} from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nimport { AuthLayout, InlineLink } from \"@/components/blocks/auth-layout\"\n\n/**\n * Create an account: name, workspace, email and password with its rule, and the terms. `state=\"invalid\"`\n * shows every field's error at once, as after a submit.\n */\nexport function SignUpPage({ state = \"default\" }: { state?: \"default\" | \"invalid\" }) {\n  const invalid = state === \"invalid\"\n  return (\n    <AuthLayout\n      title=\"Create your studio\"\n      description=\"Free for 14 days. No card until you send your first run to press.\"\n      footer={\n        <>\n          Already have an account? <InlineLink href=\"/sign-in\">Sign in</InlineLink>\n        </>\n      }\n    >\n      <form className=\"flex flex-col gap-5\" onSubmit={(event) => event.preventDefault()} noValidate>\n        <div className=\"grid grid-cols-1 gap-5 sm:grid-cols-2\">\n          <Field>\n            <FieldLabel>Your name</FieldLabel>\n            <Input autoComplete=\"off\" defaultValue=\"Mika Tanaka\" />\n          </Field>\n          <Field>\n            <FieldLabel>Studio name</FieldLabel>\n            <Input autoComplete=\"off\" defaultValue=\"Tidewater Press\" />\n          </Field>\n        </div>\n        <Field invalid={invalid}>\n          <FieldLabel>Work email</FieldLabel>\n          <Input\n            type=\"email\"\n            autoComplete=\"off\"\n            defaultValue={invalid ? \"mika@tidewater\" : \"mika@tidewater.press\"}\n          />\n          {invalid ? <FieldError>Enter an email address like name@studio.com.</FieldError> : null}\n        </Field>\n        <Field invalid={invalid}>\n          <FieldLabel>Password</FieldLabel>\n          <Input type=\"password\" autoComplete=\"off\" defaultValue={invalid ? \"wave\" : \"\"} />\n          {invalid ? (\n            <FieldError>Use at least 10 characters.</FieldError>\n          ) : (\n            <FieldDescription>\n              At least 10 characters. A short sentence works well.\n            </FieldDescription>\n          )}\n        </Field>\n        <Field orientation=\"horizontal\" invalid={invalid}>\n          <Checkbox defaultChecked={!invalid} />\n          <FieldContent>\n            <FieldLabel>I agree to the terms of service and privacy policy</FieldLabel>\n            {invalid ? <FieldError>Agree to the terms to create a studio.</FieldError> : null}\n          </FieldContent>\n        </Field>\n        <Button type=\"submit\" size=\"lg\" className=\"w-full\">\n          Create studio\n        </Button>\n      </form>\n    </AuthLayout>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/auth-layout.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/checkbox.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input.json"
+  ],
+  "categories": [
+    "auth"
+  ]
+}

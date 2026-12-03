@@ -1,6 +1,6 @@
 /**
  * Writes every generated file: registry.json, public/r/*.json and the skill's
- * token reference.
+ * token and pattern references.
  *
  *   node scripts/generate.ts                 write the files
  *   node scripts/generate.ts --check         fail if any generated file is stale

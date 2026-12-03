@@ -1,12 +1,5 @@
 import * as React from "react"
-import {
-  BellIcon,
-  CameraIcon,
-  KeyRoundIcon,
-  PaletteIcon,
-  ShieldIcon,
-  UserIcon,
-} from "lucide-react"
+import { BellIcon, CameraIcon, KeyRoundIcon, PaletteIcon, ShieldIcon, UserIcon } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -192,61 +185,61 @@ export function SettingsPage() {
               </CardContent>
             </Card>
           </form>
-            <Card id="notifications">
-              <CardHeader>
-                {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}
-                <CardTitle render={<h2 />}>Notifications</CardTitle>
-                <CardDescription>These take effect as soon as you switch them.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <SettingRow
-                  label="Proof decisions"
-                  description="When a client approves or asks for changes."
-                >
-                  <Switch defaultChecked onCheckedChange={() => saved("Notification setting")} />
-                </SettingRow>
-                <SettingRow label="Mentions" description="When someone mentions you in a comment.">
-                  <Switch defaultChecked onCheckedChange={() => saved("Notification setting")} />
-                </SettingRow>
-                <SettingRow
-                  label="Daily summary"
-                  description="One email at 8:00 with the day's runs."
-                >
-                  <Switch onCheckedChange={() => saved("Notification setting")} />
-                </SettingRow>
-              </CardContent>
-            </Card>
-            <Card id="security">
-              <CardHeader>
-                {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}
-                <CardTitle render={<h2 />}>Security</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <SettingRow
-                  label="Two-step verification"
-                  description="A code from your authenticator app at sign in."
-                >
-                  <Badge variant="success">On</Badge>
-                </SettingRow>
-                <SettingRow label="Password" description="Last changed 4 months ago.">
-                  <Button type="button" variant="outline" size="sm">
-                    <KeyRoundIcon aria-hidden />
-                    Change
-                  </Button>
-                </SettingRow>
-              </CardContent>
-            </Card>
-            <SaveBar
-              open={dirty}
-              onDiscard={() => {
-                setDirty(false)
-                setFormKey((key) => key + 1)
-              }}
-              onSave={() => {
-                setDirty(false)
-                saved("Profile")
-              }}
-            />
+          <Card id="notifications">
+            <CardHeader>
+              {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}
+              <CardTitle render={<h2 />}>Notifications</CardTitle>
+              <CardDescription>These take effect as soon as you switch them.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SettingRow
+                label="Proof decisions"
+                description="When a client approves or asks for changes."
+              >
+                <Switch defaultChecked onCheckedChange={() => saved("Notification setting")} />
+              </SettingRow>
+              <SettingRow label="Mentions" description="When someone mentions you in a comment.">
+                <Switch defaultChecked onCheckedChange={() => saved("Notification setting")} />
+              </SettingRow>
+              <SettingRow
+                label="Daily summary"
+                description="One email at 8:00 with the day's runs."
+              >
+                <Switch onCheckedChange={() => saved("Notification setting")} />
+              </SettingRow>
+            </CardContent>
+          </Card>
+          <Card id="security">
+            <CardHeader>
+              {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}
+              <CardTitle render={<h2 />}>Security</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SettingRow
+                label="Two-step verification"
+                description="A code from your authenticator app at sign in."
+              >
+                <Badge variant="success">On</Badge>
+              </SettingRow>
+              <SettingRow label="Password" description="Last changed 4 months ago.">
+                <Button type="button" variant="outline" size="sm">
+                  <KeyRoundIcon aria-hidden />
+                  Change
+                </Button>
+              </SettingRow>
+            </CardContent>
+          </Card>
+          <SaveBar
+            open={dirty}
+            onDiscard={() => {
+              setDirty(false)
+              setFormKey((key) => key + 1)
+            }}
+            onSave={() => {
+              setDirty(false)
+              saved("Profile")
+            }}
+          />
         </div>
       </div>
     </AppShell>

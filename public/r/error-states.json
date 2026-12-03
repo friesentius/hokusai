@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "error-states",
+  "type": "registry:block",
+  "title": "Error states",
+  "description": "A failed save and a warning above a form, and a section that could not load with what is safe and a retry.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/error-states.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/error-states.tsx",
+      "content": "import * as React from \"react\"\nimport { CloudOffIcon, RotateCwIcon } from \"lucide-react\"\n\nimport { Alert, AlertAction, AlertDescription, AlertTitle } from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\nimport { Card, CardContent, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport {\n  EmptyState,\n  EmptyStateContent,\n  EmptyStateDescription,\n  EmptyStateHeader,\n  EmptyStateMedia,\n  EmptyStateTitle,\n} from \"@/components/ui/empty-state\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\n/**\n * When something failed: inline above a form for a failed save, and in place of a section that\n * could not load, with what happened, what is safe, and a retry.\n */\nexport function ErrorStates() {\n  const [retrying, setRetrying] = React.useState(false)\n  return (\n    <div className=\"mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-8\">\n      <Alert variant=\"destructive\">\n        <AlertTitle>Changes not saved</AlertTitle>\n        <AlertDescription>\n          The connection dropped while saving. Your edits are still here; save again when you are\n          back online.\n        </AlertDescription>\n      </Alert>\n      <Alert variant=\"warning\">\n        <AlertTitle>Paper for this run is short</AlertTitle>\n        <AlertDescription>\n          1,850 sheets of Munken Pure 120gsm in stock; the run needs 2,640.\n        </AlertDescription>\n        <AlertAction>\n          <Button size=\"sm\" variant=\"outline\">\n            Order paper\n          </Button>\n        </AlertAction>\n      </Alert>\n      <Card>\n        <CardHeader>\n          {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}\n          <CardTitle render={<h2 />}>Press schedule</CardTitle>\n        </CardHeader>\n        <CardContent>\n          <EmptyState className=\"border-solid py-12\">\n            <EmptyStateHeader>\n              <EmptyStateMedia>\n                <CloudOffIcon aria-hidden />\n              </EmptyStateMedia>\n              <EmptyStateTitle>The schedule could not load</EmptyStateTitle>\n              <EmptyStateDescription>\n                The press controller is not answering. Bookings are safe; this only affects what you\n                can see here.\n              </EmptyStateDescription>\n            </EmptyStateHeader>\n            <EmptyStateContent>\n              <Button\n                variant=\"outline\"\n                disabled={retrying}\n                onClick={() => {\n                  setRetrying(true)\n                  window.setTimeout(() => setRetrying(false), 1500)\n                }}\n              >\n                {retrying ? <Spinner label=\"Retrying\" /> : <RotateCwIcon aria-hidden />}\n                {retrying ? \"Trying again\" : \"Try again\"}\n              </Button>\n            </EmptyStateContent>\n          </EmptyState>\n          <p className=\"mt-3 text-center font-mono text-xs text-muted-foreground\">\n            Error ref: SCH-503-7F2A\n          </p>\n        </CardContent>\n      </Card>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/alert.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+  ],
+  "categories": [
+    "states"
+  ]
+}

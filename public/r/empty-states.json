@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-states",
+  "type": "registry:block",
+  "title": "Empty states",
+  "description": "Nothing yet (teach and offer the first action), nothing matches (say why, offer to widen) and nothing left (a quiet well done).",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/empty-states.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/empty-states.tsx",
+      "content": "import { FolderOpenIcon, InboxIcon, PlusIcon, SearchIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  EmptyState,\n  EmptyStateContent,\n  EmptyStateDescription,\n  EmptyStateHeader,\n  EmptyStateMedia,\n  EmptyStateTitle,\n} from \"@/components/ui/empty-state\"\nimport { InputGroup, InputGroupAddon, InputGroupInput } from \"@/components/ui/input-group\"\n\n/**\n * The three kinds of empty: nothing yet (teach and offer the first action), nothing matches\n * (say why and offer to widen), and nothing left (a quiet well done).\n */\nexport function EmptyStates({\n  state = \"first-use\",\n}: {\n  state?: \"first-use\" | \"no-results\" | \"done\"\n}) {\n  return (\n    <div className=\"mx-auto max-w-3xl p-4 sm:p-8\">\n      {state === \"first-use\" ? (\n        <EmptyState>\n          <EmptyStateHeader>\n            <EmptyStateMedia>\n              <FolderOpenIcon aria-hidden />\n            </EmptyStateMedia>\n            <EmptyStateTitle>No files on this run yet</EmptyStateTitle>\n            <EmptyStateDescription>\n              Upload the print-ready PDF and any proofs. Prepress checks each file and flags\n              problems before the run is scheduled.\n            </EmptyStateDescription>\n          </EmptyStateHeader>\n          <EmptyStateContent>\n            <Button>\n              <PlusIcon aria-hidden />\n              Upload files\n            </Button>\n            <Button variant=\"ghost\">Read the file guide</Button>\n          </EmptyStateContent>\n        </EmptyState>\n      ) : state === \"no-results\" ? (\n        <div className=\"flex flex-col gap-4\">\n          <InputGroup>\n            <InputGroupAddon>\n              <SearchIcon aria-hidden />\n            </InputGroupAddon>\n            <InputGroupInput\n              type=\"search\"\n              aria-label=\"Search clients\"\n              defaultValue=\"Harbour lanterns\"\n            />\n          </InputGroup>\n          <EmptyState>\n            <EmptyStateHeader>\n              <EmptyStateMedia>\n                <SearchIcon aria-hidden />\n              </EmptyStateMedia>\n              <EmptyStateTitle>No clients match “Harbour lanterns”</EmptyStateTitle>\n              <EmptyStateDescription>\n                Archived clients are not searched. Try part of the name, or include the archive.\n              </EmptyStateDescription>\n            </EmptyStateHeader>\n            <EmptyStateContent>\n              <Button variant=\"outline\">Search the archive too</Button>\n              <Button variant=\"ghost\">Clear search</Button>\n            </EmptyStateContent>\n          </EmptyState>\n        </div>\n      ) : (\n        <EmptyState className=\"border-solid bg-card\">\n          <EmptyStateHeader>\n            <EmptyStateMedia>\n              <InboxIcon aria-hidden />\n            </EmptyStateMedia>\n            <EmptyStateTitle>All proofs answered</EmptyStateTitle>\n            <EmptyStateDescription>\n              Nothing is waiting on a client. New proofs show up here as they go out.\n            </EmptyStateDescription>\n          </EmptyStateHeader>\n        </EmptyState>\n      )}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json"
+  ],
+  "categories": [
+    "states"
+  ]
+}

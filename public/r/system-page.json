@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "system-page",
+  "type": "registry:block",
+  "title": "System page",
+  "description": "The frame for pages outside the app: the mark, a code or icon, a title, next steps and actions.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/system-page.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/system-page.tsx",
+      "content": "import * as React from \"react\"\n\nimport { BrandMark } from \"@/components/blocks/brand-mark\"\n\n/**\n * A page outside the app: the mark at the top, a code or an icon, a plain title, what to do next\n * and the actions, with a quiet footer.\n */\nexport function SystemPage({\n  code,\n  icon,\n  title,\n  children,\n  actions,\n}: {\n  code?: string\n  icon?: React.ReactNode\n  title: string\n  children: React.ReactNode\n  actions: React.ReactNode\n}) {\n  return (\n    <div className=\"flex min-h-svh flex-col bg-background\">\n      <header className=\"flex h-16 items-center px-5 sm:px-8\">\n        <a\n          href=\"/\"\n          className=\"flex items-center gap-2.5 rounded-md text-sm font-semibold focus-ring outline-none\"\n        >\n          <BrandMark />\n          Tidewater\n        </a>\n      </header>\n      <main className=\"flex flex-1 items-center justify-center px-5 py-16\">\n        <div className=\"flex max-w-md flex-col items-center gap-6 text-center\">\n          {code ? (\n            <p className=\"type-heading text-7xl leading-none text-muted-foreground/60 tabular-nums sm:text-8xl\">\n              {code}\n            </p>\n          ) : (\n            <span className=\"flex size-14 items-center justify-center rounded-avatar bg-muted text-muted-foreground [&_svg]:size-7\">\n              {icon}\n            </span>\n          )}\n          <div className=\"flex flex-col gap-3\">\n            <h1 className=\"type-heading text-2xl sm:text-3xl\">{title}</h1>\n            <div className=\"text-[0.9375rem] text-pretty text-muted-foreground\">{children}</div>\n          </div>\n          <div className=\"flex flex-wrap justify-center gap-3\">{actions}</div>\n        </div>\n      </main>\n      <footer className=\"px-5 py-6 text-center text-xs text-muted-foreground sm:px-8\">\n        status.tidewater.press · help@tidewater.press\n      </footer>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/brand-mark.json"
+  ]
+}

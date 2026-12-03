@@ -8,6 +8,8 @@ export type Route =
   | { page: "overview" }
   | { page: "components" }
   | { page: "component"; slug: string }
+  | { page: "patterns" }
+  | { page: "pattern"; slug: string }
   | { page: "new" }
   | { page: "new-effects" }
   | { page: "foundations" }
@@ -17,6 +19,8 @@ export function parseRoute(hash: string): Route {
   const [first, second] = parts
   if (first === "components" && second) return { page: "component", slug: second }
   if (first === "components") return { page: "components" }
+  if (first === "patterns" && second) return { page: "pattern", slug: second }
+  if (first === "patterns") return { page: "patterns" }
   if (first === "new-effects") return { page: "new-effects" }
   if (first === "new") return { page: "new" }
   if (first === "foundations") return { page: "foundations" }
@@ -29,6 +33,8 @@ export function hrefOf(route: Route): string {
       return "#/"
     case "component":
       return `#/components/${route.slug}`
+    case "pattern":
+      return `#/patterns/${route.slug}`
     default:
       return `#/${route.page}`
   }

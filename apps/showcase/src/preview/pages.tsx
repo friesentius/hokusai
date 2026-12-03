@@ -5,6 +5,8 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { cn } from "@/lib/utils"
 
 import type { Builder } from "../builder.ts"
+import { patternNamed } from "../patterns/catalogue.tsx"
+import { PatternPage, PatternsIndex } from "../patterns/PatternsPages.tsx"
 import { hrefOf, type Route } from "../routes.ts"
 import {
   catalogue,
@@ -180,7 +182,7 @@ function NewInBatch({
   )
 }
 
-/** The page the route names. An unknown component falls back to the list of all of them. */
+/** The page the route names. An unknown component or pattern falls back to the list of them. */
 export function Page({ route, builder }: { route: Route; builder: Builder }) {
   switch (route.page) {
     case "overview":
@@ -190,6 +192,16 @@ export function Page({ route, builder }: { route: Route; builder: Builder }) {
     case "component": {
       const entry = entryNamed(route.slug)
       return entry ? <ComponentPage entry={entry} /> : <ComponentsIndex />
+    }
+    case "patterns":
+      return <PatternsIndex />
+    case "pattern": {
+      const pattern = patternNamed(route.slug)
+      return pattern ? (
+        <PatternPage key={pattern.id} pattern={pattern} builder={builder} />
+      ) : (
+        <PatternsIndex />
+      )
     }
     case "new":
       return <NewInBatch kind="components" entries={latest} />

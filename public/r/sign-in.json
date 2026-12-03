@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sign-in",
+  "type": "registry:block",
+  "title": "Sign in",
+  "description": "Email and password with forgot password beside the label, keep me signed in, single sign-on, and a switch to sign up. The shared auth layout adds a customer quote from the large breakpoint.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/sign-in.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/sign-in.tsx",
+      "content": "import { KeyRoundIcon } from \"lucide-react\"\n\nimport { Alert, AlertDescription, AlertTitle } from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { Field, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nimport { AuthLayout, InlineLink, OrDivider } from \"@/components/blocks/auth-layout\"\n\n/**\n * Sign in with email and password, with forgot password beside the label, keep me signed in,\n * single sign-on and a switch to sign up. `state=\"error\"` shows a wrong password.\n */\nexport function SignInPage({ state = \"default\" }: { state?: \"default\" | \"error\" }) {\n  const failed = state === \"error\"\n  return (\n    <AuthLayout\n      title=\"Sign in to Tidewater\"\n      description=\"Welcome back. Pick up where your runs left off.\"\n      footer={\n        <>\n          New to Tidewater? <InlineLink href=\"/sign-up\">Create an account</InlineLink>\n        </>\n      }\n    >\n      <form className=\"flex flex-col gap-5\" onSubmit={(event) => event.preventDefault()} noValidate>\n        {failed ? (\n          <Alert variant=\"destructive\">\n            <AlertTitle>That email and password do not match</AlertTitle>\n            <AlertDescription>Check them and try again, or reset your password.</AlertDescription>\n          </Alert>\n        ) : null}\n        <Field invalid={failed}>\n          <FieldLabel>Email</FieldLabel>\n          <Input type=\"email\" autoComplete=\"email\" defaultValue=\"mika@tidewater.press\" />\n        </Field>\n        <Field invalid={failed}>\n          <div className=\"flex items-center justify-between gap-2\">\n            <FieldLabel>Password</FieldLabel>\n            <InlineLink href=\"/reset-password\" className=\"text-[0.8125rem] font-normal\">\n              Forgot password?\n            </InlineLink>\n          </div>\n          <Input\n            type=\"password\"\n            autoComplete=\"current-password\"\n            defaultValue={failed ? \"tidewater\" : \"\"}\n          />\n        </Field>\n        <Field orientation=\"horizontal\">\n          <Checkbox defaultChecked />\n          <FieldLabel>Keep me signed in on this device</FieldLabel>\n        </Field>\n        <Button type=\"submit\" size=\"lg\" className=\"w-full\">\n          Sign in\n        </Button>\n        <OrDivider />\n        <Button type=\"button\" variant=\"outline\" size=\"lg\" className=\"w-full\">\n          <KeyRoundIcon aria-hidden />\n          Sign in with single sign-on\n        </Button>\n      </form>\n    </AuthLayout>\n  )\n}\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/alert.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/auth-layout.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/checkbox.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input.json"
+  ],
+  "categories": [
+    "auth"
+  ]
+}

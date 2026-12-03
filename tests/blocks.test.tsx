@@ -1,0 +1,205 @@
+import { act, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { Toaster } from "@/components/ui/toast"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { AppShellExample } from "@/components/blocks/app-shell"
+import { ConfirmFlows } from "@/components/blocks/confirm-flows"
+import { EmptyStates } from "@/components/blocks/empty-states"
+import { FiltersPanel } from "@/components/blocks/filters-panel"
+import { NoPermission } from "@/components/blocks/no-permission"
+import { SectionedFormPage } from "@/components/blocks/sectioned-form"
+import { SignInPage } from "@/components/blocks/sign-in"
+import { StepperWizardPage } from "@/components/blocks/stepper-wizard"
+import { VerifyCodePage } from "@/components/blocks/verify-code"
+
+import { patterns } from "../apps/showcase/src/patterns/catalogue.tsx"
+
+/** jsdom has no matchMedia: the blocks see a desktop-wide screen. */
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })),
+  )
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+function renderBlock(node: React.ReactNode) {
+  return render(
+    <TooltipProvider>
+      {node}
+      <Toaster />
+    </TooltipProvider>,
+  )
+}
+
+describe.each(
+  patterns.flatMap((pattern) =>
+    (pattern.states ?? [{ id: undefined, label: "default" }]).map(
+      (state) => [pattern.id, state.label, pattern, state.id] as const,
+    ),
+  ),
+)("the %s pattern, %s", (_id, _label, pattern, state) => {
+  it("renders without an error", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { container } = renderBlock(pattern.render(state))
+    expect(errors).not.toHaveBeenCalled()
+    expect(container.firstElementChild?.childElementCount).toBeGreaterThan(0)
+    errors.mockRestore()
+  })
+})
+
+describe("the sign-in block", () => {
+  it("says what went wrong with a wrong password, and marks both fields", () => {
+    renderBlock(<SignInPage state="error" />)
+    expect(screen.getByRole("alert")).toHaveTextContent("That email and password do not match")
+    expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true")
+  })
+})
+
+describe("the verify-code block", () => {
+  it("asks for another try after a wrong code", () => {
+    renderBlock(<VerifyCodePage state="error" />)
+    expect(screen.getByText("That doesn't look right. Please try again.")).toBeInTheDocument()
+  })
+})
+
+describe("the sectioned form block", () => {
+  it("shows the save bar while there are unsaved changes, and hides it once saved", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderBlock(<SectionedFormPage state="editing" />)
+    expect(screen.getByRole("button", { name: "Save run" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Save run" }))
+    await act(() => vi.runAllTimersAsync())
+    // The bar stays mounted to animate out, hidden from assistive technology once closed.
+    expect(screen.queryByRole("button", { name: "Save run" })).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+})
+
+describe("the sectioned form block, edited while saving", () => {
+  it("keeps the save bar open for the edit the save did not include", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderBlock(<SectionedFormPage state="editing" />)
+    await user.click(screen.getByRole("button", { name: "Save run" }))
+    await user.type(screen.getByLabelText("Copies"), "0")
+    await act(() => vi.runAllTimersAsync())
+    expect(screen.getByRole("button", { name: "Save run" })).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+})
+
+describe("the sectioned form block, saved with bad values", () => {
+  it("marks what is wrong and saves nothing", async () => {
+    const user = userEvent.setup()
+    renderBlock(<SectionedFormPage state="invalid" />)
+    await user.click(screen.getByRole("button", { name: "Save run" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("2 fields need a look")
+    expect(screen.getByLabelText("Copies")).toHaveAttribute("aria-invalid", "true")
+    await user.clear(screen.getByLabelText("Copies"))
+    await user.type(screen.getByLabelText("Copies"), "400")
+    await user.click(screen.getByRole("button", { name: "Save run" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("1 field needs a look")
+    expect(screen.getByRole("alert")).toHaveTextContent("Fix the delivery address")
+  })
+})
+
+describe("the confirmation flows block", () => {
+  it("arms the delete only once the name is typed exactly", async () => {
+    const user = userEvent.setup()
+    renderBlock(<ConfirmFlows open="delete" />)
+    const dialog = screen.getByRole("dialog")
+    // The name to type stands out as code.
+    expect(within(dialog).getByText("Kamakura Bindery", { selector: "code" })).toBeInTheDocument()
+    const remove = within(dialog).getByRole("button", { name: "Delete client" })
+    expect(remove).toBeDisabled()
+    await user.type(within(dialog).getByRole("textbox"), "Kamakura")
+    expect(remove).toBeDisabled()
+    await user.type(within(dialog).getByRole("textbox"), " Bindery")
+    expect(remove).toBeEnabled()
+  })
+})
+
+/** Which step of the wizard's progress is current, counting from 0. */
+const currentStep = () =>
+  within(screen.getByRole("navigation", { name: "Setup progress" }))
+    .getAllByRole("listitem")
+    .findIndex((step) => step.getAttribute("aria-current") === "step")
+
+describe("the stepper wizard block", () => {
+  it("moves on a step with Continue and back with Back", async () => {
+    const user = userEvent.setup()
+    renderBlock(<StepperWizardPage />)
+    expect(currentStep()).toBe(0)
+    await user.click(screen.getByRole("button", { name: "Continue" }))
+    expect(currentStep()).toBe(1)
+    await user.click(screen.getByRole("button", { name: "Back" }))
+    expect(currentStep()).toBe(0)
+  })
+})
+
+describe("the stepper wizard block, gone back to", () => {
+  it("keeps what was entered on the earlier step", async () => {
+    const user = userEvent.setup()
+    renderBlock(<StepperWizardPage />)
+    const name = screen.getByLabelText("Studio name")
+    await user.clear(name)
+    await user.type(name, "Harbour Press")
+    await user.click(screen.getByRole("button", { name: "Continue" }))
+    await user.click(screen.getByRole("button", { name: "Back" }))
+    expect(screen.getByLabelText("Studio name")).toHaveValue("Harbour Press")
+  })
+})
+
+describe("the app shell block", () => {
+  it.each([
+    ["Meta", "{Meta>}k{/Meta}"],
+    ["Control", "{Control>}k{/Control}"],
+  ])("opens the search palette with %s+K", async (_key, keys) => {
+    const user = userEvent.setup()
+    renderBlock(<AppShellExample />)
+    expect(screen.queryByPlaceholderText("Search or type a command")).not.toBeInTheDocument()
+    await user.keyboard(keys)
+    expect(await screen.findByPlaceholderText("Search or type a command")).toBeInTheDocument()
+  })
+})
+
+describe("the filters panel block", () => {
+  it("removes a status from its chip, and the runs in that status with it", async () => {
+    const user = userEvent.setup()
+    renderBlock(<FiltersPanel />)
+    const results = screen.getByRole("region", { name: "Results" })
+    const before = within(results).getAllByRole("listitem").length
+    await user.click(screen.getByRole("button", { name: "Remove Proofing" }))
+    expect(screen.queryByRole("button", { name: "Remove Proofing" })).not.toBeInTheDocument()
+    expect(within(results).getAllByRole("listitem").length).toBeLessThan(before)
+    expect(within(results).queryByText("Proofing")).not.toBeInTheDocument()
+  })
+})
+
+describe("the empty states block", () => {
+  it("tells someone who finished everything so, quietly", () => {
+    renderBlock(<EmptyStates state="done" />)
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("All proofs answered")
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+})
+
+describe("the no-permission block", () => {
+  it("sends one request for access", async () => {
+    const user = userEvent.setup()
+    renderBlock(<NoPermission />)
+    await user.click(screen.getByRole("button", { name: "Ask for access" }))
+    expect(screen.getByRole("button", { name: "Request sent" })).toBeDisabled()
+  })
+})

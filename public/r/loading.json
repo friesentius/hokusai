@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "loading",
+  "type": "registry:block",
+  "title": "Loading",
+  "description": "Skeletons in the shape of the page that is coming, or a spinner for a short wait inside a region or a button.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/loading.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/loading.tsx",
+      "content": "import { Button } from \"@/components/ui/button\"\nimport { Card, CardContent, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport { Skeleton, SkeletonAvatar, SkeletonText } from \"@/components/ui/skeleton\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\n/**\n * A page loading in the shape of what is coming: the header, stat cards and a list, so nothing\n * moves when the content lands. A short wait inside a region takes a spinner instead.\n */\nexport function LoadingSkeleton({ state = \"page\" }: { state?: \"page\" | \"inline\" }) {\n  if (state === \"inline\") {\n    return (\n      <div className=\"mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-8\">\n        <Card>\n          <CardHeader>\n            {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}\n            <CardTitle render={<h2 />}>Recent proofs</CardTitle>\n          </CardHeader>\n          <CardContent className=\"flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground\">\n            <Spinner label=\"Loading recent proofs\" />\n            Loading proofs\n          </CardContent>\n        </Card>\n        <div className=\"flex flex-wrap gap-2\">\n          <Button disabled>\n            <Spinner label=\"Sending\" />\n            Sending to press\n          </Button>\n          <Button variant=\"outline\" disabled>\n            <Spinner label=\"Exporting\" />\n            Exporting\n          </Button>\n        </div>\n      </div>\n    )\n  }\n  return (\n    <div aria-busy=\"true\" aria-label=\"Loading dashboard\" className=\"flex flex-col gap-6 p-4 sm:p-8\">\n      <div className=\"flex flex-col gap-2\">\n        <Skeleton className=\"h-8 w-56\" />\n        <SkeletonText lines={1} className=\"w-80 max-w-full\" />\n      </div>\n      <div className=\"grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4\">\n        {Array.from({ length: 4 }, (_, index) => (\n          <Card key={index} size=\"sm\" className=\"gap-3\">\n            <CardContent className=\"flex flex-col gap-3\">\n              <SkeletonText lines={1} className=\"w-28\" />\n              <Skeleton className=\"h-8 w-24\" />\n              <SkeletonText lines={1} className=\"w-36\" />\n            </CardContent>\n          </Card>\n        ))}\n      </div>\n      <Card>\n        <CardContent className=\"flex flex-col gap-5\">\n          {Array.from({ length: 4 }, (_, index) => (\n            <div key={index} className=\"flex items-center gap-3\">\n              <SkeletonAvatar size=\"sm\" />\n              <div className=\"flex flex-1 flex-col gap-1\">\n                <SkeletonText lines={1} className=\"w-48 max-w-full\" />\n                <SkeletonText lines={1} className=\"w-32 text-xs\" />\n              </div>\n              <Skeleton className=\"h-5 w-16 rounded-badge\" />\n            </div>\n          ))}\n        </CardContent>\n      </Card>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/skeleton.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+  ],
+  "categories": [
+    "states"
+  ]
+}

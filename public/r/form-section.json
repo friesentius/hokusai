@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-section",
+  "type": "registry:block",
+  "title": "Form section",
+  "description": "The building block of every form: one Card per group of fields, short fields paired from the small breakpoint, with an optional footer that saves just this section.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/blocks/form-section.tsx",
+      "type": "registry:component",
+      "target": "@components/blocks/form-section.tsx",
+      "content": "import * as React from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\nimport { Field, FieldDescription, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport interface FormSectionProps {\n  title: React.ReactNode\n  description?: React.ReactNode\n  children: React.ReactNode\n  /** Actions for this section alone. Leave out when a page-wide save bar saves everything. */\n  footer?: React.ReactNode\n  /** Hint beside the footer's actions, such as when the section was last saved. */\n  footerNote?: React.ReactNode\n  className?: string\n}\n\n/**\n * One group of related fields in a Card: a title, a short description, the fields in a grid that\n * pairs short fields from the small breakpoint, and an optional footer with its own save.\n * Give a field `className=\"sm:col-span-2\"` to take the full row.\n */\nexport function FormSection({\n  title,\n  description,\n  children,\n  footer,\n  footerNote,\n  className,\n}: FormSectionProps) {\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}\n        <CardTitle render={<h2 />} className=\"text-lg\">\n          {title}\n        </CardTitle>\n        {description ? <CardDescription>{description}</CardDescription> : null}\n      </CardHeader>\n      <CardContent className=\"grid grid-cols-1 gap-5 sm:grid-cols-2\">{children}</CardContent>\n      {footer ? (\n        <CardFooter className=\"flex-wrap justify-between gap-3 border-t\">\n          <p className=\"text-[0.8125rem] text-muted-foreground\">{footerNote}</p>\n          <div className=\"ms-auto flex flex-wrap gap-2\">{footer}</div>\n        </CardFooter>\n      ) : null}\n    </Card>\n  )\n}\n\n/** A section on its own, with its own save in the footer. */\nexport function FormSectionExample() {\n  return (\n    <div className=\"mx-auto flex max-w-2xl flex-col gap-6 p-4 sm:p-8\">\n      <FormSection\n        title=\"Studio details\"\n        description=\"Shown on quotes, job tickets and invoices.\"\n        footerNote=\"Last saved Dec 2 by Ren Okada\"\n        footer={\n          <>\n            <Button variant=\"outline\">Cancel</Button>\n            <Button>Save details</Button>\n          </>\n        }\n      >\n        <Field>\n          <FieldLabel>Studio name</FieldLabel>\n          <Input defaultValue=\"Tidewater Press\" />\n        </Field>\n        <Field>\n          <FieldLabel>Tax number</FieldLabel>\n          <Input defaultValue=\"T4021-0187-3365\" className=\"font-mono\" />\n        </Field>\n        <Field className=\"sm:col-span-2\">\n          <FieldLabel>Billing email</FieldLabel>\n          <Input type=\"email\" defaultValue=\"accounts@tidewater.press\" />\n          <FieldDescription>Invoices and receipts go here.</FieldDescription>\n        </Field>\n      </FormSection>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input.json"
+  ],
+  "categories": [
+    "forms"
+  ]
+}

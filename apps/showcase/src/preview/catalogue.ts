@@ -754,6 +754,7 @@ export function entryNamed(slug: string): Entry | undefined {
 export const pages: Array<{ route: Route; label: string }> = [
   { route: { page: "overview" }, label: "Overview" },
   { route: { page: "components" }, label: "Components" },
+  { route: { page: "patterns" }, label: "Patterns" },
   { route: { page: "new" }, label: `New in ${latestName.toLowerCase()}` },
   ...(latestEffects.length > 0
     ? [{ route: { page: "new-effects" } as Route, label: `Effects in ${latestName.toLowerCase()}` }]
@@ -764,5 +765,6 @@ export const pages: Array<{ route: Route; label: string }> = [
 /** Whether a page link is the current page, or holds it. */
 export function isCurrent(link: Route, route: Route): boolean {
   if (link.page === "components") return route.page === "components" || route.page === "component"
+  if (link.page === "patterns") return route.page === "patterns" || route.page === "pattern"
   return link.page === route.page
 }

@@ -1,6 +1,6 @@
 /**
  * Builds every generated artifact in memory: the shadcn registry manifest,
- * the published registry items and the skill's token reference.
+ * the published registry items and the skill's token and pattern references.
  */
 import { readFileSync } from "node:fs"
 import path from "node:path"
@@ -10,6 +10,7 @@ import type { Preset } from "../../tokens/preset.ts"
 import { defaultPreset, presets } from "../../tokens/presets/index.ts"
 import { AUTHOR, ITEM_SCHEMA, presetCss, presetThemeItem } from "../../tokens/serialize.ts"
 import { cssToRegistry, type CssObject } from "./css-to-registry.ts"
+import { patternReference } from "./pattern-reference.ts"
 import { tokenReference } from "./token-reference.ts"
 
 export const DEFAULT_BASE_URL =
@@ -19,6 +20,7 @@ export const HOMEPAGE = "https://github.com/friesentius/hokusai"
 const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json"
 const TOKEN_LAYER = "registry/hokusai/styles/hokusai.css"
 const TOKEN_REFERENCE = "skills/hokusai/references/tokens.md"
+const PATTERN_REFERENCE = "skills/hokusai/references/patterns.md"
 
 interface ItemFile {
   path: string
@@ -37,6 +39,7 @@ export interface RegistryItem {
   author: string
   dependencies?: string[]
   registryDependencies?: string[]
+  categories?: string[]
   config?: Record<string, unknown>
   files: ItemFile[]
   cssVars?: {
@@ -62,6 +65,7 @@ export function buildAll({ root, baseUrl }: BuildOptions): Outputs {
   const outputs: Outputs = new Map()
 
   outputs.set(TOKEN_REFERENCE, tokenReference(presets))
+  outputs.set(PATTERN_REFERENCE, patternReference(sourceItems, read))
 
   const items: RegistryItem[] = [
     baseItem(defaultPreset, "hokusai", read, url),
@@ -143,6 +147,7 @@ function sourceItem(
   }
   if (item.dependencies) out.dependencies = item.dependencies
   if (item.registryDependencies) out.registryDependencies = item.registryDependencies.map(url)
+  if (item.categories) out.categories = item.categories
   if (item.css) {
     const { theme, css } = cssToRegistry(read(item.css), item.css)
     // Besides tokens, a component may ship the keyframes of its loop, named hokusai-*, in its theme.

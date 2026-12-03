@@ -27,7 +27,8 @@ type ToasterProps = Omit<ToastPrimitive.Provider.Props, "children"> & {
 /**
  * Shows the toasts: a stack at the bottom end of the screen that fans out
  * while hovered or focused, with F6 to jump into it. Render it once, near
- * the root.
+ * the root. It rises by `--toast-lift` when something sticky, like a SaveBar,
+ * holds the foot of the screen.
  */
 function Toaster({
   toastManager = toast,
@@ -44,7 +45,8 @@ function Toaster({
         <ToastPrimitive.Viewport
           data-slot="toast-viewport"
           className={cn(
-            "fixed end-4 bottom-4 z-50 w-[calc(100vw-2rem)] outline-none sm:end-6 sm:bottom-6 sm:w-96",
+            "fixed end-4 bottom-[calc(var(--spacing)*4+var(--toast-lift,0px))] z-50 w-[calc(100vw-2rem)] outline-none sm:end-6 sm:bottom-[calc(var(--spacing)*6+var(--toast-lift,0px))] sm:w-96",
+            "transition-[bottom] duration-base ease-standard in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
             className,
           )}
         >

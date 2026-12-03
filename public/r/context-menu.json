@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context menu",
+  "description": "A Base UI context menu: a list of actions at the pointer, opened by a right click, sharing Menu's popup and items.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/context-menu.tsx",
+      "type": "registry:ui",
+      "content": "import { ContextMenu as ContextMenuPrimitive } from \"@base-ui/react/context-menu\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\n/**\n * A Base UI context menu: a list of actions at the pointer, opened by a\n * right click or Shift+F10. It shares Menu's popup and items (MenuItem,\n * MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem,\n * MenuSub and its parts, MenuShortcut, from `@/components/ui/menu`), so build\n * its content from those. Use it for actions on the element under the\n * pointer: a row, a canvas object, a file. A button that opens the same\n * actions takes a Menu.\n */\nfunction ContextMenu(props: ContextMenuPrimitive.Root.Props) {\n  return <ContextMenuPrimitive.Root {...props} />\n}\n\n/** The surface that opens the menu on a right click. Renders its child in place. */\nfunction ContextMenuTrigger({\n  className,\n  ...props\n}: WithClassName<ContextMenuPrimitive.Trigger.Props>) {\n  return (\n    <ContextMenuPrimitive.Trigger\n      data-slot=\"context-menu-trigger\"\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\ntype ContextMenuContentProps = WithClassName<ContextMenuPrimitive.Popup.Props> & {\n  /** Element the menu is portalled into. Defaults to document.body. */\n  container?: ContextMenuPrimitive.Portal.Props[\"container\"]\n}\n\nconst contentClassName = [\n  \"max-h-(--available-height) min-w-[calc(var(--spacing)*48)] motion-pop overflow-x-hidden overflow-y-auto rounded-popover border bg-popover p-1 text-popover-foreground shadow-popover outline-none\",\n  \"data-instant:transition-none\",\n]\n\n/**\n * The popup list. It opens at the pointer and grows with motion-pop, turning\n * to the side it opened on, like every floating surface.\n */\nfunction ContextMenuContent({ className, container, ...props }: ContextMenuContentProps) {\n  return (\n    <ContextMenuPrimitive.Portal container={container}>\n      <ContextMenuPrimitive.Positioner className=\"z-50 outline-none\">\n        <ContextMenuPrimitive.Popup\n          data-slot=\"context-menu-content\"\n          className={cn(contentClassName, className)}\n          {...props}\n        />\n      </ContextMenuPrimitive.Positioner>\n    </ContextMenuPrimitive.Portal>\n  )\n}\n\nexport { ContextMenu, ContextMenuContent, ContextMenuTrigger, type ContextMenuContentProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/menu.json"
+  ]
+}

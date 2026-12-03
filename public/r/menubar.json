@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menubar",
+  "type": "registry:ui",
+  "title": "Menubar",
+  "description": "A Base UI menubar: a row of menus, like an application's File, Edit, View, sharing Menu's popup and items.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/menubar.tsx",
+      "type": "registry:ui",
+      "content": "import { Menu as MenuPrimitive } from \"@base-ui/react/menu\"\nimport { Menubar as MenubarPrimitive } from \"@base-ui/react/menubar\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\n/**\n * A Base UI menubar: a row of menus, like an application's File, Edit, View.\n * Put a Menu per item inside it, each a MenubarTrigger and a MenuContent\n * (from `@/components/ui/menu`, which supplies every item type). Arrow keys\n * move along the row and open and close a menu; once one is open, hovering\n * another trigger switches to it.\n */\nfunction Menubar({ className, ...props }: WithClassName<MenubarPrimitive.Props>) {\n  return (\n    <MenubarPrimitive\n      data-slot=\"menubar\"\n      className={cn(\"flex items-center gap-1 rounded-popover border bg-card p-1\", className)}\n      {...props}\n    />\n  )\n}\n\n/** The visible label of one menu in the row, such as \"File\". */\nfunction MenubarTrigger({ className, ...props }: WithClassName<MenuPrimitive.Trigger.Props>) {\n  return (\n    <MenuPrimitive.Trigger\n      data-slot=\"menubar-trigger\"\n      className={cn(\n        \"flex cursor-default items-center gap-1 rounded-popover-item px-3 py-1.5 text-sm outline-none select-none\",\n        \"transition-colors duration-fast ease-standard\",\n        \"hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground\",\n        \"data-disabled:pointer-events-none data-disabled:opacity-50\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Menubar, MenubarTrigger }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/menu.json"
+  ]
+}

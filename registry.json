@@ -99,7 +99,7 @@
           "border": "oklch(0.915 0.004 260)",
           "input": "oklch(0.87 0.006 260)",
           "control": "oklch(0.62 0.008 260)",
-          "ring": "oklch(0.58 0.17 258)",
+          "ring": "oklch(0.58 0.04 260)",
           "overlay": "oklch(0.18 0.01 260 / 0.28)"
         },
         "dark": {
@@ -126,7 +126,7 @@
           "border": "oklch(1 0 0 / 0.09)",
           "input": "oklch(1 0 0 / 0.15)",
           "control": "oklch(1 0 0 / 0.4)",
-          "ring": "oklch(0.68 0.15 258)",
+          "ring": "oklch(0.68 0.04 260)",
           "overlay": "oklch(0.05 0 0 / 0.6)"
         }
       },
@@ -189,7 +189,18 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial",
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial",
+          "--calendar-month-motion": "initial",
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -490,7 +501,18 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial",
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial",
+          "--calendar-month-motion": "initial",
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -700,7 +722,7 @@
           "border": "oklch(0.17 0 0)",
           "input": "oklch(0.17 0 0)",
           "control": "oklch(0.17 0 0)",
-          "ring": "oklch(0.5 0.22 264)",
+          "ring": "oklch(0.55 0.18 122)",
           "overlay": "oklch(0.17 0 0 / 0.45)"
         },
         "dark": {
@@ -727,7 +749,7 @@
           "border": "oklch(0.84 0.006 95)",
           "input": "oklch(0.84 0.006 95)",
           "control": "oklch(0.84 0.006 95)",
-          "ring": "oklch(0.72 0.16 264)",
+          "ring": "oklch(0.72 0.17 122)",
           "overlay": "oklch(0.05 0 0 / 0.7)"
         }
       },
@@ -794,7 +816,18 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial",
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial",
+          "--calendar-month-motion": "initial",
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -943,7 +976,7 @@
           "border": "oklch(0.915 0.004 260)",
           "input": "oklch(0.87 0.006 260)",
           "control": "oklch(0.62 0.008 260)",
-          "ring": "oklch(0.58 0.17 258)",
+          "ring": "oklch(0.58 0.04 260)",
           "overlay": "oklch(0.18 0.01 260 / 0.28)"
         },
         "dark": {
@@ -970,7 +1003,7 @@
           "border": "oklch(1 0 0 / 0.09)",
           "input": "oklch(1 0 0 / 0.15)",
           "control": "oklch(1 0 0 / 0.4)",
-          "ring": "oklch(0.68 0.15 258)",
+          "ring": "oklch(0.68 0.04 260)",
           "overlay": "oklch(0.05 0 0 / 0.6)"
         }
       },
@@ -1033,7 +1066,18 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial",
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial",
+          "--calendar-month-motion": "initial",
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1171,7 +1215,18 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial",
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial",
+          "--calendar-month-motion": "initial",
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1218,7 +1273,7 @@
           "border": "oklch(0.17 0 0)",
           "input": "oklch(0.17 0 0)",
           "control": "oklch(0.17 0 0)",
-          "ring": "oklch(0.5 0.22 264)",
+          "ring": "oklch(0.55 0.18 122)",
           "overlay": "oklch(0.17 0 0 / 0.45)"
         },
         "dark": {
@@ -1245,7 +1300,7 @@
           "border": "oklch(0.84 0.006 95)",
           "input": "oklch(0.84 0.006 95)",
           "control": "oklch(0.84 0.006 95)",
-          "ring": "oklch(0.72 0.16 264)",
+          "ring": "oklch(0.72 0.17 122)",
           "overlay": "oklch(0.05 0 0 / 0.7)"
         }
       },
@@ -1312,7 +1367,18 @@
           "--progress-radius": "initial",
           "--skeleton-radius": "initial",
           "--table-sort-motion": "initial",
-          "--skeleton-sweep": "initial"
+          "--skeleton-sweep": "initial",
+          "--kbd-radius": "initial",
+          "--scroll-area-radius": "initial",
+          "--drawer-radius": "initial",
+          "--sidebar-width": "initial",
+          "--border-beam-radius": "initial",
+          "--magic-card-size": "initial",
+          "--bento-grid-row": "initial",
+          "--loading-state-radius": "initial",
+          "--calendar-month-motion": "initial",
+          "--calendar-month-motion-axis": "initial",
+          "--carousel-nav-motion": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -2053,6 +2119,988 @@
           "to": {
             "background-position-x": "var(--skeleton-to)"
           }
+        }
+      }
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A Base UI hairline that divides unrelated content, in the border colour.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "title": "Aspect ratio",
+      "description": "Holds a shape for an image, a video or an embed while it loads.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/aspect-ratio.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "A trail of the page's ancestors, with an ellipsis for a long one collapsed.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "A Base UI context menu: a list of actions at the pointer, opened by a right click, sharing Menu's popup and items.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/menu.json"
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "description": "A Base UI preview card: a preview that opens on hover or keyboard focus of a link, on the popover surface.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-popover": "var(--popover-radius, var(--radius))",
+          "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "A Base UI menubar: a row of menus, like an application's File, Edit, View, sharing Menu's popup and items.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/menubar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/menu.json"
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation menu",
+      "description": "A Base UI navigation menu: a row of links and menus for a site's own navigation, with one shared popup that resizes and cross-fades between items.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/navigation-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-popover": "var(--popover-radius, var(--radius))",
+          "radius-popover-item": "max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)))",
+          "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "one-time-code-input",
+      "type": "registry:ui",
+      "title": "One-time code input",
+      "description": "A Base UI OTP field: one box per digit of a code sent by text or email, reading the Input's tokens.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/one-time-code-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
+        }
+      }
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Base UI drawer that rises from the bottom and drags back down to dismiss, for a short task or a menu on a touch screen.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-drawer": "var(--drawer-radius, var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4))))",
+          "shadow-dialog": "var(--dialog-shadow, var(--elevation-modal))",
+          "container-dialog": "var(--dialog-width, 28rem)",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month grid for choosing one date, its own keyboard navigation and pure date arithmetic, reading the Button's variants.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "A Button that opens a Calendar in a Popover, closing on a pick, with a hidden input for a plain form.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/calendar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/popover.json"
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command palette",
+      "description": "A Dialog whose body is an always-open, inline Combobox: a floating list the reader filters by typing, for commands and search across a whole app.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/command-palette.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-popover": "var(--popover-radius, var(--radius))",
+          "radius-popover-item": "max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)))",
+          "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
+        }
+      }
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "A column of navigation beside the page, collapsible to icons or off the canvas, opening as a Sheet below the mobile breakpoint.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/sheet.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "container-sidebar": "var(--sidebar-width, 16rem)"
+        }
+      }
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page links for a run too long for one screen, in Button's own classes.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A Base UI collapsible: one section a reader opens and closes by itself, with the same measured-height motion as an accordion panel.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "A placeholder for a list, table or search with nothing in it: an icon, a title, a description and the action that fills it.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-card": "var(--card-radius, calc(var(--radius) * 1.4))",
+          "radius-avatar": "var(--avatar-radius, calc(var(--radius) * 9999))"
+        }
+      }
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A Base UI scroll area: a region that scrolls under a thin overlaid scrollbar instead of the browser's own.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-scroll-area-thumb": "var(--scroll-area-radius, calc(var(--radius) * 9999))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
+        }
+      }
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Panels side by side or stacked that trade space on a dragged or keyboard-moved handle between them.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/resizable.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-kbd": "var(--kbd-radius, calc(var(--radius) * 0.5))"
+        }
+      }
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "A region of slides the reader scrolls or steps through one at a time, with no autoplay.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/carousel.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-badge": "var(--badge-radius, calc(var(--radius) * 9999))"
+        }
+      }
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning ring for a wait too short to measure, timed from the motion tokens and fading in place under reduced motion.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-spinner-spin": {
+          "to": {
+            "transform": "rotate(360deg)"
+          }
+        },
+        "@keyframes hokusai-spinner-fade": {
+          "50%": {
+            "opacity": "0.35"
+          }
+        }
+      }
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A keyboard key or shortcut, in the mono typeface on a raised keycap.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-kbd": "var(--kbd-radius, calc(var(--radius) * 0.5))"
+        }
+      }
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "A row or column of content that scrolls past without end, for logos, short testimonials or a ticker.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/marquee.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-marquee-scroll-x": {
+          "from": {
+            "animation-timing-function": "linear",
+            "translate": "0 0"
+          },
+          "to": {
+            "translate": "calc(var(--marquee-sign, 1) * (-100% - var(--marquee-gap, 1rem))) 0"
+          }
+        },
+        "@keyframes hokusai-marquee-scroll-y": {
+          "from": {
+            "animation-timing-function": "linear",
+            "translate": "0 0"
+          },
+          "to": {
+            "translate": "0 calc(var(--marquee-sign, 1) * (-100% - var(--marquee-gap, 1rem)))"
+          }
+        }
+      }
+    },
+    {
+      "name": "border-beam",
+      "type": "registry:ui",
+      "title": "Border beam",
+      "description": "A point of light that travels the border of whatever it sits in, at a constant speed.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/border-beam.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-border-beam": "var(--border-beam-radius, var(--card-radius, calc(var(--radius) * 1.4)))"
+        }
+      },
+      "css": {
+        "@keyframes hokusai-border-beam-travel": {
+          "from": {
+            "animation-timing-function": "linear",
+            "offset-distance": "0%"
+          },
+          "to": {
+            "offset-distance": "100%"
+          }
+        }
+      }
+    },
+    {
+      "name": "shimmer-button",
+      "type": "registry:ui",
+      "title": "Shimmer button",
+      "description": "A Button with a light panning across its border ring on a loop, for a primary call to action.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/shimmer-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-shimmer-button-sweep": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "var(--shimmer-button-from)"
+          },
+          "to": {
+            "background-position-x": "var(--shimmer-button-to)"
+          }
+        }
+      }
+    },
+    {
+      "name": "rainbow-button",
+      "type": "registry:ui",
+      "title": "Rainbow button",
+      "description": "A Button with a multi-hue band panning across its border on a loop, for a primary call to action.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/rainbow-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-rainbow-button-flow": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "0rem"
+          },
+          "to": {
+            "background-position-x": "var(--rainbow-button-to)"
+          }
+        }
+      }
+    },
+    {
+      "name": "aurora-text",
+      "type": "registry:ui",
+      "title": "Aurora text",
+      "description": "Text coloured by a slow-moving aurora of hue, for a headline accent.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/aurora-text.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-aurora-text-flow": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "0rem"
+          },
+          "to": {
+            "background-position-x": "var(--aurora-text-to)"
+          }
+        }
+      }
+    },
+    {
+      "name": "retro-grid",
+      "type": "registry:ui",
+      "title": "Retro grid",
+      "description": "A grid of lines tilted into the distance, scrolling forward on a loop, for a hero backdrop.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/retro-grid.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-retro-grid-scroll": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-y": "0rem"
+          },
+          "to": {
+            "background-position-y": "4rem"
+          }
+        }
+      }
+    },
+    {
+      "name": "animated-grid-pattern",
+      "type": "registry:ui",
+      "title": "Animated grid pattern",
+      "description": "A skewed grid of lines fading to its edges, a few of its squares gently fading in and out at a time, for a hero backdrop.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/animated-grid-pattern.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "interactive-hover-button",
+      "type": "registry:ui",
+      "title": "Interactive hover button",
+      "description": "A Button whose surface fills with the accent colour in a growing circle on hover or focus.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/interactive-hover-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json"
+      ]
+    },
+    {
+      "name": "text-animate",
+      "type": "registry:ui",
+      "title": "Text animate",
+      "description": "Text that animates in word by word, each word rising and fading into place with a staggered delay.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/text-animate.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-text-animate-rise": {
+          "from": {
+            "opacity": "0",
+            "translate": "0 var(--motion-distance)"
+          },
+          "to": {
+            "opacity": "1",
+            "translate": "0 0"
+          }
+        }
+      }
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Number ticker",
+      "description": "A number that counts up to its value once scrolled into view, instead of appearing already at rest.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/number-ticker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "streaming-text",
+      "type": "registry:ui",
+      "title": "Streaming text",
+      "description": "Text that reveals grapheme by grapheme as it arrives, for a response streaming in from a model.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/streaming-text.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ]
+    },
+    {
+      "name": "magic-card",
+      "type": "registry:ui",
+      "title": "Magic card",
+      "description": "A Card with a glow that traces its border near the pointer.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/magic-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json"
+      ]
+    },
+    {
+      "name": "tool-chips",
+      "type": "registry:ui",
+      "title": "Tool chips",
+      "description": "A row of small pills naming an agent's tool calls, status-first.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/tool-chips.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+      ]
+    },
+    {
+      "name": "bento-grid",
+      "type": "registry:ui",
+      "title": "Bento grid",
+      "description": "A grid of feature tiles built on Card, each lifting its content and revealing a cta on hover or focus-within.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/bento-grid.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json"
+      ]
+    },
+    {
+      "name": "loading-state",
+      "type": "registry:ui",
+      "title": "Loading state",
+      "description": "A status for work with no progress to measure: nine dots pulse in a wavefront beside a shimmering label and a live elapsed timer.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/loading-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-loading-state": "var(--loading-state-radius, calc(var(--radius) * 9999))"
+        }
+      },
+      "css": {
+        "@keyframes hokusai-loading-state-pulse": {
+          "0%, 100%": {
+            "opacity": "0.2"
+          },
+          "50%": {
+            "opacity": "1"
+          }
+        },
+        "@keyframes hokusai-loading-state-label-sweep": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "var(--loading-state-label-from)"
+          },
+          "to": {
+            "background-position-x": "var(--loading-state-label-to)"
+          }
+        }
+      }
+    },
+    {
+      "name": "thinking-state",
+      "type": "registry:ui",
+      "title": "Thinking state",
+      "description": "An agent's reasoning trace: a header naming what it is doing, expandable into the steps behind it.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/thinking-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/collapsible.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+      ],
+      "cssVars": {
+        "theme": {}
+      },
+      "css": {
+        "@keyframes hokusai-thinking-state-label-sweep": {
+          "from": {
+            "animation-timing-function": "linear",
+            "background-position-x": "var(--thinking-state-label-from)"
+          },
+          "to": {
+            "background-position-x": "var(--thinking-state-label-to)"
+          }
+        }
+      }
+    },
+    {
+      "name": "task-rows",
+      "type": "registry:ui",
+      "title": "Task rows",
+      "description": "A bordered list of task rows, each with a status badge and an expandable detail panel.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/task-rows.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/accordion.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+      ]
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:ui",
+      "title": "Approval card",
+      "description": "One human-in-the-loop question at a time, built on Fieldset with a radio or checkbox group.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/approval-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/radio-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/checkbox.json"
+      ]
+    },
+    {
+      "name": "prompt-bar",
+      "type": "registry:ui",
+      "title": "Prompt bar",
+      "description": "A message composer: a textarea that grows with its content and a Send button.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/prompt-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+          "shadow-input": "var(--input-shadow, var(--elevation-control))",
+          "color-input-background": "var(--input-background, transparent)"
         }
       }
     },

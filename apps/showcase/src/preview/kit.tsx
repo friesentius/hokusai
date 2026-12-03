@@ -2,10 +2,19 @@ import type { ReactNode } from "react"
 
 import { AlertDialogContent, type AlertDialogContentProps } from "@/components/ui/alert-dialog"
 import { ComboboxContent, type ComboboxContentProps } from "@/components/ui/combobox"
+import {
+  CommandPaletteContent,
+  type CommandPaletteContentProps,
+} from "@/components/ui/command-palette"
+import { ContextMenuContent, type ContextMenuContentProps } from "@/components/ui/context-menu"
 import { DialogContent, type DialogContentProps } from "@/components/ui/dialog"
+import { DrawerContent, type DrawerContentProps } from "@/components/ui/drawer"
+import { HoverCardContent, type HoverCardContentProps } from "@/components/ui/hover-card"
 import { MenuContent, MenuSubContent, type MenuContentProps } from "@/components/ui/menu"
+import { NavigationMenuPopup, type NavigationMenuPopupProps } from "@/components/ui/navigation-menu"
 import { PopoverContent, type PopoverContentProps } from "@/components/ui/popover"
 import { SelectContent, type SelectContentProps } from "@/components/ui/select"
+import { Sidebar, type SidebarProps } from "@/components/ui/sidebar"
 import { SheetContent, type SheetContentProps } from "@/components/ui/sheet"
 import { TooltipContent, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -29,6 +38,24 @@ export function PreviewSheetContent(props: SheetContentProps) {
   return <SheetContent container={container} {...props} />
 }
 
+/** DrawerContent portalled into the preview, so the drawer wears the draft preset. */
+export function PreviewDrawerContent(props: DrawerContentProps) {
+  const container = usePortalContainer()
+  return <DrawerContent container={container} {...props} />
+}
+
+/** Sidebar portalled into the preview, so its mobile sheet wears the draft preset. */
+export function PreviewSidebar(props: SidebarProps) {
+  const container = usePortalContainer()
+  return <Sidebar container={container} {...props} />
+}
+
+/** CommandPaletteContent portalled into the preview, so the palette wears the draft preset. */
+export function PreviewCommandPaletteContent<Item>(props: CommandPaletteContentProps<Item>) {
+  const container = usePortalContainer()
+  return <CommandPaletteContent container={container} {...props} />
+}
+
 /** ComboboxContent portalled into the preview, so the list wears the draft preset. */
 export function PreviewComboboxContent(props: ComboboxContentProps) {
   const container = usePortalContainer()
@@ -41,6 +68,12 @@ export function PreviewSelectContent(props: SelectContentProps) {
   return <SelectContent container={container} {...props} />
 }
 
+/** HoverCardContent portalled into the preview, so the card wears the draft preset. */
+export function PreviewHoverCardContent(props: HoverCardContentProps) {
+  const container = usePortalContainer()
+  return <HoverCardContent container={container} {...props} />
+}
+
 /** PopoverContent portalled into the preview, so the popover wears the draft preset. */
 export function PreviewPopoverContent(props: PopoverContentProps) {
   const container = usePortalContainer()
@@ -51,6 +84,18 @@ export function PreviewPopoverContent(props: PopoverContentProps) {
 export function PreviewTooltipContent(props: TooltipContentProps) {
   const container = usePortalContainer()
   return <TooltipContent container={container} {...props} />
+}
+
+/** ContextMenuContent portalled into the preview, so the menu wears the draft preset. */
+export function PreviewContextMenuContent(props: ContextMenuContentProps) {
+  const container = usePortalContainer()
+  return <ContextMenuContent container={container} {...props} />
+}
+
+/** NavigationMenuPopup portalled into the preview, so the menu wears the draft preset. */
+export function PreviewNavigationMenuPopup(props: NavigationMenuPopupProps) {
+  const container = usePortalContainer()
+  return <NavigationMenuPopup container={container} {...props} />
 }
 
 /** MenuContent portalled into the preview, so the menu wears the draft preset. */

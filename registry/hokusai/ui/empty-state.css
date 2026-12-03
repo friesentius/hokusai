@@ -1,0 +1,9 @@
+/*
+ * Empty state component tokens. The box takes the card's radius, the icon
+ * tile the avatar's, redeclared here so it installs on its own without
+ * either component. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-card: var(--card-radius, calc(var(--radius) * 1.4));
+  --radius-avatar: var(--avatar-radius, calc(var(--radius) * 9999));
+}

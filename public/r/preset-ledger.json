@@ -36,7 +36,7 @@
       "border": "oklch(0.17 0 0)",
       "input": "oklch(0.17 0 0)",
       "control": "oklch(0.17 0 0)",
-      "ring": "oklch(0.5 0.22 264)",
+      "ring": "oklch(0.55 0.18 122)",
       "overlay": "oklch(0.17 0 0 / 0.45)"
     },
     "dark": {
@@ -63,7 +63,7 @@
       "border": "oklch(0.84 0.006 95)",
       "input": "oklch(0.84 0.006 95)",
       "control": "oklch(0.84 0.006 95)",
-      "ring": "oklch(0.72 0.16 264)",
+      "ring": "oklch(0.72 0.17 122)",
       "overlay": "oklch(0.05 0 0 / 0.7)"
     }
   },
@@ -130,7 +130,18 @@
       "--progress-radius": "initial",
       "--skeleton-radius": "initial",
       "--table-sort-motion": "initial",
-      "--skeleton-sweep": "initial"
+      "--skeleton-sweep": "initial",
+      "--kbd-radius": "initial",
+      "--scroll-area-radius": "initial",
+      "--drawer-radius": "initial",
+      "--sidebar-width": "initial",
+      "--border-beam-radius": "initial",
+      "--magic-card-size": "initial",
+      "--bento-grid-row": "initial",
+      "--loading-state-radius": "initial",
+      "--calendar-month-motion": "initial",
+      "--calendar-month-motion-axis": "initial",
+      "--carousel-nav-motion": "initial"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

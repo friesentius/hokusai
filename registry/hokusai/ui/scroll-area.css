@@ -1,0 +1,10 @@
+/*
+ * Scroll area component tokens. The thumb is round in rounded presets and
+ * square in square ones, like a slider's rail, filled in the global
+ * `control` colour; where a project's tokens predate `control`, it falls
+ * back to the foreground at 55%. Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-scroll-area-thumb: var(--scroll-area-radius, calc(var(--radius) * 9999));
+  --color-control: var(--control, color-mix(in oklab, var(--foreground) 55%, transparent));
+}

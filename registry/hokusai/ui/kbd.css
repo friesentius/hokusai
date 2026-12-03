@@ -1,0 +1,8 @@
+/*
+ * Kbd component tokens. A key is a step squarer than a badge, like a real
+ * keycap, following the radius in rounded presets and square in square ones.
+ * Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-kbd: var(--kbd-radius, calc(var(--radius) * 0.5));
+}

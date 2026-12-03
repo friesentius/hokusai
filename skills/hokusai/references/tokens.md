@@ -140,6 +140,17 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--skeleton-radius` | `rounded-skeleton` | `calc(var(--radius) * 0.6)` | Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card. |
 | `--table-sort-motion` | `TableRow` re-sort glide, `Table` `sortMotion` | `0` | Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table. |
 | `--skeleton-sweep` | `Skeleton` band, `sweep` | `normal` | How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder. |
+| `--kbd-radius` |  | `calc(var(--radius) * 0.5)` | Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap. |
+| `--scroll-area-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a scroll area's thumb: round in rounded presets, square in square ones. |
+| `--drawer-radius` |  | `var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))` | Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog. |
+| `--sidebar-width` |  | `16rem` | Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square. |
+| `--border-beam-radius` |  | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates. |
+| `--magic-card-size` |  | `40cqw` | Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size. |
+| `--bento-grid-row` |  | `22rem` | Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them. |
+| `--loading-state-radius` |  | `calc(var(--radius) * 9999)` | Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones. |
+| `--calendar-month-motion` | `Calendar` month slide, `Calendar` and `DatePicker` `monthMotion` | `0` | Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one. |
+| `--calendar-month-motion-axis` | `Calendar` month slide axis, `Calendar` and `DatePicker` `monthMotionAxis` | `0` | Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one. |
+| `--carousel-nav-motion` | `CarouselPrevious` and `CarouselNext` nudge, their own `navMotion` | `0` | Whether CarouselPrevious and CarouselNext also nudge a short distance in the direction they point, on hover and on press, on top of Button's own plain press: 0 plain, 1 adds the nudge. Reduced motion always drops it. A carousel nav button's own `navMotion` sets it for one. |
 
 ## Presets
 

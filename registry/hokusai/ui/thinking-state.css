@@ -1,0 +1,20 @@
+/*
+ * Thinking state component tokens. The header label shares Skeleton's own
+ * band-sweep technique, repainted through text instead of a block, timed
+ * from the slow motion token like Loading State's own label; the `from`
+ * step pins it to linear, the same deliberate exception Skeleton, Progress,
+ * Border Beam and Shimmer Button each carve out of the shorthand's own
+ * easing token. Reduced motion drops the sweep and the label falls back to
+ * a plain, fully opaque colour instead of holding mid-gradient.
+ */
+@theme inline {
+  @keyframes hokusai-thinking-state-label-sweep {
+    from {
+      animation-timing-function: linear;
+      background-position-x: var(--thinking-state-label-from);
+    }
+    to {
+      background-position-x: var(--thinking-state-label-to);
+    }
+  }
+}

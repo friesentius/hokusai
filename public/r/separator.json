@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A Base UI hairline that divides unrelated content, in the border colour.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/separator.tsx",
+      "type": "registry:ui",
+      "content": "import { Separator as SeparatorPrimitive } from \"@base-ui/react/separator\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\ntype SeparatorProps = WithClassName<SeparatorPrimitive.Props>\n\n/**\n * A Base UI separator: a hairline that divides unrelated content, in\n * `--border`. It carries `role=\"separator\"` and its orientation, so a screen\n * reader hears a division without reading it as content.\n */\nfunction Separator({ className, orientation = \"horizontal\", ...props }: SeparatorProps) {\n  return (\n    <SeparatorPrimitive\n      data-slot=\"separator\"\n      orientation={orientation}\n      className={cn(\n        \"shrink-0 bg-border\",\n        orientation === \"horizontal\" ? \"h-px w-full\" : \"h-full w-px\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Separator, type SeparatorProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ]
+}

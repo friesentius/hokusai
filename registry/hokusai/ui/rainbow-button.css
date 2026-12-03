@@ -1,0 +1,29 @@
+/*
+ * Rainbow button component tokens. A repeating multi-hue band pans across
+ * the button's border using the same two-layer mask technique Border Beam
+ * uses (two solid mask layers with padding-box/border-box clips, excluded
+ * against each other) so only the thin ring is visible, never the interior.
+ * Built from the status and action tokens (destructive, warning, success,
+ * primary, ring) rather than literal colours, so every preset and colour
+ * theme shows a genuinely multi-hue band, not a single tinted sweep. The
+ * gradient repeats every 8rem with the same colour (destructive) opening
+ * and closing the period, and the background is tiled at exactly that
+ * period (`background-size: 8rem 100%`), so tiles always meet on the same
+ * colour whatever the button's width. Panning background-position-x by
+ * exactly one period (8rem, `--rainbow-button-to`, flipped in sign under RTL the same
+ * way Shimmer Button flips its sweep) loops with no visible seam; the
+ * `from` step pins this one segment to linear so the flow holds a constant
+ * speed instead of lurching, the same deliberate exception Marquee and
+ * Border Beam make.
+ */
+@theme inline {
+  @keyframes hokusai-rainbow-button-flow {
+    from {
+      animation-timing-function: linear;
+      background-position-x: 0rem;
+    }
+    to {
+      background-position-x: var(--rainbow-button-to);
+    }
+  }
+}

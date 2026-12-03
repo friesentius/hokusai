@@ -1,0 +1,10 @@
+/*
+ * Hover card component tokens. A hover card is a floating surface, so it
+ * reads the popover tokens every floating surface shares, redeclared here
+ * so it installs on its own without the Popover. Unset tokens fall back to
+ * the global ones.
+ */
+@theme inline {
+  --radius-popover: var(--popover-radius, var(--radius));
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

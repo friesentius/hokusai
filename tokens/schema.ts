@@ -100,6 +100,17 @@ export const componentTokens = [
   "skeleton-radius",
   "table-sort-motion",
   "skeleton-sweep",
+  "kbd-radius",
+  "scroll-area-radius",
+  "drawer-radius",
+  "sidebar-width",
+  "border-beam-radius",
+  "magic-card-size",
+  "bento-grid-row",
+  "loading-state-radius",
+  "calendar-month-motion",
+  "calendar-month-motion-axis",
+  "carousel-nav-motion",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -613,6 +624,103 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder.",
     fallback: "normal",
+  },
+  {
+    name: "kbd-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap.",
+    fallback: "calc(var(--radius) * 0.5)",
+  },
+  {
+    name: "scroll-area-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a scroll area's thumb: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "drawer-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog.",
+    fallback: "var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))",
+  },
+  {
+    name: "sidebar-width",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description: "Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square.",
+    fallback: "16rem",
+  },
+  {
+    name: "border-beam-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates.",
+    fallback: "var(--card-radius, calc(var(--radius) * 1.4))",
+  },
+  {
+    name: "magic-card-size",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size.",
+    fallback: "40cqw",
+  },
+  {
+    name: "bento-grid-row",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them.",
+    fallback: "22rem",
+  },
+  {
+    name: "loading-state-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
+  },
+  {
+    name: "calendar-month-motion",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one.",
+    fallback: "0",
+  },
+  {
+    name: "calendar-month-motion-axis",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one.",
+    fallback: "0",
+  },
+  {
+    name: "carousel-nav-motion",
+    group: "component",
+    kind: "number",
+    perMode: false,
+    description:
+      "Whether CarouselPrevious and CarouselNext also nudge a short distance in the direction they point, on hover and on press, on top of Button's own plain press: 0 plain, 1 adds the nudge. Reduced motion always drops it. A carousel nav button's own `navMotion` sets it for one.",
+    fallback: "0",
   },
 ]
 

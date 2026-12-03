@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tool-chips",
+  "type": "registry:ui",
+  "title": "Tool chips",
+  "description": "A row of small pills naming an agent's tool calls, status-first.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/tool-chips.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { CheckIcon, CircleIcon, XIcon } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Spinner } from \"@/components/ui/spinner\"\nimport { cn } from \"@/lib/utils\"\n\ntype ToolChipStatus = \"pending\" | \"running\" | \"done\" | \"error\"\n\ntype ToolChipProps = Omit<React.ComponentProps<\"span\">, \"children\"> & {\n  /** The tool's name, such as a function or command being called. */\n  label: string\n  /** Defaults to \"pending\". */\n  status?: ToolChipStatus\n}\n\nconst STATUS_LABEL: Record<ToolChipStatus, string> = {\n  pending: \"Pending\",\n  running: \"Running\",\n  done: \"Done\",\n  error: \"Error\",\n}\n\n/**\n * A small pill naming one tool call an agent is making, status-first: a\n * queued call sits dimmed with a static mark and waits; only a running one\n * carries a `Spinner`, reusing its own reduced-motion handling rather than a\n * second spin animation - wrapped in a sized, centred span of its own,\n * since Badge's `[&>svg]:size-3` only reaches a direct child svg, not one\n * nested inside Spinner's own `<output>`. `done` and `error` swap that for a\n * check or a cross. The icon alone carries status for sighted users, so a\n * visually hidden, unselectable suffix names the status in words for\n * assistive tech, since the visible `label` is the tool's name, not its\n * state. Built on `Badge`'s `outline` variant, so it already carries\n * Badge's focus ring and colour tokens; only the icon and a muted, waiting\n * look for `pending` belong to this component.\n */\nfunction ToolChip({ label, status = \"pending\", className, ...props }: ToolChipProps) {\n  return (\n    <Badge\n      data-slot=\"tool-chip\"\n      data-status={status}\n      variant=\"outline\"\n      className={cn(\"gap-1.5 data-[status=pending]:text-muted-foreground\", className)}\n      {...props}\n    >\n      {status === \"done\" ? (\n        <CheckIcon aria-hidden data-slot=\"tool-chip-icon\" className=\"text-success\" />\n      ) : status === \"error\" ? (\n        <XIcon aria-hidden data-slot=\"tool-chip-icon\" className=\"text-destructive\" />\n      ) : status === \"running\" ? (\n        <span\n          data-slot=\"tool-chip-icon\"\n          className=\"inline-flex size-3 shrink-0 items-center justify-center\"\n        >\n          <Spinner aria-hidden label=\"\" className=\"size-3\" />\n        </span>\n      ) : (\n        <CircleIcon aria-hidden data-slot=\"tool-chip-icon\" />\n      )}\n      {label}\n      <span className=\"sr-only select-none\"> - {STATUS_LABEL[status]}</span>\n    </Badge>\n  )\n}\n\ntype ToolChipsProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  /** One entry per tool call, in the order they were made. */\n  chips: Array<{ label: string; status?: ToolChipStatus }>\n}\n\n/**\n * A row of `ToolChip`s for every tool call in one turn, wrapping onto\n * further lines as it fills - a thin layout wrapper, since a single chip\n * already carries all of a call's own meaning.\n */\nfunction ToolChips({ chips, className, ...props }: ToolChipsProps) {\n  return (\n    <div data-slot=\"tool-chips\" className={cn(\"flex flex-wrap gap-2\", className)} {...props}>\n      {chips.map((chip, index) => (\n        // One chip per call, only ever appended, and the same tool may be called twice.\n        // oxlint-disable-next-line react/no-array-index-key\n        <ToolChip key={index} label={chip.label} status={chip.status} />\n      ))}\n    </div>\n  )\n}\n\nexport { ToolChip, ToolChips, type ToolChipProps, type ToolChipsProps, type ToolChipStatus }\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+  ]
+}

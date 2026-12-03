@@ -1,0 +1,40 @@
+/*
+ * Loading state component tokens. Nine dots pulse in a chevron wavefront -
+ * each one timed from the dot cycle, a plain multiple of the base motion
+ * token like Spinner's own turn, staggered by a fraction of that same cycle
+ * computed from the dot's row and column so the brightening sweeps across
+ * the grid rather than all nine pulsing together. The label beside them
+ * shares Skeleton's own band-sweep technique, repainted through text
+ * instead of a block; the `from` step pins it to linear, the same
+ * deliberate exception Skeleton, Progress, Border Beam and Shimmer Button
+ * each carve out of the shorthand's own easing token, so a position sweep
+ * holds a constant speed instead of lurching. Reduced motion freezes the
+ * grid at its dim resting opacity and the label at a plain, fully opaque
+ * colour instead of sweeping either; the elapsed timer keeps ticking
+ * regardless, since it is live information, not decoration. The dots round
+ * like every other small shape here: fully in rounded presets, square in
+ * square ones, following the radius scale rather than a fixed pill shape.
+ */
+@theme inline {
+  --radius-loading-state: var(--loading-state-radius, calc(var(--radius) * 9999));
+
+  @keyframes hokusai-loading-state-pulse {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes hokusai-loading-state-label-sweep {
+    from {
+      animation-timing-function: linear;
+      background-position-x: var(--loading-state-label-from);
+    }
+    to {
+      background-position-x: var(--loading-state-label-to);
+    }
+  }
+}

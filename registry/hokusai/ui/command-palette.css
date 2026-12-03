@@ -1,0 +1,11 @@
+/*
+ * Command palette component tokens. Its panel and items are a floating
+ * surface, so it reads the popover tokens every floating surface shares,
+ * redeclared here so it installs on its own without the Popover or Menu.
+ * Unset tokens fall back to the global ones.
+ */
+@theme inline {
+  --radius-popover: var(--popover-radius, var(--radius));
+  --radius-popover-item: max(0px, calc(var(--popover-radius, var(--radius)) - var(--spacing)));
+  --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
+}

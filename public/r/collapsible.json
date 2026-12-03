@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A Base UI collapsible: one section a reader opens and closes by itself, with the same measured-height motion as an accordion panel.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/collapsible.tsx",
+      "type": "registry:ui",
+      "content": "import { Collapsible as CollapsiblePrimitive } from \"@base-ui/react/collapsible\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\ntype CollapsibleProps = WithClassName<CollapsiblePrimitive.Root.Props>\n\n/**\n * A Base UI collapsible: one section a reader opens and closes by itself,\n * such as advanced settings below a form or a long note under a short one.\n * Several sections that behave as a set, opening one at a time, take an\n * Accordion instead.\n */\nfunction Collapsible({ className, ...props }: CollapsibleProps) {\n  return (\n    <CollapsiblePrimitive.Root\n      data-slot=\"collapsible\"\n      className={cn(\"flex flex-col\", className)}\n      {...props}\n    />\n  )\n}\n\ntype CollapsibleTriggerProps = WithClassName<CollapsiblePrimitive.Trigger.Props>\n\nfunction CollapsibleTrigger({ className, ...props }: CollapsibleTriggerProps) {\n  return (\n    <CollapsiblePrimitive.Trigger\n      data-slot=\"collapsible-trigger\"\n      className={cn(\n        \"flex w-fit cursor-pointer items-center gap-1.5 text-sm font-medium focus-ring outline-none\",\n        \"data-disabled:cursor-not-allowed data-disabled:opacity-50\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\n/*\n * The panel opens to its measured height and closes back to none, with its\n * text fading as it goes, like an accordion panel. Reduced motion keeps only\n * the fade: the height jumps.\n */\nfunction CollapsibleContent({\n  className,\n  ...props\n}: WithClassName<CollapsiblePrimitive.Panel.Props>) {\n  return (\n    <CollapsiblePrimitive.Panel\n      data-slot=\"collapsible-content\"\n      className={cn(\n        \"h-(--collapsible-panel-height) overflow-clip text-sm [overflow-clip-margin:calc(var(--focus-width)+var(--focus-offset))]\",\n        \"transition-[height,opacity] duration-base ease-enter data-ending-style:duration-fast data-ending-style:ease-exit\",\n        \"data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0\",\n        \"in-data-[motion=reduced]:transition-[opacity] motion-reduce:transition-[opacity]\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n  type CollapsibleProps,\n  type CollapsibleTriggerProps,\n}\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ]
+}

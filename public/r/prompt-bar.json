@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-bar",
+  "type": "registry:ui",
+  "title": "Prompt bar",
+  "description": "A message composer: a textarea that grows with its content and a Send button.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/prompt-bar.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { Field as FieldPrimitive } from \"@base-ui/react/field\"\nimport { ArrowUpIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Kbd, KbdGroup } from \"@/components/ui/kbd\"\nimport { cn } from \"@/lib/utils\"\n\ntype PromptBarProps = Omit<React.ComponentProps<\"div\">, \"className\" | \"children\" | \"onSubmit\"> & {\n  className?: string\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  onSubmit?: (value: string) => void\n  placeholder?: string\n  sendLabel?: string\n  disabled?: boolean\n}\n\n/**\n * A message composer: a Textarea that grows with its content and a Send\n * button, the two bare controls a prompt bar actually needs - no @ sources,\n * slash commands, model picker or dictation. Enter sends and Shift+Enter\n * starts a new line, but an Enter that confirms an IME composition (an\n * east Asian input method's own candidate picker, mid-composition) does\n * neither: it is read from `isComposing` on the native event, since a\n * composing Enter is the IME's own keystroke, not the person asking to\n * send. Pass `value`/`onValueChange` to drive it yourself; left\n * uncontrolled, it keeps and clears its own text after a send. The field\n * is the bordered bar itself, the way Combobox's own field wears Input's\n * tokens on its wrapper rather than its inner control: the textarea carries\n * no border, elevation or focus ring of its own, so the whole bar is what\n * raises and takes the focus ring together, not an inset box inside it.\n */\nfunction PromptBar({\n  className,\n  value: valueProp,\n  defaultValue = \"\",\n  onValueChange,\n  onSubmit,\n  placeholder = \"Message\",\n  sendLabel = \"Send\",\n  disabled,\n  ...props\n}: PromptBarProps) {\n  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)\n  const value = valueProp ?? uncontrolled\n  const textareaRef = React.useRef<HTMLTextAreaElement>(null)\n  const canSend = value.trim().length > 0 && !disabled\n\n  const setValue = (next: string) => {\n    if (valueProp === undefined) setUncontrolled(next)\n    onValueChange?.(next)\n  }\n\n  const send = () => {\n    if (!canSend) return\n    onSubmit?.(value.trim())\n    if (valueProp === undefined) setUncontrolled(\"\")\n    textareaRef.current?.focus()\n  }\n\n  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {\n    if (event.key !== \"Enter\" || event.shiftKey) return\n    // isComposing alone misses it in WebKit (bugs.webkit.org #165004): it\n    // can fire the confirming Enter's keydown after compositionend, by\n    // which point isComposing already reads false. keyCode 229 is the\n    // standard second check (used by Chrome's own IME-safe-enter-submit\n    // guidance) for an Enter still tied to composition in some form.\n    if (event.nativeEvent.isComposing || event.keyCode === 229) return\n    event.preventDefault()\n    send()\n  }\n\n  return (\n    <div\n      data-slot=\"prompt-bar\"\n      data-disabled={disabled ? \"\" : undefined}\n      className={cn(\n        \"flex w-full flex-col gap-2 rounded-input border border-input bg-input-background p-2 shadow-input\",\n        \"transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard\",\n        \"has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-offset) has-[textarea:focus-visible]:outline-ring\",\n        \"data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:opacity-60\",\n        className,\n      )}\n      {...props}\n    >\n      <FieldPrimitive.Control\n        render={<textarea />}\n        data-slot=\"prompt-bar-textarea\"\n        className=\"field-sizing-content min-h-9 w-full min-w-0 resize-none border-0 bg-transparent px-1 py-0.5 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm\"\n        // The control renders a textarea, so its props - including the ref - are the textarea's.\n        {...({\n          ref: textareaRef,\n          value,\n          onValueChange: setValue,\n          onKeyDown: handleKeyDown,\n          placeholder,\n          disabled,\n          rows: 1,\n          \"aria-label\": placeholder,\n        } as unknown as FieldPrimitive.Control.Props)}\n      />\n      <div className=\"flex items-center justify-between gap-2\">\n        <span className=\"flex items-center gap-1 text-xs text-muted-foreground\">\n          <Kbd>Enter</Kbd> to send,\n          <KbdGroup>\n            <Kbd>Shift</Kbd>\n            <Kbd>Enter</Kbd>\n          </KbdGroup>\n          for a new line\n        </span>\n        <Button\n          type=\"button\"\n          size=\"icon-sm\"\n          disabled={!canSend}\n          onClick={send}\n          aria-label={sendLabel}\n          // The bar itself dims when `disabled`; without text to send, Send\n          // alone still greys out, but not on top of an already-dimmed bar.\n          className=\"in-data-disabled:opacity-100!\"\n        >\n          <ArrowUpIcon aria-hidden />\n        </Button>\n      </div>\n    </div>\n  )\n}\n\nexport { PromptBar, type PromptBarProps }\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+      "shadow-input": "var(--input-shadow, var(--elevation-control))",
+      "color-input-background": "var(--input-background, transparent)"
+    }
+  }
+}

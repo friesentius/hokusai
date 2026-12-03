@@ -20,7 +20,7 @@ npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/mai
 That one command adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and registers the `@hokusai` namespace in `components.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress @hokusai/skeleton
+npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress @hokusai/skeleton @hokusai/separator @hokusai/kbd @hokusai/spinner @hokusai/aspect-ratio @hokusai/scroll-area @hokusai/collapsible @hokusai/breadcrumb @hokusai/pagination @hokusai/hover-card @hokusai/context-menu @hokusai/menubar @hokusai/navigation-menu @hokusai/one-time-code-input @hokusai/drawer @hokusai/empty-state @hokusai/calendar @hokusai/date-picker @hokusai/command-palette @hokusai/sidebar @hokusai/resizable @hokusai/carousel @hokusai/marquee @hokusai/border-beam @hokusai/shimmer-button @hokusai/rainbow-button @hokusai/aurora-text @hokusai/retro-grid @hokusai/animated-grid-pattern @hokusai/interactive-hover-button @hokusai/text-animate @hokusai/number-ticker @hokusai/streaming-text @hokusai/magic-card @hokusai/tool-chips @hokusai/bento-grid @hokusai/loading-state @hokusai/thinking-state @hokusai/task-rows @hokusai/approval-card @hokusai/prompt-bar
 ```
 
 Use the `@hokusai/` prefix: a bare `npx shadcn add button` installs shadcn/ui's button instead.
@@ -45,12 +45,12 @@ To make your own preset, open the showcase's preset builder, change any token wh
 
 ## Customising
 
-| Scope              | How                                                                                                                                                                                                                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                                                                                                                                                                                                              |
-| One subtree        | Set custom properties on a wrapper element. Pass it as `container` to every part that portals (`DialogContent`, `AlertDialogContent`, `SheetContent`, `SelectContent`, `ComboboxContent`, `PopoverContent`, `TooltipContent`, `MenuContent` and `MenuSubContent`, `Toaster`) so the popups follow. |
-| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                                                                                                                                                                                                    |
-| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                                                                                                                                                                                                   |
+| Scope              | How                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole project      | Edit the values in the `:root` and `.dark` blocks of your stylesheet.                                                                                                                                                                                                                                                                                                                                                                  |
+| One subtree        | Set custom properties on a wrapper element. Pass it as `container` to every part that portals (`DialogContent`, `AlertDialogContent`, `SheetContent`, `SelectContent`, `ComboboxContent`, `PopoverContent`, `TooltipContent`, `HoverCardContent`, `MenuContent` and `MenuSubContent`, `ContextMenuContent`, `NavigationMenuPopup`, `DrawerContent`, `DatePicker`, `CommandPaletteContent`, `Sidebar`, `Toaster`) so the popups follow. |
+| One component type | Set a component token, such as `--button-radius: 9999px` or `--input-background: var(--muted)`.                                                                                                                                                                                                                                                                                                                                        |
+| One instance       | Pass `className`. `cn()` knows Hokusai's utilities, so `rounded-none` replaces `rounded-button`.                                                                                                                                                                                                                                                                                                                                       |
 
 The full list of tokens, the utilities that read them and the component token fallbacks is in [skills/hokusai/references/tokens.md](skills/hokusai/references/tokens.md).
 
@@ -87,17 +87,21 @@ Its pages are an overview of real screens, a page per component (`#/components/s
 | `skills/hokusai/`            | The agent skill. `references/tokens.md` is generated.                                                               |
 | `scripts/`                   | The registry generator and the end-to-end install test.                                                             |
 | `tests/`                     | Unit and component tests, preset contrast checks and component rules.                                               |
+| `e2e/`                       | Browser checks against a build of the showcase: animations, transitions and rendered pixels.                        |
 
 ## Development
 
 ```sh
-npm run check      # lint, format check, typecheck, tests, generated files up to date
-npm run generate   # rebuild registry.json, public/r and the token reference
-npm run build      # generate, then build the showcase
+npm run check        # lint, format check, typecheck, tests, generated files up to date, browser tests
+npm run test:browser # browser tests only
+npm run generate     # rebuild registry.json, public/r and the token reference
+npm run build        # generate, then build the showcase
 npm run registry:e2e
 ```
 
 `npm run registry:e2e` does what a user does: it scaffolds a fresh Vite app, serves a build of the registry, runs `shadcn init` and `shadcn add`, checks the installed files are Hokusai's, builds the app, and checks that switching preset matches a fresh install of that preset. It needs network access to npm.
+
+`npm run test:browser` builds the showcase, serves it on port 4329 and runs the Playwright checks in `e2e/` in Chromium: that each effect paints, really moves, holds still under reduced motion, and shows no visible defect such as a gradient seam, read off computed styles and rendered pixels, which jsdom cannot run. Install the browser once with `npx playwright install chromium`.
 
 The tests check, among other things, that every preset reaches WCAG AA contrast for each text pair in light and dark, that components contain no hard-coded colours, durations, easings, shadows, radii or `dark:` variants, and that the generated registry matches the shadcn schema.
 

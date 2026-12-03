@@ -1,0 +1,21 @@
+/*
+ * Shimmer button component tokens. A light band twice the button's width
+ * sweeps across it from the inline start, the same technique Skeleton uses
+ * for its own sweep, in the button's own text colour so it reads on any
+ * variant. The travel (150% to -50%) is exactly one background period (the
+ * 200% bg-size), so the loop resets with no visible jump; the `from` step
+ * pins this one segment to linear so the sweep holds a constant speed
+ * instead of lurching, a deliberate exception to the shorthand's own easing
+ * token. Reduced motion stops it, leaving a plain Button.
+ */
+@theme inline {
+  @keyframes hokusai-shimmer-button-sweep {
+    from {
+      animation-timing-function: linear;
+      background-position-x: var(--shimmer-button-from);
+    }
+    to {
+      background-position-x: var(--shimmer-button-to);
+    }
+  }
+}

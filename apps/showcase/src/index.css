@@ -25,6 +25,28 @@
 @import "../../../registry/hokusai/ui/table.css";
 @import "../../../registry/hokusai/ui/progress.css";
 @import "../../../registry/hokusai/ui/skeleton.css";
+@import "../../../registry/hokusai/ui/hover-card.css";
+@import "../../../registry/hokusai/ui/navigation-menu.css";
+@import "../../../registry/hokusai/ui/one-time-code-input.css";
+@import "../../../registry/hokusai/ui/drawer.css";
+@import "../../../registry/hokusai/ui/command-palette.css";
+@import "../../../registry/hokusai/ui/sidebar.css";
+@import "../../../registry/hokusai/ui/empty-state.css";
+@import "../../../registry/hokusai/ui/scroll-area.css";
+@import "../../../registry/hokusai/ui/resizable.css";
+@import "../../../registry/hokusai/ui/carousel.css";
+@import "../../../registry/hokusai/ui/spinner.css";
+@import "../../../registry/hokusai/ui/kbd.css";
+@import "../../../registry/hokusai/ui/marquee.css";
+@import "../../../registry/hokusai/ui/border-beam.css";
+@import "../../../registry/hokusai/ui/shimmer-button.css";
+@import "../../../registry/hokusai/ui/rainbow-button.css";
+@import "../../../registry/hokusai/ui/aurora-text.css";
+@import "../../../registry/hokusai/ui/retro-grid.css";
+@import "../../../registry/hokusai/ui/text-animate.css";
+@import "../../../registry/hokusai/ui/loading-state.css";
+@import "../../../registry/hokusai/ui/thinking-state.css";
+@import "../../../registry/hokusai/ui/prompt-bar.css";
 
 @source "../../../registry";
 

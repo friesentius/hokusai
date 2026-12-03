@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "aurora-text",
+  "type": "registry:ui",
+  "title": "Aurora text",
+  "description": "Text coloured by a slow-moving aurora of hue, for a headline accent.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/aurora-text.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\ntype AuroraTextProps = Omit<ComponentProps<\"span\">, \"className\"> & { className?: string }\n\n/**\n * Text coloured by a slow-moving aurora of hue, for a headline accent that\n * wants more presence than a flat colour. Built from the status and action\n * tokens (destructive, warning, success, primary, ring), the same palette\n * Rainbow Button uses, so every preset and colour theme reads as genuinely\n * multi-hue rather than a tint of one colour. Each stop is mixed with the\n * foreground token (40% stop, 60% foreground) rather than used raw: these\n * are fill/decoration tokens, not designed for text-sized legibility, and\n * several fail WCAG AA badly as raw glyph colour in light mode (one as low\n * as 1.1:1). The 40% figure was computed, not guessed: it is the largest\n * retained fraction that still clears 4.5:1 against both `--background` and\n * `--card`, in light and dark, across every preset and the full custom\n * colour theme sweep `tests/themes.test.ts` already exercises (`primary`\n * and `ring` are the two stops a colour theme actually recolours). Meant\n * for a short accent phrase, not a paragraph: the gradient reads clearly at\n * display size, not at body text size. Reduced motion freezes the gradient\n * rather than removing it - the text's own colour comes entirely from the\n * gradient showing through `background-clip: text`, so there is no plain\n * colour to fall back to. The pan flips under RTL, the same as Shimmer\n * Button's and Rainbow Button's own linear pans.\n */\nfunction AuroraText({ className, children, ...props }: AuroraTextProps) {\n  return (\n    <span\n      data-slot=\"aurora-text\"\n      className={cn(\n        \"bg-clip-text text-transparent\",\n        \"[--aurora-text-destructive:color-mix(in_oklab,var(--destructive)_40%,var(--foreground))]\",\n        \"[--aurora-text-warning:color-mix(in_oklab,var(--warning)_40%,var(--foreground))]\",\n        \"[--aurora-text-success:color-mix(in_oklab,var(--success)_40%,var(--foreground))]\",\n        \"[--aurora-text-primary:color-mix(in_oklab,var(--primary)_40%,var(--foreground))]\",\n        \"[--aurora-text-ring:color-mix(in_oklab,var(--ring)_40%,var(--foreground))]\",\n        \"bg-[repeating-linear-gradient(90deg,var(--aurora-text-destructive)_0rem,var(--aurora-text-warning)_1.6rem,var(--aurora-text-success)_3.2rem,var(--aurora-text-primary)_4.8rem,var(--aurora-text-ring)_6.4rem,var(--aurora-text-destructive)_8rem)]\",\n        \"bg-size-[8rem_100%]\",\n        \"[--aurora-text-to:-8rem] rtl:[--aurora-text-to:8rem]\",\n        \"animate-[hokusai-aurora-text-flow_calc(var(--motion-slow)*12)_var(--motion-ease-standard)_infinite]\",\n        \"in-data-[motion=reduced]:animate-none motion-reduce:animate-none\",\n        className,\n      )}\n      {...props}\n    >\n      {children}\n    </span>\n  )\n}\n\nexport { AuroraText, type AuroraTextProps }\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {}
+  },
+  "css": {
+    "@keyframes hokusai-aurora-text-flow": {
+      "from": {
+        "animation-timing-function": "linear",
+        "background-position-x": "0rem"
+      },
+      "to": {
+        "background-position-x": "var(--aurora-text-to)"
+      }
+    }
+  }
+}

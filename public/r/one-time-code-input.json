@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "one-time-code-input",
+  "type": "registry:ui",
+  "title": "One-time code input",
+  "description": "A Base UI OTP field: one box per digit of a code sent by text or email, reading the Input's tokens.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/one-time-code-input.tsx",
+      "type": "registry:ui",
+      "content": "import { OTPField } from \"@base-ui/react/otp-field\"\nimport { Separator as SeparatorPrimitive } from \"@base-ui/react/separator\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype WithClassName<P> = Omit<P, \"className\"> & { className?: string }\n\ntype OneTimeCodeInputProps = WithClassName<OTPField.Root.Props>\n\n/**\n * A Base UI OTP field: one box per digit of a one-time code sent by text or\n * email. Render `length` OneTimeCodeInputSlots inside, group them with an\n * OneTimeCodeInputSeparator where the code is read in parts (a block of\n * three, say). Pasting the whole code fills every box at once.\n */\nfunction OneTimeCodeInput({ className, ...props }: OneTimeCodeInputProps) {\n  return (\n    <OTPField.Root\n      data-slot=\"one-time-code-input\"\n      className={cn(\"flex items-center gap-2\", className)}\n      {...props}\n    />\n  )\n}\n\ntype OneTimeCodeInputSlotProps = WithClassName<OTPField.Input.Props>\n\n/** One digit's box. Reads the Input's tokens, so --input-radius restyles it too. */\nfunction OneTimeCodeInputSlot({ className, ...props }: OneTimeCodeInputSlotProps) {\n  return (\n    <OTPField.Input\n      data-slot=\"one-time-code-input-slot\"\n      className={cn(\n        \"size-10 rounded-input border border-input bg-input-background text-center text-base text-foreground shadow-input outline-none md:text-sm\",\n        \"transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard\",\n        \"focus-ring\",\n        \"data-filled:border-ring\",\n        \"data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:opacity-60\",\n        \"data-invalid:border-destructive data-invalid:[--ring:var(--destructive)]\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\n/** A hairline between groups of slots, such as after the third digit. */\nfunction OneTimeCodeInputSeparator({\n  className,\n  ...props\n}: WithClassName<SeparatorPrimitive.Props>) {\n  return (\n    <SeparatorPrimitive\n      data-slot=\"one-time-code-input-separator\"\n      orientation=\"horizontal\"\n      className={cn(\"h-px w-3 shrink-0 bg-border\", className)}\n      {...props}\n    />\n  )\n}\n\nexport {\n  OneTimeCodeInput,\n  OneTimeCodeInputSeparator,\n  OneTimeCodeInputSlot,\n  type OneTimeCodeInputProps,\n}\n"
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-input": "var(--input-radius, calc(var(--radius) * 0.8))",
+      "shadow-input": "var(--input-shadow, var(--elevation-control))",
+      "color-input-background": "var(--input-background, transparent)"
+    }
+  }
+}

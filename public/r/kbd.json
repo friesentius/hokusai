@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A keyboard key or shortcut, in the mono typeface on a raised keycap.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/kbd.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype KbdProps = Omit<React.ComponentProps<\"kbd\">, \"className\"> & { className?: string }\n\n/**\n * A keyboard shortcut or a literal key, in the mono typeface on a raised\n * keycap: a muted fill, a border a step stronger at the foot, and\n * `--kbd-radius` corners. Put more than one key in a `KbdGroup`.\n */\nfunction Kbd({ className, ...props }: KbdProps) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-kbd border border-b-2 bg-muted px-1.5 font-mono text-[0.6875rem] text-muted-foreground\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\ntype KbdGroupProps = Omit<React.ComponentProps<\"span\">, \"className\"> & { className?: string }\n\n/** Several Kbds for a chord, such as Ctrl + Shift + P. */\nfunction KbdGroup({ className, ...props }: KbdGroupProps) {\n  return (\n    <span\n      data-slot=\"kbd-group\"\n      className={cn(\"inline-flex items-center gap-1\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Kbd, KbdGroup, type KbdProps, type KbdGroupProps }\n"
+    }
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "radius-kbd": "var(--kbd-radius, calc(var(--radius) * 0.5))"
+    }
+  }
+}

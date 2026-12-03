@@ -315,7 +315,7 @@ export function Panel({ builder }: { builder: Builder }) {
           <Section
             value="motion"
             title="Motion"
-            count={edited([...groupTokens("motion"), "switch-press-thumb"])}
+            count={edited([...groupTokens("motion"), "switch-press-thumb", "carousel-nav-motion"])}
           >
             {slider("motion-fast", "Fast", { min: 0, max: 400, step: 10, unit: "ms" })}
             {slider("motion-base", "Base", { min: 0, max: 600, step: 10, unit: "ms" })}
@@ -376,6 +376,32 @@ export function Panel({ builder }: { builder: Builder }) {
                 offset above.
               </p>
             </div>
+            <div className="flex flex-col gap-2">
+              <Label changed={changed.has("carousel-nav-motion")}>Carousel buttons</Label>
+              <Segmented
+                label="Carousel buttons"
+                value={Number(valueOf("carousel-nav-motion") || 0) > 0 ? "nudge" : "plain"}
+                onChange={(value) =>
+                  setToken(
+                    "carousel-nav-motion",
+                    value === "nudge"
+                      ? "1"
+                      : // Unset is plain already, so a preset without the token stays unedited.
+                        builder.base.components["carousel-nav-motion"] === undefined
+                        ? ""
+                        : "0",
+                  )
+                }
+                options={[
+                  { value: "plain", label: "Plain" },
+                  { value: "nudge", label: "Nudge" },
+                ]}
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                Nudge also slides a Carousel's Previous and Next buttons a short distance in the
+                direction they point, on hover and on press, on top of the plain button press.
+              </p>
+            </div>
             <Segmented
               label="Motion preference"
               value={builder.reducedMotion ? "reduced" : "full"}
@@ -405,9 +431,18 @@ export function Panel({ builder }: { builder: Builder }) {
               "sheet-inset",
               "table-row-height",
               "table-sort-motion",
+              "calendar-month-motion",
+              "calendar-month-motion-axis",
               "progress-radius",
               "skeleton-radius",
               "skeleton-sweep",
+              "kbd-radius",
+              "scroll-area-radius",
+              "drawer-radius",
+              "sidebar-width",
+              "border-beam-radius",
+              "magic-card-size",
+              "bento-grid-row",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -595,6 +630,99 @@ export function Panel({ builder }: { builder: Builder }) {
               </p>
             </div>
             <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Drawers</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("drawer-radius") ||
+                  valueOf("sheet-radius") ||
+                  valueOf("dialog-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("drawer-radius")}
+                onChange={(value) => setToken("drawer-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The top edge of a drawer and its drag handle, which stays a pill at any radius.
+                Unset, it follows the sheet, then the dialog.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Sidebars</h3>
+              <Slider
+                label="Width"
+                value={valueOf("sidebar-width") || "16rem"}
+                changed={changed.has("sidebar-width")}
+                onChange={(value) => setToken("sidebar-width", value)}
+                min={12}
+                max={24}
+                step={1}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The expanded width of a sidebar. Collapsed to icons it narrows to a fixed square
+                regardless of this value.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Border beam</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("border-beam-radius") ||
+                  valueOf("card-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("border-beam-radius")}
+                onChange={(value) => setToken("border-beam-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The corner a travelling border beam turns through. Unset, it follows the card.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Magic card</h3>
+              <Slider
+                label="Glow size"
+                value={valueOf("magic-card-size") || "40cqw"}
+                changed={changed.has("magic-card-size")}
+                onChange={(value) => setToken("magic-card-size", value)}
+                min={10}
+                max={100}
+                step={1}
+                unit="cqw"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                Radius of the glow that traces a Magic Card's border near the pointer, in cqw so it
+                stays the same proportion of the card at any size.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Bento grid</h3>
+              <Slider
+                label="Row height"
+                value={valueOf("bento-grid-row") || "22rem"}
+                changed={changed.has("bento-grid-row")}
+                onChange={(value) => setToken("bento-grid-row", value)}
+                min={10}
+                max={32}
+                step={1}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The height each Bento Grid row grows to fill. A tile spanning several rows grows
+                with them.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
               <h3 className="text-xs font-medium text-muted-foreground">Tables</h3>
               <div className="flex flex-col gap-2">
                 <Label changed={changed.has("table-row-height")}>Rows</Label>
@@ -647,6 +775,67 @@ export function Panel({ builder }: { builder: Builder }) {
                 sortMotion settings win over these.
               </p>
             </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">Calendars</h3>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("calendar-month-motion")}>Month change</Label>
+                <Segmented
+                  label="Calendar month change"
+                  value={Number(valueOf("calendar-month-motion") || 0) > 0 ? "animated" : "instant"}
+                  onChange={(value) =>
+                    setToken(
+                      "calendar-month-motion",
+                      value === "animated"
+                        ? "1"
+                        : // Unset is instant already, so a preset without the token stays unedited.
+                          builder.base.components["calendar-month-motion"] === undefined
+                          ? ""
+                          : "0",
+                    )
+                  }
+                  options={[
+                    { value: "instant", label: "Instant" },
+                    { value: "animated", label: "Animated" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Animated slides a calendar&apos;s days in from the direction of travel at the base
+                duration, in the Calendar and in the Date picker&apos;s popover; reduced motion
+                swaps the month at once. A calendar&apos;s own monthMotion setting wins over this.
+              </p>
+              <div className="flex flex-col gap-2">
+                <Label changed={changed.has("calendar-month-motion-axis")}>Month change axis</Label>
+                <Segmented
+                  label="Calendar month change axis"
+                  value={
+                    Number(valueOf("calendar-month-motion-axis") || 0) > 0
+                      ? "vertical"
+                      : "horizontal"
+                  }
+                  onChange={(value) =>
+                    setToken(
+                      "calendar-month-motion-axis",
+                      value === "vertical"
+                        ? "1"
+                        : // Unset is horizontal already, so a preset without the token stays unedited.
+                          builder.base.components["calendar-month-motion-axis"] === undefined
+                          ? ""
+                          : "0",
+                    )
+                  }
+                  options={[
+                    { value: "horizontal", label: "Horizontal" },
+                    { value: "vertical", label: "Vertical" },
+                  ]}
+                />
+              </div>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Vertical slides a calendar&apos;s days up or down instead, the same way regardless
+                of rtl. Has no effect while Month change above is Instant. A calendar&apos;s own
+                monthMotionAxis setting wins over this.
+              </p>
+            </div>
             <Corners
               builder={builder}
               token="slider-radius"
@@ -696,6 +885,24 @@ export function Panel({ builder }: { builder: Builder }) {
                 />
               </div>
             </Corners>
+            <Corners
+              builder={builder}
+              token="kbd-radius"
+              title="Keys"
+              unset="radius"
+              radius="calc(var(--radius) * 0.5)"
+              labels={{ radius: "Keycap" }}
+              note="A keyboard key or shortcut. Keycap follows the radius above, a step squarer; pill and square override it."
+            />
+            <Corners
+              builder={builder}
+              token="scroll-area-radius"
+              title="Scroll area thumbs"
+              unset="pill"
+              radius="calc(var(--radius) * 0.4)"
+              labels={{ pill: "Round" }}
+              note="The draggable part of a scrollbar. Round follows the radius above: square when it is zero."
+            />
           </Section>
 
           <Section

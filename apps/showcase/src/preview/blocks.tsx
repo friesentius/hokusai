@@ -15,13 +15,16 @@ import {
   SlidersHorizontalIcon,
   InfoIcon,
   ItalicIcon,
+  LayoutDashboardIcon,
   LayoutGridIcon,
   ListIcon,
   ListFilterIcon,
+  LogOutIcon,
   Maximize2Icon,
   PlusIcon,
   RotateCwIcon,
   SearchIcon,
+  SettingsIcon,
   Share2Icon,
   TextAlignCenterIcon,
   TextAlignEndIcon,
@@ -29,6 +32,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
   UnderlineIcon,
+  UsersIcon,
   XIcon,
   ZoomInIcon,
   ZoomOutIcon,
@@ -59,7 +63,25 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
+import { BorderBeam } from "@/components/ui/border-beam"
 import { Button } from "@/components/ui/button"
+import { ShimmerButton } from "@/components/ui/shimmer-button"
+import { RainbowButton } from "@/components/ui/rainbow-button"
+import { AuroraText } from "@/components/ui/aurora-text"
+import { RetroGrid } from "@/components/ui/retro-grid"
+import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button"
+import { NumberTicker } from "@/components/ui/number-ticker"
+import { StreamingText } from "@/components/ui/streaming-text"
+import { MagicCard } from "@/components/ui/magic-card"
+import { ToolChips } from "@/components/ui/tool-chips"
+import { BentoCard, BentoGrid } from "@/components/ui/bento-grid"
+import { LoadingState } from "@/components/ui/loading-state"
+import { ThinkingState } from "@/components/ui/thinking-state"
+import { TaskRow, TaskRows } from "@/components/ui/task-rows"
+import { ApprovalCard } from "@/components/ui/approval-card"
+import { PromptBar } from "@/components/ui/prompt-bar"
+import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
   CardAction,
@@ -70,6 +92,17 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
+import { HoverCard, HoverCardTrigger } from "@/components/ui/hover-card"
+import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import {
   Combobox,
   ComboboxChip,
@@ -109,6 +142,21 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "@/components/ui/menu"
+import { Menubar, MenubarTrigger } from "@/components/ui/menubar"
+import {
+  OneTimeCodeInput,
+  OneTimeCodeInputSeparator,
+  OneTimeCodeInputSlot,
+} from "@/components/ui/one-time-code-input"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuLinkTrigger,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu"
 import {
   Popover,
   PopoverClose,
@@ -119,6 +167,14 @@ import {
 } from "@/components/ui/popover"
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
 import {
   Select,
   SelectGroup,
@@ -139,6 +195,19 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import {
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
 import { Skeleton, SkeletonAvatar, SkeletonText } from "@/components/ui/skeleton"
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
@@ -156,6 +225,54 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Marquee } from "@/components/ui/marquee"
+import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
+import { AspectRatio } from "@/components/ui/aspect-ratio"
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Calendar } from "@/components/ui/calendar"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import {
+  CommandPalette,
+  CommandPaletteEmpty,
+  CommandPaletteInput,
+  CommandPaletteItem,
+  CommandPaletteList,
+  CommandPaletteShortcut,
+} from "@/components/ui/command-palette"
+import { DatePicker } from "@/components/ui/date-picker"
+import {
+  EmptyState,
+  EmptyStateContent,
+  EmptyStateDescription,
+  EmptyStateHeader,
+  EmptyStateMedia,
+  EmptyStateTitle,
+} from "@/components/ui/empty-state"
+import {
+  Drawer,
+  DrawerClose,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+import {
+  ScrollArea,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@/components/ui/scroll-area"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipTrigger, type TooltipContentProps } from "@/components/ui/tooltip"
 
@@ -163,15 +280,21 @@ import { CancelRunDialog, InviteDialog } from "./InContextSection.tsx"
 import {
   PreviewAlertDialogContent,
   PreviewComboboxContent,
+  PreviewCommandPaletteContent,
+  PreviewContextMenuContent,
+  PreviewDrawerContent,
+  PreviewHoverCardContent,
   PreviewMenuContent,
   PreviewMenuSubContent,
+  PreviewNavigationMenuPopup,
   PreviewPopoverContent,
   PreviewSelectContent,
   PreviewSheetContent,
+  PreviewSidebar,
   PreviewTooltipContent,
 } from "./kit.tsx"
 import { useBlockTitles } from "./page.ts"
-import { PortalContext } from "./portal.ts"
+import { PortalContext, usePortalContainer } from "./portal.ts"
 import { useSorted } from "./sort.ts"
 
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
@@ -1479,6 +1602,986 @@ export function BadgeBlock() {
   )
 }
 
+export function SeparatorBlock() {
+  return (
+    <Block
+      id="component-separator"
+      title="Separator"
+      note="A hairline that divides unrelated content. In --border, so it follows the preset's border colour."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Horizontal, between sections">
+          <div className="flex w-full flex-col gap-4">
+            <p className="text-sm text-foreground">Shipping address</p>
+            <Separator />
+            <p className="text-sm text-foreground">Billing address</p>
+          </div>
+        </Example>
+        <Example label="Vertical, inline">
+          <div className="flex h-5 items-center gap-4 text-sm text-muted-foreground">
+            <span>Blog</span>
+            <Separator orientation="vertical" />
+            <span>Docs</span>
+            <Separator orientation="vertical" />
+            <span>Source</span>
+          </div>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const scrollNames = [
+  "Hokuto Offset",
+  "Kanagawa Freight",
+  "Kamakura Bindery",
+  "Enoshima Letterpress",
+  "Shonan Screen Print",
+  "Zushi Paper Supply",
+  "Odawara Die Cutting",
+  "Hiratsuka Varnish",
+  "Fujisawa Foil Stamping",
+  "Chigasaki Proofing",
+  "Oiso Bindery",
+  "Ninomiya Freight",
+]
+
+const catalogueLinks = [
+  { title: "Autumn catalogue", note: "This season's run, open for proofs." },
+  { title: "Spring catalogue", note: "Shipped; browse past runs and reprints." },
+]
+
+const companyLinks = [
+  { title: "Print shops", note: "Who prints each run, and their lead times." },
+  { title: "Paper stocks", note: "Every stock the studio carries, by weight." },
+]
+
+export function OneTimeCodeInputBlock() {
+  return (
+    <Block
+      id="component-one-time-code-input"
+      title="One-time code input"
+      note="One box per digit of a code sent by text or email. Pasting the whole code fills every box at once."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Six digits">
+          <OneTimeCodeInput length={6} aria-label="One-time code">
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+          </OneTimeCodeInput>
+        </Example>
+        <Example label="Grouped in threes">
+          <OneTimeCodeInput length={6} aria-label="One-time code">
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSeparator />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+          </OneTimeCodeInput>
+        </Example>
+        <Example label="Disabled">
+          <OneTimeCodeInput length={4} defaultValue="12" disabled aria-label="One-time code">
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+            <OneTimeCodeInputSlot />
+          </OneTimeCodeInput>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function NavigationMenuBlock() {
+  return (
+    <Block
+      id="component-navigation-menu"
+      title="Navigation menu"
+      note="A site's own navigation, with one shared popup that resizes and cross-fades between items. A single set of actions on a page takes a Menu."
+    >
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Catalogue</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid w-72 grid-cols-1 gap-1">
+                {catalogueLinks.map((item) => (
+                  <li key={item.title}>
+                    <NavigationMenuLink
+                      href={`#${item.title.toLowerCase().replace(/ /g, "-")}`}
+                      onClick={(event) => event.preventDefault()}
+                    >
+                      <p className="text-sm font-medium text-popover-foreground">{item.title}</p>
+                      <p className="text-[0.8125rem] text-muted-foreground">{item.note}</p>
+                    </NavigationMenuLink>
+                  </li>
+                ))}
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Studio</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid w-72 grid-cols-1 gap-1">
+                {companyLinks.map((item) => (
+                  <li key={item.title}>
+                    <NavigationMenuLink
+                      href={`#${item.title.toLowerCase().replace(/ /g, "-")}`}
+                      onClick={(event) => event.preventDefault()}
+                    >
+                      <p className="text-sm font-medium text-popover-foreground">{item.title}</p>
+                      <p className="text-[0.8125rem] text-muted-foreground">{item.note}</p>
+                    </NavigationMenuLink>
+                  </li>
+                ))}
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLinkTrigger href="#pricing" onClick={(event) => event.preventDefault()}>
+              Pricing
+            </NavigationMenuLinkTrigger>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+        <PreviewNavigationMenuPopup />
+      </NavigationMenu>
+    </Block>
+  )
+}
+
+export function MenubarBlock() {
+  return (
+    <Block
+      id="component-menubar"
+      title="Menubar"
+      note="A row of menus, like an application's File, Edit, View. Each item is a Menu, sharing its popup and item types."
+    >
+      <Menubar>
+        <Menu>
+          <MenubarTrigger>File</MenubarTrigger>
+          <PreviewMenuContent align="start">
+            <MenuItem>
+              New run
+              <MenuShortcut>⌘N</MenuShortcut>
+            </MenuItem>
+            <MenuItem>
+              Open…
+              <MenuShortcut>⌘O</MenuShortcut>
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem>
+              Export PDF
+              <MenuShortcut>⌘E</MenuShortcut>
+            </MenuItem>
+          </PreviewMenuContent>
+        </Menu>
+        <Menu>
+          <MenubarTrigger>Edit</MenubarTrigger>
+          <PreviewMenuContent align="start">
+            <MenuItem>
+              Undo
+              <MenuShortcut>⌘Z</MenuShortcut>
+            </MenuItem>
+            <MenuItem disabled>
+              Redo
+              <MenuShortcut>⇧⌘Z</MenuShortcut>
+            </MenuItem>
+          </PreviewMenuContent>
+        </Menu>
+        <Menu>
+          <MenubarTrigger>View</MenubarTrigger>
+          <PreviewMenuContent align="start">
+            <MenuItem>Zoom in</MenuItem>
+            <MenuItem>Zoom out</MenuItem>
+            <MenuItem>Actual size</MenuItem>
+          </PreviewMenuContent>
+        </Menu>
+      </Menubar>
+    </Block>
+  )
+}
+
+function SidebarDemoContent() {
+  return (
+    <>
+      <SidebarHeader>
+        <div className="flex items-center gap-2 px-2 group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:px-0">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
+            H
+          </span>
+          <span className="truncate text-sm font-medium group-data-collapsed/sidebar:hidden">
+            Hokusai
+          </span>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton isActive>
+                <LayoutDashboardIcon aria-hidden />
+                <span>Dashboard</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <UsersIcon aria-hidden />
+                <span>Team</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <SettingsIcon aria-hidden />
+                <span>Settings</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <LogOutIcon aria-hidden />
+              <span>Sign out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </>
+  )
+}
+
+export function SidebarBlock() {
+  return (
+    <Block
+      id="component-sidebar"
+      title="Sidebar"
+      note="A column of navigation beside the page. Its trigger collapses it to icons or off the canvas on a wide view, and it opens as a Sheet instead below the mobile breakpoint."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Example label="Collapsible to icons">
+          <SidebarProvider className="h-96 min-h-0 w-full overflow-hidden rounded-card border">
+            <PreviewSidebar collapsible="icon" className="h-full">
+              <SidebarDemoContent />
+            </PreviewSidebar>
+            <SidebarInset className="min-h-0">
+              <div className="flex items-center gap-2 border-b p-3">
+                <SidebarTrigger />
+                <span className="text-sm font-medium">Dashboard</span>
+              </div>
+              <div className="flex flex-1 items-center justify-center p-6 text-sm text-muted-foreground">
+                Page content
+              </div>
+            </SidebarInset>
+          </SidebarProvider>
+        </Example>
+        <Example label="Collapsible off the canvas">
+          <SidebarProvider className="h-96 min-h-0 w-full overflow-hidden rounded-card border">
+            <PreviewSidebar className="h-full">
+              <SidebarDemoContent />
+            </PreviewSidebar>
+            <SidebarInset className="min-h-0">
+              <div className="flex items-center gap-2 border-b p-3">
+                <SidebarTrigger />
+                <span className="text-sm font-medium">Dashboard</span>
+              </div>
+              <div className="flex flex-1 items-center justify-center p-6 text-sm text-muted-foreground">
+                Page content
+              </div>
+            </SidebarInset>
+          </SidebarProvider>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function ContextMenuBlock() {
+  return (
+    <Block
+      id="component-context-menu"
+      title="Context menu"
+      note="Actions on the element under the pointer, opened by a right click or Shift+F10. A button that opens the same actions takes a Menu."
+    >
+      <Example label="Right-click the card">
+        <ContextMenu>
+          <ContextMenuTrigger className="flex h-28 w-64 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
+            Proof 4, Autumn catalogue
+          </ContextMenuTrigger>
+          <PreviewContextMenuContent>
+            <MenuGroup>
+              <MenuGroupLabel>Proof 4</MenuGroupLabel>
+              <MenuItem>
+                <DownloadIcon aria-hidden />
+                Download PDF
+                <MenuShortcut>⌘D</MenuShortcut>
+              </MenuItem>
+              <MenuItem>
+                <CopyIcon aria-hidden />
+                Duplicate
+              </MenuItem>
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuItem variant="destructive">
+              <Trash2Icon aria-hidden />
+              Delete
+            </MenuItem>
+          </PreviewContextMenuContent>
+        </ContextMenu>
+      </Example>
+    </Block>
+  )
+}
+
+export function HoverCardBlock() {
+  return (
+    <Block
+      id="component-hover-card"
+      title="Hover card"
+      note="A preview that opens on hover or keyboard focus of a link. Content the reader must act on takes a Popover instead."
+    >
+      <Example label="A print shop's name, linked">
+        <HoverCard>
+          <HoverCardTrigger
+            href="#hokuto-offset"
+            onClick={(event) => event.preventDefault()}
+            className="w-fit text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 focus-ring outline-none hover:decoration-foreground"
+          >
+            Hokuto Offset
+          </HoverCardTrigger>
+          <PreviewHoverCardContent>
+            <div className="flex items-start gap-3">
+              <Avatar>
+                <AvatarImage src="avatars/hokuto-offset.svg" alt="" />
+                <AvatarFallback>HO</AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col gap-1">
+                <p className="font-medium text-popover-foreground">Hokuto Offset</p>
+                <p className="text-[0.8125rem] text-muted-foreground">
+                  Offset litho, Kamakura. Printing with the studio since 2019; current turnaround
+                  nine working days.
+                </p>
+              </div>
+            </div>
+          </PreviewHoverCardContent>
+        </HoverCard>
+      </Example>
+    </Block>
+  )
+}
+
+export function CalendarBlock() {
+  return (
+    <Block
+      id="component-calendar"
+      title="Calendar"
+      note="A month grid for choosing one date: the arrow keys move a day at a time and flip the month at its edges, Page Up and Page Down move a month. With Month change set to Animated in the panel, the days slide in from the direction of travel; monthMotionAxis slides them vertically instead."
+    >
+      <div className="flex flex-wrap items-start gap-8">
+        <Example label="Following the panel's Month change">
+          <Calendar defaultMonth={new Date(2026, 2, 1)} defaultValue={new Date(2026, 2, 12)} />
+        </Example>
+        <Example label='monthMotion="animated"'>
+          <Calendar
+            monthMotion="animated"
+            defaultMonth={new Date(2026, 2, 1)}
+            defaultValue={new Date(2026, 2, 12)}
+          />
+        </Example>
+        <Example label='Right to left, with monthMotion="animated"'>
+          <RightToLeft>
+            <Calendar
+              monthMotion="animated"
+              defaultMonth={new Date(2026, 2, 1)}
+              defaultValue={new Date(2026, 2, 12)}
+            />
+          </RightToLeft>
+        </Example>
+        <Example label='monthMotion="animated", monthMotionAxis="vertical"'>
+          <Calendar
+            monthMotion="animated"
+            monthMotionAxis="vertical"
+            defaultMonth={new Date(2026, 2, 1)}
+            defaultValue={new Date(2026, 2, 12)}
+          />
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function DatePickerBlock() {
+  const container = usePortalContainer()
+  return (
+    <Block
+      id="component-date-picker"
+      title="Date picker"
+      note="A button that opens a Calendar in a Popover, closing on a pick. Free text that only suggests takes an Input instead. The popover opens with the overlay motion; the month change follows the panel's Month change, or the picker's own monthMotion."
+    >
+      <div className="flex flex-wrap items-start gap-8">
+        <Example label="Following the panel's Month change">
+          <DatePicker
+            container={container}
+            defaultValue={new Date(2026, 2, 12)}
+            placeholder="Delivery date"
+          />
+        </Example>
+        <Example label='monthMotion="animated"'>
+          <DatePicker
+            container={container}
+            monthMotion="animated"
+            defaultValue={new Date(2026, 2, 12)}
+            placeholder="Proof due"
+            aria-label="Proof due"
+          />
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+interface PaletteCommand {
+  value: string
+  label: string
+}
+
+const paletteCommands: PaletteCommand[] = [
+  { value: "new-proof", label: "New proof" },
+  { value: "invite", label: "Invite teammate" },
+  { value: "export", label: "Export run as PDF" },
+  { value: "cancel-run", label: "Cancel run" },
+]
+
+export function CommandPaletteBlock() {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const openOnShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        setOpen(true)
+      }
+    }
+    window.addEventListener("keydown", openOnShortcut)
+    return () => window.removeEventListener("keydown", openOnShortcut)
+  }, [])
+  return (
+    <Block
+      id="component-command-palette"
+      title="Command palette"
+      note="A Dialog whose body is an always-open, inline Combobox: type to filter, Enter or a click runs the command and closes it."
+    >
+      <Button variant="outline" className="w-56 justify-between" onClick={() => setOpen(true)}>
+        Search commands
+        <KbdGroup>
+          <Kbd>⌘</Kbd>
+          <Kbd>K</Kbd>
+        </KbdGroup>
+      </Button>
+      <CommandPalette open={open} onOpenChange={setOpen}>
+        <PreviewCommandPaletteContent<PaletteCommand>
+          items={paletteCommands}
+          onValueChange={(command) => {
+            if (!command) return
+            toast.add({
+              title: `Running "${command.label}"`,
+              description: "From the command palette.",
+            })
+          }}
+        >
+          <CommandPaletteInput placeholder="Type a command or search…" />
+          <CommandPaletteEmpty>No commands match.</CommandPaletteEmpty>
+          <CommandPaletteList>
+            {(command: PaletteCommand) => (
+              <CommandPaletteItem key={command.value} value={command}>
+                {command.label}
+                <CommandPaletteShortcut>
+                  <Kbd>⏎</Kbd>
+                </CommandPaletteShortcut>
+              </CommandPaletteItem>
+            )}
+          </CommandPaletteList>
+        </PreviewCommandPaletteContent>
+      </CommandPalette>
+    </Block>
+  )
+}
+
+export function DrawerBlock() {
+  return (
+    <Block
+      id="component-drawer"
+      title="Drawer"
+      note="A panel that rises from the bottom and drags back down to dismiss, for a short task or a menu on a touch screen. A panel from any edge opened and closed by a button alone takes a Sheet instead."
+    >
+      <Example label="A shipment's tracking">
+        <Drawer>
+          <DrawerTrigger render={<Button variant="outline" />}>Track shipment</DrawerTrigger>
+          <PreviewDrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Shipment HK-2291</DrawerTitle>
+              <DrawerDescription>Kamakura to Portland, left the dock Tuesday.</DrawerDescription>
+            </DrawerHeader>
+            <DrawerFooter>
+              <DrawerClose render={<Button />}>Done</DrawerClose>
+              <Button variant="outline">Share tracking</Button>
+            </DrawerFooter>
+          </PreviewDrawerContent>
+        </Drawer>
+      </Example>
+    </Block>
+  )
+}
+
+export function PaginationBlock() {
+  return (
+    <Block
+      id="component-pagination"
+      title="Pagination"
+      note="Page links for a run too long for one screen, built on Button. The label beside each arrow hides on a narrow screen."
+    >
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="#page-3" onClick={(event) => event.preventDefault()} />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-1" onClick={(event) => event.preventDefault()}>
+              1
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationEllipsis />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-3" onClick={(event) => event.preventDefault()}>
+              3
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-4" isActive onClick={(event) => event.preventDefault()}>
+              4
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-5" onClick={(event) => event.preventDefault()}>
+              5
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationEllipsis />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#page-12" onClick={(event) => event.preventDefault()}>
+              12
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="#page-5" onClick={(event) => event.preventDefault()} />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </Block>
+  )
+}
+
+export function BreadcrumbBlock() {
+  return (
+    <Block
+      id="component-breadcrumb"
+      title="Breadcrumb"
+      note="The trail of pages above the one you are on, with an ellipsis for a long one collapsed."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A short trail">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#catalogue" onClick={(event) => event.preventDefault()}>
+                  Catalogue
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#autumn" onClick={(event) => event.preventDefault()}>
+                  Autumn
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Proof 4</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </Example>
+        <Example label="A long trail, collapsed">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#catalogue" onClick={(event) => event.preventDefault()}>
+                  Catalogue
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbEllipsis />
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#autumn" onClick={(event) => event.preventDefault()}>
+                  Autumn
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Proof 4</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </Example>
+        <Example label="Right to left">
+          <DirectionProvider direction="rtl">
+            <Breadcrumb dir="rtl">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="#catalogue" onClick={(event) => event.preventDefault()}>
+                    קטלוג
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>סתיו</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </DirectionProvider>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function CollapsibleBlock() {
+  return (
+    <Block
+      id="component-collapsible"
+      title="Collapsible"
+      note="One section a reader opens and closes by itself. A set that opens one at a time takes an Accordion."
+    >
+      <Collapsible className="w-full max-w-sm" defaultOpen={false}>
+        <CollapsibleTrigger className="group/collapsible-trigger">
+          <ChevronDownIcon
+            aria-hidden
+            className="size-4 text-muted-foreground transition-[rotate] duration-base ease-standard group-data-panel-open/collapsible-trigger:rotate-180"
+          />
+          Shipping details
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <p className="pt-2 text-pretty text-muted-foreground">
+            Printed sheets ship flat in reinforced cartons, three per pallet. Freight quotes assume
+            a loading dock; call ahead for a residential delivery.
+          </p>
+        </CollapsibleContent>
+      </Collapsible>
+    </Block>
+  )
+}
+
+export function EmptyStateBlock() {
+  return (
+    <Block
+      id="component-empty-state"
+      title="Empty state"
+      note="A placeholder for a list, table or search with nothing in it, so the space never reads as broken."
+    >
+      <EmptyState className="w-full">
+        <EmptyStateHeader>
+          <EmptyStateMedia>
+            <SearchIcon aria-hidden />
+          </EmptyStateMedia>
+          <EmptyStateTitle>No proofs match "Hokuto"</EmptyStateTitle>
+          <EmptyStateDescription>
+            Try a different studio name, or clear the filter to see every proof.
+          </EmptyStateDescription>
+        </EmptyStateHeader>
+        <EmptyStateContent>
+          <Button variant="outline">Clear filter</Button>
+          <Button>New proof</Button>
+        </EmptyStateContent>
+      </EmptyState>
+    </Block>
+  )
+}
+
+export function ScrollAreaBlock() {
+  return (
+    <Block
+      id="component-scroll-area"
+      title="Scroll area"
+      note="A region that scrolls its own content under a thin overlaid scrollbar, which fades in on hover or while scrolling."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Example label="Vertical">
+          <ScrollArea className="h-48 w-56 rounded-md border">
+            <ScrollAreaViewport>
+              <ul className="flex flex-col p-3 text-sm text-foreground">
+                {scrollNames.map((name) => (
+                  <li key={name} className="py-1.5">
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </ScrollAreaViewport>
+            <ScrollAreaScrollbar>
+              <ScrollAreaThumb />
+            </ScrollAreaScrollbar>
+          </ScrollArea>
+        </Example>
+        <Example label="Horizontal">
+          <ScrollArea className="h-48 w-56 rounded-md border">
+            <ScrollAreaViewport>
+              <div className="flex gap-3 p-3">
+                {scrollNames.map((name) => (
+                  <div
+                    key={name}
+                    className="flex h-20 w-28 shrink-0 items-center justify-center rounded-md border bg-muted px-2 text-center text-xs text-muted-foreground"
+                  >
+                    {name}
+                  </div>
+                ))}
+              </div>
+            </ScrollAreaViewport>
+            <ScrollAreaScrollbar orientation="horizontal">
+              <ScrollAreaThumb />
+            </ScrollAreaScrollbar>
+          </ScrollArea>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function ResizableBlock() {
+  return (
+    <Block
+      id="component-resizable"
+      title="Resizable"
+      note="Panels that trade space on a dragged or keyboard-moved handle between them. Drag a handle, or focus it and use the arrow keys, Home or End."
+    >
+      <div className="flex flex-col gap-6">
+        <Example label="Side by side">
+          <ResizablePanelGroup
+            direction="horizontal"
+            className="h-48 w-full max-w-md rounded-md border"
+          >
+            <ResizablePanel
+              defaultSize={35}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Sidebar
+            </ResizablePanel>
+            <ResizableHandle withHandle aria-label="Resize sidebar" />
+            <ResizablePanel
+              defaultSize={65}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Content
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </Example>
+        <Example label="Stacked">
+          <ResizablePanelGroup
+            direction="vertical"
+            className="h-48 w-full max-w-md rounded-md border"
+          >
+            <ResizablePanel
+              defaultSize={40}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Preview
+            </ResizablePanel>
+            <ResizableHandle withHandle aria-label="Resize preview" />
+            <ResizablePanel
+              defaultSize={60}
+              className="flex items-center justify-center text-sm text-muted-foreground"
+            >
+              Console
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const proofPages = [
+  "Autumn catalogue cover",
+  "Spread 12, stationery",
+  "Spread 24, binders",
+  "Back cover",
+]
+
+export function CarouselBlock() {
+  return (
+    <Block
+      id="component-carousel"
+      title="Carousel"
+      note='A region of slides the reader scrolls or steps through one at a time, with no autoplay. Drag it, or use the arrow buttons. navMotion="nudge" also slides a button toward the slide it leads to, on hover and on press.'
+    >
+      <Example label="A proof's pages">
+        <Carousel aria-label="Proof pages" className="w-full max-w-md">
+          <CarouselContent>
+            {proofPages.map((page) => (
+              <CarouselItem
+                key={page}
+                className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+              >
+                {page}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </Example>
+      <Example label="Two at a time, with a basis-* class">
+        <Carousel aria-label="Proof spreads" className="w-full max-w-md">
+          <CarouselContent className="gap-3">
+            {proofPages.map((page) => (
+              <CarouselItem
+                key={page}
+                className="flex h-32 basis-[calc(50%-0.375rem)] items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+              >
+                {page}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </Example>
+      <Example label='navMotion="nudge"'>
+        <Carousel aria-label="Proof pages, nudging buttons" className="w-full max-w-md">
+          <CarouselContent>
+            {proofPages.map((page) => (
+              <CarouselItem
+                key={page}
+                className="flex h-40 items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground"
+              >
+                {page}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious navMotion="nudge" />
+          <CarouselNext navMotion="nudge" />
+        </Carousel>
+      </Example>
+    </Block>
+  )
+}
+
+export function AspectRatioBlock() {
+  return (
+    <Block
+      id="component-aspect-ratio"
+      title="Aspect ratio"
+      note="Holds a shape for an image, a video or an embed while it loads, so nothing jumps."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <Example label="Widescreen, 16∶9">
+          <AspectRatio ratio={16 / 9} className="w-full overflow-hidden rounded-md border">
+            <div className="flex items-center justify-center bg-muted text-xs text-muted-foreground">
+              16∶9
+            </div>
+          </AspectRatio>
+        </Example>
+        <Example label="Square, 1∶1">
+          <AspectRatio ratio={1} className="w-full overflow-hidden rounded-md border">
+            <div className="flex items-center justify-center bg-muted text-xs text-muted-foreground">
+              1∶1
+            </div>
+          </AspectRatio>
+        </Example>
+        <Example label="Portrait, 3∶4">
+          <AspectRatio ratio={3 / 4} className="w-full overflow-hidden rounded-md border">
+            <div className="flex items-center justify-center bg-muted text-xs text-muted-foreground">
+              3∶4
+            </div>
+          </AspectRatio>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function SpinnerBlock() {
+  return (
+    <Block
+      id="component-spinner"
+      title="Spinner"
+      note="A turning ring for a wait too short to measure. Reduced motion fades it in place instead of turning."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="Alone, labelled for a screen reader">
+          <Spinner />
+        </Example>
+        <Example label="In a button that is sending">
+          <Button disabled>
+            <Spinner className="size-4" />
+            Sending
+          </Button>
+        </Example>
+        <Example label="Over a loading panel">
+          <span className="flex h-24 w-full items-center justify-center rounded-md border text-muted-foreground">
+            <Spinner label="Loading the run" />
+          </span>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function KbdBlock() {
+  return (
+    <Block
+      id="component-kbd"
+      title="Kbd"
+      note="A keyboard key or shortcut, in the mono typeface on a raised keycap. --kbd-radius squares or rounds it."
+    >
+      <div className="flex flex-col gap-7">
+        <Example label="A single key">
+          <span className="flex items-center gap-2 text-sm text-foreground">
+            Press <Kbd>Esc</Kbd> to close
+          </span>
+        </Example>
+        <Example label="A chord, in a KbdGroup">
+          <KbdGroup>
+            <Kbd>Ctrl</Kbd>
+            <Kbd>Shift</Kbd>
+            <Kbd>P</Kbd>
+          </KbdGroup>
+        </Example>
+        <Example label="Beside a menu item">
+          <span className="flex w-56 items-center justify-between rounded-md border px-3 py-2 text-sm text-foreground">
+            Command palette
+            <KbdGroup>
+              <Kbd>⌘</Kbd>
+              <Kbd>K</Kbd>
+            </KbdGroup>
+          </span>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
 const printShops = [
   { name: "Hokuto Offset", src: "avatars/hokuto-offset.svg", note: "Offset litho, Kamakura" },
   { name: "Kanagawa Freight", src: "avatars/kanagawa-freight.svg", note: "Pallets and parcels" },
@@ -2700,6 +3803,523 @@ export function SkeletonBlock() {
             </Example>
           </div>
         </div>
+      </div>
+    </Block>
+  )
+}
+
+const marqueeStocks = ["Munken Pure", "Colorplan", "Conqueror", "Mohawk", "Arena", "Tintoretto"]
+
+export function MarqueeBlock() {
+  return (
+    <Block
+      id="component-marquee"
+      title="Marquee"
+      note="A row of content that scrolls past without end: logos, short testimonials, a ticker. Reduced motion holds it still."
+    >
+      <div className="flex flex-col gap-6">
+        <Example label="Paper stocks, pausing on hover">
+          <Marquee pauseOnHover className="w-full">
+            {marqueeStocks.map((stock) => (
+              <Badge key={stock} variant="secondary" className="shrink-0 text-sm">
+                {stock}
+              </Badge>
+            ))}
+          </Marquee>
+        </Example>
+        <Example label="Reversed">
+          <Marquee reverse className="w-full">
+            {marqueeStocks.map((stock) => (
+              <Badge key={stock} variant="outline" className="shrink-0 text-sm">
+                {stock}
+              </Badge>
+            ))}
+          </Marquee>
+        </Example>
+        <Example label="Right to left: the copies lay out the other way, so travel flips too">
+          <RightToLeft>
+            <Marquee className="w-full">
+              {marqueeStocks.map((stock) => (
+                <Badge key={stock} variant="secondary" className="shrink-0 text-sm">
+                  {stock}
+                </Badge>
+              ))}
+            </Marquee>
+          </RightToLeft>
+        </Example>
+        <Example label="Vertical: scrolls upward">
+          <Marquee vertical className="h-40">
+            {marqueeStocks.map((stock) => (
+              <Badge key={stock} variant="secondary" className="shrink-0 text-sm">
+                {stock}
+              </Badge>
+            ))}
+          </Marquee>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function ShimmerButtonBlock() {
+  return (
+    <Block
+      id="component-shimmer-button"
+      title="Shimmer button"
+      note="A Button with a light panning across its border ring on a loop, for a primary call to action worth a second glance. Reduced motion drops the sweep."
+    >
+      <div className="flex flex-wrap items-center gap-4">
+        <ShimmerButton>Get started</ShimmerButton>
+        <ShimmerButton variant="secondary">Request a proof</ShimmerButton>
+        <ShimmerButton variant="outline">Download catalogue</ShimmerButton>
+        <ShimmerButton disabled>Sold out</ShimmerButton>
+      </div>
+    </Block>
+  )
+}
+
+export function RainbowButtonBlock() {
+  return (
+    <Block
+      id="component-rainbow-button"
+      title="Rainbow button"
+      note="A Button with a multi-hue band panning across its border on a loop, a livelier call to action than Shimmer Button's sweep. Reduced motion freezes the band."
+    >
+      <div className="flex flex-wrap items-center gap-4">
+        <RainbowButton>Get started</RainbowButton>
+        <RainbowButton variant="secondary">Request a proof</RainbowButton>
+        <RainbowButton variant="outline">Download catalogue</RainbowButton>
+        <RainbowButton disabled>Sold out</RainbowButton>
+      </div>
+    </Block>
+  )
+}
+
+export function AuroraTextBlock() {
+  return (
+    <Block
+      id="component-aurora-text"
+      title="Aurora text"
+      note="Text coloured by a slow-moving aurora of hue, for a headline accent. Reduced motion freezes the gradient."
+    >
+      <p className="font-heading text-3xl font-semibold">
+        <AuroraText>Ship something beautiful</AuroraText>
+      </p>
+    </Block>
+  )
+}
+
+export function RetroGridBlock() {
+  return (
+    <Block
+      id="component-retro-grid"
+      title="Retro grid"
+      note="A grid of lines tilted into the distance, scrolling forward on a loop, for a hero or landing section's backdrop. Reduced motion holds the grid still."
+    >
+      <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
+        <RetroGrid />
+        <p className="relative font-heading text-2xl font-semibold">Welcome to the future</p>
+      </div>
+    </Block>
+  )
+}
+
+export function AnimatedGridPatternBlock() {
+  return (
+    <Block
+      id="component-animated-grid-pattern"
+      title="Animated grid pattern"
+      note="A skewed grid of lines fading to its edges, with a few of its squares gently fading in and out at a time, each moving on once it has faded: a hero or landing section's backdrop with more life than a static grid. Reduced motion keeps the grid and lights no squares."
+    >
+      <div className="relative flex h-96 w-full items-center justify-center overflow-hidden rounded-card border">
+        <AnimatedGridPattern />
+        <p className="relative font-heading text-2xl font-semibold">Always a little alive</p>
+      </div>
+      <Example label="skew={0}, a flat grid">
+        <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-card border">
+          <AnimatedGridPattern skew={0} />
+          <p className="relative font-heading text-xl font-semibold">Square to the page</p>
+        </div>
+      </Example>
+    </Block>
+  )
+}
+
+export function InteractiveHoverButtonBlock() {
+  return (
+    <Block
+      id="component-interactive-hover-button"
+      title="Interactive hover button"
+      note="A Button whose surface fills with the accent colour in a growing circle on hover or focus, a livelier affordance than a flat colour change."
+    >
+      <div className="flex flex-wrap items-center gap-4">
+        <InteractiveHoverButton>Get started</InteractiveHoverButton>
+        <InteractiveHoverButton variant="secondary">Request a proof</InteractiveHoverButton>
+        <InteractiveHoverButton variant="outline">Download catalogue</InteractiveHoverButton>
+        <InteractiveHoverButton disabled>Sold out</InteractiveHoverButton>
+      </div>
+    </Block>
+  )
+}
+
+export function TextAnimateBlock() {
+  return (
+    <Block
+      id="component-text-animate"
+      title="Text animate"
+      note="Text that animates in word by word, each word rising and fading into place with a staggered delay, for a headline or intro line worth a second look on first paint. Reduced motion skips straight to the finished state."
+    >
+      <p className="font-heading text-2xl font-semibold">
+        <TextAnimate>Built for the agents writing your next interface</TextAnimate>
+      </p>
+    </Block>
+  )
+}
+
+export function BorderBeamBlock() {
+  return (
+    <Block
+      id="component-border-beam"
+      title="Border beam"
+      note="A point of light that travels the border of whatever it sits in, at a constant speed. Reduced motion holds it still."
+    >
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Example label="On a card">
+          <Card className="relative w-full overflow-hidden">
+            <BorderBeam />
+            <CardHeader>
+              <CardTitle>Autumn catalogue</CardTitle>
+              <CardDescription>Proof ready for review</CardDescription>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground">
+              48 pages, perfect bound.
+            </CardContent>
+          </Card>
+        </Example>
+        <Example label="Reversed, a larger beam">
+          <Card className="relative w-full overflow-hidden">
+            <BorderBeam reverse size={88} />
+            <CardHeader>
+              <CardTitle>Spring catalogue</CardTitle>
+              <CardDescription>Awaiting proof</CardDescription>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground">
+              32 pages, saddle stitched.
+            </CardContent>
+          </Card>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+export function NumberTickerBlock() {
+  return (
+    <Block
+      id="component-number-ticker"
+      title="Number ticker"
+      note="A number that counts up to its value once scrolled into view, instead of appearing already at rest. Reduced motion skips straight to the final value."
+    >
+      <div className="flex flex-wrap items-center gap-8">
+        <Example label="Whole number">
+          <p className="font-heading text-4xl font-semibold">
+            <NumberTicker value={2847} />
+          </p>
+        </Example>
+        <Example label="Decimal">
+          <p className="font-heading text-4xl font-semibold">
+            <NumberTicker value={98.6} decimalPlaces={1} />
+          </p>
+        </Example>
+        <Example label="Counting down">
+          <p className="font-heading text-4xl font-semibold">
+            <NumberTicker value={0} startValue={120} />
+          </p>
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
+const STREAMING_TEXT_SENTENCE =
+  "Hokusai keeps every surface a token away from the next preset, so a new brand never means a rewrite."
+
+function StreamingTextDemo() {
+  const [text, setText] = useState("")
+
+  useEffect(() => {
+    let shown = 0
+    const id = window.setInterval(() => {
+      shown = Math.min(shown + 3, STREAMING_TEXT_SENTENCE.length)
+      setText(STREAMING_TEXT_SENTENCE.slice(0, shown))
+      if (shown >= STREAMING_TEXT_SENTENCE.length) window.clearInterval(id)
+    }, 90)
+    return () => window.clearInterval(id)
+  }, [])
+
+  return (
+    <p className="text-lg">
+      <StreamingText text={text} />
+    </p>
+  )
+}
+
+export function StreamingTextBlock() {
+  return (
+    <Block
+      id="component-streaming-text"
+      title="Streaming text"
+      note="Text that reveals grapheme by grapheme as it arrives, for a response streaming in from a model. Appending more continues the reveal rather than restarting it. Reduced motion skips straight to the fully revealed state."
+    >
+      <StreamingTextDemo />
+    </Block>
+  )
+}
+
+export function MagicCardBlock() {
+  return (
+    <Block
+      id="component-magic-card"
+      title="Magic card"
+      note="A Card with a glow that traces its border near the pointer, instead of a flat hover state. Shows on keyboard focus too, centred. Reduced motion drops the fade but keeps the glow tracking the pointer."
+    >
+      <div className="flex flex-col gap-6">
+        <MagicCard className="w-full max-w-xs">
+          <CardHeader>
+            <CardTitle>Autumn catalogue</CardTitle>
+            <CardDescription>A narrower card</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            48 pages, perfect bound.
+          </CardContent>
+          <CardFooter>
+            <Button size="sm">View proof</Button>
+          </CardFooter>
+        </MagicCard>
+        <MagicCard className="w-full">
+          <CardHeader>
+            <CardTitle>Spring catalogue</CardTitle>
+            <CardDescription>A wider card, same glow proportion</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            32 pages, saddle stitched, a wider card to show the glow keeping the same proportion
+            rather than a fixed size.
+          </CardContent>
+          <CardFooter>
+            <Button size="sm" variant="secondary">
+              Request a proof
+            </Button>
+          </CardFooter>
+        </MagicCard>
+      </div>
+    </Block>
+  )
+}
+
+export function ToolChipsBlock() {
+  return (
+    <Block
+      id="component-tool-chips"
+      title="Tool chips"
+      note="A row of small pills naming an agent's tool calls, status-first: a queued call sits dimmed and waits, a running one carries a Spinner, and done or error swap that for a check or a cross."
+    >
+      <ToolChips
+        chips={[
+          { label: "read_file", status: "pending" },
+          { label: "run_tests", status: "running" },
+          { label: "web_search", status: "done" },
+          { label: "deploy", status: "error" },
+        ]}
+      />
+    </Block>
+  )
+}
+
+export function BentoGridBlock() {
+  return (
+    <Block
+      id="component-bento-grid"
+      title="Bento grid"
+      note="A grid of feature tiles built on Card: each lifts its icon, title and description on hover or focus-within, and reveals a cta the same way - never hidden from the tab order, only unrevealed until then."
+    >
+      <BentoGrid className="grid-cols-1 sm:grid-cols-3">
+        <BentoCard
+          className="col-span-1"
+          icon={<LayoutGridIcon />}
+          title="Layouts"
+          description="A tile spans more of the grid through its own className."
+          cta={
+            <Button
+              variant="link"
+              size="sm"
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
+              render={<a href="#bento-layouts" />}
+            >
+              Learn more
+              <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
+            </Button>
+          }
+        />
+        <BentoCard
+          className="col-span-1"
+          icon={<Share2Icon />}
+          title="Sharing"
+          description="Tab to this tile: the cta reveals on focus-within too."
+          cta={
+            <Button
+              variant="link"
+              size="sm"
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
+              render={<a href="#bento-sharing" />}
+            >
+              Learn more
+              <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
+            </Button>
+          }
+        />
+        <BentoCard
+          className="col-span-1"
+          icon={<ClockIcon />}
+          title="Timing"
+          description="Rows grow to a single token, exposed in the preset builder."
+        />
+      </BentoGrid>
+    </Block>
+  )
+}
+
+export function LoadingStateBlock() {
+  return (
+    <Block
+      id="component-loading-state"
+      title="Loading state"
+      note="A status for work with no progress to measure: nine dots pulse in a wavefront, a label shimmers beside them, and a live elapsed timer counts up. Reduced motion freezes the grid and the label; the timer keeps ticking."
+    >
+      <div className="flex flex-col gap-4">
+        <LoadingState label="Thinking" />
+        <LoadingState label="Searching the web" />
+      </div>
+    </Block>
+  )
+}
+
+export function ThinkingStateBlock() {
+  return (
+    <Block
+      id="component-thinking-state"
+      title="Thinking state"
+      note="An agent's reasoning trace: a header naming what it is doing, expandable into the steps behind it. Opens automatically while working, settles once it is not, and stays manually toggleable the whole time either way."
+    >
+      <div className="flex flex-col gap-6">
+        <ThinkingState
+          working
+          steps={[
+            { label: "Reading flavor briefs", status: "done" },
+            { label: "Scanning supplier lists", status: "done" },
+            { label: "Comparing tasting notes", status: "active" },
+            { label: "Writing the scoop report", status: "pending" },
+          ]}
+        />
+        <ThinkingState
+          working={false}
+          doneLabel="Thought for 4 seconds"
+          steps={[
+            { label: "Reading flavor briefs", status: "done" },
+            { label: "Scanning supplier lists", status: "done" },
+            { label: "Comparing tasting notes", status: "done" },
+            { label: "Writing the scoop report", status: "done" },
+          ]}
+        />
+      </div>
+    </Block>
+  )
+}
+
+export function TaskRowsBlock() {
+  return (
+    <Block
+      id="component-task-rows"
+      title="Task rows"
+      note="A bordered list of task rows, each with a status badge and a Completed or Failed pill once it resolves, expandable into the detail behind it. Rows open independently, since one task's own detail has nothing to do with another's."
+    >
+      <TaskRows className="w-full max-w-md">
+        <TaskRow
+          value="verify"
+          label="Verify vendor records"
+          meta="12 suppliers"
+          status="done"
+          details={[
+            { label: "Matched tax and contact IDs", meta: "12/12" },
+            { label: "Flagged stale records", meta: "0" },
+          ]}
+        />
+        <TaskRow
+          value="index"
+          label="Build reorder task list"
+          meta="7 SKUs"
+          status="running"
+          details={[
+            { label: "Reading POS export", meta: "3 files" },
+            { label: "Scoring stockout risk", meta: "68%" },
+          ]}
+        />
+        <TaskRow
+          value="draft"
+          label="Draft supplier emails"
+          meta="2 messages"
+          status="failed"
+          details={[
+            { label: "Cone supplier follow-up", meta: "draft" },
+            { label: "Pistachio reorder note", meta: "draft" },
+          ]}
+        />
+        <TaskRow value="queue" label="Queue next batch" status="pending" />
+      </TaskRows>
+    </Block>
+  )
+}
+
+export function ApprovalCardBlock() {
+  return (
+    <Block
+      id="component-approval-card"
+      title="Approval card"
+      note="A human-in-the-loop question, one at a time: Continue is the only way forward, Skip moves on without an answer, and the last question's Continue becomes Send. Each question fades in and takes focus, so a screen reader hears it without a separate live region."
+    >
+      <ApprovalCard
+        className="max-w-sm"
+        questions={[
+          {
+            question: "How many flavors should we launch?",
+            type: "radio",
+            options: ["Three (core line)", "Five (full case)", "Just one hero"],
+          },
+          {
+            question: "Which mix-ins should we stock?",
+            type: "check",
+            options: ["Chocolate chips", "Waffle bits", "Sprinkles"],
+          },
+          {
+            question: "Which market do we enter first?",
+            type: "radio",
+            options: ["Food trucks", "Grocery freezers", "Scoop shops"],
+          },
+        ]}
+      />
+    </Block>
+  )
+}
+
+export function PromptBarBlock() {
+  return (
+    <Block
+      id="component-prompt-bar"
+      title="Prompt bar"
+      note="A message composer: a textarea that grows with its content and a Send button. Enter sends, Shift+Enter starts a new line, and an Enter that confirms an IME composition does neither."
+    >
+      <div className="flex flex-col gap-4">
+        <PromptBar className="max-w-md" onSubmit={() => {}} />
+        <PromptBar className="max-w-md" disabled defaultValue="Sending..." />
       </div>
     </Block>
   )

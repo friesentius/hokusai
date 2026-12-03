@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A turning ring for a wait too short to measure, timed from the motion tokens and fading in place under reduced motion.",
+  "author": "Hokusai (https://github.com/friesentius/hokusai)",
+  "files": [
+    {
+      "path": "registry/hokusai/ui/spinner.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\"\nimport { LoaderCircleIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype SpinnerProps = Omit<ComponentProps<\"output\">, \"className\"> & {\n  className?: string\n  /** What is loading, read by a screen reader. The ring itself is decorative. */\n  label?: string\n}\n\n/**\n * A spinner for a wait too short to measure: a button sending, a panel\n * loading. A wait you can measure takes a Progress; one a moment or two\n * takes Skeletons in the shape of what is coming.\n */\nfunction Spinner({ className, label = \"Loading\", ...props }: SpinnerProps) {\n  return (\n    <output data-slot=\"spinner\" {...props}>\n      <LoaderCircleIcon\n        aria-hidden\n        className={cn(\n          \"size-4 animate-[hokusai-spinner-spin_calc(var(--motion-base)*6)_var(--motion-ease-standard)_infinite]\",\n          \"motion-reduce:animate-[hokusai-spinner-fade_calc(var(--motion-base)*6)_var(--motion-ease-standard)_infinite]\",\n          \"in-data-[motion=reduced]:animate-[hokusai-spinner-fade_calc(var(--motion-base)*6)_var(--motion-ease-standard)_infinite]\",\n          className,\n        )}\n      />\n      <span className=\"sr-only\">{label}</span>\n    </output>\n  )\n}\n\nexport { Spinner, type SpinnerProps }\n"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+  ],
+  "cssVars": {
+    "theme": {}
+  },
+  "css": {
+    "@keyframes hokusai-spinner-spin": {
+      "to": {
+        "transform": "rotate(360deg)"
+      }
+    },
+    "@keyframes hokusai-spinner-fade": {
+      "50%": {
+        "opacity": "0.35"
+      }
+    }
+  }
+}

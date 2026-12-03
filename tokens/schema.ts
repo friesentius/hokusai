@@ -113,6 +113,7 @@ export const componentTokens = [
   "carousel-nav-hover-motion",
   "carousel-nav-press-motion",
   "alert-radius",
+  "stepper-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -741,6 +742,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark.",
     fallback: "var(--radius)",
+  },
+  {
+    name: "stepper-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a stepper's step indicators: round in rounded presets, square in square ones.",
+    fallback: "calc(var(--radius) * 9999)",
   },
 ]
 

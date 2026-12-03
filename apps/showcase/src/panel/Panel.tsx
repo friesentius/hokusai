@@ -473,6 +473,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "magic-card-size",
               "bento-grid-row",
               "alert-radius",
+              "stepper-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -922,6 +923,15 @@ export function Panel({ builder }: { builder: Builder }) {
               unset="radius"
               radius="var(--radius)"
               note="The box of an inline alert. Radius follows the radius above; its tone disc keeps the badges' corners."
+            />
+            <Corners
+              builder={builder}
+              token="stepper-radius"
+              title="Steppers"
+              unset="pill"
+              radius="calc(var(--radius) * 0.6)"
+              labels={{ pill: "Round" }}
+              note="The numbered indicator of each step in a stepper. Round follows the radius above: square when it is zero."
             />
             <Corners
               builder={builder}

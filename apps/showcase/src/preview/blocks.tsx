@@ -93,6 +93,15 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@/components/ui/input-group"
+import {
+  Stepper,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger,
+} from "@/components/ui/stepper"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4563,6 +4572,112 @@ export function InputGroupBlock() {
             </InputGroup>
           </Field>
         </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+const setupSteps = [
+  { title: "Your studio", description: "Name and size" },
+  { title: "Presses", description: "What you print on" },
+  { title: "Invite team", description: "Who runs the jobs" },
+  { title: "Finish", description: "Review and start" },
+]
+
+function SetupStepper({
+  value,
+  onValueChange,
+  descriptions = false,
+  label = "Setup progress",
+}: {
+  value: number
+  onValueChange?: (step: number) => void
+  descriptions?: boolean
+  label?: string
+}) {
+  return (
+    <Stepper value={value} onValueChange={onValueChange} aria-label={label}>
+      {setupSteps.map((step, index) => (
+        <StepperItem key={step.title} step={index}>
+          <StepperTrigger>
+            <StepperIndicator />
+            <StepperTitle>{step.title}</StepperTitle>
+            {descriptions ? <StepperDescription>{step.description}</StepperDescription> : null}
+          </StepperTrigger>
+          {index < setupSteps.length - 1 ? <StepperSeparator /> : null}
+        </StepperItem>
+      ))}
+    </Stepper>
+  )
+}
+
+const proofSteps = [
+  { title: "Upload artwork", description: "Autumn catalogue, 48 pages" },
+  { title: "Preflight", description: "Two images below 300 dpi" },
+  { title: "Proof approved", description: "Waiting for Ren Okada" },
+  { title: "On press", description: "Hokuto Offset, Thursday" },
+]
+
+export function StepperBlock() {
+  const [step, setStep] = useState(1)
+  return (
+    <Block
+      id="component-stepper"
+      title="Stepper"
+      note="Continue to watch the line fill and the tick pop in; click a done step to go back. Narrow, only the current step keeps its title. Reduced motion fills the line at once."
+    >
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-5">
+          <SetupStepper value={step} onValueChange={setStep} />
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={step === 0}
+              onClick={() => setStep((value) => Math.max(0, value - 1))}
+            >
+              Back
+            </Button>
+            <Button
+              size="sm"
+              disabled={step === setupSteps.length}
+              onClick={() => setStep((value) => Math.min(setupSteps.length, value + 1))}
+            >
+              {step >= setupSteps.length - 1 ? "Finish setup" : "Continue"}
+            </Button>
+          </div>
+        </div>
+        <Example label="With descriptions">
+          <SetupStepper value={2} descriptions label="Setup progress with descriptions" />
+        </Example>
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+          <Example label="Vertical, with a step that needs attention">
+            <Stepper value={2} orientation="vertical" aria-label="Proof 4">
+              {proofSteps.map((each, index) => (
+                <StepperItem key={each.title} step={index} invalid={index === 1}>
+                  <StepperTrigger>
+                    <StepperIndicator />
+                    <StepperTitle>{each.title}</StepperTitle>
+                    <StepperDescription>{each.description}</StepperDescription>
+                  </StepperTrigger>
+                  {index < proofSteps.length - 1 ? <StepperSeparator /> : null}
+                </StepperItem>
+              ))}
+            </Stepper>
+          </Example>
+          <div className="flex flex-col gap-8">
+            <Example label="Narrow: the current step keeps its title">
+              <div className="w-64 max-w-full">
+                <SetupStepper value={1} label="Setup progress, narrow" />
+              </div>
+            </Example>
+            <RightToLeft>
+              <Example label="Right to left">
+                <SetupStepper value={2} label="Setup progress, right to left" />
+              </Example>
+            </RightToLeft>
+          </div>
+        </div>
       </div>
     </Block>
   )

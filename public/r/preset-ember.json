@@ -140,7 +140,8 @@
       "--calendar-month-motion-axis": "initial",
       "--carousel-nav-hover-motion": "initial",
       "--carousel-nav-press-motion": "initial",
-      "--alert-radius": "initial"
+      "--alert-radius": "initial",
+      "--stepper-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",

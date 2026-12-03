@@ -49,6 +49,7 @@
 @import "../../../registry/hokusai/ui/prompt-bar.css";
 @import "../../../registry/hokusai/ui/alert.css";
 @import "../../../registry/hokusai/ui/input-group.css";
+@import "../../../registry/hokusai/ui/stepper.css";
 
 @source "../../../registry";
 

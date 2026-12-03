@@ -734,6 +734,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/input-group.css",
   },
   {
+    name: "stepper",
+    type: "registry:ui",
+    title: "Stepper",
+    description:
+      "Where a multi-step flow is: numbered steps joined by a line, done ones ticked, the current one ringed.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/stepper.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/stepper.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

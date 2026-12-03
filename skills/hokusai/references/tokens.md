@@ -153,6 +153,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--carousel-nav-hover-motion` | `CarouselPrevious` and `CarouselNext` hover motion, their own `hoverMotion` | `none` | How CarouselPrevious and CarouselNext move while hovered: `none` (colour only), `lift`, `nudge` toward the slide they lead to, `arrow` (only the arrow leans ahead), `grow`, `glow` or `fill` (a primary fill wipes across in the arrow's direction). Reduced motion drops every distance and scale and keeps the colour. A nav button's own `hoverMotion` sets it for one. |
 | `--carousel-nav-press-motion` | `CarouselPrevious` and `CarouselNext` press motion, their own `pressMotion` | `preset` | How CarouselPrevious and CarouselNext move while pressed: `preset` (the preset's own press, as any Button), `none`, `squash`, `push` toward the slide they lead to, `sink`, `spring` (squash, then back on the enter curve over the slow duration), `kick` (the arrow shoots ahead) or `pulse` (a ring ripples out on each click). Reduced motion drops every distance and scale. A nav button's own `pressMotion` sets it for one. |
 | `--alert-radius` | `rounded-alert` | `var(--radius)` | Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark. |
+| `--stepper-radius` | `rounded-stepper` | `calc(var(--radius) * 9999)` | Corner radius of a stepper's step indicators: round in rounded presets, square in square ones. |
 
 ## Presets
 

@@ -9,6 +9,7 @@ import {
   ApprovalCardBlock,
   PromptBarBlock,
   AlertBlock,
+  StepperBlock,
   InputGroupBlock,
   AnimatedGridPatternBlock,
   AspectRatioBlock,
@@ -655,6 +656,15 @@ export const catalogue: readonly Entry[] = [
     group: "Forms",
     batch: 6,
     Demo: InputGroupBlock,
+  },
+  {
+    slug: "stepper",
+    title: "Stepper",
+    summary:
+      "Where a multi-step flow is: numbered steps joined by a line that fills as each is done.",
+    group: "Navigation",
+    batch: 6,
+    Demo: StepperBlock,
   },
 ]
 

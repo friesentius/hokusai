@@ -105,8 +105,6 @@ const clients: Client[] = [
   },
 ]
 
-/** Whether the viewport is below the medium breakpoint, read live. */
-
 function ClientDetail({ client }: { client: Client }) {
   const clientRuns = runs.filter((run) => run.client === client.name)
   return (

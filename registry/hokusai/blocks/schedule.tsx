@@ -243,7 +243,7 @@ export function SchedulePage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               {[
-                ["Heidelberg SM 52", "26 hours booked"],
+                ["Heidelberg SM 52", "16 hours booked"],
                 ["Komori Lithrone S29", "10 hours booked"],
                 ["Riso MZ1090", "4.5 hours booked"],
               ].map(([press, load]) => (

@@ -34,7 +34,7 @@ import {
 
 const columns: RunStatus[] = ["Scheduled", "Proofing", "On press", "Finishing", "Shipped"]
 
-function KanbanCard({ run, onMove }: { run: Run; onMove: (status: RunStatus) => void }) {
+function KanbanCard({ run, onMove }: { run: BoardCard; onMove: (status: RunStatus) => void }) {
   const owner = personNamed(run.owner)
   return (
     <SortableItem
@@ -73,7 +73,7 @@ function KanbanCard({ run, onMove }: { run: Run; onMove: (status: RunStatus) => 
                 <MenuSubTrigger>Move to</MenuSubTrigger>
                 <MenuSubContent>
                   <MenuRadioGroup
-                    value={run.status}
+                    value={run.column}
                     onValueChange={(value) => onMove(value as RunStatus)}
                   >
                     <MenuGroupLabel>Status</MenuGroupLabel>

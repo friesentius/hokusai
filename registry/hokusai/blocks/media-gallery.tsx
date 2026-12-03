@@ -40,10 +40,11 @@ const photos = [
  * download. Two columns on phones, up to four on wide screens.
  */
 export function MediaGallery() {
-  const [open, setOpen] = React.useState<number | null>(null)
+  const [open, setOpen] = React.useState(false)
+  const [shown, setShown] = React.useState(0)
   const [selected, setSelected] = React.useState<string[]>([])
   const [size, setSize] = React.useState("large")
-  const current = open === null ? null : photos[open]!
+  const current = photos[shown]!
   return (
     <Card>
       <CardHeader>
@@ -88,7 +89,10 @@ export function MediaGallery() {
               <li key={photo.id} className="group/photo relative flex flex-col gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setOpen(index)}
+                  onClick={() => {
+                    setShown(index)
+                    setOpen(true)
+                  }}
                   className={cn(
                     "overflow-hidden rounded-lg border focus-ring transition-[box-shadow,border-color] duration-fast ease-standard outline-none hover:shadow-raised",
                     isSelected && "border-ring ring-2 ring-ring",
@@ -128,47 +132,43 @@ export function MediaGallery() {
           })}
         </ul>
       </CardContent>
-      <Dialog open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-[min(56rem,calc(100vw-2rem))] gap-4">
-          {current && open !== null ? (
-            <>
-              <div className="overflow-hidden rounded-lg border">
-                <AspectRatio ratio={4 / 3}>
-                  <Artwork seed={open} />
-                </AspectRatio>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <DialogHeader className="gap-0.5">
-                  <DialogTitle>{current.name}</DialogTitle>
-                  <DialogDescription>
-                    {current.detail} · {open + 1} of {photos.length}
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Previous photo"
-                    onClick={() => setOpen((open + photos.length - 1) % photos.length)}
-                  >
-                    <ChevronLeftIcon aria-hidden className="rtl:-scale-x-100" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Next photo"
-                    onClick={() => setOpen((open + 1) % photos.length)}
-                  >
-                    <ChevronRightIcon aria-hidden className="rtl:-scale-x-100" />
-                  </Button>
-                  <Button>
-                    <DownloadIcon aria-hidden />
-                    Download
-                  </Button>
-                </div>
-              </div>
-            </>
-          ) : null}
+          <div className="overflow-hidden rounded-lg border">
+            <AspectRatio ratio={4 / 3}>
+              <Artwork seed={shown} />
+            </AspectRatio>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <DialogHeader className="gap-0.5">
+              <DialogTitle>{current.name}</DialogTitle>
+              <DialogDescription>
+                {current.detail} · {shown + 1} of {photos.length}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Previous photo"
+                onClick={() => setShown((shown + photos.length - 1) % photos.length)}
+              >
+                <ChevronLeftIcon aria-hidden className="rtl:-scale-x-100" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Next photo"
+                onClick={() => setShown((shown + 1) % photos.length)}
+              >
+                <ChevronRightIcon aria-hidden className="rtl:-scale-x-100" />
+              </Button>
+              <Button>
+                <DownloadIcon aria-hidden />
+                Download
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </Card>

@@ -355,6 +355,7 @@ export function ChatPage({ state = "thread" }: { state?: "thread" | "list" }) {
         {conversation ? (
           <section aria-label={`Conversation with ${conversation.name}`} className="min-h-0">
             <Thread
+              key={conversation.id}
               conversation={conversation}
               onBack={narrow ? () => setActive(null) : undefined}
             />

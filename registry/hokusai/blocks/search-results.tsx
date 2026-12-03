@@ -181,7 +181,8 @@ export function SearchResultsPage({ state = "results" }: { state?: "results" | "
               </Select>
             </div>
             <p className="-mt-2 text-[0.8125rem] text-muted-foreground" aria-live="polite">
-              {shown.length} results for “{query}” in 0.12 seconds
+              {shown.length} {shown.length === 1 ? "result" : "results"} for “{query}” in 0.12
+              seconds
             </p>
             <ol className="flex flex-col gap-1">
               {shown.map((result) => {

@@ -669,6 +669,7 @@ export const catalogue: readonly Entry[] = [
       "Where a multi-step flow is: numbered steps joined by a line that fills as each is done.",
     group: "Navigation",
     batch: 6,
+    wide: true,
     Demo: StepperBlock,
   },
   {
@@ -685,6 +686,7 @@ export const catalogue: readonly Entry[] = [
     summary: "Drop files or click to browse, with type, size and count limits and clear refusals.",
     group: "Forms",
     batch: 6,
+    wide: true,
     Demo: FileDropZoneBlock,
   },
   {
@@ -703,6 +705,7 @@ export const catalogue: readonly Entry[] = [
       "A chat message composer: a growing field, attachments, tools, and Send that turns into Stop.",
     group: "Forms",
     batch: 6,
+    wide: true,
     Demo: ComposerBlock,
   },
   {
@@ -712,6 +715,7 @@ export const catalogue: readonly Entry[] = [
       "Line, area and bar charts in the preset's chart colours, with a tooltip and a data table.",
     group: "Display",
     batch: 6,
+    wide: true,
     Demo: ChartBlock,
   },
 ]

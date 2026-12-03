@@ -17,7 +17,8 @@ export interface SaveBarProps {
 /**
  * The bar that holds a long form's save and discard, stuck to the foot of the viewport while
  * there is something to save. It is part of the form's flow (sticky, not fixed), so it never
- * covers the last field.
+ * covers the last field. While open it sets `--toast-lift` on the page to its height plus a gap,
+ * which the Toaster rises by, so a toast never covers Save.
  */
 export function SaveBar({
   open,
@@ -27,8 +28,24 @@ export function SaveBar({
   saveLabel = "Save changes",
   message = "You have unsaved changes",
 }: SaveBarProps) {
+  const bar = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    const element = bar.current
+    if (!open || !element) return
+    const root = element.ownerDocument.documentElement
+    const observer = new ResizeObserver(() => {
+      // Its height and a gap, so the toasts sit just above it.
+      root.style.setProperty("--toast-lift", `calc(${element.offsetHeight}px + var(--spacing) * 3)`)
+    })
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty("--toast-lift")
+    }
+  }, [open])
   return (
     <div
+      ref={bar}
       data-open={open ? "" : undefined}
       aria-hidden={!open}
       inert={!open ? true : undefined}

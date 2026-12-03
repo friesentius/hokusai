@@ -54,3 +54,35 @@ test("the Patterns page frames a pattern at the chosen width, in the preset bein
       .evaluate((node) => node.clientWidth),
   ).toBe(390)
 })
+
+/**
+ * A toast that lands while the save bar is still open, after an edit made during the save, must
+ * not cover the bar: the bar is where the edit still waits to be saved. Checked by the rendered
+ * boxes at each width, since the toast's corner and the bar's buttons meet at different places.
+ */
+for (const [deviceId, device] of Object.entries(devices)) {
+  test(`sectioned-form at ${deviceId} width: a toast never covers the open save bar`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: device.width, height: device.height })
+    await page.goto(frameHref({ id: "sectioned-form" }).replace(/^\.\//, "/"))
+    await page.getByRole("button", { name: "Save run" }).click()
+    await page.getByRole("spinbutton", { name: "Copies" }).fill("2500")
+    const toast = page.getByText("Run saved")
+    await expect(toast).toBeVisible()
+    const bar = page.getByText("You have unsaved changes").locator("..")
+    await expect(bar).toBeVisible()
+    // Polled, as the stack rises into place over a transition.
+    await expect
+      .poll(async () => {
+        const toastBox = (await page.locator('[data-slot="toast"]').boundingBox())!
+        const barBox = (await bar.boundingBox())!
+        return barBox.y - (toastBox.y + toastBox.height)
+      }, "room between the toast's foot and the bar's top")
+      .toBeGreaterThanOrEqual(0)
+    await page.screenshot({ path: test.info().outputPath("toast-above-bar.png") })
+    await page.getByRole("button", { name: "Save run" }).click()
+    // The Save the toast left uncovered still works: the bar closes.
+    await expect(bar.locator("..")).not.toHaveAttribute("data-open")
+  })
+}

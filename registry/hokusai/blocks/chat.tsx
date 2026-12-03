@@ -2,6 +2,7 @@ import * as React from "react"
 import {
   ArrowLeftIcon,
   CheckIcon,
+  FileImageIcon,
   FileTextIcon,
   MessagesSquareIcon,
   MoreHorizontalIcon,
@@ -267,7 +268,16 @@ function ConversationList({ active, onOpen }: { active: string; onOpen: (id: str
   )
 }
 
+/** The file's type for its label, from the extension: `PDF`, `JPG`. */
+function fileType(name: string) {
+  return name.slice(name.lastIndexOf(".") + 1).toUpperCase()
+}
+
 function Bubble({ message, name }: { message: Message; name: string }) {
+  const type = message.file ? fileType(message.file.name) : ""
+  const FileIcon = ["JPG", "JPEG", "PNG", "GIF", "WEBP"].includes(type)
+    ? FileImageIcon
+    : FileTextIcon
   return (
     <li className={cn("flex items-end gap-2", message.mine && "flex-row-reverse")}>
       {!message.mine ? (
@@ -299,11 +309,13 @@ function Bubble({ message, name }: { message: Message; name: string }) {
             className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5 text-sm focus-ring outline-none hover:border-input"
           >
             <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <FileTextIcon aria-hidden className="size-4" />
+              <FileIcon aria-hidden className="size-4" />
             </span>
             <span className="flex flex-col">
               <span className="font-medium">{message.file.name}</span>
-              <span className="text-xs text-muted-foreground">PDF · {message.file.size}</span>
+              <span className="text-xs text-muted-foreground">
+                {type} · {message.file.size}
+              </span>
             </span>
           </a>
         ) : null}

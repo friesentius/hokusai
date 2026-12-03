@@ -233,6 +233,16 @@ describe("the settings block", () => {
     expect(screen.queryByRole("button", { name: "Discard" })).not.toBeInTheDocument()
     expect(screen.getByRole("switch", { name: "Daily summary" })).toBeChecked()
   })
+
+  it("saves the theme at once, and keeps it when the fields are discarded", async () => {
+    const user = userEvent.setup()
+    renderBlock(<SettingsPage />)
+    await user.click(screen.getByRole("button", { name: "Discard" }))
+    await user.click(screen.getByRole("button", { name: "Dark" }))
+    expect(await screen.findByText("Theme saved")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Discard" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true")
+  })
 })
 
 describe("the plan picker block", () => {

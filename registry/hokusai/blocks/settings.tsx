@@ -68,6 +68,7 @@ export function SettingsPage() {
   const [section, setSection] = React.useState("profile")
   const [dirty, setDirty] = React.useState(true)
   const [formKey, setFormKey] = React.useState(0)
+  const [theme, setTheme] = React.useState("system")
   return (
     <AppShell active="settings" trail={["Account", "Settings"]}>
       <PageHeader
@@ -156,7 +157,15 @@ export function SettingsPage() {
               </CardHeader>
               <CardContent className="flex flex-col gap-5">
                 <SettingRow label="Theme">
-                  <ToggleGroup defaultValue={["system"]} aria-label="Theme">
+                  <ToggleGroup
+                    value={[theme]}
+                    onValueChange={(next) => {
+                      if (!next[0]) return
+                      setTheme(next[0])
+                      saved("Theme")
+                    }}
+                    aria-label="Theme"
+                  >
                     <ToggleGroupItem value="light">Light</ToggleGroupItem>
                     <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
                     <ToggleGroupItem value="system">System</ToggleGroupItem>

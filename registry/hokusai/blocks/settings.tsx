@@ -56,13 +56,13 @@ export function SettingRow({
   )
 }
 
-/** A switch saves the moment it flips, so it confirms with a toast. */
+/** Switches and the theme save the moment they change, so they confirm with a toast. */
 const saved = (what: string) => toast.add({ title: `${what} saved` })
 
 /**
  * Settings split into sections: a nav of sections beside the content from the large
- * breakpoint, a scrolling row of them above it on narrow screens. Switches save at once with a
- * toast; fields wait for the save bar.
+ * breakpoint, a scrolling row of them above it on narrow screens. Switches and the theme save
+ * at once with a toast; fields wait for the save bar.
  */
 export function SettingsPage() {
   const [section, setSection] = React.useState("profile")

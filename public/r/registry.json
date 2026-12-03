@@ -4520,7 +4520,7 @@
       "name": "settings",
       "type": "registry:block",
       "title": "Settings page",
-      "description": "Section nav beside grouped settings (a scrolling row on narrow screens). Switches save at once with a toast; fields wait for the save bar with save and discard.",
+      "description": "Section nav beside grouped settings (a scrolling row on narrow screens). Switches and the theme save at once with a toast; fields wait for the save bar with save and discard.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {

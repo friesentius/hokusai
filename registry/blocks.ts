@@ -851,7 +851,7 @@ export const blockItems: SourceItem[] = [
     type: "registry:block",
     title: "Settings page",
     description:
-      "Section nav beside grouped settings (a scrolling row on narrow screens). Switches save at once with a toast; fields wait for the save bar with save and discard.",
+      "Section nav beside grouped settings (a scrolling row on narrow screens). Switches and the theme save at once with a toast; fields wait for the save bar with save and discard.",
     dependencies: ["lucide-react"],
     registryDependencies: [
       "app-shell",

@@ -74,7 +74,7 @@ Getting files in, and showing the images and documents that come back.
 
 Settings, profiles, members, plans, invoices and paying.
 
-- **Settings page** (`@hokusai/settings`): Section nav beside grouped settings (a scrolling row on narrow screens). Switches save at once with a toast; fields wait for the save bar with save and discard. Exports `SettingRow`, `SettingsPage`.
+- **Settings page** (`@hokusai/settings`): Section nav beside grouped settings (a scrolling row on narrow screens). Switches and the theme save at once with a toast; fields wait for the save bar with save and discard. Exports `SettingRow`, `SettingsPage`.
 - **Profile** (`@hokusai/profile`): A person's page: banner, overlapping avatar, facts and actions, key numbers, and tabs for about and activity. Exports `ProfilePage`.
 - **Team members** (`@hokusai/team-members`): Seats used, members with a role picker per row, pending invites with resend and revoke, and an invite dialog. Exports `TeamMembers`, `TeamMembersExample`.
 - **Plan picker** (`@hokusai/plan-picker`): Changing plan inside the app: plans as radio cards, the current one marked, monthly or yearly, and what the change costs. Exports `plans`, `yearlyPrice`, `BillingPeriodToggle`, `PlanPicker`, `PlanPickerExample`.

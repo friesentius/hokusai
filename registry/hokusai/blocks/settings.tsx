@@ -179,6 +179,7 @@ export function SettingsPage() {
                       { value: "newyork", label: "New York (GMT-5)" },
                     ]}
                     defaultValue="tokyo"
+                    onValueChange={() => setDirty(true)}
                   >
                     <SelectLabel>Time zone</SelectLabel>
                     <SelectTrigger className="w-full">

@@ -756,6 +756,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/chip.css",
   },
   {
+    name: "file-drop-zone",
+    type: "registry:ui",
+    title: "File drop zone",
+    description:
+      "A place to drop files or click to browse, checking type, size and count, with drag and error states.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/file-drop-zone.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/file-drop-zone.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -115,6 +115,7 @@ export const componentTokens = [
   "alert-radius",
   "stepper-radius",
   "chip-radius",
+  "file-drop-zone-radius",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -761,6 +762,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter.",
     fallback: "var(--badge-radius, calc(var(--radius) * 9999))",
+  },
+  {
+    name: "file-drop-zone-radius",
+    group: "component",
+    kind: "length",
+    perMode: false,
+    description:
+      "Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners.",
+    fallback: "var(--card-radius, calc(var(--radius) * 1.4))",
   },
 ]
 

@@ -37,7 +37,13 @@ describe("showcase pages", () => {
   })
 
   it("lists the newest batch on the New page", () => {
-    expect(latest.map((entry) => entry.slug)).toEqual(["alert", "input-group", "stepper", "chip"])
+    expect(latest.map((entry) => entry.slug)).toEqual([
+      "alert",
+      "input-group",
+      "stepper",
+      "chip",
+      "file-drop-zone",
+    ])
   })
 
   it("compiles every component's keyframes and theme tokens into the showcase's stylesheet", async () => {

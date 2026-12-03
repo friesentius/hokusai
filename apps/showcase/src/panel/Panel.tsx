@@ -475,6 +475,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "alert-radius",
               "stepper-radius",
               "chip-radius",
+              "file-drop-zone-radius",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -605,6 +606,27 @@ export function Panel({ builder }: { builder: Builder }) {
               <p className="text-xs/relaxed text-muted-foreground">
                 The box of a contained accordion and the focus ring of its headings. Unset, 1.4
                 times the radius above, like a card.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="text-xs font-medium text-muted-foreground">File drop zones</h3>
+              <Slider
+                label="Corner radius"
+                value={
+                  valueOf("file-drop-zone-radius") ||
+                  valueOf("card-radius") ||
+                  scaledRem(valueOf("radius"), 1.4)
+                }
+                changed={changed.has("file-drop-zone-radius")}
+                onChange={(value) => setToken("file-drop-zone-radius", value)}
+                min={0}
+                max={2}
+                step={0.025}
+                unit="rem"
+              />
+              <p className="text-xs/relaxed text-muted-foreground">
+                The dashed area files are dropped on. Unset, it follows the cards, a box of the same
+                size.
               </p>
             </div>
             <div className="flex flex-col gap-4">

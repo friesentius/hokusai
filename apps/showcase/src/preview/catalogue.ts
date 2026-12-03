@@ -9,6 +9,7 @@ import {
   ApprovalCardBlock,
   PromptBarBlock,
   AlertBlock,
+  FileDropZoneBlock,
   ChipBlock,
   StepperBlock,
   InputGroupBlock,
@@ -674,6 +675,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 6,
     Demo: ChipBlock,
+  },
+  {
+    slug: "file-drop-zone",
+    title: "File drop zone",
+    summary: "Drop files or click to browse, with type, size and count limits and clear refusals.",
+    group: "Forms",
+    batch: 6,
+    Demo: FileDropZoneBlock,
   },
 ]
 

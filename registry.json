@@ -204,7 +204,8 @@
           "--carousel-nav-press-motion": "initial",
           "--alert-radius": "initial",
           "--stepper-radius": "initial",
-          "--chip-radius": "initial"
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -520,7 +521,8 @@
           "--carousel-nav-press-motion": "initial",
           "--alert-radius": "initial",
           "--stepper-radius": "initial",
-          "--chip-radius": "initial"
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -839,7 +841,8 @@
           "--carousel-nav-press-motion": "initial",
           "--alert-radius": "initial",
           "--stepper-radius": "initial",
-          "--chip-radius": "initial"
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1093,7 +1096,8 @@
           "--carousel-nav-press-motion": "initial",
           "--alert-radius": "initial",
           "--stepper-radius": "initial",
-          "--chip-radius": "initial"
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1246,7 +1250,8 @@
           "--carousel-nav-press-motion": "initial",
           "--alert-radius": "initial",
           "--stepper-radius": "initial",
-          "--chip-radius": "initial"
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1402,7 +1407,8 @@
           "--carousel-nav-press-motion": "initial",
           "--alert-radius": "initial",
           "--stepper-radius": "initial",
-          "--chip-radius": "initial"
+          "--chip-radius": "initial",
+          "--file-drop-zone-radius": "initial"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -3252,6 +3258,32 @@
         "theme": {
           "radius-chip": "var(--chip-radius, var(--badge-radius, calc(var(--radius) * 9999)))",
           "radius-chip-remove": "max(0px, calc(var(--chip-radius, var(--badge-radius, calc(var(--radius) * 9999))) - var(--spacing)))"
+        }
+      }
+    },
+    {
+      "name": "file-drop-zone",
+      "type": "registry:ui",
+      "title": "File drop zone",
+      "description": "A place to drop files or click to browse, checking type, size and count, with drag and error states.",
+      "author": "Hokusai (https://github.com/friesentius/hokusai)",
+      "files": [
+        {
+          "path": "registry/hokusai/ui/file-drop-zone.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-file-drop-zone": "var(--file-drop-zone-radius, var(--card-radius, calc(var(--radius) * 1.4)))",
+          "radius-file-drop-zone-icon": "var(--button-radius, calc(var(--radius) * 0.8))",
+          "color-control": "var(--control, color-mix(in oklab, var(--foreground) 55%, transparent))"
         }
       }
     },

@@ -155,6 +155,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--alert-radius` | `rounded-alert` | `var(--radius)` | Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark. |
 | `--stepper-radius` | `rounded-stepper` | `calc(var(--radius) * 9999)` | Corner radius of a stepper's step indicators: round in rounded presets, square in square ones. |
 | `--chip-radius` | `rounded-chip` `rounded-chip-remove` | `var(--badge-radius, calc(var(--radius) * 9999))` | Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter. |
+| `--file-drop-zone-radius` | `rounded-file-drop-zone` | `var(--card-radius, calc(var(--radius) * 1.4))` | Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners. |
 
 ## Presets
 

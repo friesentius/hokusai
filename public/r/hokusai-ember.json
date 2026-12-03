@@ -202,7 +202,8 @@
       "--carousel-nav-press-motion": "initial",
       "--alert-radius": "initial",
       "--stepper-radius": "initial",
-      "--chip-radius": "initial"
+      "--chip-radius": "initial",
+      "--file-drop-zone-radius": "initial"
     },
     ".dark": {
       "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",

@@ -103,6 +103,15 @@ import {
   StepperTrigger,
 } from "@/components/ui/stepper"
 import { Chip, ChipGroup } from "@/components/ui/chip"
+import {
+  FileDropZone,
+  FileDropZoneArea,
+  FileDropZoneDescription,
+  FileDropZoneErrors,
+  FileDropZoneIcon,
+  FileDropZoneTitle,
+  formatBytes,
+} from "@/components/ui/file-drop-zone"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4767,6 +4776,92 @@ export function ChipBlock() {
             </ChipGroup>
           </Example>
         </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+export function FileDropZoneBlock() {
+  const [files, setFiles] = useState<Array<{ name: string; size: number }>>([
+    { name: "autumn-catalogue-cover.pdf", size: 18_400_000 },
+  ])
+  return (
+    <Block
+      id="component-file-drop-zone"
+      title="File drop zone"
+      note="Drag files over the first zone, or click it (or press Enter) to browse. Images and PDFs up to 50 MB, four at a time: anything else is refused with a reason. The icon lifts while files it takes are over it."
+    >
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="flex flex-col gap-4 sm:col-span-2">
+          <FileDropZone
+            accept="application/pdf,image/*"
+            maxSize={50_000_000}
+            maxFiles={4}
+            multiple
+            onFilesAccepted={(added) =>
+              setFiles((current) => [
+                ...current,
+                ...added.map((file) => ({ name: file.name, size: file.size })),
+              ])
+            }
+          >
+            <FileDropZoneArea>
+              <FileDropZoneIcon />
+              <FileDropZoneTitle>Drop artwork here, or click to browse</FileDropZoneTitle>
+              <FileDropZoneDescription>
+                PDF or images, up to 50 MB each, four at a time
+              </FileDropZoneDescription>
+            </FileDropZoneArea>
+            <FileDropZoneErrors />
+          </FileDropZone>
+          {files.length > 0 ? (
+            <ChipGroup aria-label="Artwork for proof 4">
+              {files.map((file) => (
+                <Chip
+                  key={file.name}
+                  variant="outline"
+                  removeLabel={`Remove ${file.name}`}
+                  onRemove={() =>
+                    setFiles((current) => current.filter((each) => each.name !== file.name))
+                  }
+                >
+                  {file.name}
+                  <span className="ms-1.5 font-normal text-muted-foreground tabular-nums">
+                    {formatBytes(file.size, "en")}
+                  </span>
+                </Chip>
+              ))}
+            </ChipGroup>
+          ) : null}
+        </div>
+        <Example label="Invalid: a required file is missing">
+          <FileDropZone accept="application/pdf" invalid className="w-full">
+            <FileDropZoneArea className="min-h-32">
+              <FileDropZoneTitle>Drop the cover as a PDF</FileDropZoneTitle>
+              <FileDropZoneDescription>One file, up to 20 MB</FileDropZoneDescription>
+            </FileDropZoneArea>
+            <p className="text-[0.8125rem] text-destructive">
+              Add the cover before sending proof 4 to press.
+            </p>
+          </FileDropZone>
+        </Example>
+        <Example label="Disabled">
+          <FileDropZone disabled className="w-full">
+            <FileDropZoneArea className="min-h-32">
+              <FileDropZoneTitle>Uploads open once the proof is approved</FileDropZoneTitle>
+              <FileDropZoneDescription>Ren Okada approves proofs</FileDropZoneDescription>
+            </FileDropZoneArea>
+          </FileDropZone>
+        </Example>
+        <div className="sm:col-span-2">
+          <RightToLeft>
+            <Example label="Right to left">
+              <FileDropZone className="w-full">
+                <FileDropZoneArea className="min-h-32" />
+              </FileDropZone>
+            </Example>
+          </RightToLeft>
+        </div>
       </div>
     </Block>
   )

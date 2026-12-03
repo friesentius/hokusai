@@ -100,13 +100,14 @@ export function PlanPicker() {
   const [choice, setChoice] = React.useState("press-house")
   const chosen = plans.find((plan) => plan.id === choice)!
   const price = (plan: Plan) => (period === "yearly" ? yearlyPrice(plan) : plan.monthly)
+  const isCurrent = (plan: Plan) => plan.id === "studio" && period === "monthly"
   return (
     <Card>
       <CardHeader>
         {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle supplies the text. */}
         <CardTitle render={<h2 />}>Change plan</CardTitle>
         <CardDescription>
-          You are on Studio, billed yearly. Changes apply today and are prorated.
+          You are on Studio, billed monthly. Changes apply today and are prorated.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -131,7 +132,7 @@ export function PlanPicker() {
                   <FieldLabel className="flex flex-col items-start gap-1 after:absolute after:inset-0">
                     <span className="flex items-center gap-2 font-medium">
                       {plan.name}
-                      {plan.id === "studio" ? <Badge variant="outline">Current</Badge> : null}
+                      {isCurrent(plan) ? <Badge variant="outline">Current</Badge> : null}
                     </span>
                     <span className="text-[0.8125rem] font-normal text-muted-foreground">
                       {plan.description}
@@ -161,21 +162,21 @@ export function PlanPicker() {
       </CardContent>
       <CardFooter className="flex-wrap justify-between gap-3 border-t">
         <p className="text-sm text-muted-foreground">
-          {chosen.id === "studio" ? (
+          {isCurrent(chosen) ? (
             "This is your current plan."
           ) : (
             <>
               <span className="font-medium text-foreground tabular-nums">
                 {money(period === "yearly" ? chosen.monthly * yearlyRate * 12 : chosen.monthly)}
               </span>{" "}
-              per {period === "yearly" ? "year" : "month"} from today, less {money(612)} left on
+              per {period === "yearly" ? "year" : "month"} from today, less {money(74)} left on
               Studio.
             </>
           )}
         </p>
         <div className="flex gap-2">
           <Button variant="outline">Cancel</Button>
-          <Button disabled={chosen.id === "studio"}>
+          <Button disabled={isCurrent(chosen)}>
             {chosen.monthly > 79 ? `Upgrade to ${chosen.name}` : `Switch to ${chosen.name}`}
           </Button>
         </div>

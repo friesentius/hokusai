@@ -23,13 +23,13 @@ import {
 
 import { AppShell } from "@/components/blocks/app-shell"
 import { PageHeader } from "@/components/blocks/page-header"
-import { money } from "@/components/blocks/sample-data"
+import { money, people } from "@/components/blocks/sample-data"
 
 const invoices = [
-  { id: "INV-2026-012", date: "Dec 1, 2026", amount: 758.4, status: "Paid" },
-  { id: "INV-2026-011", date: "Nov 1, 2026", amount: 758.4, status: "Paid" },
-  { id: "INV-2026-010", date: "Oct 1, 2026", amount: 758.4, status: "Paid" },
-  { id: "INV-2026-009", date: "Sep 1, 2026", amount: 290.4, status: "Refunded" },
+  { id: "INV-2026-012", date: "Dec 1, 2026", amount: 79, status: "Paid" },
+  { id: "INV-2026-011", date: "Nov 1, 2026", amount: 79, status: "Paid" },
+  { id: "INV-2026-010", date: "Oct 1, 2026", amount: 79, status: "Paid" },
+  { id: "INV-2026-009", date: "Sep 1, 2026", amount: 79, status: "Refunded" },
 ]
 
 /** The billing page: plan, usage against its limits, payment method, details and invoices. */
@@ -44,7 +44,7 @@ export function BillingPage() {
             <CardTitle className="flex items-center gap-2 text-2xl">
               Studio{" "}
               <Badge variant="secondary" className="font-sans">
-                Yearly
+                Monthly
               </Badge>
             </CardTitle>
             <CardAction>
@@ -55,11 +55,11 @@ export function BillingPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground tabular-nums">{money(758)}</span> per
-              year, renews on January 1, 2027.
+              <span className="font-medium text-foreground tabular-nums">{money(79)}</span> per
+              month, renews on January 1, 2027.
             </p>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              <Progress value={6} max={10}>
+              <Progress value={people.length} max={10}>
                 <ProgressLabel>Seats</ProgressLabel>
                 <ProgressValue>{(_, value) => `${value} of 10`}</ProgressValue>
               </Progress>

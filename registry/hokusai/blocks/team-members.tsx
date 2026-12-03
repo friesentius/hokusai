@@ -175,7 +175,7 @@ export function TeamMembers() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <Progress value={people.length + pending.length} max={10}>
+        <Progress value={people.length} max={10}>
           <ProgressLabel className="text-[0.8125rem] font-normal text-muted-foreground">
             Seats on the Studio plan
           </ProgressLabel>

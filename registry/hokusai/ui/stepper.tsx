@@ -82,7 +82,7 @@ function Stepper({
           data-slot="stepper-list"
           className={cn(
             "flex",
-            orientation === "horizontal" ? "items-start gap-2 @sm/stepper:gap-3" : "flex-col",
+            orientation === "horizontal" ? "items-start gap-2 @lg/stepper:gap-3" : "flex-col",
           )}
         >
           {children}
@@ -134,8 +134,9 @@ function StepperItem({
         className={cn(
           "group/stepper-item relative flex",
           stepper.orientation === "horizontal"
-            ? // The current step's title keeps its width; the others shrink to their indicator.
-              "flex-1 items-start gap-2 last:flex-none @max-sm/stepper:data-[state=current]:flex-[1_0_auto] @sm/stepper:gap-3"
+            ? // Narrow, the current step's title takes the room the others give up; it truncates
+              // rather than pushing the row past its container.
+              "min-w-0 flex-1 items-start gap-2 last:flex-none @max-lg/stepper:data-[state=current]:flex-[1_1_auto] @lg/stepper:gap-3"
             : "min-w-0 flex-col pb-6 last:pb-0",
           className,
         )}
@@ -266,7 +267,7 @@ function StepperTitle({ className, ...props }: React.ComponentProps<"span">) {
         // On a narrow horizontal stepper only the current step keeps its title in view.
         stepper?.orientation === "horizontal" &&
           item.state !== "current" &&
-          "@max-sm/stepper:sr-only",
+          "@max-lg/stepper:sr-only",
         className,
       )}
       {...props}
@@ -282,7 +283,7 @@ function StepperDescription({ className, ...props }: React.ComponentProps<"span"
       data-slot="stepper-description"
       className={cn(
         "col-start-2 -mt-0.5 block text-[0.8125rem] leading-5 text-pretty text-muted-foreground",
-        stepper?.orientation === "horizontal" && "@max-md/stepper:sr-only",
+        stepper?.orientation === "horizontal" && "@max-lg/stepper:sr-only",
         className,
       )}
       {...props}

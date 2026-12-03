@@ -175,15 +175,15 @@ describe("Stepper", () => {
     const titles = screen
       .getAllByRole("listitem")
       .map((item) => item.querySelector("[data-slot=stepper-title]")!)
-    expect(titles[1]).not.toHaveClass("@max-sm/stepper:sr-only")
-    for (const index of [0, 2, 3]) expect(titles[index]).toHaveClass("@max-sm/stepper:sr-only")
+    expect(titles[1]).not.toHaveClass("@max-lg/stepper:sr-only")
+    for (const index of [0, 2, 3]) expect(titles[index]).toHaveClass("@max-lg/stepper:sr-only")
   })
 
   it("stacks steps in a vertical stepper, with every title in view", () => {
     render(<Setup value={1} orientation="vertical" />)
     expect(screen.getByRole("navigation")).toHaveAttribute("data-orientation", "vertical")
     for (const title of document.querySelectorAll("[data-slot=stepper-title]"))
-      expect(title).not.toHaveClass("@max-sm/stepper:sr-only")
+      expect(title).not.toHaveClass("@max-lg/stepper:sr-only")
   })
 
   it("takes a custom className", () => {

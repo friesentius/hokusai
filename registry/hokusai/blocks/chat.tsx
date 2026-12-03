@@ -39,55 +39,6 @@ import { AppShell } from "@/components/blocks/app-shell"
 import { initials } from "@/components/blocks/sample-data"
 import { useMediaQuery } from "@/hooks/use-media-query"
 
-interface Conversation {
-  id: string
-  name: string
-  preview: string
-  when: string
-  unread: number
-  online?: boolean
-}
-
-const conversations: Conversation[] = [
-  {
-    id: "hana",
-    name: "Hana Ishikawa",
-    preview: "Perfect, the orange looks right now.",
-    when: "10:42",
-    unread: 2,
-    online: true,
-  },
-  {
-    id: "daichi",
-    name: "Daichi Mori",
-    preview: "Pallets go out Thursday at 8.",
-    when: "09:15",
-    unread: 0,
-  },
-  {
-    id: "yui",
-    name: "Yui Sato",
-    preview: "You: Sending the revised quote today.",
-    when: "Yesterday",
-    unread: 0,
-    online: true,
-  },
-  {
-    id: "kenji",
-    name: "Kenji Aoki",
-    preview: "Can we push the report a week?",
-    when: "Mon",
-    unread: 1,
-  },
-  {
-    id: "emi",
-    name: "Emi Nakamura",
-    preview: "The sleeves look beautiful.",
-    when: "Dec 1",
-    unread: 0,
-  },
-]
-
 interface Message {
   id: string
   mine: boolean
@@ -96,33 +47,150 @@ interface Message {
   time: string
 }
 
-const thread: Message[] = [
+interface Conversation {
+  id: string
+  name: string
+  preview: string
+  when: string
+  unread: number
+  online?: boolean
+  /** The thread so far, oldest first. The last message matches the preview. */
+  messages: Message[]
+}
+
+const conversations: Conversation[] = [
   {
-    id: "m1",
-    mine: false,
-    text: "Morning! We looked at proof 3 of the catalogue last night.",
-    time: "09:58",
+    id: "hana",
+    name: "Hana Ishikawa",
+    preview: "Go ahead and print.",
+    when: "10:42",
+    unread: 2,
+    online: true,
+    messages: [
+      {
+        id: "m1",
+        mine: false,
+        text: "Morning! We looked at proof 3 of the catalogue last night.",
+        time: "09:58",
+      },
+      {
+        id: "m2",
+        mine: false,
+        text: "The cover orange reads a touch warm next to last season's books. Could you pull it back about 5%?",
+        time: "09:59",
+      },
+      {
+        id: "m3",
+        mine: true,
+        text: "Morning Hana. Yes, Ana can adjust the spot mix and run a drawdown this morning.",
+        time: "10:04",
+      },
+      {
+        id: "m4",
+        mine: true,
+        file: { name: "cover-orange-drawdown.pdf", size: "2.1 MB" },
+        time: "10:31",
+      },
+      { id: "m5", mine: false, text: "Perfect, the orange looks right now.", time: "10:42" },
+      { id: "m6", mine: false, text: "Go ahead and print.", time: "10:42" },
+    ],
   },
   {
-    id: "m2",
-    mine: false,
-    text: "The cover orange reads a touch warm next to last season's books. Could you pull it back about 5%?",
-    time: "09:59",
+    id: "daichi",
+    name: "Daichi Mori",
+    preview: "Pallets go out Thursday at 8.",
+    when: "09:15",
+    unread: 0,
+    messages: [
+      {
+        id: "m1",
+        mine: true,
+        text: "Morning Daichi. The postcards finish trimming on Wednesday. Can you collect Thursday?",
+        time: "08:52",
+      },
+      {
+        id: "m2",
+        mine: false,
+        text: "Thursday works. How many pallets should I plan for?",
+        time: "09:06",
+      },
+      { id: "m3", mine: true, text: "Two, shrink-wrapped and labelled.", time: "09:11" },
+      { id: "m4", mine: false, text: "Pallets go out Thursday at 8.", time: "09:15" },
+    ],
   },
   {
-    id: "m3",
-    mine: true,
-    text: "Morning Hana. Yes, Ana can adjust the spot mix and run a drawdown this morning.",
-    time: "10:04",
+    id: "yui",
+    name: "Yui Sato",
+    preview: "You: Sending the revised quote today.",
+    when: "Yesterday",
+    unread: 0,
+    online: true,
+    messages: [
+      {
+        id: "m1",
+        mine: false,
+        text: "Could we move the atlas up to 1,000 copies?",
+        time: "14:20",
+      },
+      {
+        id: "m2",
+        mine: false,
+        text: "Same stock, and the maps still need to lie flat.",
+        time: "14:21",
+      },
+      {
+        id: "m3",
+        mine: true,
+        text: "Yes. Lay-flat binding holds at that run, the paper cost goes up a little.",
+        time: "15:02",
+      },
+      { id: "m4", mine: true, text: "Sending the revised quote today.", time: "15:03" },
+    ],
   },
   {
-    id: "m4",
-    mine: true,
-    file: { name: "cover-orange-drawdown.pdf", size: "2.1 MB" },
-    time: "10:31",
+    id: "kenji",
+    name: "Kenji Aoki",
+    preview: "Can we push the report a week?",
+    when: "Mon",
+    unread: 1,
+    messages: [
+      {
+        id: "m1",
+        mine: true,
+        text: "Hi Kenji. The annual report is waiting on the final figures from your finance team.",
+        time: "11:30",
+      },
+      {
+        id: "m2",
+        mine: false,
+        text: "Sorry, the audit is running late on our side.",
+        time: "16:05",
+      },
+      { id: "m3", mine: false, text: "Can we push the report a week?", time: "16:06" },
+    ],
   },
-  { id: "m5", mine: false, text: "Perfect, the orange looks right now.", time: "10:42" },
-  { id: "m6", mine: false, text: "Go ahead and print.", time: "10:42" },
+  {
+    id: "emi",
+    name: "Emi Nakamura",
+    preview: "The sleeves look beautiful.",
+    when: "Dec 1",
+    unread: 0,
+    messages: [
+      {
+        id: "m1",
+        mine: true,
+        text: "The record sleeves came off the foil press this morning.",
+        time: "10:12",
+      },
+      {
+        id: "m2",
+        mine: true,
+        file: { name: "sleeve-samples.jpg", size: "4.8 MB" },
+        time: "10:14",
+      },
+      { id: "m3", mine: false, text: "The sleeves look beautiful.", time: "10:40" },
+    ],
+  },
 ]
 
 function ConversationList({ active, onOpen }: { active: string; onOpen: (id: string) => void }) {
@@ -254,7 +322,7 @@ function Bubble({ message, name }: { message: Message; name: string }) {
 }
 
 function Thread({ conversation, onBack }: { conversation: Conversation; onBack?: () => void }) {
-  const [messages, setMessages] = React.useState(thread)
+  const [messages, setMessages] = React.useState(conversation.messages)
   const scroller = React.useRef<HTMLDivElement>(null)
   // Keep the newest message in view. Scrolls only this pane, never the page or a parent frame.
   const toNewest = React.useCallback(() => {

@@ -110,7 +110,8 @@ export const componentTokens = [
   "loading-state-radius",
   "calendar-month-motion",
   "calendar-month-motion-axis",
-  "carousel-nav-motion",
+  "carousel-nav-hover-motion",
+  "carousel-nav-press-motion",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -714,13 +715,22 @@ export const tokens: readonly TokenDefinition[] = [
     fallback: "0",
   },
   {
-    name: "carousel-nav-motion",
+    name: "carousel-nav-hover-motion",
     group: "component",
-    kind: "number",
+    kind: "keyword",
     perMode: false,
     description:
-      "Whether CarouselPrevious and CarouselNext also nudge a short distance in the direction they point, on hover and on press, on top of Button's own plain press: 0 plain, 1 adds the nudge. Reduced motion always drops it. A carousel nav button's own `navMotion` sets it for one.",
-    fallback: "0",
+      "How CarouselPrevious and CarouselNext move while hovered: `none` (colour only), `lift`, `nudge` toward the slide they lead to, `arrow` (only the arrow leans ahead), `grow`, `glow` or `fill` (a primary fill wipes across in the arrow's direction). Reduced motion drops every distance and scale and keeps the colour. A nav button's own `hoverMotion` sets it for one.",
+    fallback: "none",
+  },
+  {
+    name: "carousel-nav-press-motion",
+    group: "component",
+    kind: "keyword",
+    perMode: false,
+    description:
+      "How CarouselPrevious and CarouselNext move while pressed: `preset` (the preset's own press, as any Button), `none`, `squash`, `push` toward the slide they lead to, `sink`, `spring` (squash, then back on the enter curve over the slow duration), `kick` (the arrow shoots ahead) or `pulse` (a ring ripples out on each click). Reduced motion drops every distance and scale. A nav button's own `pressMotion` sets it for one.",
+    fallback: "preset",
   },
 ]
 

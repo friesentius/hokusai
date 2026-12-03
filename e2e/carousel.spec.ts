@@ -150,7 +150,59 @@ test.describe("rapid clicks, under normal motion", () => {
   })
 })
 
-test("CarouselNext and CarouselPrevious mirror Button's own transition-property list", async ({
+/**
+ * A real, held click at a point on the button: the pointer goes down, stays down for a
+ * moment as a person's does, and comes back up at the same spot. A click only fires if the
+ * button is still under the pointer when it comes up, so anything that moves the button
+ * from under a still pointer while it is held loses the click.
+ */
+async function heldClick(button: Locator, x: number, y: number) {
+  const page = button.page()
+  const box = (await button.boundingBox())!
+  await page.mouse.move(box.x + box.width * x, box.y + box.height * y)
+  await page.mouse.down()
+  await page.waitForTimeout(160)
+  await page.mouse.up()
+  await page.mouse.move(0, 0)
+}
+
+test.describe("held clicks", () => {
+  for (const preset of ["sumi", "ember", "ledger"] as const) {
+    for (const [where, x, y] of [
+      ["near the top", 0.5, 0.12],
+      ["near the bottom", 0.5, 0.88],
+      ["near the inline start", 0.12, 0.5],
+      ["near the inline end", 0.88, 0.5],
+    ] as const) {
+      test(`a held click ${where} of the button steps the carousel, in ${preset}`, async ({
+        page,
+      }) => {
+        await openComponent(page, "carousel", { preset })
+        const carousel = page.locator('[data-slot="carousel"]').nth(0)
+        await heldClick(next(carousel), x, y)
+        await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
+        await heldClick(previous(carousel), x, y)
+        await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("1 of 4")
+      })
+    }
+  }
+
+  test("a held button stays where it is, so the pointer never slips off it", async ({ page }) => {
+    await openComponent(page, "carousel")
+    const button = next(page.locator('[data-slot="carousel"]').nth(0))
+    const before = (await button.boundingBox())!
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(300)
+    const held = (await button.boundingBox())!
+    await page.mouse.up()
+    // Sumi's own press squashes to 0.98 about the centre, so the centre stays put.
+    expect(held.y + held.height / 2).toBeCloseTo(before.y + before.height / 2, 0)
+    expect(held.x + held.width / 2).toBeCloseTo(before.x + before.width / 2, 0)
+  })
+})
+
+test("CarouselNext and CarouselPrevious transition Button's own properties, plus their hover transform", async ({
   page,
 }) => {
   await openComponent(page, "button")
@@ -166,50 +218,171 @@ test("CarouselNext and CarouselPrevious mirror Button's own transition-property 
     const property = await button.evaluate(
       (element) => getComputedStyle(element).transitionProperty,
     )
-    expect(property).toBe(plainProperty)
+    expect(property).toBe(`${plainProperty}, transform`)
   }
 })
 
+/** Where the button is drawn, centre and size, as the reader sees it. */
+const drawn = (button: Locator) =>
+  button.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: box.width }
+  })
+
+/** Gives a demo's buttons a hover and press motion, as a preset's motion tokens would. */
+async function setMotion(carousel: Locator, hover: string, press: string) {
+  await carousel.evaluate(
+    (root, motion) => {
+      root.style.setProperty("--carousel-nav-hover-motion", motion.hover)
+      root.style.setProperty("--carousel-nav-press-motion", motion.press)
+    },
+    { hover, press },
+  )
+}
+
+const pressMotions = ["none", "preset", "squash", "push", "sink", "spring", "kick", "pulse"]
+
 test.describe("nav button motion", () => {
-  test("Next nudges toward the end only when navMotion is nudge, not the plain demo", async ({
+  test("by default changes colour on hover and only takes the preset's own press", async ({
+    page,
+  }) => {
+    await openComponent(page, "carousel", { preset: "ledger" })
+    const button = next(page.locator('[data-slot="carousel"]').nth(0))
+    const rest = await drawn(button)
+    await button.hover()
+    await page.waitForTimeout(300)
+    expect(await drawn(button)).toEqual(rest)
+    await page.mouse.down()
+    // Ledger's own press sinks 2px down and along.
+    await expect.poll(async () => (await drawn(button)).y).toBeCloseTo(rest.y + 2, 0)
+    await page.mouse.up()
+  })
+
+  test("Next nudges toward the end on hover and pushes on press, Previous toward the start", async ({
     page,
   }) => {
     await openComponent(page, "carousel")
-    const plain = next(page.locator('[data-slot="carousel"]').nth(0))
-    const nudging = next(page.locator('[data-slot="carousel"]').nth(2))
+    const carousel = page.locator('[data-slot="carousel"]').nth(2)
+    const nextButton = next(carousel)
+    const rest = await drawn(nextButton)
+    await nextButton.hover()
+    await expect.poll(async () => (await drawn(nextButton)).x).toBeGreaterThan(rest.x + 3)
+    await page.mouse.down()
+    await expect.poll(async () => (await drawn(nextButton)).x).toBeGreaterThan(rest.x + 8)
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
 
-    const plainBefore = await plain.evaluate((el) => el.getBoundingClientRect().left)
-    await plain.hover()
-    const plainAfter = await plain.evaluate((el) => el.getBoundingClientRect().left)
-    expect(plainAfter).toBeCloseTo(plainBefore, 0)
-
-    const nudgeBefore = await nudging.evaluate((el) => el.getBoundingClientRect().left)
-    await nudging.hover()
-    await expect
-      .poll(() => nudging.evaluate((el) => el.getBoundingClientRect().left))
-      .toBeGreaterThan(nudgeBefore + 1)
+    const previousButton = previous(carousel)
+    const before = await drawn(previousButton)
+    await previousButton.hover()
+    await expect.poll(async () => (await drawn(previousButton)).x).toBeLessThan(before.x - 3)
   })
 
-  test("Previous nudges toward the start when navMotion is nudge", async ({ page }) => {
+  test("mirrors its directional motion under rtl", async ({ page }) => {
     await openComponent(page, "carousel")
     const carousel = page.locator('[data-slot="carousel"]').nth(2)
-    // Previous starts disabled at the first slide, so move on first to enable it.
-    await next(carousel).click()
-    const button = previous(carousel)
-    const before = await button.evaluate((el) => el.getBoundingClientRect().left)
+    await carousel.evaluate((element) => element.setAttribute("dir", "rtl"))
+    const button = next(carousel)
+    const rest = await drawn(button)
     await button.hover()
-    await expect
-      .poll(() => button.evaluate((el) => el.getBoundingClientRect().left))
-      .toBeLessThan(before - 1)
+    await expect.poll(async () => (await drawn(button)).x).toBeLessThan(rest.x - 3)
   })
 
-  test("drops the nudge under reduced motion", async ({ page }) => {
+  test("moves the arrow toward the inline end under rtl, on an arrow hover and a kick press", async ({
+    page,
+  }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    await carousel.evaluate((element) => element.setAttribute("dir", "rtl"))
+    await setMotion(carousel, "arrow", "kick")
+    const arrow = next(carousel).locator("svg")
+    const rest = (await arrow.boundingBox())!
+    await next(carousel).hover()
+    await expect.poll(async () => (await arrow.boundingBox())!.x).toBeLessThan(rest.x - 3)
+    const hovered = (await arrow.boundingBox())!
+    await page.mouse.down()
+    await expect.poll(async () => (await arrow.boundingBox())!.x).toBeLessThan(hovered.x - 3)
+    await page.mouse.up()
+  })
+
+  test("follows --carousel-nav-hover-motion and --carousel-nav-press-motion when its props are unset", async ({
+    page,
+  }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    await carousel.evaluate((element) => {
+      element.style.setProperty("--carousel-nav-hover-motion", "grow")
+      element.style.setProperty("--carousel-nav-press-motion", "squash")
+    })
+    const button = next(carousel)
+    const rest = await drawn(button)
+    await button.hover()
+    await expect(button).toHaveAttribute("data-hover-motion", "grow")
+    await expect.poll(async () => (await drawn(button)).width).toBeGreaterThan(rest.width + 1)
+    await page.mouse.down()
+    await expect(button).toHaveAttribute("data-press-motion", "squash")
+    await expect.poll(async () => (await drawn(button)).width).toBeLessThan(rest.width - 1)
+    await page.mouse.up()
+  })
+
+  for (const press of pressMotions) {
+    test(`a held click at the trailing edge lands with a nudge hover and a ${press} press`, async ({
+      page,
+    }) => {
+      await openComponent(page, "carousel")
+      const carousel = page.locator('[data-slot="carousel"]').nth(0)
+      await setMotion(carousel, "nudge", press)
+      // Next leans toward the end, away from a pointer at its inline start edge.
+      await heldClick(next(carousel), 0.05, 0.5)
+      await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("2 of 4")
+      await heldClick(previous(carousel), 0.95, 0.5)
+      await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("1 of 4")
+    })
+  }
+
+  test("three quick clicks land three slides on with every press motion", async ({ page }) => {
+    await openComponent(page, "carousel")
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    const button = next(carousel)
+    for (const press of pressMotions) {
+      await carousel.evaluate((root) =>
+        root
+          .querySelector('[data-slot="carousel-content"]')!
+          .scrollTo({ left: 0, behavior: "instant" }),
+      )
+      await expect.poll(() => slideAtStart(carousel)).toBe("1 of 4")
+      await setMotion(carousel, "lift", press)
+      await button.click()
+      await button.click()
+      await button.click()
+      await expect.poll(() => slideAtStart(carousel), { timeout: 5000 }).toBe("4 of 4")
+    }
+  })
+
+  test("drops every distance and scale under reduced motion", async ({ page }) => {
     await reduceMotion(page)
     await openComponent(page, "carousel")
-    const button = next(page.locator('[data-slot="carousel"]').nth(2))
-    const before = await button.evaluate((el) => el.getBoundingClientRect().left)
-    await button.hover()
-    const after = await button.evaluate((el) => el.getBoundingClientRect().left)
-    expect(after).toBeCloseTo(before, 0)
+    const carousel = page.locator('[data-slot="carousel"]').nth(0)
+    const button = next(carousel)
+    for (const [hover, press] of [
+      ["nudge", "push"],
+      ["lift", "sink"],
+      ["grow", "squash"],
+      ["fill", "spring"],
+    ] as const) {
+      // Each press below is a click too, so start each pair back at the first slide.
+      await carousel.evaluate((root) =>
+        root.querySelector('[data-slot="carousel-content"]')!.scrollTo({ left: 0 }),
+      )
+      await expect.poll(() => slideAtStart(carousel)).toBe("1 of 4")
+      await setMotion(carousel, hover, press)
+      const rest = await drawn(button)
+      await button.hover()
+      await page.mouse.down()
+      await page.waitForTimeout(200)
+      expect(await drawn(button)).toEqual(rest)
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+    }
   })
 })

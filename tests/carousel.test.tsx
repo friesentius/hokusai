@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import type * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
@@ -55,25 +56,101 @@ describe("Carousel", () => {
     expect(scrollIntoView.mock.calls[0]![0]).not.toHaveProperty("behavior")
   })
 
-  it("exposes navMotion as a data attribute on each button", () => {
+  it("leaves the default motion, colour-only hover and the preset's own press, to plain CSS", () => {
+    render(<Gallery />)
+    const next = screen.getByRole("button", { name: "Next slide" })
+    expect(next).not.toHaveAttribute("data-hover-motion")
+    expect(next).not.toHaveAttribute("data-press-motion")
+  })
+
+  it("exposes hoverMotion and pressMotion as data attributes on each button", () => {
     render(
       <Carousel aria-label="Proof pages">
         <CarouselContent>
           <CarouselItem>Page one</CarouselItem>
           <CarouselItem>Page two</CarouselItem>
         </CarouselContent>
-        <CarouselPrevious navMotion="nudge" />
-        <CarouselNext navMotion="plain" />
+        <CarouselPrevious hoverMotion="nudge" pressMotion="push" />
+        <CarouselNext hoverMotion="fill" pressMotion="spring" />
       </Carousel>,
     )
-    expect(screen.getByRole("button", { name: "Previous slide" })).toHaveAttribute(
-      "data-nav-motion",
-      "nudge",
+    const previous = screen.getByRole("button", { name: "Previous slide" })
+    const next = screen.getByRole("button", { name: "Next slide" })
+    expect(previous).toHaveAttribute("data-hover-motion", "nudge")
+    expect(previous).toHaveAttribute("data-press-motion", "push")
+    expect(next).toHaveAttribute("data-hover-motion", "fill")
+    expect(next).toHaveAttribute("data-press-motion", "spring")
+  })
+
+  // jsdom compiles no Tailwind, so these set the custom properties the button's own classes
+  // resolve the tokens into, --carousel-nav-hover and --carousel-nav-press; e2e/carousel.spec.ts
+  // covers the tokens themselves in a real build.
+  it("follows the motion tokens when its own props are unset, read as the pointer arrives", () => {
+    render(
+      <Carousel aria-label="Proof pages">
+        <CarouselContent>
+          <CarouselItem>Page one</CarouselItem>
+          <CarouselItem>Page two</CarouselItem>
+        </CarouselContent>
+        <CarouselNext
+          style={
+            {
+              "--carousel-nav-hover": "lift",
+              "--carousel-nav-press": "squash",
+            } as React.CSSProperties
+          }
+        />
+      </Carousel>,
     )
-    expect(screen.getByRole("button", { name: "Next slide" })).toHaveAttribute(
-      "data-nav-motion",
-      "plain",
+    const next = screen.getByRole("button", { name: "Next slide" })
+    fireEvent.pointerEnter(next)
+    expect(next).toHaveAttribute("data-hover-motion", "lift")
+    expect(next).toHaveAttribute("data-press-motion", "squash")
+  })
+
+  it("keeps its own props over the tokens, and ignores a token naming no motion", () => {
+    render(
+      <Carousel aria-label="Proof pages">
+        <CarouselContent>
+          <CarouselItem>Page one</CarouselItem>
+          <CarouselItem>Page two</CarouselItem>
+        </CarouselContent>
+        <CarouselNext
+          hoverMotion="glow"
+          style={
+            {
+              "--carousel-nav-hover": "lift",
+              "--carousel-nav-press": "wobble",
+            } as React.CSSProperties
+          }
+        />
+      </Carousel>,
     )
+    const next = screen.getByRole("button", { name: "Next slide" })
+    fireEvent.focus(next)
+    expect(next).toHaveAttribute("data-hover-motion", "glow")
+    expect(next).not.toHaveAttribute("data-press-motion")
+  })
+
+  it("restarts the pulse ring on each click and still steps the carousel", async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
+    render(
+      <Carousel aria-label="Proof pages">
+        <CarouselContent>
+          <CarouselItem>Page one</CarouselItem>
+          <CarouselItem>Page two</CarouselItem>
+        </CarouselContent>
+        <CarouselNext pressMotion="pulse" />
+      </Carousel>,
+    )
+    const next = screen.getByRole("button", { name: "Next slide" })
+    const ring = next.querySelector('[data-slot="carousel-nav-pulse"]')!
+    expect(ring).not.toHaveAttribute("data-pulse")
+    await user.click(next)
+    expect(ring).toHaveAttribute("data-pulse")
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
   })
 })
 

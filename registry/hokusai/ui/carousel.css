@@ -1,3 +1,28 @@
+/*
+ * Carousel component tokens. The nav buttons' "pulse" press ripples a ring out from the
+ * button once per click, timed from the motion tokens; under reduced motion the ring only
+ * fades where it stands instead of spreading.
+ */
 @theme inline {
   --radius-badge: var(--badge-radius, calc(var(--radius) * 9999));
+
+  @keyframes hokusai-carousel-nav-pulse {
+    from {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 1.5;
+    }
+  }
+
+  @keyframes hokusai-carousel-nav-pulse-fade {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
 }

@@ -9,6 +9,7 @@ import {
   ApprovalCardBlock,
   PromptBarBlock,
   AlertBlock,
+  InputGroupBlock,
   AnimatedGridPatternBlock,
   AspectRatioBlock,
   AuroraTextBlock,
@@ -646,6 +647,14 @@ export const catalogue: readonly Entry[] = [
     group: "Display",
     batch: 6,
     Demo: AlertBlock,
+  },
+  {
+    slug: "input-group",
+    title: "Input group",
+    summary: "One field with an icon, a prefix or suffix, a button or a hint inside its border.",
+    group: "Forms",
+    batch: 6,
+    Demo: InputGroupBlock,
   },
 ]
 

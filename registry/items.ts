@@ -723,6 +723,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/alert.css",
   },
   {
+    name: "input-group",
+    type: "registry:ui",
+    title: "Input group",
+    description:
+      "One text field with addons inside its border: an icon, a prefix or suffix, a button or a keyboard hint.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["utils", "button"],
+    files: [{ path: "registry/hokusai/ui/input-group.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/input-group.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

@@ -11,6 +11,9 @@ import {
   CopyIcon,
   DownloadIcon,
   EyeIcon,
+  EyeOffIcon,
+  LinkIcon,
+  PaperclipIcon,
   SendIcon,
   SlidersHorizontalIcon,
   InfoIcon,
@@ -82,6 +85,14 @@ import { TaskRow, TaskRows } from "@/components/ui/task-rows"
 import { ApprovalCard } from "@/components/ui/approval-card"
 import { PromptBar } from "@/components/ui/prompt-bar"
 import { Alert, AlertAction, AlertClose, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from "@/components/ui/input-group"
 import { TextAnimate } from "@/components/ui/text-animate"
 import {
   Card,
@@ -4403,6 +4414,154 @@ export function AlertBlock() {
             </AlertAction>
             <AlertClose />
           </Alert>
+        </RightToLeft>
+      </div>
+    </Block>
+  )
+}
+
+function PasswordField() {
+  const [shown, setShown] = useState(false)
+  return (
+    <Field>
+      <FieldLabel>Studio password</FieldLabel>
+      <InputGroup>
+        <InputGroupInput
+          type={shown ? "text" : "password"}
+          defaultValue="kanagawa-wave-1831"
+          autoComplete="off"
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            size="icon"
+            aria-label={shown ? "Hide password" : "Show password"}
+            aria-pressed={shown}
+            onClick={() => setShown((value) => !value)}
+          >
+            {shown ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </Field>
+  )
+}
+
+function ShareLinkField() {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 1600)
+    return () => clearTimeout(timer)
+  }, [copied])
+  return (
+    <Field>
+      <FieldLabel>Proof link</FieldLabel>
+      <InputGroup>
+        <InputGroupAddon>
+          <LinkIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput readOnly defaultValue="hokusai.studio/p/autumn-4" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton onClick={() => setCopied(true)}>
+            {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+            {copied ? "Copied" : "Copy"}
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </Field>
+  )
+}
+
+export function InputGroupBlock() {
+  return (
+    <Block
+      id="component-input-group"
+      title="Input group"
+      note="Icons, units, buttons and hints inside one field. Tab into each: the ring goes around the whole group, and a click on an addon puts the caret in the field."
+    >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>Search runs</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput type="search" placeholder="Run, client or stock" />
+            <InputGroupAddon align="inline-end">
+              <KbdGroup>
+                <Kbd>⌘</Kbd>
+                <Kbd>K</Kbd>
+              </KbdGroup>
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+        <Field>
+          <FieldLabel>Paper weight</FieldLabel>
+          <InputGroup>
+            <InputGroupInput defaultValue="120" inputMode="numeric" autoComplete="off" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>gsm</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+          <FieldDescription>Between 60 and 350 for the Heidelberg.</FieldDescription>
+        </Field>
+        <PasswordField />
+        <ShareLinkField />
+        <Field>
+          <FieldLabel>Shop address</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <InputGroupText>https://</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput defaultValue="hokuto-offset.jp" autoComplete="off" />
+          </InputGroup>
+        </Field>
+        <Field invalid>
+          <FieldLabel>Copies</FieldLabel>
+          <InputGroup>
+            <InputGroupInput defaultValue="120" inputMode="numeric" autoComplete="off" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>copies</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+          <FieldError>Enter at least 250 copies for offset.</FieldError>
+        </Field>
+        <Field className="sm:col-span-2">
+          <FieldLabel>Note to the printer</FieldLabel>
+          <InputGroup>
+            <InputGroupTextarea placeholder="Trim marks, spot colours, delivery notes" />
+            <InputGroupAddon align="block-end" className="justify-between">
+              <InputGroupButton>
+                <PaperclipIcon aria-hidden />
+                Attach a file
+              </InputGroupButton>
+              <InputGroupText className="pe-1.5 text-xs">Read by Hokuto Offset</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+        <Field disabled>
+          <FieldLabel>Print shop</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput defaultValue="Hokuto Offset" />
+          </InputGroup>
+          <FieldDescription>Set by your studio owner.</FieldDescription>
+        </Field>
+        <RightToLeft>
+          <Field>
+            <FieldLabel>Right to left</FieldLabel>
+            <InputGroup>
+              <InputGroupAddon>
+                <SearchIcon aria-hidden />
+              </InputGroupAddon>
+              <InputGroupInput placeholder="Search runs" />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>Runs only</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
         </RightToLeft>
       </div>
     </Block>

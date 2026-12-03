@@ -273,7 +273,9 @@ export function FiltersPanel() {
                 <Button variant="outline" onClick={() => setFilters(cleared)}>
                   Clear all
                 </Button>
-                <SheetClose render={<Button />}>Show {results.length} runs</SheetClose>
+                <SheetClose render={<Button />}>
+                  Show {results.length} {results.length === 1 ? "run" : "runs"}
+                </SheetClose>
               </SheetFooter>
             </SheetContent>
           </Sheet>

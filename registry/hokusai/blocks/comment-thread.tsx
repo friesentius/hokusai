@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/composer"
 import { cn } from "@/lib/utils"
 
-import { initials } from "@/components/blocks/sample-data"
+import { initials, me } from "@/components/blocks/sample-data"
 
 interface Comment {
   id: string
@@ -56,7 +56,22 @@ const comments: Comment[] = [
   },
 ]
 
-function CommentItem({ comment, depth = 0 }: { comment: Comment; depth?: number }) {
+const written = (id: string, text: string): Comment => ({
+  id,
+  who: me.name,
+  when: "Just now",
+  body: text,
+})
+
+function CommentItem({
+  comment,
+  depth = 0,
+  onReply,
+}: {
+  comment: Comment
+  depth?: number
+  onReply?: (text: string) => void
+}) {
   const [replying, setReplying] = React.useState(false)
   return (
     <li className="flex gap-3">
@@ -104,7 +119,12 @@ function CommentItem({ comment, depth = 0 }: { comment: Comment; depth?: number 
           </ol>
         ) : null}
         {replying ? (
-          <Composer>
+          <Composer
+            onSubmit={(text) => {
+              onReply?.(text)
+              setReplying(false)
+            }}
+          >
             <ComposerInput placeholder={`Reply to ${comment.who.split(" ")[0]}`} />
             <ComposerFooter>
               <ComposerTools>
@@ -126,6 +146,7 @@ function CommentItem({ comment, depth = 0 }: { comment: Comment; depth?: number 
 
 /** A discussion on one thing: comments with one level of replies, resolve, and a box to add one. */
 export function CommentThread() {
+  const [thread, setThread] = React.useState(comments)
   return (
     <Card>
       <CardHeader>
@@ -135,11 +156,31 @@ export function CommentThread() {
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <ol className="flex flex-col gap-6">
-          {comments.map((comment) => (
-            <CommentItem key={comment.id} comment={comment} />
+          {thread.map((comment) => (
+            <CommentItem
+              key={comment.id}
+              comment={comment}
+              onReply={(text) =>
+                setThread((list) =>
+                  list.map((each) =>
+                    each.id === comment.id
+                      ? {
+                          ...each,
+                          replies: [
+                            ...(each.replies ?? []),
+                            written(`${each.id}r${(each.replies?.length ?? 0) + 1}`, text),
+                          ],
+                        }
+                      : each,
+                  ),
+                )
+              }
+            />
           ))}
         </ol>
-        <Composer>
+        <Composer
+          onSubmit={(text) => setThread((list) => [...list, written(`c${list.length + 1}`, text)])}
+        >
           <ComposerInput placeholder="Add a comment" />
           <ComposerFooter>
             <ComposerTools>

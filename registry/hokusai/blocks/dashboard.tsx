@@ -18,6 +18,8 @@ import { PageHeader } from "@/components/blocks/page-header"
 import { StatCards } from "@/components/blocks/stat-cards"
 import { count, runs, statusVariant } from "@/components/blocks/sample-data"
 
+const dueThisWeek = runs.filter((run) => run.dueOn >= "2026-12-09" && run.dueOn <= "2026-12-13")
+
 export function DashboardPage() {
   return (
     <AppShell active="dashboard" trail={["Dashboard"]}>
@@ -67,7 +69,7 @@ export function DashboardPage() {
           </CardAction>
         </CardHeader>
         <ul className="-mb-6 border-t">
-          {runs.slice(0, 4).map((run) => (
+          {dueThisWeek.map((run) => (
             <li key={run.id} className="flex items-center gap-4 border-b px-6 py-3 last:border-b-0">
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{run.name}</span>

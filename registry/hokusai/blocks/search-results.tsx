@@ -108,6 +108,11 @@ const kindIcon: Record<
  */
 export function SearchResultsPage({ state = "results" }: { state?: "results" | "empty" }) {
   const [query, setQuery] = React.useState(state === "empty" ? "harbour lanterns" : "autumn")
+  const [submitted, setSubmitted] = React.useState(query)
+  const search = (event: React.FormEvent) => {
+    event.preventDefault()
+    setSubmitted(query)
+  }
   const [tab, setTab] = React.useState("all")
   const shown =
     state === "empty" ? [] : results.filter((result) => tab === "all" || result.kind === tab)
@@ -115,7 +120,7 @@ export function SearchResultsPage({ state = "results" }: { state?: "results" | "
     <AppShell active="runs" trail={["Search"]}>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <search> is still unknown to some browsers; the role makes the landmark in all of them. */}
-        <form role="search" onSubmit={(event) => event.preventDefault()} className="flex gap-2">
+        <form role="search" onSubmit={search} className="flex gap-2">
           <InputGroup className="h-11 flex-1">
             <InputGroupAddon>
               <SearchIcon aria-hidden />
@@ -138,14 +143,20 @@ export function SearchResultsPage({ state = "results" }: { state?: "results" | "
               <EmptyStateMedia>
                 <SearchIcon aria-hidden />
               </EmptyStateMedia>
-              <EmptyStateTitle>Nothing found for “{query}”</EmptyStateTitle>
+              <EmptyStateTitle>Nothing found for “{submitted}”</EmptyStateTitle>
               <EmptyStateDescription>
                 Try fewer words, a client's name or a run number such as RUN-1042. Search looks at
                 runs, clients, files and notes.
               </EmptyStateDescription>
             </EmptyStateHeader>
             <EmptyStateContent>
-              <Button variant="outline" onClick={() => setQuery("harbour")}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setQuery("harbour")
+                  setSubmitted("harbour")
+                }}
+              >
                 Search “harbour”
               </Button>
               <Button variant="ghost">
@@ -181,7 +192,7 @@ export function SearchResultsPage({ state = "results" }: { state?: "results" | "
               </Select>
             </div>
             <p className="-mt-2 text-[0.8125rem] text-muted-foreground" aria-live="polite">
-              {shown.length} {shown.length === 1 ? "result" : "results"} for “{query}” in 0.12
+              {shown.length} {shown.length === 1 ? "result" : "results"} for “{submitted}” in 0.12
               seconds
             </p>
             <ol className="flex flex-col gap-1">
@@ -201,10 +212,10 @@ export function SearchResultsPage({ state = "results" }: { state?: "results" | "
                           {result.path}
                         </span>
                         <span className="text-[0.9375rem] font-medium">
-                          <Highlight text={result.title} query={query} />
+                          <Highlight text={result.title} query={submitted} />
                         </span>
                         <span className="line-clamp-2 text-sm text-pretty text-muted-foreground">
-                          <Highlight text={result.excerpt} query={query} />
+                          <Highlight text={result.excerpt} query={submitted} />
                         </span>
                         <span className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                           <Badge variant="outline" className="capitalize">

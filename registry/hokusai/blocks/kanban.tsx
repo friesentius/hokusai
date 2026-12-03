@@ -130,6 +130,7 @@ export function KanbanBoard() {
   const move = (id: string, column: RunStatus) =>
     setItems((list) => {
       const card = list.find((item) => item.id === id)!
+      if (card.column === column) return list
       const status = card.status === "Delayed" && column === "On press" ? "Delayed" : column
       // A card moved on lands at the foot of its new column.
       return [...list.filter((item) => item.id !== id), { ...card, column, status }]
@@ -156,7 +157,7 @@ export function KanbanBoard() {
                   {column}
                   <span className="text-muted-foreground tabular-nums">
                     {cards.length}
-                    <span className="sr-only"> runs</span>
+                    <span className="sr-only">{cards.length === 1 ? " run" : " runs"}</span>
                   </span>
                 </h2>
                 <Button variant="ghost" size="icon-sm" aria-label={`Add a run to ${column}`}>

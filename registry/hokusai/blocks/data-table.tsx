@@ -478,7 +478,7 @@ export function RunsTable({ state = "data" }: { state?: TableState }) {
               aria-label="Archive selected runs"
               onClick={() => {
                 toast.add({
-                  title: `${selection.length} runs archived`,
+                  title: `${selection.length} ${selection.length === 1 ? "run" : "runs"} archived`,
                   actionProps: { children: "Undo" },
                 })
                 setSelected([])

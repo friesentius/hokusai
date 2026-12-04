@@ -68,7 +68,8 @@ function shadcnCli() {
  */
 function shadcn(args, { capture = false } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [shadcnCli().bin, ...args], {
+    const fixes = new URL("./shadcn-fixes.js", import.meta.url).href
+    const child = spawn(process.execPath, ["--import", fixes, shadcnCli().bin, ...args], {
       stdio: ["inherit", capture ? "pipe" : "inherit", capture ? "pipe" : "inherit"],
     })
     let stdout = ""

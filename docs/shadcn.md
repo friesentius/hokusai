@@ -27,4 +27,6 @@ npx shadcn@4.23.1 add ./preset-<name>.json                   # a preset exported
 npx shadcn@4.23.1 add @hokusai/skill                         # the agent skill
 ```
 
+In a Vite app the shadcn CLI drops the `"use client"` directive from the files it installs, but shadcn 4.23.1 drops it from only some of them, depending on what else the same command installs. The directive is harmless in Vite, but a later `add` can then ask to overwrite a file you never changed. The Hokusai CLI fixes this in the shadcn CLI it runs.
+
 A project set up this way works with the Hokusai CLI too: `npx hokusai-cli add <name>` reads the same `@hokusai` entry in `components.json`.

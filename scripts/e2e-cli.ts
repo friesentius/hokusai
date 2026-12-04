@@ -150,11 +150,13 @@ async function hokusai(app: string, args: string[], env: NodeJS.ProcessEnv) {
 }
 
 /**
- * The documented command at a terminal, answering each of its overwrite prompts with `answer`.
- * Returns its exit code and how many prompts it answered.
+ * The documented command at a terminal, answering each of its yes or no questions by typing
+ * `answer`: a key alone for the shadcn CLI's prompts, which take a key press, and a key and
+ * Enter for the Hokusai CLI's own, which take a line. Returns its exit code and how many
+ * questions it answered.
  */
-function atTerminal(app: string, args: string[], env: NodeJS.ProcessEnv, answer: "y" | "n") {
-  step(`${HOKUSAI} ${args.join(" ")}, at a terminal, answering ${answer}`)
+function atTerminal(app: string, args: string[], env: NodeJS.ProcessEnv, answer: "n" | "n\r") {
+  step(`${HOKUSAI} ${args.join(" ")}, at a terminal, answering no`)
   const command = `stty cols 100 rows 30; exec npx ${cli.name} ${args.join(" ")}`
   return new Promise<{ code: number; prompts: number }>((resolve, reject) => {
     const child = spawn(
@@ -171,7 +173,7 @@ function atTerminal(app: string, args: string[], env: NodeJS.ProcessEnv, answer:
     child.stdout.on("data", (chunk: Buffer) => {
       process.stdout.write(chunk)
       pending += chunk
-      if (pending.includes("Would you like to overwrite?") && pending.includes("(y/N)")) {
+      if (pending.includes("(y/N)")) {
         pending = ""
         prompts++
         child.stdin.write(answer)
@@ -224,7 +226,8 @@ function itemsInstalled(baseUrl: string, names: string[]): Map<string, Published
 
 /**
  * Checks a component or utility file the CLI wrote in a Vite app is Hokusai's, unchanged but for
- * the "use client" directive, which the shadcn CLI drops outside a React Server Components app.
+ * the "use client" directive, which the shadcn CLI drops outside a React Server Components app:
+ * from every file, as the CLI fixes shadcn to, never from some files and not others.
  */
 function assertHokusaiFile(app: string, file: string) {
   const sources: Record<string, string> = { "src/lib/utils.ts": "lib/utils.ts" }
@@ -232,9 +235,8 @@ function assertHokusaiFile(app: string, file: string) {
   const source = sources[file] ?? (ui && `ui/${ui}`)
   assert(source, `${file} is a file Hokusai installs`)
   assert(
-    withoutUseClientDirective(read(path.join(app, file))) ===
-      withoutUseClientDirective(registrySource(source)),
-    `${file} is Hokusai's, unchanged`,
+    read(path.join(app, file)) === withoutUseClientDirective(registrySource(source)),
+    `${file} is Hokusai's, unchanged but for "use client"`,
   )
 }
 
@@ -260,6 +262,7 @@ try {
     "package/bin/hokusai.js",
     "package/lib/cli.js",
     "package/lib/hokusai.js",
+    "package/lib/shadcn-fixes.js",
     "package/package.json",
   ]
   assert(
@@ -348,6 +351,26 @@ try {
   const local = await hokusai(fresh, ["add", "./preset-ember-studio.json"], env)
   assert(local.code === 0, "add of a local preset succeeds")
   assert(read(path.join(fresh, "src/index.css")).includes("--radius: 1.125rem;"), "sets --radius")
+  commit(fresh, "Add an exported preset")
+
+  // The README's order: components, then patterns, which pull some of those components in again.
+  // Untouched components must not read as changed files, which the shadcn CLI drops the
+  // "use client" directive from in a Vite app.
+  step("Every component, then every pattern, as two adds")
+  const uiNames = sourceItems.filter((item) => item.type === "registry:ui").map((item) => item.name)
+  const allComponents = await hokusai(fresh, ["add", ...uiNames], env)
+  assert(allComponents.code === 0, "add of every component succeeds")
+  commit(fresh, "Add every component")
+  const patternNames = sourceItems
+    .filter((item) => item.type === "registry:block" || item.type === "registry:hook")
+    .map((item) => item.name)
+  const allPatterns = await hokusai(fresh, ["add", ...patternNames], env)
+  assert(allPatterns.code === 0, "add of every pattern after the components succeeds")
+  for (const name of uiNames) assertHokusaiFile(fresh, `src/components/ui/${name}.tsx`)
+  commit(fresh, "Add every pattern")
+  const patternsAgain = await hokusai(fresh, ["add", ...patternNames], env)
+  assert(patternsAgain.code === 0, "add of every pattern again succeeds")
+  assertUnchanged(fresh, "add of every pattern again")
 
   step("Scaffold a Vite app with a shadcn/ui setup, another registry and a changed button")
   const existing = await scaffold(work, "existing")
@@ -369,6 +392,9 @@ try {
   const refused = await hokusai(existing, ["init"], env)
   assert(refused.code === 1 && refused.output.includes("--force"), "init asks for --force")
   assertUnchanged(existing, "init without consent")
+  const declinedInit = await atTerminal(existing, ["init"], env, "n\r")
+  assert(declinedInit.code === 1 && declinedInit.prompts === 1, "init asks once, and stops at no")
+  assertUnchanged(existing, "init declined at the terminal")
   const notSetUp = await hokusai(existing, ["add", "button"], env)
   assert(notSetUp.code === 1 && notSetUp.output.includes("init first"), "add needs init")
   assertUnchanged(existing, "add before init")

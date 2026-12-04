@@ -63,7 +63,7 @@ const tableStates: readonly TableState[] = ["data", "loading", "empty", "no-resu
 export type CategoryId = BlockCategory
 
 export interface Pattern {
-  /** The registry item's name: it installs as `@hokusai/<id>`. */
+  /** The registry item's name, which `hokusai add <id>` installs. */
   id: string
   /** A page fills the screen; a section is a piece of one. */
   kind: "page" | "section"

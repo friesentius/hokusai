@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   install:
-    name: Install the release from its tag in a fresh Vite app
+    name: Install the release from its tag with the shadcn CLI and the packed Hokusai CLI
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,3 +27,4 @@ jobs:
           fi
       - run: npm run generate:check
       - run: npm run registry:e2e -- --release
+      - run: npm run cli:e2e -- --release

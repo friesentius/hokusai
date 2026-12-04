@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 
 import { sourceItems, type SourceItem } from "../../registry/items.ts"
-import { REPOSITORY, SHADCN } from "../../registry/release.ts"
+import { HOKUSAI, REPOSITORY } from "../../registry/release.ts"
 import type { Preset } from "../../tokens/preset.ts"
 import { defaultPreset, presets } from "../../tokens/presets/index.ts"
 import { AUTHOR, ITEM_SCHEMA, presetCss, presetThemeItem } from "../../tokens/serialize.ts"
@@ -127,7 +127,7 @@ function baseItem(
     files: [],
     cssVars: { theme: layer.theme, ...values.cssVars },
     css: { ...values.css, ...layer.css },
-    docs: `Hokusai is set up with the ${preset.label} preset. Add components with "${SHADCN} add @hokusai/button", switch presets with "${SHADCN} add @hokusai/preset-<name>", and give your agent the skill with "${SHADCN} add @hokusai/skill".`,
+    docs: `Hokusai is set up with the ${preset.label} preset. Add components with "${HOKUSAI} add button", switch presets with "${HOKUSAI} add preset-<name>", and give your agent the skill with "${HOKUSAI} add skill".`,
   }
 }
 

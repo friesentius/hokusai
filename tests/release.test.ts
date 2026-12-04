@@ -3,7 +3,11 @@ import path from "node:path"
 
 import { describe, expect, it } from "vitest"
 
+import cli from "../packages/cli/package.json" with { type: "json" }
+import pkg from "../package.json" with { type: "json" }
 import {
+  CLI_PACKAGE,
+  HOKUSAI,
   RELEASE_BASE_URL,
   RELEASE_TAG,
   REPOSITORY,
@@ -24,7 +28,7 @@ const published = new Map(
 /** Every text a user reads an install command or registry URL from. */
 const documents = new Map<string, string>([
   ...outputs,
-  ...["README.md", "skills/hokusai/SKILL.md"].map(
+  ...["README.md", "docs/shadcn.md", "packages/cli/README.md", "skills/hokusai/SKILL.md"].map(
     (file) => [file, readFileSync(path.join(root, file), "utf8")] as const,
   ),
 ])
@@ -69,12 +73,54 @@ describe("the release", () => {
       for (const [command] of text.matchAll(/npx shadcn@[^\s`"']+/g)) {
         expect(command, `${file} runs ${command}`).toBe(SHADCN)
       }
+      for (const [command] of text.matchAll(/npx hokusai-ui@[^\s`"']+/g)) {
+        expect(command, `${file} runs ${command}`).toBe(`${HOKUSAI}@${VERSION}`)
+      }
     }
   })
 
-  it("documents the release install command in the README and the skill", () => {
-    for (const file of ["README.md", "skills/hokusai/SKILL.md"]) {
-      expect(documents.get(file), file).toContain(`${SHADCN} init ${RELEASE_BASE_URL}/hokusai.json`)
+  it("documents the Hokusai CLI as the way to install, and shadcn's in its own doc", () => {
+    for (const file of ["README.md", "packages/cli/README.md", "skills/hokusai/SKILL.md"]) {
+      expect(documents.get(file), file).toContain(`${HOKUSAI} init\n`)
+      expect(documents.get(file), file).toMatch(new RegExp(`${HOKUSAI} add button `))
+      expect(documents.get(file), file).not.toContain("npx shadcn")
     }
+    expect(documents.get("README.md")).toContain("(docs/shadcn.md)")
+    expect(documents.get("docs/shadcn.md")).toContain(
+      `${SHADCN} init ${RELEASE_BASE_URL}/hokusai.json`,
+    )
+  })
+
+  it("never documents npx hokusai, which runs another project's package", () => {
+    for (const [file, text] of documents) {
+      expect(text, file).not.toMatch(/npx hokusai(?!-ui\b)/)
+    }
+  })
+})
+
+describe("the Hokusai CLI", () => {
+  const lock = JSON.parse(readFileSync(path.join(root, "packages/cli/package-lock.json"), "utf8"))
+
+  it("is a public package released with the registry's version, its command hokusai", () => {
+    expect(pkg.private).toBe(true)
+    expect(CLI_PACKAGE).toBe("hokusai-ui")
+    expect(cli.version).toBe(VERSION)
+    expect(cli.bin).toEqual({ hokusai: "bin/hokusai.js" })
+    expect(cli).not.toHaveProperty("private")
+  })
+
+  it("bundles the exact shadcn CLI the install tests run, from its own lockfile", () => {
+    expect(cli.dependencies).toEqual({ shadcn: SHADCN_VERSION })
+    expect(cli.bundleDependencies).toEqual(["shadcn"])
+    expect(lock.name).toBe(cli.name)
+    expect(lock.version).toBe(cli.version)
+    expect(lock.packages[""].dependencies).toEqual(cli.dependencies)
+    expect(lock.packages["node_modules/shadcn"].version).toBe(SHADCN_VERSION)
+  })
+
+  it("ships the repository's licence", () => {
+    expect(readFileSync(path.join(root, "packages/cli/LICENSE"), "utf8")).toBe(
+      readFileSync(path.join(root, "LICENSE"), "utf8"),
+    )
   })
 })

@@ -17,21 +17,23 @@ The look belongs to the preset. Your job is to compose with the utilities so a p
 
 Check first: `components.json` with an `@hokusai` entry under `registries`, or `--motion-base` in the main stylesheet, means Hokusai is installed. Do not install it twice.
 
-A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn Vite or Next.js setup). Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and registers the `@hokusai` namespace:
+A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn/ui Vite or Next.js App Router setup). Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and records the Hokusai release in `components.json`:
 
 ```sh
-npx shadcn@4.23.1 init https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/hokusai.json
+npx hokusai-ui init
 ```
 
-Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
+Start from another preset with `--preset ember` or `--preset ledger`. Then add components by name:
 
 ```sh
-npx shadcn@4.23.1 add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress @hokusai/skeleton
+npx hokusai-ui add button input textarea checkbox radio-group switch select combobox field dialog alert-dialog sheet popover tooltip menu tabs toast card badge avatar accordion slider toggle-group table progress skeleton
 ```
 
-- Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
+- Names are Hokusai's, with no prefix. An unknown name fails with a suggestion; it never installs shadcn/ui's component of that name.
 - Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`.
-- The URL pins a release, and `components.json` keeps it, so every later `add @hokusai/...` installs from the same release. Keep the shadcn CLI version shown: it is the one Hokusai is tested with.
+- `add` installs from the release `components.json` records, so the project stays on one release. A project set up with the shadcn CLI works the same way.
+- When `add` stops and lists files that differ from Hokusai's, they hold the user's edits or another library's component of the same name. Leave them, or ask the user before you rerun with `--overwrite`.
+- In a project that already has a shadcn/ui setup, `init` stops unless you pass `--force`. It keeps the other registries and the components, but replaces `cn()` and the stylesheet's theme variables, so ask the user first.
 - **Next.js App Router:** interactive components and blocks carry `"use client"`, so a default Server Component page can import and render them. That makes every export of those files client-only, including the cva variant helpers (`badgeVariants`, `avatarVariants`, `cardVariants`, `chipVariants`, `sheetVariants`, `fieldVariants`, `toggleGroupVariants`, `toggleGroupItemVariants`): calling one from a Server Component, such as `<Link className={badgeVariants({ variant: "outline" })}>`, throws "Attempted to call badgeVariants() from the server". Call them from a Client Component, or render the component itself (`<Badge render={<Link href="…" />}>`).
 
 ## Presets
@@ -45,7 +47,7 @@ npx shadcn@4.23.1 add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/
 Switch an installed project to another preset (every token is replaced, component tokens included):
 
 ```sh
-npx shadcn@4.23.1 add @hokusai/preset-ember
+npx hokusai-ui add preset-ember
 ```
 
 **Create a preset** when the project has its own brand:
@@ -141,7 +143,7 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 
 Before you compose a screen or a section, look for a pattern: a page or section already built from the components, installed as a block. Full list with each block's exports: [references/patterns.md](references/patterns.md).
 
-- **Start from the closest one.** A sign-in page, a data table, a settings page, a pricing section, an empty state or an app shell is `npx shadcn@4.23.1 add @hokusai/<name>` away. It installs into `src/components/blocks/` with every component and block it uses, so the composition, spacing, states and responsive behaviour come with it.
+- **Start from the closest one.** A sign-in page, a data table, a settings page, a pricing section, an empty state or an app shell is `npx hokusai-ui add <name>` away. It installs into `src/components/blocks/` with every component and block it uses, so the composition, spacing, states and responsive behaviour come with it.
 - **Change the content, keep the composition.** Each block ships with sample content (`sample-data.ts`, a print studio). Replace the data, copy and links with your own; keep the layout, the order of actions and the states unless the product needs something else.
 - **Pages and sections.** Page blocks (`SignInPage`, `NoPermission`, `AppShell`) fill the screen; section blocks (`FormSection`, `PageHeader`, `EmptyStates`) sit inside one. The `Example` exports show a section in place.
 - **States are props.** Blocks that have states take them as props, such as `<SignInPage state="error" />` or `<ConfirmFlows open="delete" />`, so you can see every state before wiring your own logic.

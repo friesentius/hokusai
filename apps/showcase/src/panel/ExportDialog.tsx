@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 
+import { SHADCN } from "../../../../registry/release.ts"
 import { fontsFor } from "../../../../tokens/fonts.ts"
 import type { Preset } from "../../../../tokens/preset.ts"
 import { presetFontSetup, presetStylesheet, presetThemeItem } from "../../../../tokens/serialize.ts"
@@ -99,7 +100,9 @@ export function ExportDialog({ builder }: { builder: Builder }) {
               Download {file}
             </Button>
           </div>
-          <pre className={pre}>npx shadcn@latest add ./{file}</pre>
+          <pre className={pre}>
+            {SHADCN} add ./{file}
+          </pre>
         </div>
 
         {fonts && (

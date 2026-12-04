@@ -84,10 +84,18 @@ test("puts the values on the right in a right-to-left layout, clear of the plot"
 }) => {
   await openComponent(page, "chart")
   const chart = page.locator("[dir=rtl] [data-slot=chart]")
-  const area = (await chart.locator(".recharts-area-curve").first().boundingBox())!
+  const curve = chart.locator(".recharts-area-curve").first()
   const labels = chart.locator(".recharts-yAxis-tick-labels text")
-  for (const label of await labels.all()) {
-    const box = (await label.boundingBox())!
-    expect(box.x).toBeGreaterThanOrEqual(area.x + area.width)
-  }
+  // Recharts draws, and may redraw, after it has measured its container: retry until it has.
+  await expect(async () => {
+    const area = await curve.boundingBox()
+    expect(area).not.toBeNull()
+    const all = await labels.all()
+    expect(all.length).toBeGreaterThan(0)
+    for (const label of all) {
+      const box = await label.boundingBox()
+      expect(box).not.toBeNull()
+      expect(box!.x).toBeGreaterThanOrEqual(area!.x + area!.width)
+    }
+  }).toPass({ timeout: 10_000 })
 })

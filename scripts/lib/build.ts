@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 
 import { sourceItems, type SourceItem } from "../../registry/items.ts"
+import { REPOSITORY, SHADCN } from "../../registry/release.ts"
 import type { Preset } from "../../tokens/preset.ts"
 import { defaultPreset, presets } from "../../tokens/presets/index.ts"
 import { AUTHOR, ITEM_SCHEMA, presetCss, presetThemeItem } from "../../tokens/serialize.ts"
@@ -13,9 +14,7 @@ import { cssToRegistry, type CssObject } from "./css-to-registry.ts"
 import { patternReference } from "./pattern-reference.ts"
 import { tokenReference } from "./token-reference.ts"
 
-export const DEFAULT_BASE_URL =
-  "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r"
-export const HOMEPAGE = "https://github.com/friesentius/hokusai"
+export const HOMEPAGE = `https://github.com/${REPOSITORY}`
 
 const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json"
 const TOKEN_LAYER = "registry/hokusai/styles/hokusai.css"
@@ -53,6 +52,7 @@ export interface RegistryItem {
 
 export interface BuildOptions {
   root: string
+  /** Where the registry is served. Every item URL, dependencies included, is built from it. */
   baseUrl: string
 }
 
@@ -127,7 +127,7 @@ function baseItem(
     files: [],
     cssVars: { theme: layer.theme, ...values.cssVars },
     css: { ...values.css, ...layer.css },
-    docs: `Hokusai is set up with the ${preset.label} preset. Add components with "npx shadcn@latest add @hokusai/button", switch presets with "npx shadcn@latest add @hokusai/preset-<name>", and give your agent the skill with "npx shadcn@latest add @hokusai/skill".`,
+    docs: `Hokusai is set up with the ${preset.label} preset. Add components with "${SHADCN} add @hokusai/button", switch presets with "${SHADCN} add @hokusai/preset-<name>", and give your agent the skill with "${SHADCN} add @hokusai/skill".`,
   }
 }
 

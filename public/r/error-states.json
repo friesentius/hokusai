@@ -17,11 +17,11 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/alert.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/spinner.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/alert.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/spinner.json"
   ],
   "categories": [
     "states"

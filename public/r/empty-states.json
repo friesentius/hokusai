@@ -17,9 +17,9 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json"
   ],
   "categories": [
     "states"

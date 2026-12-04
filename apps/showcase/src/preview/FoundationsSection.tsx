@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
+import { SHADCN } from "../../../../registry/release.ts"
 import type { ColorToken } from "../../../../tokens/schema.ts"
 import type { Builder } from "../builder.ts"
 import { familyOf } from "../fonts.ts"
@@ -99,7 +100,7 @@ function TypePanel({ builder }: { builder: Builder }) {
           voice and code face here comes from the preset.
         </p>
         <code className="w-fit rounded-md bg-muted px-2 py-1 font-mono text-[0.8125rem]">
-          npx shadcn@latest add @hokusai/button
+          {SHADCN} add @hokusai/button
         </code>
       </div>
       <dl className="mt-auto grid grid-cols-3 gap-3 border-t pt-4 text-[0.8125rem]">

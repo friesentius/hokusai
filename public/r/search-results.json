@@ -17,15 +17,15 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/empty-state.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/kbd.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/pagination.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/select.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/tabs.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/kbd.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/pagination.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/tabs.json"
   ],
   "categories": [
     "data"

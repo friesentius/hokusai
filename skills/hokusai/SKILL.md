@@ -20,17 +20,18 @@ Check first: `components.json` with an `@hokusai` entry under `registries`, or `
 A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn Vite or Next.js setup). Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and registers the `@hokusai` namespace:
 
 ```sh
-npx shadcn@latest init https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/hokusai.json
+npx shadcn@4.23.1 init https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/hokusai.json
 ```
 
 Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:
 
 ```sh
-npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress @hokusai/skeleton
+npx shadcn@4.23.1 add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/checkbox @hokusai/radio-group @hokusai/switch @hokusai/select @hokusai/combobox @hokusai/field @hokusai/dialog @hokusai/alert-dialog @hokusai/sheet @hokusai/popover @hokusai/tooltip @hokusai/menu @hokusai/tabs @hokusai/toast @hokusai/card @hokusai/badge @hokusai/avatar @hokusai/accordion @hokusai/slider @hokusai/toggle-group @hokusai/table @hokusai/progress @hokusai/skeleton
 ```
 
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
 - Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`.
+- The URL pins a release, and `components.json` keeps it, so every later `add @hokusai/...` installs from the same release. Keep the shadcn CLI version shown: it is the one Hokusai is tested with.
 
 ## Presets
 
@@ -43,7 +44,7 @@ npx shadcn@latest add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/
 Switch an installed project to another preset (every token is replaced, component tokens included):
 
 ```sh
-npx shadcn@latest add @hokusai/preset-ember
+npx shadcn@4.23.1 add @hokusai/preset-ember
 ```
 
 **Create a preset** when the project has its own brand:
@@ -139,7 +140,7 @@ Every Hokusai component sets `data-slot` (and Button also `data-variant` and `da
 
 Before you compose a screen or a section, look for a pattern: a page or section already built from the components, installed as a block. Full list with each block's exports: [references/patterns.md](references/patterns.md).
 
-- **Start from the closest one.** A sign-in page, a data table, a settings page, a pricing section, an empty state or an app shell is `npx shadcn@latest add @hokusai/<name>` away. It installs into `src/components/blocks/` with every component and block it uses, so the composition, spacing, states and responsive behaviour come with it.
+- **Start from the closest one.** A sign-in page, a data table, a settings page, a pricing section, an empty state or an app shell is `npx shadcn@4.23.1 add @hokusai/<name>` away. It installs into `src/components/blocks/` with every component and block it uses, so the composition, spacing, states and responsive behaviour come with it.
 - **Change the content, keep the composition.** Each block ships with sample content (`sample-data.ts`, a print studio). Replace the data, copy and links with your own; keep the layout, the order of actions and the states unless the product needs something else.
 - **Pages and sections.** Page blocks (`SignInPage`, `NoPermission`, `AppShell`) fill the screen; section blocks (`FormSection`, `PageHeader`, `EmptyStates`) sit inside one. The `Example` exports show a section in place.
 - **States are props.** Blocks that have states take them as props, such as `<SignInPage state="error" />` or `<ConfirmFlows open="delete" />`, so you can see every state before wiring your own logic.

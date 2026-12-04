@@ -1,17 +1,21 @@
 /**
  * End-to-end install test: what a user does, in a brand-new Vite app.
  *
- * 1. Scaffold a fresh Vite + React + TypeScript app and add Tailwind CSS v4.
- * 2. Serve a build of this registry over HTTP.
+ * 1. Serve the release build of this registry over HTTP, at the release's own path on a local
+ *    origin, so only the host differs from the release.
+ * 2. Scaffold a fresh Vite + React + TypeScript app and add Tailwind CSS v4.
  * 3. `shadcn init <registry>/hokusai.json`, then add the components, the blocks and the agent skill.
  * 4. Check the installed files are Hokusai's, render them in the app and run its production build,
  *    which type-checks every installed block.
  * 5. Check that switching preset (init sumi, add preset-ember) equals a fresh init of hokusai-ember.
  * 6. Install a preset exported from the builder from a local file.
+ * 7. Check the CLI fetched every registry file from the release, and nothing outside it.
  *
- *   node scripts/e2e-install.ts [--keep] [--dir <path>]
+ *   node scripts/e2e-install.ts [--keep] [--dir <path>] [--release]
  *
  * Needs network access to the npm registry. --keep leaves the app on disk and prints its path.
+ * --release installs from the published release at its git tag instead of a local build, after
+ * checking that the files served there are this checkout's release build, byte for byte.
  */
 import { spawn } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -28,7 +32,8 @@ import { typefaces } from "../tokens/fonts.ts"
 import { definePreset } from "../tokens/preset.ts"
 import { sumi } from "../tokens/presets/index.ts"
 import { presetThemeItem } from "../tokens/serialize.ts"
-import { buildAll } from "./lib/build.ts"
+import { RELEASE_BASE_URL, releaseBaseUrl, SHADCN_VERSION, VERSION } from "../registry/release.ts"
+import { buildAll, type Outputs } from "./lib/build.ts"
 
 /** The stack of a catalogue typeface by its label. */
 const typeface = (label: string) => {
@@ -40,7 +45,11 @@ const typeface = (label: string) => {
 const repo = path.resolve(import.meta.dirname, "..")
 const shadcn = path.join(repo, "node_modules/.bin/shadcn")
 const { values } = parseArgs({
-  options: { keep: { type: "boolean", default: false }, dir: { type: "string" } },
+  options: {
+    keep: { type: "boolean", default: false },
+    dir: { type: "string" },
+    release: { type: "boolean", default: false },
+  },
 })
 
 const work = values.dir
@@ -75,16 +84,22 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`Assertion failed: ${message}`)
 }
 
-async function serve(dir: string): Promise<{ server: Server; url: string }> {
+/** A registry request the local server answered: its URL path and status. */
+interface Served {
+  path: string
+  status: number
+}
+
+async function serve(dir: string, served: Served[]): Promise<{ server: Server; url: string }> {
   const server = createServer((request, response) => {
-    const file = path.join(
-      dir,
-      decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname),
-    )
+    const requested = decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)
+    const file = path.join(dir, requested)
     if (!file.startsWith(dir) || !existsSync(file)) {
+      served.push({ path: requested, status: 404 })
       response.writeHead(404).end()
       return
     }
+    served.push({ path: requested, status: 200 })
     // raw.githubusercontent.com, where the README points, serves JSON as text/plain.
     response.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(readFileSync(file))
   })
@@ -472,19 +487,56 @@ export default function App() {
 }
 `
 
+/** The registry files of a build, by the URL they are served at. */
+function published(outputs: Outputs, baseUrl: string): Map<string, string> {
+  const files = new Map<string, string>()
+  for (const [file, content] of outputs) {
+    if (file.startsWith("public/r/")) {
+      files.set(`${baseUrl}/${file.slice("public/r/".length)}`, content)
+    }
+  }
+  return files
+}
+
+async function fetchText(url: string): Promise<string> {
+  const response = await fetch(url)
+  assert(response.ok, `${url} answers ${response.status}`)
+  return response.text()
+}
+
 let server: Server | undefined
+const served: Served[] = []
 try {
   step(`Working in ${work}`)
-  const registryDir = path.join(work, "registry")
-  const started = await serve(registryDir)
-  server = started.server
-  const baseUrl = `${started.url}/r`
-  for (const [file, content] of buildAll({ root: repo, baseUrl })) {
-    if (!file.startsWith("public/r/")) continue
-    const target = path.join(registryDir, "r", file.slice("public/r/".length))
-    mkdirSync(path.dirname(target), { recursive: true })
-    writeFileSync(target, content)
+  let baseUrl: string
+  if (values.release) {
+    baseUrl = RELEASE_BASE_URL
+    step(`The registry at ${baseUrl} is this checkout's release build`)
+    for (const [url, content] of published(buildAll({ root: repo, baseUrl }), baseUrl)) {
+      assert((await fetchText(url)) === content, `${url} matches the release build of v${VERSION}`)
+    }
+  } else {
+    const registryDir = path.join(work, "registry")
+    const started = await serve(registryDir, served)
+    server = started.server
+    // The release's own URL with only the origin swapped, so its path and links are the release's.
+    baseUrl = releaseBaseUrl(VERSION, started.url)
+    step(`Serve the v${VERSION} registry at ${baseUrl}`)
+    for (const [url, content] of published(buildAll({ root: repo, baseUrl }), baseUrl)) {
+      const target = path.join(registryDir, new URL(url).pathname)
+      mkdirSync(path.dirname(target), { recursive: true })
+      writeFileSync(target, content)
+    }
   }
+  step(`Install with shadcn ${SHADCN_VERSION}`)
+  const version = await new Promise<string>((resolve, reject) => {
+    const child = spawn(shadcn, ["--version"], { stdio: ["ignore", "pipe", "inherit"] })
+    let out = ""
+    child.stdout.on("data", (chunk) => (out += chunk))
+    child.on("error", reject)
+    child.on("exit", () => resolve(out.trim()))
+  })
+  assert(version === SHADCN_VERSION, `the shadcn CLI is ${version}, not ${SHADCN_VERSION}`)
 
   step("Scaffold a fresh Vite app")
   const app = await scaffold("app")
@@ -591,6 +643,26 @@ try {
     "the exported preset installed its mono font package",
   )
   await run("npm", ["run", "build"], app)
+
+  if (server) {
+    step("The CLI fetched every registry file from the release, and nothing outside it")
+    const basePath = new URL(baseUrl).pathname
+    const missing = served.filter((request) => request.status !== 200)
+    assert(missing.length === 0, `the CLI asked for ${missing.map((each) => each.path).join(", ")}`)
+    const fetched = new Set(served.map((request) => request.path))
+    const expected = [
+      "hokusai",
+      "hokusai-ember",
+      "utils",
+      "skill",
+      "preset-ember",
+      ...components,
+      ...blocks.map((item) => item.name),
+    ]
+    for (const name of expected) {
+      assert(fetched.has(`${basePath}/${name}.json`), `the CLI fetched ${name} from the release`)
+    }
+  }
 
   console.log("\nInstall test passed.")
   if (values.keep) console.log(`App kept at ${app}`)

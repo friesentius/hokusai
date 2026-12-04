@@ -32,6 +32,7 @@ npx shadcn@4.23.1 add @hokusai/button @hokusai/input @hokusai/textarea @hokusai/
 - Always use the `@hokusai/` prefix. A bare `npx shadcn add button` installs shadcn/ui's button, not Hokusai's.
 - Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`.
 - The URL pins a release, and `components.json` keeps it, so every later `add @hokusai/...` installs from the same release. Keep the shadcn CLI version shown: it is the one Hokusai is tested with.
+- **Next.js App Router:** interactive components and blocks carry `"use client"`, so a default Server Component page can import and render them. That makes every export of those files client-only, including the cva variant helpers (`badgeVariants`, `avatarVariants`, `cardVariants`, `chipVariants`, `sheetVariants`, `fieldVariants`, `toggleGroupVariants`, `toggleGroupItemVariants`): calling one from a Server Component, such as `<Link className={badgeVariants({ variant: "outline" })}>`, throws "Attempted to call badgeVariants() from the server". Call them from a Client Component, or render the component itself (`<Badge render={<Link href="…" />}>`).
 
 ## Presets
 

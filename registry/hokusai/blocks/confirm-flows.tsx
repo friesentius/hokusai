@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { ArchiveIcon, LogOutIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 

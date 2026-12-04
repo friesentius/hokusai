@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { MailIcon, PhoneIcon, PlusIcon, SearchIcon } from "lucide-react"
 

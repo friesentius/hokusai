@@ -18,9 +18,8 @@
  * checking that the files served there are this checkout's release build, byte for byte.
  */
 import { spawn } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { createServer, type Server } from "node:http"
-import type { AddressInfo } from "node:net"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import type { Server } from "node:http"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { parseArgs } from "node:util"
@@ -34,6 +33,7 @@ import { sumi } from "../tokens/presets/index.ts"
 import { presetThemeItem } from "../tokens/serialize.ts"
 import { RELEASE_BASE_URL, releaseBaseUrl, SHADCN_VERSION, VERSION } from "../registry/release.ts"
 import { buildAll, type Outputs } from "./lib/build.ts"
+import { assert, run, type Served, serve } from "./lib/e2e-support.ts"
 
 /** The stack of a catalogue typeface by its label. */
 const typeface = (label: string) => {
@@ -56,57 +56,6 @@ const work = values.dir
   ? path.resolve(values.dir)
   : mkdtempSync(path.join(tmpdir(), "hokusai-e2e-"))
 const step = (message: string) => console.log(`\n> ${message}`)
-
-/** Runs a command without blocking the event loop, so the registry server keeps answering. */
-function run(command: string, args: string[], cwd: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      cwd,
-      stdio: ["ignore", "inherit", "inherit"],
-      env: {
-        ...process.env,
-        CI: "1",
-        npm_config_yes: "true",
-        npm_config_fund: "false",
-        npm_config_audit: "false",
-      },
-    })
-    child.on("error", reject)
-    child.on("exit", (code) =>
-      code === 0
-        ? resolve()
-        : reject(new Error(`${command} ${args.join(" ")} exited with ${code}`)),
-    )
-  })
-}
-
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new Error(`Assertion failed: ${message}`)
-}
-
-/** A registry request the local server answered: its URL path and status. */
-interface Served {
-  path: string
-  status: number
-}
-
-async function serve(dir: string, served: Served[]): Promise<{ server: Server; url: string }> {
-  const server = createServer((request, response) => {
-    const requested = decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)
-    const file = path.join(dir, requested)
-    if (!file.startsWith(dir) || !existsSync(file)) {
-      served.push({ path: requested, status: 404 })
-      response.writeHead(404).end()
-      return
-    }
-    served.push({ path: requested, status: 200 })
-    // raw.githubusercontent.com, where the README points, serves JSON as text/plain.
-    response.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(readFileSync(file))
-  })
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
-  const { port } = server.address() as AddressInfo
-  return { server, url: `http://127.0.0.1:${port}` }
-}
 
 /** Scaffolds a fresh Vite React app with Tailwind v4 and the @ alias, as the shadcn Vite guide does. */
 async function scaffold(name: string): Promise<string> {
@@ -144,6 +93,18 @@ export default defineConfig({
     appConfig.replace('"compilerOptions": {', `"compilerOptions": {\n    ${paths},`),
   )
   return app
+}
+
+/**
+ * A file, with any leading "use client" directive removed. A Vite `components.json` sets
+ * `rsc: false`, and shadcn strips that directive for a non-RSC framework, since Vite has no
+ * server/client component split for it to mark; it does so inconsistently across files in the
+ * same install, so both sides of the comparison are normalized rather than only the source.
+ * The Next.js e2e test keeps exact equality, since Next does need the directive and shadcn
+ * there preserves it.
+ */
+function withoutUseClientDirective(source: string): string {
+  return source.replace(/^"use client"\n\n/, "")
 }
 
 /** The custom properties a stylesheet sets on :root and .dark, for comparing installs. */
@@ -555,13 +516,22 @@ try {
   for (const name of components) {
     const installed = readFileSync(path.join(app, `src/components/ui/${name}.tsx`), "utf8")
     const source = readFileSync(path.join(repo, `registry/hokusai/ui/${name}.tsx`), "utf8")
-    assert(installed === source, `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`)
+    assert(
+      withoutUseClientDirective(installed) === withoutUseClientDirective(source),
+      `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`,
+    )
   }
   step("shadcn add every block and hook")
   const blocks = sourceItems.filter(
     (item) => item.type === "registry:block" || item.type === "registry:hook",
   )
-  await run(shadcn, ["add", ...blocks.map((item) => `@hokusai/${item.name}`), "--yes"], app)
+  await run(
+    shadcn,
+    // --overwrite: some blocks depend on a ui component already installed above (e.g. toast),
+    // and shadcn's conflict prompt for it does not honor --yes alone.
+    ["add", ...blocks.map((item) => `@hokusai/${item.name}`), "--yes", "--overwrite"],
+    app,
+  )
   for (const item of blocks) {
     for (const file of item.files) {
       const target = file.target
@@ -569,7 +539,10 @@ try {
         : `src/hooks/${path.basename(file.path)}`
       const installed = readFileSync(path.join(app, target), "utf8")
       const source = readFileSync(path.join(repo, file.path), "utf8")
-      assert(installed === source, `${target} is Hokusai's ${item.name} block, unchanged`)
+      assert(
+        withoutUseClientDirective(installed) === withoutUseClientDirective(source),
+        `${target} is Hokusai's ${item.name} block, unchanged`,
+      )
     }
   }
 

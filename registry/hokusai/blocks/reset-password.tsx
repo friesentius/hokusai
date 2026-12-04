@@ -1,3 +1,5 @@
+"use client"
+
 import { MailCheckIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"

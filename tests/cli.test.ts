@@ -1,9 +1,9 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { main, USAGE } from "../packages/cli/lib/cli.js"
 import {
@@ -29,9 +29,15 @@ if (!registryJson) throw new Error("The build publishes no registry.json")
 const index = JSON.parse(registryJson)
 const template = registryTemplate(RELEASE_BASE_URL)
 
+const projects: string[] = []
+afterAll(() => {
+  for (const dir of projects) rmSync(dir, { recursive: true, force: true })
+})
+
 /** A project directory holding the given components.json, or none. */
 function project(config?: object): string {
   const dir = mkdtempSync(path.join(tmpdir(), "hokusai-cli-test-"))
+  projects.push(dir)
   if (config) writeFileSync(path.join(dir, "components.json"), JSON.stringify(config))
   return dir
 }

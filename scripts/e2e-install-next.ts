@@ -4,8 +4,10 @@
  * 1. Scaffold a fresh Next.js + TypeScript app (App Router, Tailwind v4, src dir).
  * 2. Serve a build of this registry over HTTP.
  * 3. `shadcn init <registry>/hokusai.json`, then add the components, the blocks and the agent skill.
- * 4. Check the installed files are Hokusai's, render them from a Server Component page and run a
- *    production build, which prerenders every installed block and so catches a missing "use client".
+ * 4. Check the installed files are Hokusai's, render a selection of them from a Server Component
+ *    page and run a production build. Next only bundles and prerenders what that page imports, so
+ *    the build catches a missing "use client" in those components and blocks (and whatever they
+ *    import); the rest are installed and type-checked but not rendered.
  *
  *   node scripts/e2e-install-next.ts [--keep] [--dir <path>]
  *
@@ -157,11 +159,22 @@ import {
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import { Sidebar, SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider } from "@/components/ui/sidebar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
+import { Slider } from "@/components/ui/slider"
+import { Progress } from "@/components/ui/progress"
+import { Skeleton } from "@/components/ui/skeleton"
 import { AppShellExample } from "@/components/blocks/app-shell"
 import { ChatPage } from "@/components/blocks/chat"
 import { CheckoutPage } from "@/components/blocks/checkout"
 import { DataTablePage } from "@/components/blocks/data-table"
+import { FiltersPanel } from "@/components/blocks/filters-panel"
+import { FormSectionExample } from "@/components/blocks/form-section"
 import { KanbanBoard } from "@/components/blocks/kanban"
+import { SectionedFormPage } from "@/components/blocks/sectioned-form"
 import { SettingsPage } from "@/components/blocks/settings"
 import { SignInPage } from "@/components/blocks/sign-in"
 import { StepperWizardPage } from "@/components/blocks/stepper-wizard"
@@ -186,7 +199,7 @@ const runs = [
 /**
  * An ordinary Server Component. No "use client" here: a fresh Next.js consumer renders these
  * installed components directly from a default App Router page, exactly as the registry's
- * README shows, and a production build must prerender all of them without error.
+ * README shows, and a production build must prerender every one this page renders without error.
  */
 export default function Home() {
   return (
@@ -278,6 +291,21 @@ export default function Home() {
             </SidebarContent>
           </Sidebar>
         </SidebarProvider>
+        <Field invalid>
+          <FieldLabel>Display name</FieldLabel>
+          <Input name="display-name" />
+          <FieldDescription>Shown on every proof you approve.</FieldDescription>
+          <FieldError>Enter a display name.</FieldError>
+        </Field>
+        <Field>
+          <FieldLabel>Notes</FieldLabel>
+          <Textarea name="notes" />
+        </Field>
+        <Checkbox aria-label="Approve" />
+        <Switch aria-label="Notify me" />
+        <Slider thumbLabels={["Volume"]} defaultValue={40} />
+        <Progress aria-label="Upload" value={60} />
+        <Skeleton className="h-4 w-32" />
         <Table aria-label="Proofs">
           <TableHeader>
             <TableRow>
@@ -298,7 +326,10 @@ export default function Home() {
         <ChatPage />
         <CheckoutPage />
         <DataTablePage />
+        <FiltersPanel />
+        <FormSectionExample />
         <KanbanBoard />
+        <SectionedFormPage />
         <SettingsPage />
         <SignInPage />
         <StepperWizardPage />

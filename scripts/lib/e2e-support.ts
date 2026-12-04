@@ -42,7 +42,10 @@ export interface Served {
  * Serves a directory of built registry files over HTTP, as raw.githubusercontent.com would,
  * recording each request in `served`.
  */
-export async function serve(dir: string, served: Served[]): Promise<{ server: Server; url: string }> {
+export async function serve(
+  dir: string,
+  served: Served[],
+): Promise<{ server: Server; url: string }> {
   const server = createServer((request, response) => {
     const requested = decodeURIComponent(new URL(request.url ?? "/", "http://x").pathname)
     const file = path.join(dir, requested)

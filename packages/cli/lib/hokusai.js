@@ -141,19 +141,18 @@ export function resolveItems(args, index, cwd) {
       else errors.push(`${arg}: no such file.`)
       continue
     }
-    const name = arg.replace(/^@hokusai\//, "")
-    const type = types.get(name)
-    if (/[@/:]/.test(name)) {
+    const type = types.get(arg)
+    if (/[@/:]/.test(arg)) {
       errors.push(`${arg} is not a Hokusai item: ${COMMAND} add installs Hokusai's items only.`)
     } else if (type === "registry:base") {
       errors.push(`${arg} sets Hokusai up: run ${COMMAND} init instead.`)
     } else if (!type) {
-      const close = suggestions(name, [...types.keys()])
+      const close = suggestions(arg, [...types.keys()])
       errors.push(
         `Unknown Hokusai item: ${arg}.${close.length ? ` Did you mean ${close.join(" or ")}?` : ""}`,
       )
-    } else if (!items.includes(`@hokusai/${name}`)) {
-      items.push(`@hokusai/${name}`)
+    } else if (!items.includes(`@hokusai/${arg}`)) {
+      items.push(`@hokusai/${arg}`)
     }
   }
   return { items, errors }

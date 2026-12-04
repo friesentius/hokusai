@@ -77,10 +77,8 @@ describe("components.json", () => {
 })
 
 describe("add's names", () => {
-  it("maps bare and prefixed names to the release's items, once each", () => {
-    expect(
-      resolveItems(["button", "@hokusai/dialog", "button", "preset-ember"], index, root),
-    ).toEqual({
+  it("maps bare names to the release's items, once each", () => {
+    expect(resolveItems(["button", "dialog", "button", "preset-ember"], index, root)).toEqual({
       items: ["@hokusai/button", "@hokusai/dialog", "@hokusai/preset-ember"],
       errors: [],
     })
@@ -97,13 +95,14 @@ describe("add's names", () => {
 
   it("rejects other registries, URLs and the init items", () => {
     const { items, errors } = resolveItems(
-      ["@shadcn/button", "https://example.com/r/button.json", "hokusai-ember"],
+      ["@shadcn/button", "@hokusai/button", "https://example.com/r/button.json", "hokusai-ember"],
       index,
       root,
     )
     expect(items).toEqual([])
     expect(errors).toEqual([
       "@shadcn/button is not a Hokusai item: npx hokusai-cli add installs Hokusai's items only.",
+      "@hokusai/button is not a Hokusai item: npx hokusai-cli add installs Hokusai's items only.",
       "https://example.com/r/button.json is not a Hokusai item: npx hokusai-cli add installs Hokusai's items only.",
       "hokusai-ember sets Hokusai up: run npx hokusai-cli init instead.",
     ])

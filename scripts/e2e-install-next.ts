@@ -21,10 +21,9 @@ import { parseArgs } from "node:util"
 
 import { sourceItems } from "../registry/items.ts"
 import { buildAll } from "./lib/build.ts"
-import { assert, run, serve } from "./lib/e2e-support.ts"
+import { assert, repo, run, serve, step } from "./lib/e2e-support.ts"
 import { NEXT_PAGE_TSX, nextComponents as components, scaffoldNext } from "./lib/next-app.ts"
 
-const repo = path.resolve(import.meta.dirname, "..")
 const shadcn = path.join(repo, "node_modules/.bin/shadcn")
 const { values } = parseArgs({
   options: { keep: { type: "boolean", default: false }, dir: { type: "string" } },
@@ -33,7 +32,6 @@ const { values } = parseArgs({
 const work = values.dir
   ? path.resolve(values.dir)
   : mkdtempSync(path.join(tmpdir(), "hokusai-e2e-next-"))
-const step = (message: string) => console.log(`\n> ${message}`)
 
 let server: Server | undefined
 try {

@@ -150,7 +150,7 @@ async function init(options) {
         `${on} is already set up in ${cwd}. Nothing changed.\n` +
           `Add components with ${COMMAND} add <name>, or switch preset with ${COMMAND} add preset-<name>.` +
           (current === template
-            ? `\nTo set Hokusai up again, which resets your stylesheet's tokens and cn(), run ${COMMAND} init --force.`
+            ? `\nTo set Hokusai up again, which resets your stylesheet's tokens to the default preset (or the one --preset names) and replaces cn(), run ${COMMAND} init --force.`
             : ""),
       )
       return 0

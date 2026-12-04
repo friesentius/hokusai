@@ -33,7 +33,7 @@ The package is `hokusai-cli` (the `hokusai` name on npm belongs to another proje
 
 - **A shadcn/ui project.** `init` asks before it changes anything. It points `components.json` at Hokusai's style and adds the `@hokusai` registry, keeping your other registries; replaces `cn()` with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens. Your components stay as they are. Where it cannot ask, as when an agent or CI runs it, it changes nothing and exits with an error; pass `--force` to go ahead.
 - **Files you changed.** When `add` would overwrite a file that differs from Hokusai's, such as a component you edited or a shadcn/ui component of the same name, it asks file by file. Where it cannot ask, it changes nothing, lists those files and exits with an error; pass `--overwrite` to replace them.
-- **Hokusai already set up.** Running `init` again changes nothing unless you confirm, or pass `--force`, which resets the tokens in your stylesheet and `cn()` and leaves your components alone. It never moves a project to another release. Running `add` again leaves identical files as they are.
+- **Hokusai already set up.** Running `init` again changes nothing unless you confirm, or pass `--force`, which resets the tokens in your stylesheet to the default preset (or the one `--preset` names) and `cn()`, and leaves your components alone. It never moves a project to another release. Running `add` again leaves identical files as they are.
 
 In a Next.js App Router app, the interactive components and blocks carry `"use client"`, so a Server Component page can render them. That makes their variant helpers, such as `badgeVariants()`, client-only too: call them from a Client Component.
 

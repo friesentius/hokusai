@@ -332,5 +332,5 @@
       }
     }
   },
-  "docs": "Hokusai is set up with the Ember preset. Add components with \"npx shadcn@4.23.1 add @hokusai/button\", switch presets with \"npx shadcn@4.23.1 add @hokusai/preset-<name>\", and give your agent the skill with \"npx shadcn@4.23.1 add @hokusai/skill\"."
+  "docs": "Hokusai is set up with the Ember preset. Add components with \"npx hokusai-cli add button\", switch presets with \"npx hokusai-cli add preset-<name>\", and give your agent the skill with \"npx hokusai-cli add skill\"."
 }

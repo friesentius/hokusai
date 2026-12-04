@@ -17,9 +17,7 @@
  * --release installs from the published release at its git tag instead of a local build, after
  * checking that the files served there are this checkout's release build, byte for byte.
  */
-import { spawn } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import type { Server } from "node:http"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { parseArgs } from "node:util"
@@ -31,9 +29,19 @@ import { typefaces } from "../tokens/fonts.ts"
 import { definePreset } from "../tokens/preset.ts"
 import { sumi } from "../tokens/presets/index.ts"
 import { presetThemeItem } from "../tokens/serialize.ts"
-import { RELEASE_BASE_URL, releaseBaseUrl, SHADCN_VERSION, VERSION } from "../registry/release.ts"
-import { buildAll, type Outputs } from "./lib/build.ts"
-import { assert, run, type Served, serve } from "./lib/e2e-support.ts"
+import { SHADCN_VERSION } from "../registry/release.ts"
+import {
+  assert,
+  assertServedFromRelease,
+  capture,
+  type Registry,
+  registry,
+  repo,
+  run,
+  scaffold,
+  step,
+  withoutUseClientDirective,
+} from "./lib/e2e-support.ts"
 
 /** The stack of a catalogue typeface by its label. */
 const typeface = (label: string) => {
@@ -42,7 +50,6 @@ const typeface = (label: string) => {
   return found.stack
 }
 
-const repo = path.resolve(import.meta.dirname, "..")
 const shadcn = path.join(repo, "node_modules/.bin/shadcn")
 const { values } = parseArgs({
   options: {
@@ -55,57 +62,6 @@ const { values } = parseArgs({
 const work = values.dir
   ? path.resolve(values.dir)
   : mkdtempSync(path.join(tmpdir(), "hokusai-e2e-"))
-const step = (message: string) => console.log(`\n> ${message}`)
-
-/** Scaffolds a fresh Vite React app with Tailwind v4 and the @ alias, as the shadcn Vite guide does. */
-async function scaffold(name: string): Promise<string> {
-  const app = path.join(work, name)
-  await run(
-    "npm",
-    ["create", "vite@latest", name, "--", "--template", "react-ts", "--no-interactive"],
-    work,
-  )
-  await run("npm", ["install"], app)
-  await run("npm", ["install", "tailwindcss", "@tailwindcss/vite"], app)
-  writeFileSync(
-    path.join(app, "vite.config.ts"),
-    `import path from "node:path"
-import tailwindcss from "@tailwindcss/vite"
-import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
-
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
-})
-`,
-  )
-  writeFileSync(path.join(app, "src/index.css"), '@import "tailwindcss";\n')
-  const paths = '"paths": { "@/*": ["./src/*"] }'
-  const rootConfig = readFileSync(path.join(app, "tsconfig.json"), "utf8")
-  writeFileSync(
-    path.join(app, "tsconfig.json"),
-    rootConfig.replace(/\n}\s*$/, `,\n  "compilerOptions": { ${paths} }\n}\n`),
-  )
-  const appConfig = readFileSync(path.join(app, "tsconfig.app.json"), "utf8")
-  writeFileSync(
-    path.join(app, "tsconfig.app.json"),
-    appConfig.replace('"compilerOptions": {', `"compilerOptions": {\n    ${paths},`),
-  )
-  return app
-}
-
-/**
- * A file, with any leading "use client" directive removed. A Vite `components.json` sets
- * `rsc: false`, and shadcn strips that directive for a non-RSC framework, since Vite has no
- * server/client component split for it to mark; it does so inconsistently across files in the
- * same install, so both sides of the comparison are normalized rather than only the source.
- * The Next.js e2e test keeps exact equality, since Next does need the directive and shadcn
- * there preserves it.
- */
-function withoutUseClientDirective(source: string): string {
-  return source.replace(/^"use client"\n\n/, "")
-}
 
 /** The custom properties a stylesheet sets on :root and .dark, for comparing installs. */
 function tokenValues(css: string): Record<string, string> {
@@ -448,59 +404,17 @@ export default function App() {
 }
 `
 
-/** The registry files of a build, by the URL they are served at. */
-function published(outputs: Outputs, baseUrl: string): Map<string, string> {
-  const files = new Map<string, string>()
-  for (const [file, content] of outputs) {
-    if (file.startsWith("public/r/")) {
-      files.set(`${baseUrl}/${file.slice("public/r/".length)}`, content)
-    }
-  }
-  return files
-}
-
-async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url)
-  assert(response.ok, `${url} answers ${response.status}`)
-  return response.text()
-}
-
-let server: Server | undefined
-const served: Served[] = []
+let published: Registry | undefined
 try {
   step(`Working in ${work}`)
-  let baseUrl: string
-  if (values.release) {
-    baseUrl = RELEASE_BASE_URL
-    step(`The registry at ${baseUrl} is this checkout's release build`)
-    for (const [url, content] of published(buildAll({ root: repo, baseUrl }), baseUrl)) {
-      assert((await fetchText(url)) === content, `${url} matches the release build of v${VERSION}`)
-    }
-  } else {
-    const registryDir = path.join(work, "registry")
-    const started = await serve(registryDir, served)
-    server = started.server
-    // The release's own URL with only the origin swapped, so its path and links are the release's.
-    baseUrl = releaseBaseUrl(VERSION, started.url)
-    step(`Serve the v${VERSION} registry at ${baseUrl}`)
-    for (const [url, content] of published(buildAll({ root: repo, baseUrl }), baseUrl)) {
-      const target = path.join(registryDir, new URL(url).pathname)
-      mkdirSync(path.dirname(target), { recursive: true })
-      writeFileSync(target, content)
-    }
-  }
+  published = await registry(work, values.release)
+  const { baseUrl } = published
   step(`Install with shadcn ${SHADCN_VERSION}`)
-  const version = await new Promise<string>((resolve, reject) => {
-    const child = spawn(shadcn, ["--version"], { stdio: ["ignore", "pipe", "inherit"] })
-    let out = ""
-    child.stdout.on("data", (chunk) => (out += chunk))
-    child.on("error", reject)
-    child.on("exit", () => resolve(out.trim()))
-  })
+  const version = (await capture(shadcn, ["--version"], repo)).output.trim()
   assert(version === SHADCN_VERSION, `the shadcn CLI is ${version}, not ${SHADCN_VERSION}`)
 
   step("Scaffold a fresh Vite app")
-  const app = await scaffold("app")
+  const app = await scaffold(work, "app")
 
   step("shadcn init <registry>/hokusai.json")
   await run(shadcn, ["init", `${baseUrl}/hokusai.json`, "--yes"], app)
@@ -580,7 +494,7 @@ try {
   step("Switching preset equals a fresh install of that preset")
   await run(shadcn, ["add", "@hokusai/preset-ember", "--yes"], app)
   const switched = tokenValues(readFileSync(path.join(app, "src/index.css"), "utf8"))
-  const fresh = await scaffold("fresh-ember")
+  const fresh = await scaffold(work, "fresh-ember")
   await run(shadcn, ["init", `${baseUrl}/hokusai-ember.json`, "--yes"], fresh)
   const direct = tokenValues(readFileSync(path.join(fresh, "src/index.css"), "utf8"))
   const differences = [...new Set([...Object.keys(switched), ...Object.keys(direct)])].filter(
@@ -617,12 +531,9 @@ try {
   )
   await run("npm", ["run", "build"], app)
 
-  if (server) {
+  if (published.origin) {
     step("The CLI fetched every registry file from the release, and nothing outside it")
-    const basePath = new URL(baseUrl).pathname
-    const missing = served.filter((request) => request.status !== 200)
-    assert(missing.length === 0, `the CLI asked for ${missing.map((each) => each.path).join(", ")}`)
-    const fetched = new Set(served.map((request) => request.path))
+    const fetched = assertServedFromRelease(published)
     const expected = [
       "hokusai",
       "hokusai-ember",
@@ -633,13 +544,13 @@ try {
       ...blocks.map((item) => item.name),
     ]
     for (const name of expected) {
-      assert(fetched.has(`${basePath}/${name}.json`), `the CLI fetched ${name} from the release`)
+      assert(fetched.has(`${name}.json`), `the CLI fetched ${name} from the release`)
     }
   }
 
   console.log("\nInstall test passed.")
   if (values.keep) console.log(`App kept at ${app}`)
 } finally {
-  server?.close()
+  published?.close()
   if (!values.keep && !values.dir) rmSync(work, { recursive: true, force: true })
 }

@@ -1,0 +1,40 @@
+{
+  "name": "hokusai-cli",
+  "version": "0.1.0",
+  "description": "Set up Hokusai, the token-driven React + Tailwind design system, and add its components to your project.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "hokusai": "bin/hokusai.js"
+  },
+  "files": [
+    "bin",
+    "lib"
+  ],
+  "engines": {
+    "node": ">=20.18.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/friesentius/hokusai.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/friesentius/hokusai#readme",
+  "scripts": {
+    "prepack": "npm ci --ignore-scripts --no-audit --no-fund"
+  },
+  "keywords": [
+    "hokusai",
+    "design-system",
+    "react",
+    "tailwindcss",
+    "components",
+    "cli"
+  ],
+  "dependencies": {
+    "shadcn": "4.23.1"
+  },
+  "bundleDependencies": [
+    "shadcn"
+  ]
+}

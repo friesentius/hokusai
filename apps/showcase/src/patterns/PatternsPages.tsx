@@ -6,7 +6,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 
-import { SHADCN } from "../../../../registry/release.ts"
+import { HOKUSAI } from "../../../../registry/release.ts"
 import type { Builder } from "../builder.ts"
 import { SectionHeading } from "../preview/kit.tsx"
 import { hrefOf } from "../routes.ts"
@@ -142,7 +142,7 @@ export function PatternPage({ pattern, builder }: { pattern: Pattern; builder: B
           <dt className="text-muted-foreground">Install</dt>
           <dd>
             <code className="rounded-md border bg-muted px-2 py-1 font-mono text-[0.8125rem] break-all select-all">
-              {SHADCN} add @hokusai/{pattern.id}
+              {HOKUSAI} add {pattern.id}
             </code>
           </dd>
           <dt className="text-muted-foreground">Built from</dt>

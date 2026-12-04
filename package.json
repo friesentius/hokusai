@@ -17,6 +17,7 @@
     "generate:check": "node scripts/generate.ts --check",
     "registry:e2e": "node scripts/e2e-install.ts",
     "registry:e2e:next": "node scripts/e2e-install-next.ts",
+    "cli:e2e": "node scripts/e2e-cli.ts",
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

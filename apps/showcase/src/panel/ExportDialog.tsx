@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 
-import { SHADCN } from "../../../../registry/release.ts"
+import { HOKUSAI } from "../../../../registry/release.ts"
 import { fontsFor } from "../../../../tokens/fonts.ts"
 import type { Preset } from "../../../../tokens/preset.ts"
 import { presetFontSetup, presetStylesheet, presetThemeItem } from "../../../../tokens/serialize.ts"
@@ -84,7 +84,7 @@ export function ExportDialog({ builder }: { builder: Builder }) {
         <DialogHeader>
           <DialogTitle>Export {preset.label}</DialogTitle>
           <DialogDescription>
-            Install it as a registry item with the shadcn CLI, which also sets up its fonts. Or set
+            Install it as a registry item with the Hokusai CLI, which also sets up its fonts. Or set
             it up by hand: install the fonts, put their <code className={code}>@import</code> lines
             at the top of your stylesheet right after{" "}
             <code className={code}>@import "tailwindcss"</code>, and paste the CSS over the{" "}
@@ -101,7 +101,7 @@ export function ExportDialog({ builder }: { builder: Builder }) {
             </Button>
           </div>
           <pre className={pre}>
-            {SHADCN} add ./{file}
+            {HOKUSAI} add ./{file}
           </pre>
         </div>
 

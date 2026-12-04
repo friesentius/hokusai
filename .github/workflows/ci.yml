@@ -55,3 +55,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run registry:e2e:next
+
+  cli:
+    name: Packed Hokusai CLI in fresh, existing and Next.js apps
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run cli:e2e

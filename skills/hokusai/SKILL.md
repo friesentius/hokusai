@@ -31,7 +31,7 @@ npx hokusai-cli add button input textarea checkbox radio-group switch select com
 
 - Names are Hokusai's, with no prefix. An unknown name fails with a suggestion; it never installs shadcn/ui's component of that name.
 - Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`.
-- `add` installs from the release `components.json` records, so the project stays on one release. A project set up with the shadcn CLI and `@hokusai/` names works the same way.
+- `add` installs from the release `components.json` records, so the project stays on one release. A project set up with the shadcn CLI works the same way.
 - When `add` stops and lists files that differ from Hokusai's, they hold the user's edits or another library's component of the same name. Leave them, or ask the user before you rerun with `--overwrite`.
 - In a project that already has a shadcn/ui setup, `init` stops unless you pass `--force`. It keeps the other registries and the components, but replaces `cn()` and the stylesheet's theme variables, so ask the user first.
 - **Next.js App Router:** interactive components and blocks carry `"use client"`, so a default Server Component page can import and render them. That makes every export of those files client-only, including the cva variant helpers (`badgeVariants`, `avatarVariants`, `cardVariants`, `chipVariants`, `sheetVariants`, `fieldVariants`, `toggleGroupVariants`, `toggleGroupItemVariants`): calling one from a Server Component, such as `<Link className={badgeVariants({ variant: "outline" })}>`, throws "Attempted to call badgeVariants() from the server". Call them from a Client Component, or render the component itself (`<Badge render={<Link href="…" />}>`).

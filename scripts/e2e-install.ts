@@ -11,12 +11,11 @@
  * 6. Install a preset exported from the builder from a local file.
  * 7. Check the CLI fetched every registry file from the release, and nothing outside it.
  *
- *   node scripts/e2e-install.ts [--keep] [--dir <path>] [--release | --registry <url>]
+ *   node scripts/e2e-install.ts [--keep] [--dir <path>] [--release]
  *
  * Needs network access to the npm registry. --keep leaves the app on disk and prints its path.
- * --release installs from the published release at its git tag instead of a local build;
- * --registry <url> installs from a copy of the registry served at <url>. Both first check that
- * the files served there are this checkout's release build, byte for byte.
+ * --release installs from the published release at its git tag instead of a local build, after
+ * checking that the files served there are this checkout's release build, byte for byte.
  */
 import { spawn } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -50,11 +49,8 @@ const { values } = parseArgs({
     keep: { type: "boolean", default: false },
     dir: { type: "string" },
     release: { type: "boolean", default: false },
-    registry: { type: "string" },
   },
 })
-if (values.release && values.registry) throw new Error("Pass --release or --registry, not both")
-const remote = values.release ? RELEASE_BASE_URL : values.registry?.replace(/\/$/, "")
 
 const work = values.dir
   ? path.resolve(values.dir)
@@ -534,8 +530,8 @@ const served: Served[] = []
 try {
   step(`Working in ${work}`)
   let baseUrl: string
-  if (remote) {
-    baseUrl = remote
+  if (values.release) {
+    baseUrl = RELEASE_BASE_URL
     step(`The registry at ${baseUrl} is this checkout's release build`)
     for (const [url, content] of published(buildAll({ root: repo, baseUrl }), baseUrl)) {
       assert((await fetchText(url)) === content, `${url} matches the release build of v${VERSION}`)

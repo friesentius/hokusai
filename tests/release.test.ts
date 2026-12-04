@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import path from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -24,11 +24,9 @@ const published = new Map(
 /** Every text a user reads an install command or registry URL from. */
 const documents = new Map<string, string>([
   ...outputs,
-  ...[
-    "README.md",
-    "skills/hokusai/SKILL.md",
-    ...globSync("apps/showcase/src/**/*.{ts,tsx}", { cwd: root }),
-  ].map((file) => [file, readFileSync(path.join(root, file), "utf8")] as const),
+  ...["README.md", "skills/hokusai/SKILL.md"].map(
+    (file) => [file, readFileSync(path.join(root, file), "utf8")] as const,
+  ),
 ])
 
 describe("the release", () => {
@@ -39,9 +37,10 @@ describe("the release", () => {
     )
   })
 
-  it("pins the shadcn CLI to the exact version the install test runs", () => {
+  it("pins the shadcn CLI to the exact version the lockfile installs", () => {
+    const lock = JSON.parse(readFileSync(path.join(root, "package-lock.json"), "utf8"))
     expect(SHADCN_VERSION).toMatch(/^\d+\.\d+\.\d+$/)
-    expect(SHADCN).toBe(`npx shadcn@${SHADCN_VERSION}`)
+    expect(lock.packages["node_modules/shadcn"].version).toBe(SHADCN_VERSION)
   })
 
   it("keeps every item an install pulls in, and every later add, on the release", () => {

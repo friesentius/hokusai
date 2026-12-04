@@ -5,7 +5,7 @@
  *    the shadcn install test does, and point the CLI at it with HOKUSAI_REGISTRY_ORIGIN.
  * 2. Pack packages/cli into the tarball npm would publish, with its bundled shadcn CLI.
  * 3. In a fresh Vite app with Tailwind CSS v4: install the tarball, run the documented
- *    `npx hokusai-cli init` and `npx hokusai-cli add button dialog card`, check every file they
+ *    `npx hokusai-ui init` and `npx hokusai-ui add button dialog card`, check every file they
  *    change, check every item and npm dependency came from the release, and build the app.
  * 4. Run init and add again, and add unknown names: nothing changes. Add a preset exported from
  *    the showcase from a local file.
@@ -58,7 +58,7 @@ const { values } = parseArgs({
 
 const work = values.dir
   ? path.resolve(values.dir)
-  : mkdtempSync(path.join(tmpdir(), "hokusai-cli-e2e-"))
+  : mkdtempSync(path.join(tmpdir(), "hokusai-ui-e2e-"))
 
 /** The items the documented command adds. */
 const added = ["button", "dialog", "card"]

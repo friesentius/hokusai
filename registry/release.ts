@@ -27,7 +27,7 @@ export const RELEASE_BASE_URL = releaseBaseUrl(VERSION)
 
 /**
  * The npm package of the Hokusai CLI, released with the registry's version. The `hokusai` name
- * on npm belongs to another project, so the package is `hokusai-cli`; its command is `hokusai`.
+ * on npm belongs to another project, so the package is `hokusai-ui`; its command is `hokusai`.
  */
 export const CLI_PACKAGE: string = cli.name
 

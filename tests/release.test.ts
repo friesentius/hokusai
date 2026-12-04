@@ -73,7 +73,7 @@ describe("the release", () => {
       for (const [command] of text.matchAll(/npx shadcn@[^\s`"']+/g)) {
         expect(command, `${file} runs ${command}`).toBe(SHADCN)
       }
-      for (const [command] of text.matchAll(/npx hokusai-cli@[^\s`"']+/g)) {
+      for (const [command] of text.matchAll(/npx hokusai-ui@[^\s`"']+/g)) {
         expect(command, `${file} runs ${command}`).toBe(`${HOKUSAI}@${VERSION}`)
       }
     }
@@ -93,7 +93,7 @@ describe("the release", () => {
 
   it("never documents npx hokusai, which runs another project's package", () => {
     for (const [file, text] of documents) {
-      expect(text, file).not.toMatch(/npx hokusai(?!-cli\b)/)
+      expect(text, file).not.toMatch(/npx hokusai(?!-ui\b)/)
     }
   })
 })
@@ -103,7 +103,7 @@ describe("the Hokusai CLI", () => {
 
   it("is a public package released with the registry's version, its command hokusai", () => {
     expect(pkg.private).toBe(true)
-    expect(CLI_PACKAGE).toBe("hokusai-cli")
+    expect(CLI_PACKAGE).toBe("hokusai-ui")
     expect(cli.version).toBe(VERSION)
     expect(cli.bin).toEqual({ hokusai: "bin/hokusai.js" })
     expect(cli).not.toHaveProperty("private")

@@ -7,7 +7,7 @@ Hokusai is a design system for React and Tailwind CSS, made to be used by coding
 - **Own components on Base UI.** Base UI supplies behaviour and accessibility. Hokusai supplies the look and the feel, entirely through tokens.
 - **Patterns to start from.** Pages and sections composed from the components (an app shell, sign-in, an edit form with a save bar, a data table, a dashboard, settings, a pricing section, empty and error states) install as blocks, so agents start from proven layouts instead of inventing new ones.
 - **Motion as part of the system.** Named durations and curves, shared enter, exit and press patterns, interruptible transitions, and reduced motion built in.
-- **One command to install.** `npx hokusai-cli init` installs the system into a project, and `npx hokusai-cli add button` adds a component. The code lands in your repo, so it is yours to change. Under the hood it is a shadcn-compatible registry.
+- **One command to install.** `npx hokusai-ui init` installs the system into a project, and `npx hokusai-ui add button` adds a component. The code lands in your repo, so it is yours to change. Under the hood it is a shadcn-compatible registry.
 - **An agent skill.** `skills/hokusai/SKILL.md` teaches coding agents how to install Hokusai, pick or make a preset, and compose UI that stays coherent.
 
 ## Install
@@ -15,19 +15,19 @@ Hokusai is a design system for React and Tailwind CSS, made to be used by coding
 You need a React project with Tailwind CSS v4 and an `@/*` import alias, as in the shadcn/ui [Vite](https://ui.shadcn.com/docs/installation/vite) or [Next.js](https://ui.shadcn.com/docs/installation/next) App Router setup. Then:
 
 ```sh
-npx hokusai-cli init
-npx hokusai-cli add button dialog card
+npx hokusai-ui init
+npx hokusai-ui add button dialog card
 ```
 
-`init` adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and records the Hokusai release it installed in `components.json`. Start from another preset with `npx hokusai-cli init --preset ember` (or `ledger`).
+`init` adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts, and records the Hokusai release it installed in `components.json`. Start from another preset with `npx hokusai-ui init --preset ember` (or `ledger`).
 
 `add` installs components, patterns, presets and the agent skill by name, with everything they use, from the release `components.json` records, so a project stays on one release however often you add to it. Every name is a Hokusai item: an unknown name stops the command with a suggestion and never falls back to shadcn/ui or another registry. To add every component:
 
 ```sh
-npx hokusai-cli add button input textarea checkbox radio-group switch select combobox field dialog alert-dialog sheet popover tooltip menu tabs toast card badge avatar accordion slider toggle-group table progress skeleton separator kbd spinner aspect-ratio scroll-area collapsible breadcrumb pagination hover-card context-menu menubar navigation-menu one-time-code-input drawer empty-state calendar date-picker command-palette sidebar resizable carousel marquee border-beam shimmer-button rainbow-button aurora-text retro-grid animated-grid-pattern interactive-hover-button text-animate number-ticker streaming-text magic-card tool-chips bento-grid loading-state thinking-state task-rows approval-card prompt-bar alert input-group stepper chip file-drop-zone sortable-list composer chart
+npx hokusai-ui add button input textarea checkbox radio-group switch select combobox field dialog alert-dialog sheet popover tooltip menu tabs toast card badge avatar accordion slider toggle-group table progress skeleton separator kbd spinner aspect-ratio scroll-area collapsible breadcrumb pagination hover-card context-menu menubar navigation-menu one-time-code-input drawer empty-state calendar date-picker command-palette sidebar resizable carousel marquee border-beam shimmer-button rainbow-button aurora-text retro-grid animated-grid-pattern interactive-hover-button text-animate number-ticker streaming-text magic-card tool-chips bento-grid loading-state thinking-state task-rows approval-card prompt-bar alert input-group stepper chip file-drop-zone sortable-list composer chart
 ```
 
-The package is `hokusai-cli` (the `hokusai` name on npm belongs to another project); installed in a project with `npm install -D hokusai-cli`, its command is `hokusai`. `npx hokusai-cli` runs the latest release, and `npx hokusai-cli@0.1.0 init` installs this one. The CLI runs the exact shadcn CLI the install tests run, bundled with it, so there is nothing else to set up.
+The package is `hokusai-ui` (the `hokusai` name on npm belongs to another project); installed in a project with `npm install -D hokusai-ui`, its command is `hokusai`. `npx hokusai-ui` runs the latest release, and `npx hokusai-ui@0.1.0 init` installs this one. The CLI runs the exact shadcn CLI the install tests run, bundled with it, so there is nothing else to set up.
 
 ### In an existing project
 
@@ -44,7 +44,7 @@ To install with the shadcn CLI directly instead, see [docs/shadcn.md](docs/shadc
 Patterns are pages and sections built from the components, published as blocks. Each installs into `src/components/blocks/` with every component and block it uses, carrying sample content to replace with your own:
 
 ```sh
-npx hokusai-cli add app-shell sign-in sectioned-form empty-states
+npx hokusai-ui add app-shell sign-in sectioned-form empty-states
 ```
 
 They cover shells and navigation, authentication, forms and flows, data and lists, dashboards and activity, messaging and comments, files and media, account, team and billing, marketing sections, and states and system pages. The full list, with what each block exports, is in [skills/hokusai/references/patterns.md](skills/hokusai/references/patterns.md); the showcase shows every one live at phone, tablet and desktop widths (`#/patterns`).
@@ -57,15 +57,15 @@ They cover shells and navigation, authentication, forms and flows, data and list
 | `ember`          | Warm paper and terracotta. Fraunces headings, pill buttons, comfortable density, soft springy motion.            |
 | `ledger`         | Newsprint and hard rules. Square corners, hard offset shadows, compact density, brisk motion, an acid highlight. |
 
-Start a project on another preset with `npx hokusai-cli init --preset ember`. Switch an existing project with:
+Start a project on another preset with `npx hokusai-ui init --preset ember`. Switch an existing project with:
 
 ```sh
-npx hokusai-cli add preset-ember
+npx hokusai-ui add preset-ember
 ```
 
 Switching replaces every token value, component tokens included, so no value from the old preset lingers. Font packages and imports the new preset does not use stay installed; remove them if you like.
 
-To make your own preset, open the showcase's preset builder, change any token while the whole showcase restyles live, and export it. To try a preset in another colour, pick a colour theme (or any colour) under the preset: it recolours the brand roles (primary, ring, accent and their foregrounds) in light and dark, keeps text and controls at WCAG AA, and the export carries the result. The export is a registry item you install with `npx hokusai-cli add ./preset-<name>.json`, or plain CSS for the `:root` and `.dark` blocks of your stylesheet, plus the font packages to install and their `@import` lines, which go at the top of the stylesheet right after `@import "tailwindcss"`.
+To make your own preset, open the showcase's preset builder, change any token while the whole showcase restyles live, and export it. To try a preset in another colour, pick a colour theme (or any colour) under the preset: it recolours the brand roles (primary, ring, accent and their foregrounds) in light and dark, keeps text and controls at WCAG AA, and the export carries the result. The export is a registry item you install with `npx hokusai-ui add ./preset-<name>.json`, or plain CSS for the `:root` and `.dark` blocks of your stylesheet, plus the font packages to install and their `@import` lines, which go at the top of the stylesheet right after `@import "tailwindcss"`.
 
 ## Customising
 
@@ -83,7 +83,7 @@ The full list of tokens, the utilities that read them and the component token fa
 Install the skill into a project for Claude Code:
 
 ```sh
-npx hokusai-cli add skill
+npx hokusai-ui add skill
 ```
 
 It lands in `.claude/skills/hokusai`. For other agents, copy [`skills/hokusai`](skills/hokusai) to wherever they read skills. The skill covers installing Hokusai, choosing and creating presets, the token and motion rules, starting from a pattern, and the composition rules that keep agent-made screens coherent.
@@ -109,7 +109,7 @@ Its pages are an overview of real screens, a page per component (`#/components/s
 | `registry.json`, `public/r/` | The published registry, generated by `npm run generate`. Do not edit by hand.                                                                                              |
 | `apps/showcase/`             | The showcase and preset builder.                                                                                                                                           |
 | `skills/hokusai/`            | The agent skill. `references/tokens.md` and `references/patterns.md` are generated.                                                                                        |
-| `packages/cli/`              | The Hokusai CLI, published to npm as `hokusai-cli`, which bundles the shadcn CLI it runs.                                                                                  |
+| `packages/cli/`              | The Hokusai CLI, published to npm as `hokusai-ui`, which bundles the shadcn CLI it runs.                                                                                   |
 | `docs/`                      | Advanced docs: installing with the shadcn CLI.                                                                                                                             |
 | `scripts/`                   | The registry generator and the end-to-end install tests.                                                                                                                   |
 | `tests/`                     | Unit and component tests, preset contrast checks and component rules.                                                                                                      |

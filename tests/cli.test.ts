@@ -36,7 +36,7 @@ afterAll(() => {
 
 /** A project directory holding the given components.json, or none. */
 function project(config?: object): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "hokusai-cli-test-"))
+  const dir = mkdtempSync(path.join(tmpdir(), "hokusai-ui-test-"))
   projects.push(dir)
   if (config) writeFileSync(path.join(dir, "components.json"), JSON.stringify(config))
   return dir
@@ -101,10 +101,10 @@ describe("add's names", () => {
     )
     expect(items).toEqual([])
     expect(errors).toEqual([
-      "@shadcn/button is not a Hokusai item: npx hokusai-cli add installs Hokusai's items only.",
-      "@hokusai/button is not a Hokusai item: npx hokusai-cli add installs Hokusai's items only.",
-      "https://example.com/r/button.json is not a Hokusai item: npx hokusai-cli add installs Hokusai's items only.",
-      "hokusai-ember sets Hokusai up: run npx hokusai-cli init instead.",
+      "@shadcn/button is not a Hokusai item: npx hokusai-ui add installs Hokusai's items only.",
+      "@hokusai/button is not a Hokusai item: npx hokusai-ui add installs Hokusai's items only.",
+      "https://example.com/r/button.json is not a Hokusai item: npx hokusai-ui add installs Hokusai's items only.",
+      "hokusai-ember sets Hokusai up: run npx hokusai-ui init instead.",
     ])
   })
 
@@ -229,7 +229,7 @@ describe("hokusai", () => {
     expect(await main(["init", "--cwd", dir])).toBe(0)
     expect(output()).toContain("Hokusai v0.0.9 is already set up")
     expect(await main(["init", "--force", "--cwd", dir])).toBe(1)
-    expect(output()).toContain("npx hokusai-cli@0.0.9 init --force")
+    expect(output()).toContain("npx hokusai-ui@0.0.9 init --force")
     expect(fetch).not.toHaveBeenCalled()
   })
 
@@ -241,7 +241,7 @@ describe("hokusai", () => {
     const dir = project(config)
     expect(await main(["init", "--cwd", dir])).toBe(1)
     expect(output()).toContain("keeping your other registries")
-    expect(output()).toContain("npx hokusai-cli init --force")
+    expect(output()).toContain("npx hokusai-ui init --force")
     expect(JSON.parse(readFileSync(path.join(dir, "components.json"), "utf8"))).toEqual(config)
   })
 

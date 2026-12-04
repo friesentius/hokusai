@@ -11,7 +11,7 @@
     "@fontsource-variable/geist-mono"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
   ],
   "config": {
     "style": "base-nova",
@@ -21,7 +21,7 @@
       "cssVariables": true
     },
     "registries": {
-      "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/{name}.json"
+      "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
     }
   },
   "files": [],
@@ -330,5 +330,5 @@
       }
     }
   },
-  "docs": "Hokusai is set up with the Sumi preset. Add components with \"npx shadcn@latest add @hokusai/button\", switch presets with \"npx shadcn@latest add @hokusai/preset-<name>\", and give your agent the skill with \"npx shadcn@latest add @hokusai/skill\"."
+  "docs": "Hokusai is set up with the Sumi preset. Add components with \"npx shadcn@4.23.1 add @hokusai/button\", switch presets with \"npx shadcn@4.23.1 add @hokusai/preset-<name>\", and give your agent the skill with \"npx shadcn@4.23.1 add @hokusai/skill\"."
 }

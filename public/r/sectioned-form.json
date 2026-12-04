@@ -14,21 +14,21 @@
     }
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/alert.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/app-shell.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/badge.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/checkbox.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/date-picker.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/form-section.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/page-header.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/radio-group.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/save-bar.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/select.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/switch.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/textarea.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/toast.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/alert.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/date-picker.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/form-section.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/radio-group.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/save-bar.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/switch.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/textarea.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toast.json"
   ],
   "categories": [
     "forms"

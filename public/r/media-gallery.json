@@ -17,14 +17,14 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/artwork.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/aspect-ratio.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/checkbox.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/dialog.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/toggle-group.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/artwork.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/aspect-ratio.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/dialog.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toggle-group.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
   ],
   "categories": [
     "files"

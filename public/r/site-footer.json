@@ -14,10 +14,10 @@
     }
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/brand-mark.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input-group.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/marketing-layout.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json"
   ],
   "categories": [
     "marketing"

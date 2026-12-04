@@ -1,6 +1,7 @@
 /** Renders the skill's pattern reference from the block items and their sources. */
 import { blockCategories } from "../../registry/blocks.ts"
 import type { SourceItem } from "../../registry/items.ts"
+import { SHADCN } from "../../registry/release.ts"
 
 /** The functions and values a file exports, in the order it declares them. */
 function exportsOf(source: string): string[] {
@@ -28,7 +29,7 @@ export function patternReference(
     "",
     "# Hokusai pattern reference",
     "",
-    "Patterns are pages and sections composed from the components. Install one with `npx shadcn@latest add @hokusai/<name>`: it lands in `src/components/blocks/` with every component and block it uses. Start from the closest pattern, replace the sample content with your own, and keep its composition. The `Example` exports show a section in place; the page exports are whole screens.",
+    `Patterns are pages and sections composed from the components. Install one with \`${SHADCN} add @hokusai/<name>\`: it lands in \`src/components/blocks/\` with every component and block it uses. Start from the closest pattern, replace the sample content with your own, and keep its composition. The \`Example\` exports show a section in place; the page exports are whole screens.`,
     "",
   ]
   for (const category of blockCategories) {

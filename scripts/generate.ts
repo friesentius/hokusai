@@ -11,13 +11,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import path from "node:path"
 import { parseArgs } from "node:util"
 
-import { buildAll, DEFAULT_BASE_URL } from "./lib/build.ts"
+import { RELEASE_BASE_URL } from "../registry/release.ts"
+import { buildAll } from "./lib/build.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
 const { values } = parseArgs({
   options: {
     check: { type: "boolean", default: false },
-    "base-url": { type: "string", default: DEFAULT_BASE_URL },
+    "base-url": { type: "string", default: RELEASE_BASE_URL },
     out: { type: "string" },
   },
 })

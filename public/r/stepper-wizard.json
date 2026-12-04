@@ -17,15 +17,15 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/brand-mark.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/card.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/field.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/input.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/radio-group.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/select.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/stepper.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/main/public/r/utils.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/radio-group.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/stepper.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
   ],
   "categories": [
     "forms"

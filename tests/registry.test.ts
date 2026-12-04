@@ -6,7 +6,8 @@ import { registryItemSchema, registrySchema } from "shadcn/schema"
 import { describe, expect, it } from "vitest"
 
 import { sourceItems, type SourceItem } from "../registry/items.ts"
-import { buildAll, DEFAULT_BASE_URL } from "../scripts/lib/build.ts"
+import { RELEASE_BASE_URL } from "../registry/release.ts"
+import { buildAll } from "../scripts/lib/build.ts"
 import { cssToRegistry } from "../scripts/lib/css-to-registry.ts"
 import { presets } from "../tokens/presets/index.ts"
 import { componentTokens } from "../tokens/schema.ts"
@@ -19,7 +20,7 @@ import {
 } from "./support/tailwind.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
-const outputs = buildAll({ root, baseUrl: DEFAULT_BASE_URL })
+const outputs = buildAll({ root, baseUrl: RELEASE_BASE_URL })
 const items = [...outputs]
   .filter(([file]) => file.startsWith("public/r/") && file !== "public/r/registry.json")
   .map(([file, content]) => [file, JSON.parse(content)] as const)
@@ -45,7 +46,8 @@ describe("generated registry", () => {
   it("links Hokusai items by URL, so a dependency never resolves to shadcn/ui", () => {
     for (const [file, value] of items) {
       for (const dependency of value.registryDependencies ?? []) {
-        expect(dependency, file).toMatch(new RegExp(`^${DEFAULT_BASE_URL}/[a-z-]+\\.json$`))
+        expect(dependency.startsWith(`${RELEASE_BASE_URL}/`), `${file}: ${dependency}`).toBe(true)
+        expect(dependency.slice(RELEASE_BASE_URL.length), file).toMatch(/^\/[a-z-]+\.json$/)
       }
     }
   })
@@ -64,7 +66,7 @@ describe("generated registry", () => {
     for (const name of bases) {
       const base = item(name)
       expect(base?.type, name).toBe("registry:base")
-      expect(base?.config.registries["@hokusai"]).toBe(`${DEFAULT_BASE_URL}/{name}.json`)
+      expect(base?.config.registries["@hokusai"]).toBe(`${RELEASE_BASE_URL}/{name}.json`)
       expect(Object.keys(base?.css ?? {})).toContain("@media (prefers-reduced-motion: reduce)")
     }
   })

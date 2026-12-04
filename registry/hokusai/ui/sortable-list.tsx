@@ -27,8 +27,35 @@ type Drag = {
   mode: "keyboard" | "pointer"
   /** The order while moving, committed on drop. */
   order: string[]
-  /** The order before the move, restored on Escape. */
+  /** The order before the move, restored on Escape: the list's `value` the move is based on. */
   from: string[]
+}
+
+function sameOrder(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((each, at) => each === b[at])
+}
+
+/**
+ * Carries a move onto an order the parent changed while the item was held. The others take
+ * their new order, and the held item stays beside the neighbour it was moved next to; one
+ * not yet moved keeps its own place. Null when the held item itself is gone.
+ */
+function reconcile(drag: Drag, value: string[]): Drag | null {
+  if (!value.includes(drag.value)) return null
+  const from = [...value]
+  if (sameOrder(drag.order, drag.from)) return { ...drag, order: from, from }
+  const order = value.filter((each) => each !== drag.value)
+  const at = drag.order.indexOf(drag.value)
+  const before = drag.order.slice(0, at).findLast((each) => order.includes(each))
+  const after = drag.order.slice(at + 1).find((each) => order.includes(each))
+  const index =
+    before !== undefined
+      ? order.indexOf(before) + 1
+      : after !== undefined
+        ? order.indexOf(after)
+        : 0
+  order.splice(index, 0, drag.value)
+  return { ...drag, order, from }
 }
 
 type SortableListContextValue = {
@@ -144,7 +171,10 @@ type SortableListProps = Omit<React.ComponentProps<"ul">, "className" | "onChang
   className?: string
   /** The items' values, in order. Render one SortableItem per value, as direct children. */
   value: string[]
-  /** Called with the new order once a move is dropped. */
+  /**
+   * Called with the new order once a move is dropped: `value` as it is then, with the moved
+   * item in its new place. A change to `value` while an item is held carries the move over.
+   */
   onValueChange: (value: string[]) => void
   disabled?: boolean
   /** Words for the announcements and instructions, for another language. */
@@ -174,6 +204,9 @@ function SortableList({
     [messageOverrides],
   )
   const [drag, setDrag] = React.useState<Drag | null>(null)
+  // The parent changed the order while an item is held: carry the move onto it before this
+  // render shows, so a drop keeps what was added and leaves out what was removed.
+  if (drag && !sameOrder(drag.from, value)) setDrag(reconcile(drag, value))
   const [announcement, setAnnouncement] = React.useState("")
   const list = React.useRef<HTMLUListElement>(null)
   const labels = React.useRef(new Map<string, string>())
@@ -214,7 +247,7 @@ function SortableList({
     setDrag(null)
     pointer.current = null
     announce("dropped", current.value, current.order)
-    if (current.order.some((each, at) => each !== value[at])) onValueChange(current.order)
+    if (!sameOrder(current.order, value)) onValueChange(current.order)
   }
 
   const cancel = () => {

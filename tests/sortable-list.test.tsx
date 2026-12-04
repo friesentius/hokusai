@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
@@ -41,6 +41,33 @@ function Queue({
           </SortableItem>
         )
       })}
+    </SortableList>
+  )
+}
+
+const names: Record<string, string> = {
+  autumn: "Autumn catalogue",
+  lookbook: "Spring lookbook",
+  menus: "Bistro menus",
+  posters: "Festival posters",
+}
+
+/** A list whose order the test sets from outside, as a parent fed by a server would. */
+function Controlled({
+  value,
+  onValueChange,
+}: {
+  value: string[]
+  onValueChange: (order: string[]) => void
+}) {
+  return (
+    <SortableList aria-label="Print queue" value={value} onValueChange={onValueChange}>
+      {value.map((id) => (
+        <SortableItem key={id} value={id} label={names[id]}>
+          <SortableHandle />
+          {names[id]}
+        </SortableItem>
+      ))}
     </SortableList>
   )
 }
@@ -158,5 +185,129 @@ describe("SortableList", () => {
     expect(
       style(screen.getByRole("button", { name: "Move Autumn catalogue" }))["border-radius"],
     ).toBe("max(0px, calc(var(--sortable-list-radius, var(--radius)) - var(--spacing) * 2))")
+  })
+  describe("when the list changes while an item is held", () => {
+    it("keeps an item added mid-move, and drops the move onto the new order", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook"]} onValueChange={onValueChange} />,
+      )
+      screen.getByRole("button", { name: "Move Autumn catalogue" }).focus()
+      await user.keyboard(" {ArrowDown}")
+      rerender(<Controlled value={["autumn", "lookbook", "menus"]} onValueChange={onValueChange} />)
+      expect(shown()).toEqual(["Spring lookbook", "Autumn catalogue", "Bistro menus"])
+      await user.keyboard(" ")
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["lookbook", "autumn", "menus"])
+    })
+
+    it("keeps the held item beside the neighbour it was moved past when one is added ahead", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook"]} onValueChange={onValueChange} />,
+      )
+      screen.getByRole("button", { name: "Move Autumn catalogue" }).focus()
+      await user.keyboard(" {ArrowDown}")
+      rerender(<Controlled value={["menus", "autumn", "lookbook"]} onValueChange={onValueChange} />)
+      expect(shown()).toEqual(["Bistro menus", "Spring lookbook", "Autumn catalogue"])
+      await user.keyboard(" ")
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["menus", "lookbook", "autumn"])
+    })
+
+    it("does not bring back an item removed mid-move", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook", "menus"]} onValueChange={onValueChange} />,
+      )
+      screen.getByRole("button", { name: "Move Autumn catalogue" }).focus()
+      await user.keyboard(" {ArrowDown}")
+      rerender(<Controlled value={["autumn", "lookbook"]} onValueChange={onValueChange} />)
+      expect(shown()).toEqual(["Spring lookbook", "Autumn catalogue"])
+      await user.keyboard(" ")
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["lookbook", "autumn"])
+    })
+
+    it("invents no move when the list changes before the held item has moved", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook"]} onValueChange={onValueChange} />,
+      )
+      screen.getByRole("button", { name: "Move Autumn catalogue" }).focus()
+      await user.keyboard(" ")
+      rerender(<Controlled value={["menus", "autumn", "lookbook"]} onValueChange={onValueChange} />)
+      expect(shown()).toEqual(["Bistro menus", "Autumn catalogue", "Spring lookbook"])
+      await user.keyboard(" ")
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it("puts the item back into the new order on Escape", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook"]} onValueChange={onValueChange} />,
+      )
+      screen.getByRole("button", { name: "Move Autumn catalogue" }).focus()
+      await user.keyboard(" {ArrowDown}")
+      rerender(<Controlled value={["menus", "autumn", "lookbook"]} onValueChange={onValueChange} />)
+      await user.keyboard("{Escape}")
+      expect(shown()).toEqual(["Bistro menus", "Autumn catalogue", "Spring lookbook"])
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(live()).toHaveTextContent(
+        "Move cancelled. Autumn catalogue is back at position 2 of 3.",
+      )
+    })
+
+    it("ends the move without a change when the held item itself is removed", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook", "menus"]} onValueChange={onValueChange} />,
+      )
+      screen.getByRole("button", { name: "Move Spring lookbook" }).focus()
+      await user.keyboard(" {ArrowDown}")
+      rerender(<Controlled value={["autumn", "menus"]} onValueChange={onValueChange} />)
+      expect(shown()).toEqual(["Autumn catalogue", "Bistro menus"])
+      expect(screen.getByRole("list", { name: "Print queue" })).not.toHaveAttribute("data-dragging")
+      rerender(<Controlled value={["autumn", "lookbook", "menus"]} onValueChange={onValueChange} />)
+      expect(screen.getByRole("button", { name: "Move Spring lookbook" })).not.toHaveAttribute(
+        "aria-pressed",
+        "true",
+      )
+      expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it("leaves the move alone when the parent passes the same order anew", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook", "menus"]} onValueChange={onValueChange} />,
+      )
+      screen.getByRole("button", { name: "Move Autumn catalogue" }).focus()
+      await user.keyboard(" {ArrowDown}")
+      rerender(<Controlled value={["autumn", "lookbook", "menus"]} onValueChange={onValueChange} />)
+      expect(shown()).toEqual(["Spring lookbook", "Autumn catalogue", "Bistro menus"])
+      await user.keyboard("{ArrowDown} ")
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["lookbook", "menus", "autumn"])
+    })
+
+    it("keeps added items and drops removed ones from a pointer move too", () => {
+      const onValueChange = vi.fn()
+      const { rerender } = render(
+        <Controlled value={["autumn", "lookbook", "menus"]} onValueChange={onValueChange} />,
+      )
+      const handle = screen.getByRole("button", { name: "Move Autumn catalogue" })
+      fireEvent.pointerDown(handle, { pointerId: 7, button: 0, clientY: 10 })
+      expect(handle.closest("li")).toHaveAttribute("data-dragging", "pointer")
+      fireEvent.pointerMove(document, { pointerId: 7, clientY: 400 })
+      rerender(<Controlled value={["autumn", "menus", "posters"]} onValueChange={onValueChange} />)
+      fireEvent.pointerUp(document, { pointerId: 7 })
+      expect(onValueChange).toHaveBeenCalledOnce()
+      expect(onValueChange.mock.calls[0]![0].toSorted()).toEqual(
+        ["autumn", "menus", "posters"].toSorted(),
+      )
+    })
   })
 })

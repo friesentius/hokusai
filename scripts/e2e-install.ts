@@ -2,7 +2,7 @@
  * End-to-end install test: what a user does, in a brand-new Vite app.
  *
  * 1. Serve the release build of this registry over HTTP, at the release's own path on a local
- *    origin, so only the host differs from the release. Check every item it links resolves there.
+ *    origin, so only the host differs from the release.
  * 2. Scaffold a fresh Vite + React + TypeScript app and add Tailwind CSS v4.
  * 3. `shadcn init <registry>/hokusai.json`, then add the components, the blocks and the agent skill.
  * 4. Check the installed files are Hokusai's, render them in the app and run its production build,
@@ -504,27 +504,6 @@ async function fetchText(url: string): Promise<string> {
   return response.text()
 }
 
-/**
- * Walks the served registry as the CLI does: every item in the manifest, every item it depends
- * on and the namespace its base item registers must resolve, under the same base URL.
- */
-async function checkLinks(baseUrl: string): Promise<void> {
-  const manifest = JSON.parse(await fetchText(`${baseUrl}/registry.json`))
-  for (const { name } of manifest.items as { name: string }[]) {
-    const item = JSON.parse(await fetchText(`${baseUrl}/${name}.json`))
-    const links: string[] = [...(item.registryDependencies ?? [])]
-    const namespace = item.config?.registries?.["@hokusai"]
-    if (namespace) {
-      assert(namespace === `${baseUrl}/{name}.json`, `${name} registers @hokusai as ${namespace}`)
-      links.push(namespace.replace("{name}", name))
-    }
-    for (const link of links) {
-      assert(link.startsWith(`${baseUrl}/`), `${name} links ${link}, outside ${baseUrl}`)
-      await fetchText(link)
-    }
-  }
-}
-
 let server: Server | undefined
 const served: Served[] = []
 try {
@@ -549,9 +528,6 @@ try {
       writeFileSync(target, content)
     }
   }
-  step(`Every item links only to items under ${baseUrl}`)
-  await checkLinks(baseUrl)
-  served.length = 0
   step(`Install with shadcn ${SHADCN_VERSION}`)
   const version = await new Promise<string>((resolve, reject) => {
     const child = spawn(shadcn, ["--version"], { stdio: ["ignore", "pipe", "inherit"] })

@@ -1,3 +1,5 @@
+"use client"
+
 import { Field, FieldLabel } from "@/components/ui/field"
 import {
   InputGroup,

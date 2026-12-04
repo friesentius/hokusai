@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, PlusIcon, Trash2Icon } from "lucide-react"
 

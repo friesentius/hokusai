@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { FileTextIcon, PrinterIcon, SearchIcon, UsersIcon } from "lucide-react"
 

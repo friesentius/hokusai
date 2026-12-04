@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { BellIcon, CameraIcon, KeyRoundIcon, PaletteIcon, ShieldIcon, UserIcon } from "lucide-react"
 

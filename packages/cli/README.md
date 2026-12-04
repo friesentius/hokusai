@@ -2,7 +2,7 @@
 
 The command line for [Hokusai](https://github.com/friesentius/hokusai), a token-driven design system for React and Tailwind CSS, made to be used by coding agents.
 
-In a React project with Tailwind CSS v4 and an `@/*` import alias (the shadcn/ui [Vite](https://ui.shadcn.com/docs/installation/vite) setup):
+In a React project with Tailwind CSS v4 and an `@/*` import alias (the shadcn/ui [Vite](https://ui.shadcn.com/docs/installation/vite) or [Next.js](https://ui.shadcn.com/docs/installation/next) App Router setup):
 
 ```sh
 npx hokusai-cli init

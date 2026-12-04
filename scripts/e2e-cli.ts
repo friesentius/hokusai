@@ -12,7 +12,9 @@
  * 5. In an app with a shadcn/ui setup, another registry and a changed button: init and add
  *    change nothing without consent; init --force keeps the registry and the button; a "no" at
  *    add's prompt keeps the button while the rest installs; --overwrite replaces it. Build it.
- * 6. Check the CLI fetched every registry file from the release, and nothing outside it.
+ * 6. In a fresh Next.js App Router app: init, add every component and block, render a selection
+ *    from a Server Component page and build it, which prerenders the page.
+ * 7. Check the CLI fetched every registry file from the release, and nothing outside it.
  *
  *   node scripts/e2e-cli.ts [--keep] [--dir <path>] [--release]
  *
@@ -38,7 +40,9 @@ import {
   run,
   scaffold,
   step,
+  withoutUseClientDirective,
 } from "./lib/e2e-support.ts"
+import { NEXT_PAGE_TSX, nextComponents, scaffoldNext } from "./lib/next-app.ts"
 import { buildAll } from "./lib/build.ts"
 import { definePreset } from "../tokens/preset.ts"
 import { ember } from "../tokens/presets/index.ts"
@@ -218,13 +222,20 @@ function itemsInstalled(baseUrl: string, names: string[]): Map<string, Published
   return items
 }
 
-/** Checks a component, block or utility file the CLI wrote is Hokusai's, unchanged. */
+/**
+ * Checks a component or utility file the CLI wrote in a Vite app is Hokusai's, unchanged but for
+ * the "use client" directive, which the shadcn CLI drops outside a React Server Components app.
+ */
 function assertHokusaiFile(app: string, file: string) {
   const sources: Record<string, string> = { "src/lib/utils.ts": "lib/utils.ts" }
   const ui = /^src\/components\/ui\/(.+\.tsx)$/.exec(file)?.[1]
   const source = sources[file] ?? (ui && `ui/${ui}`)
   assert(source, `${file} is a file Hokusai installs`)
-  assert(read(path.join(app, file)) === registrySource(source), `${file} is Hokusai's, unchanged`)
+  assert(
+    withoutUseClientDirective(read(path.join(app, file))) ===
+      withoutUseClientDirective(registrySource(source)),
+    `${file} is Hokusai's, unchanged`,
+  )
 }
 
 let published: Registry | undefined
@@ -394,6 +405,32 @@ try {
   assert(existingAgain.code === 0, "init again succeeds")
   assertUnchanged(existing, "init again")
 
+  step("Scaffold a fresh Next.js App Router app")
+  const next = await scaffoldNext(work, "next")
+  git(next, "init", "--quiet")
+  commit(next, "Scaffold")
+  await installCli(next, tarball)
+  const nextInit = await hokusai(next, ["init"], env)
+  assert(nextInit.code === 0, "hokusai init succeeds in Next.js")
+  const nextConfig = JSON.parse(read(path.join(next, "components.json")))
+  assert(nextConfig.registries?.["@hokusai"] === template, "components.json records the release")
+  assert(nextConfig.rsc === true, "components.json detects Next.js as an RSC framework")
+  const blocks = sourceItems
+    .filter((item) => item.type === "registry:block" || item.type === "registry:hook")
+    .map((item) => item.name)
+  const nextAdd = await hokusai(next, ["add", ...nextComponents, ...blocks], env)
+  assert(nextAdd.code === 0, "hokusai add succeeds in Next.js")
+  for (const name of nextComponents) {
+    const file = `src/components/ui/${name}.tsx`
+    assert(read(path.join(next, file)) === registrySource(`ui/${name}.tsx`), `${file} is Hokusai's`)
+  }
+
+  // The page renders the components from a Server Component, and calls none of their variant
+  // helpers there: "use client" makes those client-only too (FRI-64).
+  step("Build a Server Component page with the installed components (prerenders every page)")
+  writeFileSync(path.join(next, "src/app/page.tsx"), NEXT_PAGE_TSX)
+  await run("npm", ["run", "build"], next)
+
   if (published.origin) {
     step("The CLI fetched every registry file from the release, and nothing outside it")
     const fetched = assertServedFromRelease(published)
@@ -411,7 +448,7 @@ try {
   }
 
   console.log("\nCLI install test passed.")
-  if (values.keep) console.log(`Apps kept at ${fresh} and ${existing}`)
+  if (values.keep) console.log(`Apps kept at ${fresh}, ${existing} and ${next}`)
 } finally {
   published?.close()
   if (!values.keep && !values.dir) rmSync(work, { recursive: true, force: true })

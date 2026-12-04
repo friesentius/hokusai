@@ -17,7 +17,7 @@ The look belongs to the preset. Your job is to compose with the utilities so a p
 
 Check first: `components.json` with an `@hokusai` entry under `registries`, or `--motion-base` in the main stylesheet, means Hokusai is installed. Do not install it twice.
 
-A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn/ui Vite setup). Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and records the Hokusai release in `components.json`:
+A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn/ui Vite or Next.js App Router setup). Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and records the Hokusai release in `components.json`:
 
 ```sh
 npx hokusai-cli init

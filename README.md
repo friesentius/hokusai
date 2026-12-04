@@ -12,7 +12,7 @@ Hokusai is a design system for React and Tailwind CSS, made to be used by coding
 
 ## Install
 
-You need a React project with Tailwind CSS v4 and an `@/*` import alias, as in the shadcn/ui [Vite](https://ui.shadcn.com/docs/installation/vite) setup. Then:
+You need a React project with Tailwind CSS v4 and an `@/*` import alias, as in the shadcn/ui [Vite](https://ui.shadcn.com/docs/installation/vite) or [Next.js](https://ui.shadcn.com/docs/installation/next) App Router setup. Then:
 
 ```sh
 npx hokusai-cli init
@@ -34,6 +34,8 @@ The package is `hokusai-cli` (the `hokusai` name on npm belongs to another proje
 - **A shadcn/ui project.** `init` asks before it changes anything. It points `components.json` at Hokusai's style and adds the `@hokusai` registry, keeping your other registries; replaces `cn()` with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens. Your components stay as they are. Where it cannot ask, as when an agent or CI runs it, it changes nothing and exits with an error; pass `--force` to go ahead.
 - **Files you changed.** When `add` would overwrite a file that differs from Hokusai's, such as a component you edited or a shadcn/ui component of the same name, it asks file by file. Where it cannot ask, it changes nothing, lists those files and exits with an error; pass `--overwrite` to replace them.
 - **Hokusai already set up.** Running `init` again changes nothing unless you confirm, or pass `--force`, which resets the tokens in your stylesheet and `cn()` and leaves your components alone. It never moves a project to another release. Running `add` again leaves identical files as they are.
+
+In a Next.js App Router app, the interactive components and blocks carry `"use client"`, so a Server Component page can render them. That makes their variant helpers, such as `badgeVariants()`, client-only too: call them from a Client Component.
 
 To install with the shadcn CLI directly instead, see [docs/shadcn.md](docs/shadcn.md).
 
@@ -127,9 +129,9 @@ npm run cli:e2e           # install with the packed Hokusai CLI in fresh, existi
 
 `npm run registry:e2e` does what a user does: it scaffolds a fresh Vite app, serves the release build of the registry, runs `shadcn init` and `shadcn add` for every component and block, checks the installed files are Hokusai's, builds the app (which type-checks every block), and checks that switching preset matches a fresh install of that preset. It serves the files at the release's own path on a local origin, so only the host differs from the release, and fails if the CLI asks that origin for any file outside the release; the unit tests check no generated file links another version or branch. It needs network access to npm. `npm run registry:e2e -- --release` runs the same test against the published release at its git tag instead.
 
-npm run registry:e2e # install with the shadcn CLI in a fresh Vite app
-npm run registry:e2e:next # install with the shadcn CLI in a fresh Next.js app
-npm run cli:e2e # install with the packed Hokusai CLI in fresh, existing and Next.js apps
+`npm run registry:e2e:next` scaffolds a fresh Next.js App Router app instead: it installs every component and block, renders a selection of them from a Server Component page and runs a production build, which catches a missing `"use client"` in what that page imports. It also needs network access to npm.
+
+`npm run cli:e2e` is the release check for the Hokusai CLI. It packs the CLI into the tarball npm would publish, installs it in a fresh Vite app, runs `hokusai init` and `hokusai add button dialog card`, checks every new file is Hokusai's and that every item and npm dependency came from the release, and runs a production build. It repeats that in an app with a shadcn/ui setup, another registry and a changed button, and checks the documented behaviour: `init` and `add` change nothing without consent, a "no" at the prompt keeps the changed button while the rest installs, `--overwrite` replaces it, running `init` or `add` again changes nothing, and an unknown name fails. Last, it sets Hokusai up in a fresh Next.js App Router app, adds every component and block, and builds the Server Component page `registry:e2e:next` builds. Like `registry:e2e` it serves the release build at the release's own path on a local origin, which the CLI reads from `HOKUSAI_REGISTRY_ORIGIN`; `npm run cli:e2e -- --release` uses the published release instead. It needs network access to npm, and util-linux `script` to answer a prompt as a person would.
 
 `npm run test:browser` builds the showcase, serves it on port 4329 and runs the Playwright checks in `e2e/` in Chromium: that each effect paints, really moves, holds still under reduced motion, and shows no visible defect such as a gradient seam, read off computed styles and rendered pixels, which jsdom cannot run. Install the browser once with `npx playwright install chromium`.
 

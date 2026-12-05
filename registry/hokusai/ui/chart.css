@@ -3,8 +3,10 @@
  * whose preset predates them gets a quiet ramp from its brand and text
  * colours instead, never the status colours, which mean something else.
  * Bars round their data ends by --chart-radius, the legend's swatches by
- * half that. The tooltip is a floating surface, so it reads the popover
- * tokens the tooltip does. Unset tokens fall back to the global ones.
+ * half that. Bars cast --chart-bar-shadow as a hard offset shadow (offset
+ * and colour only), none unless a preset sets one, as one silhouette. The
+ * tooltip is a floating surface, so it reads the popover tokens the tooltip
+ * does. Unset tokens fall back to the global ones.
  */
 @theme inline {
   /* One line each, so the installed stylesheet reads them as written. */
@@ -19,6 +21,7 @@
   --radius-chart-bar: var(--chart-radius, calc(var(--radius) * 0.5));
   --radius-chart-swatch: calc(var(--chart-radius, calc(var(--radius) * 0.5)) * 0.5);
   --radius-chart-empty: var(--card-radius, calc(var(--radius) * 1.4));
+  --shadow-chart-bar: var(--chart-bar-shadow, none);
   --radius-tooltip: calc(var(--popover-radius, var(--radius)) * 0.75);
   --shadow-popover: var(--popover-shadow, var(--elevation-overlay));
 }

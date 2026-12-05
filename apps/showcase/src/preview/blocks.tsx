@@ -5116,6 +5116,12 @@ const jobsPerWeek: ChartRow[] = [
   { week: "W41", jobs: 28 },
 ]
 
+/** A month of days, mostly quiet: single jams, days with none, and a few bad runs. */
+const jamsPerDay: ChartRow[] = [
+  12, 3, 0, 1, 28, 34, 9, 2, 1, 0, 17, 22, 41, 6, 1, 3, 0, 26, 30, 11, 2, 1, 38, 19, 4, 0, 1, 15,
+  24, 7,
+].map((jams, day) => ({ day: `Nov ${day + 1}`, jams }))
+
 function PressChart() {
   const [type, setType] = useState<"line" | "area" | "bar">("line")
   const [range, setRange] = useState("12")
@@ -5201,6 +5207,19 @@ export function ChartBlock() {
             empty="No reprints this quarter"
           />
         </Example>
+        <div className="sm:col-span-2">
+          <Example label="Many bars, quiet days and none">
+            <Chart
+              type="bar"
+              className="h-56"
+              aria-label="Paper jams logged a day in November"
+              data={jamsPerDay}
+              index="day"
+              indexLabel="Day"
+              series={[{ key: "jams", label: "Jams" }]}
+            />
+          </Example>
+        </div>
         <div className="sm:col-span-2">
           <RightToLeft>
             <Example label="Right to left">

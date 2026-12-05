@@ -287,4 +287,88 @@ describe("Chart", () => {
     expect(style(probe)["transition-duration"]).toBe("var(--motion-slow)")
     expect(style(probe)["transition-timing-function"]).toBe("var(--motion-ease-enter)")
   })
+
+  it("reads the bar elevation off --chart-bar-shadow, none when it is unset", async () => {
+    const style = await styleFor(sources)
+    render(<Chart aria-label="Runs" type="bar" data={runs} index="month" series={presses} />)
+    const probe = document.querySelector("[data-slot=chart] > span")!
+    expect(style(probe)["--tw-shadow"]).toBe("var(--chart-bar-shadow, none)")
+  })
+})
+
+/** Renders a bar chart as if the browser resolved the bar elevation on the probe to `cast`. */
+function renderCast(cast: string, props: { stacked?: boolean; type?: "bar" | "line" } = {}) {
+  const computed = window.getComputedStyle
+  const spy = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+    element.matches("[data-slot=chart] > span")
+      ? ({
+          borderTopLeftRadius: "0px",
+          transitionDuration: "0s",
+          boxShadow: cast,
+        } as CSSStyleDeclaration)
+      : computed(element, pseudo),
+  )
+  render(
+    <Chart
+      aria-label="Runs"
+      type={props.type ?? "bar"}
+      stacked={props.stacked}
+      data={runs}
+      index="month"
+      series={presses}
+    />,
+  )
+  spy.mockRestore()
+  return document.querySelector("[data-slot=chart-plot] filter")
+}
+
+describe("Chart bar elevation", () => {
+  /** What the browser resolves Ledger's control elevation to, behind Tailwind's empty layers. */
+  const ledger =
+    "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklch(0.17 0 0) 2px 2px 0px 0px"
+
+  it("casts nothing while the elevation is none, as in the presets that leave it unset", () => {
+    expect(renderCast("none")).toBeNull()
+    expect(
+      document
+        .querySelector<HTMLElement>(".recharts-wrapper")
+        ?.style.getPropertyValue("--chart-bar-cast"),
+    ).toBe("")
+  })
+
+  it("draws a hard elevation as the same offset in the same colour, under every bar at once", () => {
+    const filter = renderCast(ledger)!
+    expect(filter).not.toBeNull()
+    expect(filter.getAttribute("filterUnits")).toBe("userSpaceOnUse")
+    const offsets = filter.querySelectorAll("feOffset")
+    expect(offsets).toHaveLength(1)
+    expect(offsets[0]).toHaveAttribute("dx", "2")
+    expect(offsets[0]).toHaveAttribute("dy", "2")
+    expect(offsets[0]).toHaveAttribute("in", "SourceAlpha")
+    expect(filter.querySelector("feGaussianBlur")).toBeNull()
+    expect(filter.querySelector("feMorphology")).toBeNull()
+    expect(filter.querySelector<SVGElement>("feFlood")!.style.floodColor).toBe("oklch(0.17 0 0)")
+    // One filter for the layer that holds every series, so a series never casts on another.
+    const wrapper = filter.closest<HTMLElement>(".recharts-wrapper")!
+    expect(wrapper.style.getPropertyValue("--chart-bar-cast")).toBe(`url(#${filter.id})`)
+    const last = [...filter.querySelectorAll("feMergeNode")].at(-1)!
+    expect(last).toHaveAttribute("in", "SourceGraphic")
+  })
+
+  it("pares the parting line off a stacked column, so its cast meets the fill", () => {
+    const filter = renderCast(ledger, { stacked: true })!
+    const body = filter.querySelector("feMorphology")!
+    expect(body).toHaveAttribute("in", "SourceAlpha")
+    expect(body).toHaveAttribute("operator", "erode")
+    expect(body).toHaveAttribute("radius", "2")
+    expect(filter.querySelector("feOffset")).toHaveAttribute("in", body.getAttribute("result"))
+    expect([...filter.querySelectorAll("feMergeNode")].at(-1)).not.toHaveAttribute(
+      "in",
+      "SourceGraphic",
+    )
+  })
+
+  it("casts nothing from a line chart: only bars wear the elevation", () => {
+    expect(renderCast(ledger, { type: "line" })).toBeNull()
+  })
 })

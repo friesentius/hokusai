@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { openComponent, reduceMotion } from "./helpers.ts"
+import { capture, openComponent, pixelAt, reduceMotion } from "./helpers.ts"
 
 const pressChart = (page: Page) =>
   page.getByRole("figure", { name: "Sheets printed a month, by press" }).first()
@@ -98,4 +98,41 @@ test("puts the values on the right in a right-to-left layout, clear of the plot"
       expect(box!.x).toBeGreaterThanOrEqual(area!.x + area!.width)
     }
   }).toPass({ timeout: 10_000 })
+})
+
+test("casts the preset's bar elevation under the bars in Ledger, and none in Sumi", async ({
+  page,
+}) => {
+  await reduceMotion(page)
+  const jams = page.getByRole("figure", { name: "Paper jams logged a day in November" }).first()
+  const layer = jams.locator("g:has(> .recharts-bar)")
+  // The tallest bar, and the plot to its right and below it, where the shadow lands.
+  const castBeside = async () => {
+    const bars = await jams.locator(".recharts-bar-rectangle path").all()
+    const boxes = await Promise.all(bars.map(async (bar) => (await bar.boundingBox())!))
+    const tallest = boxes.reduce((best, box) => (box.height > best.height ? box : best))
+    const plot = (await jams.locator(".recharts-surface").boundingBox())!
+    const image = await capture(jams.locator(".recharts-surface"))
+    const x = Math.round(tallest.x + tallest.width - plot.x + 1)
+    const y = Math.round(tallest.y + tallest.height / 2 - plot.y)
+    const scale = image.width / plot.width
+    return pixelAt(image, Math.floor(x * scale), Math.floor(y * scale))
+  }
+
+  await openComponent(page, "chart", { preset: "ledger" })
+  await jams.scrollIntoViewIfNeeded()
+  await expect(layer).toHaveCSS("filter", /^url\("#.+"\)$/)
+  const offset = jams.locator("filter feOffset")
+  await expect(offset).toHaveAttribute("dx", "2")
+  await expect(offset).toHaveAttribute("dy", "2")
+  // Ledger's ink: the hard shadow sits right against the bar.
+  expect(Math.max(...(await castBeside()))).toBeLessThan(60)
+
+  await openComponent(page, "chart", { preset: "sumi" })
+  await jams.scrollIntoViewIfNeeded()
+  await expect(jams.locator(".recharts-bar-rectangle").first()).toBeVisible()
+  await expect(layer).toHaveCSS("filter", "none")
+  await expect(jams.locator("filter")).toHaveCount(0)
+  // Sumi's page shows beside the bar.
+  expect(Math.min(...(await castBeside()))).toBeGreaterThan(200)
 })

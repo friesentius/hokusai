@@ -224,7 +224,8 @@
       "--file-drop-zone-radius": "initial",
       "--sortable-list-radius": "initial",
       "--composer-radius": "initial",
-      "--chart-radius": "initial"
+      "--chart-radius": "initial",
+      "--chart-bar-shadow": "var(--elevation-control)"
     },
     ".dark": {
       "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",

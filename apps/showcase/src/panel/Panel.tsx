@@ -109,6 +109,11 @@ const cardShadowOptions = [
   { label: "None", value: "none" },
 ]
 
+const barShadowOptions = [
+  { label: "None", value: "none" },
+  { label: "Control", value: "var(--elevation-control)" },
+]
+
 /** A token's value as rem times a factor, for a slider whose default derives from --radius. */
 function scaledRem(value: string, factor: number): string {
   const rem = Number.parseFloat(value)
@@ -480,6 +485,7 @@ export function Panel({ builder }: { builder: Builder }) {
               "sortable-list-radius",
               "composer-radius",
               "chart-radius",
+              "chart-bar-shadow",
             ])}
           >
             <div className="flex flex-col gap-4">
@@ -645,9 +651,25 @@ export function Panel({ builder }: { builder: Builder }) {
                 step={0.025}
                 unit="rem"
               />
+              <Select
+                label="Bar shadow"
+                value={valueOf("chart-bar-shadow") || "none"}
+                changed={changed.has("chart-bar-shadow")}
+                options={barShadowOptions}
+                onChange={(value) =>
+                  setToken(
+                    "chart-bar-shadow",
+                    // Unset is no shadow already, so a preset without the token stays unedited.
+                    value === "none" && builder.base.components["chart-bar-shadow"] === undefined
+                      ? ""
+                      : value,
+                  )
+                }
+              />
               <p className="text-xs/relaxed text-muted-foreground">
                 The data end of each bar; the end on the baseline stays square. Unset, half the
-                radius above. Series colours are chart-1 to chart-5, under Colour.
+                radius above. Bars cast a hard offset shadow, offset and colour only, one per
+                stacked column; unset, none. Series colours are chart-1 to chart-5, under Colour.
               </p>
             </div>
             <div className="flex flex-col gap-4">

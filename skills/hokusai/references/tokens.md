@@ -164,6 +164,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | `--sortable-list-radius` | `rounded-sortable-item` `rounded-sortable-handle` | `var(--radius)` | Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter. |
 | `--composer-radius` | `rounded-composer` | `var(--input-radius, calc(var(--radius) * 0.8))` | Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons keep the button radius. |
 | `--chart-radius` | `rounded-chart-bar` `rounded-chart-swatch` | `calc(var(--radius) * 0.5)` | Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it. |
+| `--chart-bar-shadow` | `shadow-chart-bar`, drawn on `Chart` bars as one SVG filter | `none` | Hard offset shadow the bars of a chart cast, as one silhouette: only its offset and colour are drawn, and a stacked column casts one shadow, not one per segment. None by default; a preset whose surfaces cast hard shadows sets an elevation here. |
 
 ## Presets
 

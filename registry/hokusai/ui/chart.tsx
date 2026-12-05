@@ -97,12 +97,21 @@ type Motion = {
   easing: string
   /** Bar corners, in pixels: the chart radius, resolved. */
   radius: number
+  /** What the bars cast, as the browser resolved the bar elevation: a CSS box-shadow list, or "none". */
+  cast: string
 }
 
 /** Fast out, soft landing: what Recharts eases by when the preset's curve is one it cannot replay. */
 const decelerate = "cubic-bezier(0.22, 1, 0.36, 1)"
 
-const still: Motion = { active: false, draw: 0, follow: 0, easing: decelerate, radius: 0 }
+const still: Motion = {
+  active: false,
+  draw: 0,
+  follow: 0,
+  easing: decelerate,
+  radius: 0,
+  cast: "none",
+}
 
 function prefersReducedMotion(host: Element) {
   return (
@@ -119,22 +128,23 @@ const seconds = (value: string) => {
 }
 
 /**
- * Reads the motion and radius tokens as the browser resolved them on the
+ * Reads the motion, radius and bar elevation tokens as the browser resolved them on the
  * probe, so a preset, the builder or an override on any ancestor reaches
  * the chart, which draws in script rather than in CSS.
  */
 function readMotion(probe: HTMLElement, fast: HTMLElement): Motion {
   const style = getComputedStyle(probe)
   const radius = Number.parseFloat(style.borderTopLeftRadius) || 0
+  const cast = style.boxShadow || "none"
   const slow = seconds(style.transitionDuration)
   const follow = seconds(getComputedStyle(fast).transitionDuration)
-  if (prefersReducedMotion(probe) || !(slow > 0)) return { ...still, radius }
+  if (prefersReducedMotion(probe) || !(slow > 0)) return { ...still, radius, cast }
   // Recharts replays cubic-bezier() curves; a spring sampled as linear() falls back to a deceleration.
   const easing = style.transitionTimingFunction.startsWith("cubic-bezier(")
     ? style.transitionTimingFunction
     : decelerate
   // A chart draws its whole extent, so it takes twice the slow step a panel takes to slide.
-  return { active: true, draw: slow * 2, follow: follow > 0 ? follow : 0, easing, radius }
+  return { active: true, draw: slow * 2, follow: follow > 0 ? follow : 0, easing, radius, cast }
 }
 
 const sameMotion = (a: Motion | null, b: Motion) =>
@@ -143,7 +153,8 @@ const sameMotion = (a: Motion | null, b: Motion) =>
   a.draw === b.draw &&
   a.follow === b.follow &&
   a.easing === b.easing &&
-  a.radius === b.radius
+  a.radius === b.radius &&
+  a.cast === b.cast
 
 /** Whether a stacked segment ends its column: no later segment in the row stacks the same way. */
 function dataEnd(row: ChartRow, key: string, later: string[]): boolean {
@@ -163,6 +174,91 @@ const barShape =
       radius={!stacked || dataEnd(props.payload as ChartRow, key, later) ? [r, r, 0, 0] : 0}
     />
   )
+
+/** The width, in pixels, of the line of the surface stacked segments part by. */
+const parting = 2
+
+/** A hard cast: its colour and offset, in pixels. */
+type Cast = { color: string; x: number; y: number }
+
+/** Splits a list at the commas or spaces outside any parentheses. */
+function splitTop(value: string, separator: "," | " "): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let part = ""
+  for (const character of value) {
+    if (character === "(") depth += 1
+    if (character === ")") depth -= 1
+    if (depth === 0 && (separator === " " ? /\s/.test(character) : character === separator)) {
+      if (part.trim()) parts.push(part.trim())
+      part = ""
+    } else part += character
+  }
+  if (part.trim()) parts.push(part.trim())
+  return parts
+}
+
+const length = /^-?[\d.]+(?:px)?$/
+
+/**
+ * The hard cast in a resolved box-shadow list: the offset and colour of its first layer
+ * that moves. The browser lists Tailwind's empty layers ahead of it, which lie wholly
+ * under the bar and are passed over; softness and spread are not drawn.
+ */
+function castOf(value: string): Cast | null {
+  if (!value || value === "none") return null
+  for (const layer of splitTop(value, ",")) {
+    const words = splitTop(layer, " ")
+    const [x = 0, y = 0] = words.filter((word) => length.test(word)).map(Number.parseFloat)
+    if (x === 0 && y === 0) continue
+    return { color: words.find((word) => !length.test(word)) ?? "currentColor", x, y }
+  }
+  return null
+}
+
+/**
+ * The bar elevation as an SVG filter: the bars' outline moved by the offset and flooded
+ * with the colour, the bars painted on top. The region spans the whole plot, so a tiny
+ * bar's cast is never clipped to the bar.
+ *
+ * Stacked segments part by a line of the surface drawn centred on their edges, so it also
+ * rings each column, half outside the fill and half over its edge: `pare` trims the whole
+ * ring off, and the cast meets the fill, as it meets a card's edge, while the lines between
+ * segments stay.
+ */
+function BarCast({ id, cast, pare }: { id: string; cast: Cast; pare: number }) {
+  const body = pare > 0 ? `${id}-body` : "SourceAlpha"
+  return (
+    <defs>
+      <filter
+        id={id}
+        filterUnits="userSpaceOnUse"
+        x="-10%"
+        y="-10%"
+        width="120%"
+        height="120%"
+        colorInterpolationFilters="sRGB"
+      >
+        {pare > 0 && <feMorphology in="SourceAlpha" operator="erode" radius={pare} result={body} />}
+        <feOffset in={body} dx={cast.x} dy={cast.y} result={`${id}-moved`} />
+        <feFlood style={{ floodColor: cast.color }} result={`${id}-colour`} />
+        <feComposite
+          in={`${id}-colour`}
+          in2={`${id}-moved`}
+          operator="in"
+          result={`${id}-shadow`}
+        />
+        {pare > 0 && (
+          <feComposite in="SourceGraphic" in2={body} operator="in" result={`${id}-bars`} />
+        )}
+        <feMerge>
+          <feMergeNode in={`${id}-shadow`} />
+          <feMergeNode in={pare > 0 ? `${id}-bars` : "SourceGraphic"} />
+        </feMerge>
+      </filter>
+    </defs>
+  )
+}
 
 /**
  * Round steps for the value axis: the finest of 1, 2, 2.5 and 5 times a power
@@ -292,7 +388,7 @@ function Chart({
       <span
         ref={probe}
         aria-hidden
-        className="pointer-events-none absolute size-0 rounded-chart-bar opacity-0 transition-[opacity] duration-slow ease-enter"
+        className="pointer-events-none absolute size-0 rounded-chart-bar opacity-0 shadow-chart-bar transition-[opacity] duration-slow ease-enter"
       />
       <span
         ref={fastProbe}
@@ -312,9 +408,11 @@ function Chart({
           "[&_.recharts-surface]:rounded-chart-bar [&_.recharts-surface]:focus-ring",
           // The plot mirrors by its axes; its labels keep their own anchors, so they stay off the plot.
           "[&_.recharts-surface]:[direction:ltr]",
-          // Stacked segments part by a 2px line of the surface the chart sits on.
+          // Stacked segments part by a line of the surface the chart sits on, `parting` wide.
           "in-data-stacked:[&_.recharts-bar-rectangle_path]:stroke-background in-data-stacked:[&_.recharts-bar-rectangle_path]:stroke-2",
           "in-data-[slot=card]:in-data-stacked:[&_.recharts-bar-rectangle_path]:stroke-card",
+          // The bars cast the bar elevation together, from the layer that holds every series.
+          "[&_g:has(>.recharts-bar)]:[filter:var(--chart-bar-cast)]",
         )}
       >
         {data.length === 0 ? (
@@ -449,13 +547,20 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
 
   if (type === "bar") {
     const r = motion.radius
+    const cast = castOf(motion.cast)
     return (
       <BarChart
         {...shared}
         barGap={2}
         barCategoryGap="24%"
         stackOffset={stacked ? "sign" : undefined}
+        style={
+          cast
+            ? ({ ...shared.style, "--chart-bar-cast": `url(#${id}-cast)` } as React.CSSProperties)
+            : shared.style
+        }
       >
+        {cast && <BarCast id={`${id}-cast`} cast={cast} pare={stacked ? parting : 0} />}
         {axes}
         {series.map((each, place) => {
           // Data ends round; the end on the baseline stays square, as does a segment under another.

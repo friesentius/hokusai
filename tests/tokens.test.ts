@@ -100,7 +100,10 @@ describe("token contract", () => {
   })
 
   it("reads every token in the CSS the components and the showcase compile to", async () => {
-    const values = await emittedValues(["registry/hokusai/ui/*.tsx", "apps/showcase/src/**/*.tsx"])
+    const values = await emittedValues([
+      "registry/hokusai/ui/*.{ts,tsx}",
+      "apps/showcase/src/**/*.tsx",
+    ])
     for (const token of tokens) {
       const read = values.some((value) => new RegExp(`var\\(--${token.name}[,)]`).test(value))
       expect(read, `--${token.name} is never read`).toBe(true)
@@ -124,7 +127,7 @@ describe("token contract", () => {
   })
 
   it("documents the fallback each component actually uses", async () => {
-    const values = await emittedValues(["registry/hokusai/ui/*.tsx"])
+    const values = await emittedValues(["registry/hokusai/ui/*.{ts,tsx}"])
     for (const token of tokens.filter((entry) => entry.group === "component")) {
       const used = new Set(values.flatMap((value) => fallbacksOf(value, token.name)).map(squash))
       expect([...used], token.name).toEqual([squash(token.fallback ?? "")])

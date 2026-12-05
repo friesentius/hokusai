@@ -231,7 +231,7 @@ function itemsInstalled(baseUrl: string, names: string[]): Map<string, Published
  */
 function assertHokusaiFile(app: string, file: string) {
   const sources: Record<string, string> = { "src/lib/utils.ts": "lib/utils.ts" }
-  const ui = /^src\/components\/ui\/(.+\.tsx)$/.exec(file)?.[1]
+  const ui = /^src\/components\/ui\/(.+\.tsx?)$/.exec(file)?.[1]
   const source = sources[file] ?? (ui && `ui/${ui}`)
   assert(source, `${file} is a file Hokusai installs`)
   assert(
@@ -295,6 +295,7 @@ try {
     "package.json",
     "src/components/ui/button.tsx",
     "src/components/ui/card.tsx",
+    "src/components/ui/card-variants.ts",
     "src/components/ui/dialog.tsx",
     "src/index.css",
     "src/lib/utils.ts",
@@ -418,6 +419,7 @@ try {
   assert(read(buttonFile) === customButton, `a "no" keeps the changed button`)
   assertHokusaiFile(existing, "src/components/ui/dialog.tsx")
   assertHokusaiFile(existing, "src/components/ui/card.tsx")
+  assertHokusaiFile(existing, "src/components/ui/card-variants.ts")
   commit(existing, "Add Hokusai's dialog and card")
 
   const overwrite = await hokusai(existing, ["add", "button", "--overwrite"], env)
@@ -447,12 +449,19 @@ try {
   const nextAdd = await hokusai(next, ["add", ...nextComponents, ...blocks], env)
   assert(nextAdd.code === 0, "hokusai add succeeds in Next.js")
   for (const name of nextComponents) {
-    const file = `src/components/ui/${name}.tsx`
-    assert(read(path.join(next, file)) === registrySource(`ui/${name}.tsx`), `${file} is Hokusai's`)
+    const item = sourceItems.find((candidate) => candidate.name === name)
+    assert(item, `${name} is a known Hokusai item`)
+    for (const file of item?.files ?? []) {
+      const target = `src/components/ui/${path.basename(file.path)}`
+      assert(
+        read(path.join(next, target)) === registrySource(`ui/${path.basename(file.path)}`),
+        `${target} is Hokusai's`,
+      )
+    }
   }
 
-  // The page renders the components from a Server Component, and calls none of their variant
-  // helpers there: "use client" makes those client-only too (FRI-64).
+  // The page renders the components from a Server Component, and also calls the server-safe
+  // variant helpers (badgeVariants and friends) directly, the usual shadcn Link pattern (FRI-64).
   step("Build a Server Component page with the installed components (prerenders every page)")
   writeFileSync(path.join(next, "src/app/page.tsx"), NEXT_PAGE_TSX)
   await run("npm", ["run", "build"], next)

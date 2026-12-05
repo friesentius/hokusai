@@ -63,9 +63,14 @@ try {
   await run(shadcn, ["add", ...components.map((name) => `@hokusai/${name}`), "--yes"], app)
 
   for (const name of components) {
-    const installed = readFileSync(path.join(app, `src/components/ui/${name}.tsx`), "utf8")
-    const source = readFileSync(path.join(repo, `registry/hokusai/ui/${name}.tsx`), "utf8")
-    assert(installed === source, `src/components/ui/${name}.tsx is Hokusai's ${name}, unchanged`)
+    const item = sourceItems.find((candidate) => candidate.name === name)
+    if (!item) throw new Error(`Unknown nextComponents entry: ${name}`)
+    for (const file of item.files) {
+      const target = `src/components/ui/${path.basename(file.path)}`
+      const installed = readFileSync(path.join(app, target), "utf8")
+      const source = readFileSync(path.join(repo, file.path), "utf8")
+      assert(installed === source, `${target} is Hokusai's ${name}, unchanged`)
+    }
   }
 
   step("shadcn add every block and hook")

@@ -79,6 +79,7 @@ export const nextComponents = [
   "accordion",
   "slider",
   "toggle-group",
+  "chip",
   "table",
   "progress",
   "skeleton",
@@ -95,7 +96,9 @@ export const nextComponents = [
  * needs to catch: a component that uses hooks, browser APIs or handlers but was not marked
  * "use client" fails at prerender here, as React.useState did for the bare DatePicker.
  */
-export const NEXT_PAGE_TSX = `import { DatePicker } from "@/components/ui/date-picker"
+export const NEXT_PAGE_TSX = `import Link from "next/link"
+
+import { DatePicker } from "@/components/ui/date-picker"
 import { Calendar } from "@/components/ui/calendar"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -140,6 +143,12 @@ import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
+import { avatarVariants } from "@/components/ui/avatar-variants"
+import { badgeVariants } from "@/components/ui/badge-variants"
+import { cardVariants } from "@/components/ui/card-variants"
+import { chipVariants } from "@/components/ui/chip-variants"
+import { sheetVariants } from "@/components/ui/sheet-variants"
+import { toggleGroupItemVariants, toggleGroupVariants } from "@/components/ui/toggle-group-variants"
 import { AppShellExample } from "@/components/blocks/app-shell"
 import { ChatPage } from "@/components/blocks/chat"
 import { CheckoutPage } from "@/components/blocks/checkout"
@@ -179,6 +188,23 @@ export default function Home() {
     <TooltipProvider>
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
         <h1>Hokusai Next.js install check</h1>
+        {/* The usual shadcn Link pattern: a Server Component calling a variant helper directly,
+            with no "use client" of its own. These helpers moved out of their "use client"
+            component files into server-safe modules so this keeps working. */}
+        <nav className="flex flex-wrap items-center gap-2" aria-label="Variant helpers">
+          <Link href="/proofs" className={badgeVariants({ variant: "outline" })}>
+            Proofs
+          </Link>
+          <span className={avatarVariants({ size: "sm" })}>JD</span>
+          <div className={cardVariants({ variant: "interactive" })}>Server-rendered card</div>
+          <span className={chipVariants({ variant: "outline" })}>Server-rendered chip</span>
+          <div className={sheetVariants({ side: "bottom" })} aria-hidden />
+          <div className={toggleGroupVariants({ variant: "outline" })}>
+            <span className={toggleGroupItemVariants({ variant: "outline", size: "sm" })}>
+              List
+            </span>
+          </div>
+        </nav>
         <DatePicker name="proof-date" />
         <Calendar />
         <Accordion>

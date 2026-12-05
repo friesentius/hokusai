@@ -367,7 +367,11 @@ try {
     .map((item) => item.name)
   const allPatterns = await hokusai(fresh, ["add", ...patternNames], env)
   assert(allPatterns.code === 0, "add of every pattern after the components succeeds")
-  for (const name of uiNames) assertHokusaiFile(fresh, `src/components/ui/${name}.tsx`)
+  for (const item of sourceItems.filter((candidate) => candidate.type === "registry:ui")) {
+    for (const file of item.files) {
+      assertHokusaiFile(fresh, `src/components/ui/${path.basename(file.path)}`)
+    }
+  }
   commit(fresh, "Add every pattern")
   const patternsAgain = await hokusai(fresh, ["add", ...patternNames], env)
   assert(patternsAgain.code === 0, "add of every pattern again succeeds")

@@ -1,3 +1,4 @@
+import type { DefaultsComponent, ProjectDefaults } from "../registry/defaults.ts"
 import { fontsFor } from "./fonts.ts"
 import type { ComponentToken, ModeToken, SharedToken } from "./schema.ts"
 
@@ -21,6 +22,16 @@ export interface Preset {
   shared: Record<SharedToken, string>
   /** Optional component token values; unset ones fall back to the global tokens. */
   components: Partial<Record<ComponentToken, string>>
+  /**
+   * The project defaults this preset recommends (see registry/defaults.ts), which a new project
+   * on the preset takes when it accepts the recommendation. Unset ones are the stock values.
+   */
+  defaults?: RecommendedDefaults
+}
+
+/** Some of the project defaults. */
+export type RecommendedDefaults = {
+  [Component in DefaultsComponent]?: Partial<ProjectDefaults[Component]>
 }
 
 export type Mode = "light" | "dark"

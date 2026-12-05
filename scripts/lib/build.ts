@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
+import { buildCatalogue, configSchema } from "../../registry/catalogue.ts"
 import { sourceItems, type SourceItem } from "../../registry/items.ts"
 import { HOKUSAI, REPOSITORY } from "../../registry/release.ts"
 import type { Preset } from "../../tokens/preset.ts"
@@ -20,6 +21,8 @@ const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json"
 const TOKEN_LAYER = "registry/hokusai/styles/hokusai.css"
 const TOKEN_REFERENCE = "skills/hokusai/references/tokens.md"
 const PATTERN_REFERENCE = "skills/hokusai/references/patterns.md"
+export const CATALOGUE = "public/config/catalogue.json"
+export const CONFIG_SCHEMA = "public/config/hokusai.schema.json"
 
 interface ItemFile {
   path: string
@@ -64,8 +67,11 @@ export function buildAll({ root, baseUrl }: BuildOptions): Outputs {
   const url = (name: string) => `${baseUrl.replace(/\/$/, "")}/${name}.json`
   const outputs: Outputs = new Map()
 
+  const catalogue = buildCatalogue()
   outputs.set(TOKEN_REFERENCE, tokenReference(presets))
   outputs.set(PATTERN_REFERENCE, patternReference(sourceItems, read))
+  outputs.set(CATALOGUE, json(catalogue))
+  outputs.set(CONFIG_SCHEMA, json(configSchema()))
 
   const items: RegistryItem[] = [
     baseItem(defaultPreset, "hokusai", read, url),

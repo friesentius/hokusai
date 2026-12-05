@@ -261,6 +261,7 @@ try {
     "package/README.md",
     "package/bin/hokusai.js",
     "package/lib/cli.js",
+    "package/lib/config.js",
     "package/lib/hokusai.js",
     "package/lib/shadcn-fixes.js",
     "package/package.json",

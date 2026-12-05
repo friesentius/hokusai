@@ -109,4 +109,9 @@ export const ember = definePreset({
     "tabs-radius": "9999px",
     "switch-press-thumb": "1",
   },
+  // Soft and roomy: accordions stand in their own box, neutral tags stay quiet.
+  defaults: {
+    accordion: { variant: "contained" },
+    badge: { variant: "secondary" },
+  },
 })

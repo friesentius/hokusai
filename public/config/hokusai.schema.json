@@ -1,0 +1,1537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/config/hokusai.schema.json",
+  "title": "Hokusai project configuration",
+  "description": "The design system's source of truth in a project: a preset, the token values that differ from it, and the project defaults. Change it with `npx hokusai-ui refresh`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "preset"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "preset": {
+      "description": "The shipped preset the tokens start from.",
+      "enum": [
+        "sumi",
+        "ember",
+        "ledger"
+      ]
+    },
+    "tokens": {
+      "description": "Token values that differ from the preset's.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "card": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "card-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "popover": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "popover-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "primary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "primary-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "secondary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "secondary-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "muted": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "muted-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "accent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "accent-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "destructive": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "destructive-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "success": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "success-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "warning": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "warning-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "border": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "input": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "control": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "ring": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "overlay": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-1": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-2": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-3": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-4": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-5": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-control": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-raised": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-overlay": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-modal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            }
+          }
+        },
+        "dark": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "card": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "card-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "popover": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "popover-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "primary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "primary-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "secondary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "secondary-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "muted": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "muted-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "accent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "accent-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "destructive": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "destructive-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "success": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "success-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "warning": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "warning-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "border": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "input": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "control": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "ring": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "overlay": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-1": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-2": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-3": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-4": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "chart-5": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-control": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-raised": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-overlay": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "elevation-modal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            }
+          }
+        },
+        "shared": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "radius": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "spacing": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "typeface-sans": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "typeface-heading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "typeface-mono": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "heading-weight": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "heading-tracking": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-fast": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-base": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-slow": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-ease-standard": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-ease-enter": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-ease-exit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-pop-scale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-distance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-press-scale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "motion-press-offset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "focus-width": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            },
+            "focus-offset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+            }
+          }
+        },
+        "components": {
+          "description": "Component tokens. null unsets one the preset sets.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "button-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "button-shadow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "button-border": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "input-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "input-background": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "input-shadow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checkbox-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "radio-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "switch-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "switch-press-thumb": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "popover-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "popover-shadow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "select-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "select-shadow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tabs-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dialog-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dialog-shadow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dialog-width": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sheet-width": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sheet-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sheet-inset": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "card-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "card-shadow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "badge-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "avatar-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "accordion-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "slider-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "toggle-group-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "table-row-height": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "progress-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "skeleton-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "table-sort-motion": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "skeleton-sweep": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kbd-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scroll-area-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "drawer-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sidebar-width": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "border-beam-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "magic-card-size": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bento-grid-row": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "loading-state-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calendar-month-motion": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calendar-month-motion-axis": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "carousel-nav-hover-motion": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "carousel-nav-press-motion": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "alert-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stepper-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chip-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "file-drop-zone-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sortable-list-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "composer-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chart-radius": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chart-bar-shadow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "defaults": {
+      "description": "The project's default style and behaviour props, which every instance that does not pass the prop follows.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "button": {
+          "type": "object",
+          "description": "Button",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "description": "The height and padding of buttons with a text label.",
+              "enum": [
+                "sm",
+                "default",
+                "lg"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "input": {
+          "type": "object",
+          "description": "Input",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "description": "The height of text fields.",
+              "enum": [
+                "sm",
+                "default",
+                "lg"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "select": {
+          "type": "object",
+          "description": "Select",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "description": "The height of a select's trigger.",
+              "enum": [
+                "sm",
+                "default"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "switch": {
+          "type": "object",
+          "description": "Switch",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "description": "The size of switches.",
+              "enum": [
+                "sm",
+                "default"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "toggle-group": {
+          "type": "object",
+          "description": "Toggle group",
+          "additionalProperties": false,
+          "properties": {
+            "variant": {
+              "description": "Toggles on a tinted track, or outlined.",
+              "enum": [
+                "default",
+                "outline"
+              ],
+              "default": "default"
+            },
+            "size": {
+              "description": "The height of the toggles.",
+              "enum": [
+                "sm",
+                "default",
+                "lg"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "tabs": {
+          "type": "object",
+          "description": "Tabs",
+          "additionalProperties": false,
+          "properties": {
+            "variant": {
+              "description": "Tabs on a tinted track, or underlined.",
+              "enum": [
+                "default",
+                "line"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "accordion": {
+          "type": "object",
+          "description": "Accordion",
+          "additionalProperties": false,
+          "properties": {
+            "variant": {
+              "description": "Rows divided by rules, or a bordered box of rows.",
+              "enum": [
+                "default",
+                "contained"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "card": {
+          "type": "object",
+          "description": "Card",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "description": "The padding and gaps inside cards.",
+              "enum": [
+                "default",
+                "sm"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "avatar": {
+          "type": "object",
+          "description": "Avatar",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "description": "The size of avatars and avatar groups.",
+              "enum": [
+                "sm",
+                "default",
+                "lg"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "badge": {
+          "type": "object",
+          "description": "Badge",
+          "additionalProperties": false,
+          "properties": {
+            "variant": {
+              "description": "The look of a badge with no status: a category, a count, a tag. Status badges keep their colours.",
+              "enum": [
+                "default",
+                "secondary",
+                "outline"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "chip": {
+          "type": "object",
+          "description": "Chip",
+          "additionalProperties": false,
+          "properties": {
+            "variant": {
+              "description": "Filled or outlined chips.",
+              "enum": [
+                "secondary",
+                "outline"
+              ],
+              "default": "secondary"
+            },
+            "size": {
+              "description": "The height of chips.",
+              "enum": [
+                "sm",
+                "default"
+              ],
+              "default": "default"
+            }
+          }
+        },
+        "sheet": {
+          "type": "object",
+          "description": "Sheet",
+          "additionalProperties": false,
+          "properties": {
+            "side": {
+              "description": "The edge sheets come in from. The inline sides follow the reading direction.",
+              "enum": [
+                "inline-end",
+                "inline-start",
+                "top",
+                "bottom"
+              ],
+              "default": "inline-end"
+            }
+          }
+        },
+        "tooltip": {
+          "type": "object",
+          "description": "Tooltip",
+          "additionalProperties": false,
+          "properties": {
+            "delay": {
+              "description": "How long the pointer rests on a control before its tooltip shows.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 500
+            },
+            "side": {
+              "description": "Where tooltips show around their control.",
+              "enum": [
+                "top",
+                "bottom",
+                "inline-start",
+                "inline-end"
+              ],
+              "default": "top"
+            }
+          }
+        },
+        "toast": {
+          "type": "object",
+          "description": "Toast",
+          "additionalProperties": false,
+          "properties": {
+            "timeout": {
+              "description": "How long a toast stays before it leaves on its own. 0 keeps it until closed.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000,
+              "default": 5000
+            },
+            "limit": {
+              "description": "How many toasts show at once.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 3
+            }
+          }
+        },
+        "calendar": {
+          "type": "object",
+          "description": "Calendar",
+          "additionalProperties": false,
+          "properties": {
+            "weekStartsOn": {
+              "description": "The first day of the week in calendars and date pickers.",
+              "enum": [
+                0,
+                1
+              ],
+              "default": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

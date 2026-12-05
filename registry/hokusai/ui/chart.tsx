@@ -178,8 +178,8 @@ const barShape =
 /** The width, in pixels, of the line of the surface stacked segments part by. */
 const parting = 2
 
-/** One layer of a cast: its colour, offset, softness and spread, in pixels. */
-type Cast = { color: string; x: number; y: number; blur: number; spread: number }
+/** A hard cast: its colour and offset, in pixels. */
+type Cast = { color: string; x: number; y: number }
 
 /** Splits a list at the commas or spaces outside any parentheses. */
 function splitTop(value: string, separator: "," | " "): string[] {
@@ -198,38 +198,35 @@ function splitTop(value: string, separator: "," | " "): string[] {
   return parts
 }
 
+const length = /^-?[\d.]+(?:px)?$/
+
 /**
- * The outer layers of a resolved box-shadow list, in paint order, last layer first. Layers
- * with no offset, softness or spread lie wholly under the bar, so they draw nothing and
- * are left out, as are inset layers, which fall inside the bar.
+ * The hard cast in a resolved box-shadow list: the offset and colour of its first layer
+ * that moves. The browser lists Tailwind's empty layers ahead of it, which lie wholly
+ * under the bar and are passed over; softness and spread are not drawn.
  */
-function castLayers(value: string): Cast[] {
-  if (!value || value === "none") return []
-  return splitTop(value, ",")
-    .flatMap((layer): Cast[] => {
-      const words = splitTop(layer, " ")
-      if (words.includes("inset")) return []
-      const lengths = words.filter((word) => /^-?[\d.]+(?:px)?$/.test(word)).map(Number.parseFloat)
-      const color = words.find((word) => !/^-?[\d.]+(?:px)?$/.test(word)) ?? "currentColor"
-      const [x = 0, y = 0, blur = 0, spread = 0] = lengths
-      if (x === 0 && y === 0 && blur === 0 && spread === 0) return []
-      return [{ color, x, y, blur, spread }]
-    })
-    .toReversed()
+function castOf(value: string): Cast | null {
+  if (!value || value === "none") return null
+  for (const layer of splitTop(value, ",")) {
+    const words = splitTop(layer, " ")
+    const [x = 0, y = 0] = words.filter((word) => length.test(word)).map(Number.parseFloat)
+    if (x === 0 && y === 0) continue
+    return { color: words.find((word) => !length.test(word)) ?? "currentColor", x, y }
+  }
+  return null
 }
 
 /**
- * The bar elevation as an SVG filter, layer for layer: each layer is the bars' outline grown
- * by its spread, moved by its offset, softened by half its blur, as CSS draws it, and
- * flooded with its colour; the bars paint on top. The region spans the whole plot, so a
- * tiny bar's cast is never clipped to the bar.
+ * The bar elevation as an SVG filter: the bars' outline moved by the offset and flooded
+ * with the colour, the bars painted on top. The region spans the whole plot, so a tiny
+ * bar's cast is never clipped to the bar.
  *
  * Stacked segments part by a line of the surface drawn centred on their edges, so it also
  * rings each column, half outside the fill and half over its edge: `pare` trims the whole
  * ring off, and the cast meets the fill, as it meets a card's edge, while the lines between
  * segments stay.
  */
-function BarCast({ id, layers, pare }: { id: string; layers: Cast[]; pare: number }) {
+function BarCast({ id, cast, pare }: { id: string; cast: Cast; pare: number }) {
   const body = pare > 0 ? `${id}-body` : "SourceAlpha"
   return (
     <defs>
@@ -243,48 +240,19 @@ function BarCast({ id, layers, pare }: { id: string; layers: Cast[]; pare: numbe
         colorInterpolationFilters="sRGB"
       >
         {pare > 0 && <feMorphology in="SourceAlpha" operator="erode" radius={pare} result={body} />}
-        {layers.map((layer, place) => {
-          const name = (step: string) => `${id}-${step}-${place}`
-          return (
-            <React.Fragment key={place}>
-              {layer.spread !== 0 && (
-                <feMorphology
-                  in={body}
-                  operator={layer.spread > 0 ? "dilate" : "erode"}
-                  radius={Math.abs(layer.spread)}
-                  result={name("spread")}
-                />
-              )}
-              <feOffset
-                in={layer.spread !== 0 ? name("spread") : body}
-                dx={layer.x}
-                dy={layer.y}
-                result={name("moved")}
-              />
-              {layer.blur > 0 && (
-                <feGaussianBlur
-                  in={name("moved")}
-                  stdDeviation={layer.blur / 2}
-                  result={name("soft")}
-                />
-              )}
-              <feFlood style={{ floodColor: layer.color }} result={name("colour")} />
-              <feComposite
-                in={name("colour")}
-                in2={layer.blur > 0 ? name("soft") : name("moved")}
-                operator="in"
-                result={name("layer")}
-              />
-            </React.Fragment>
-          )
-        })}
+        <feOffset in={body} dx={cast.x} dy={cast.y} result={`${id}-moved`} />
+        <feFlood style={{ floodColor: cast.color }} result={`${id}-colour`} />
+        <feComposite
+          in={`${id}-colour`}
+          in2={`${id}-moved`}
+          operator="in"
+          result={`${id}-shadow`}
+        />
         {pare > 0 && (
           <feComposite in="SourceGraphic" in2={body} operator="in" result={`${id}-bars`} />
         )}
         <feMerge>
-          {layers.map((_, place) => (
-            <feMergeNode key={place} in={`${id}-layer-${place}`} />
-          ))}
+          <feMergeNode in={`${id}-shadow`} />
           <feMergeNode in={pare > 0 ? `${id}-bars` : "SourceGraphic"} />
         </feMerge>
       </filter>
@@ -579,7 +547,7 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
 
   if (type === "bar") {
     const r = motion.radius
-    const layers = castLayers(motion.cast)
+    const cast = castOf(motion.cast)
     return (
       <BarChart
         {...shared}
@@ -587,14 +555,12 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
         barCategoryGap="24%"
         stackOffset={stacked ? "sign" : undefined}
         style={
-          layers.length > 0
+          cast
             ? ({ ...shared.style, "--chart-bar-cast": `url(#${id}-cast)` } as React.CSSProperties)
             : shared.style
         }
       >
-        {layers.length > 0 && (
-          <BarCast id={`${id}-cast`} layers={layers} pare={stacked ? parting : 0} />
-        )}
+        {cast && <BarCast id={`${id}-cast`} cast={cast} pare={stacked ? parting : 0} />}
         {axes}
         {series.map((each, place) => {
           // Data ends round; the end on the baseline stays square, as does a segment under another.

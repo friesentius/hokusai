@@ -3,8 +3,8 @@
  * whose preset predates them gets a quiet ramp from its brand and text
  * colours instead, never the status colours, which mean something else.
  * Bars round their data ends by --chart-radius, the legend's swatches by
- * half that. Bars cast --chart-bar-shadow, none unless a preset sets one,
- * as one silhouette. The tooltip is a floating surface, so it reads the popover
+ * half that. Bars cast --chart-bar-shadow as a hard offset shadow (offset
+ * and colour only), none unless a preset sets one, as one silhouette. The tooltip is a floating surface, so it reads the popover
  * tokens the tooltip does. Unset tokens fall back to the global ones.
  */
 @theme inline {

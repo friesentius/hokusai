@@ -355,23 +355,6 @@ describe("Chart bar elevation", () => {
     expect(last).toHaveAttribute("in", "SourceGraphic")
   })
 
-  it("draws soft, spread and layered elevations as CSS does, the first layer on top", () => {
-    const filter = renderCast(
-      "rgba(0, 0, 0, 0.1) 0px 8px 20px -4px, rgba(0, 0, 0, 0.06) 0px 2px 6px 1px, rgba(0, 0, 0, 0.5) 0px 0px 0px 2px inset",
-    )!
-    const blurs = [...filter.querySelectorAll("feGaussianBlur")]
-    expect(blurs.map((blur) => blur.getAttribute("stdDeviation"))).toEqual(["3", "10"])
-    const spreads = [...filter.querySelectorAll("feMorphology")]
-    expect(
-      spreads.map((each) => [each.getAttribute("operator"), each.getAttribute("radius")]),
-    ).toEqual([
-      ["dilate", "1"],
-      ["erode", "4"],
-    ])
-    // The inset layer falls inside the bars, so it draws nothing outside them.
-    expect(filter.querySelectorAll("feFlood")).toHaveLength(2)
-  })
-
   it("pares the parting line off a stacked column, so its cast meets the fill", () => {
     const filter = renderCast(ledger, { stacked: true })!
     const body = filter.querySelector("feMorphology")!

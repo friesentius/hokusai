@@ -112,7 +112,6 @@ const cardShadowOptions = [
 const barShadowOptions = [
   { label: "None", value: "none" },
   { label: "Control", value: "var(--elevation-control)" },
-  { label: "Raised", value: raisedShadow },
 ]
 
 /** A token's value as rem times a factor, for a slider whose default derives from --radius. */
@@ -669,8 +668,8 @@ export function Panel({ builder }: { builder: Builder }) {
               />
               <p className="text-xs/relaxed text-muted-foreground">
                 The data end of each bar; the end on the baseline stays square. Unset, half the
-                radius above. A stacked column casts one shadow; unset, bars cast none. Series
-                colours are chart-1 to chart-5, under Colour.
+                radius above. Bars cast a hard offset shadow, offset and colour only, one per
+                stacked column; unset, none. Series colours are chart-1 to chart-5, under Colour.
               </p>
             </div>
             <div className="flex flex-col gap-4">

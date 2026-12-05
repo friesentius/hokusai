@@ -822,7 +822,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "shadow",
     perMode: false,
     description:
-      "Shadow the bars of a chart cast, as one silhouette: a stacked column casts one shadow, not one per segment. None by default; a preset whose surfaces cast hard shadows sets an elevation here.",
+      "Hard offset shadow the bars of a chart cast, as one silhouette: only its offset and colour are drawn, and a stacked column casts one shadow, not one per segment. None by default; a preset whose surfaces cast hard shadows sets an elevation here.",
     fallback: "none",
   },
 ]

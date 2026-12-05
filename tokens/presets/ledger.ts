@@ -106,6 +106,8 @@ export const ledger = definePreset({
   components: {
     "button-border": "var(--border)",
     "input-shadow": "none",
+    // Bars cast the hard shadow buttons do, so a chart reads as part of the page.
+    "chart-bar-shadow": "var(--elevation-control)",
     // Newsprint sets tight: tables run dense.
     "table-row-height": "calc(var(--spacing) * 9)",
   },

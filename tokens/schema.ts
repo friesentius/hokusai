@@ -124,6 +124,7 @@ export const componentTokens = [
   "sortable-list-radius",
   "composer-radius",
   "chart-radius",
+  "chart-bar-shadow",
 ] as const
 
 export type ColorToken = (typeof colorTokens)[number]
@@ -814,6 +815,15 @@ export const tokens: readonly TokenDefinition[] = [
     description:
       "Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it.",
     fallback: "calc(var(--radius) * 0.5)",
+  },
+  {
+    name: "chart-bar-shadow",
+    group: "component",
+    kind: "shadow",
+    perMode: false,
+    description:
+      "Shadow the bars of a chart cast, as one silhouette: a stacked column casts one shadow, not one per segment. None by default; a preset whose surfaces cast hard shadows sets an elevation here.",
+    fallback: "none",
   },
 ]
 

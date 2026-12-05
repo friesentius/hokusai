@@ -112,6 +112,7 @@ const usage: Partial<Record<string, string>> = {
   "sortable-list-radius": "`rounded-sortable-item` `rounded-sortable-handle`",
   "composer-radius": "`rounded-composer`",
   "chart-radius": "`rounded-chart-bar` `rounded-chart-swatch`",
+  "chart-bar-shadow": "`shadow-chart-bar`, drawn on `Chart` bars as one SVG filter",
   "table-row-height": "`h-table-row` `h-table-head`, `Table` `density`",
   "toggle-group-radius":
     "`rounded-toggle-group` `rounded-toggle-group-item` `rounded-toggle-group-column`",

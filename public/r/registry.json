@@ -223,7 +223,8 @@
           "--file-drop-zone-radius": "initial",
           "--sortable-list-radius": "initial",
           "--composer-radius": "initial",
-          "--chart-radius": "initial"
+          "--chart-radius": "initial",
+          "--chart-bar-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -558,7 +559,8 @@
           "--file-drop-zone-radius": "initial",
           "--sortable-list-radius": "initial",
           "--composer-radius": "initial",
-          "--chart-radius": "initial"
+          "--chart-radius": "initial",
+          "--chart-bar-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -896,7 +898,8 @@
           "--file-drop-zone-radius": "initial",
           "--sortable-list-radius": "initial",
           "--composer-radius": "initial",
-          "--chart-radius": "initial"
+          "--chart-radius": "initial",
+          "--chart-bar-shadow": "var(--elevation-control)"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -1164,7 +1167,8 @@
           "--file-drop-zone-radius": "initial",
           "--sortable-list-radius": "initial",
           "--composer-radius": "initial",
-          "--chart-radius": "initial"
+          "--chart-radius": "initial",
+          "--chart-bar-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
@@ -1331,7 +1335,8 @@
           "--file-drop-zone-radius": "initial",
           "--sortable-list-radius": "initial",
           "--composer-radius": "initial",
-          "--chart-radius": "initial"
+          "--chart-radius": "initial",
+          "--chart-bar-shadow": "initial"
         },
         ".dark": {
           "--elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
@@ -1501,7 +1506,8 @@
           "--file-drop-zone-radius": "initial",
           "--sortable-list-radius": "initial",
           "--composer-radius": "initial",
-          "--chart-radius": "initial"
+          "--chart-radius": "initial",
+          "--chart-bar-shadow": "var(--elevation-control)"
         },
         ".dark": {
           "--elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
@@ -3488,6 +3494,7 @@
           "radius-chart-bar": "var(--chart-radius, calc(var(--radius) * 0.5))",
           "radius-chart-swatch": "calc(var(--chart-radius, calc(var(--radius) * 0.5)) * 0.5)",
           "radius-chart-empty": "var(--card-radius, calc(var(--radius) * 1.4))",
+          "shadow-chart-bar": "var(--chart-bar-shadow, none)",
           "radius-tooltip": "calc(var(--popover-radius, var(--radius)) * 0.75)",
           "shadow-popover": "var(--popover-shadow, var(--elevation-overlay))"
         }

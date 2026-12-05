@@ -7,7 +7,7 @@ import { Chip, ChipGroup } from "@/components/ui/chip"
 
 import { styleFor } from "./support/applied.ts"
 
-const sources = ["registry/hokusai/ui/chip.tsx"]
+const sources = ["registry/hokusai/ui/chip.tsx", "registry/hokusai/ui/chip-variants.ts"]
 
 function Filters({ initial = ["On press", "Proofing", "Munken Pure"] }: { initial?: string[] }) {
   const [filters, setFilters] = useState(initial)

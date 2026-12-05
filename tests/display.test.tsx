@@ -33,7 +33,10 @@ import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/
 
 describe("Card", () => {
   it("groups a titled, described surface with an action, content and a footer", async () => {
-    const style = await styleFor(["registry/hokusai/ui/card.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/card.tsx",
+      "registry/hokusai/ui/card-variants.ts",
+    ])
     render(
       <Card aria-labelledby="proof-title">
         <CardHeader>
@@ -108,7 +111,10 @@ describe("Card", () => {
   })
 
   it("is one focusable target when interactive, rendered as a link", async () => {
-    const style = await styleFor(["registry/hokusai/ui/card.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/card.tsx",
+      "registry/hokusai/ui/card-variants.ts",
+    ])
     const opened: string[] = []
     render(
       <Card
@@ -131,7 +137,10 @@ describe("Card", () => {
     expect(link).toHaveAttribute("data-variant", "interactive")
     expect(style(link).cursor).toBe("pointer")
     expect(style(link, ":focus-visible").outline).toBe("var(--focus-width) solid var(--ring)")
-    const pressed = await pressedFor(["registry/hokusai/ui/card.tsx"])
+    const pressed = await pressedFor([
+      "registry/hokusai/ui/card.tsx",
+      "registry/hokusai/ui/card-variants.ts",
+    ])
     expect(pressed(link)).toEqual([])
     link.setAttribute("data-active", "")
     expect(Object.fromEntries(pressed(link))).toEqual({
@@ -146,7 +155,10 @@ describe("Card", () => {
   })
 
   it("lifts toward the pointer by the press offset on hover, so reduced motion keeps it still", async () => {
-    const applied = await appliedFor(["registry/hokusai/ui/card.tsx"])
+    const applied = await appliedFor([
+      "registry/hokusai/ui/card.tsx",
+      "registry/hokusai/ui/card-variants.ts",
+    ])
     render(
       <>
         {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Card supplies the text. */}
@@ -166,7 +178,10 @@ describe("Card", () => {
   })
 
   it("tightens its padding and gaps at size sm", async () => {
-    const style = await styleFor(["registry/hokusai/ui/card.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/card.tsx",
+      "registry/hokusai/ui/card-variants.ts",
+    ])
     render(
       <>
         <Card size="sm">
@@ -230,7 +245,10 @@ describe("Badge", () => {
     ["warning", "var(--warning)", "var(--warning-foreground)"],
     ["destructive", "var(--destructive)", "var(--destructive-foreground)"],
   ] as const)("pairs the %s fill with its foreground", async (variant, fill, text) => {
-    const style = await styleFor(["registry/hokusai/ui/badge.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/badge.tsx",
+      "registry/hokusai/ui/badge-variants.ts",
+    ])
     render(<Badge variant={variant}>Shipped</Badge>)
     const badge = screen.getByText("Shipped")
     expect(badge.tagName).toBe("SPAN")
@@ -244,7 +262,10 @@ describe("Badge", () => {
   })
 
   it("is a focusable link that darkens on hover when rendered as one, and static otherwise", async () => {
-    const applied = await appliedFor(["registry/hokusai/ui/badge.tsx"])
+    const applied = await appliedFor([
+      "registry/hokusai/ui/badge.tsx",
+      "registry/hokusai/ui/badge-variants.ts",
+    ])
     render(
       <>
         {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Badge supplies the text. */}
@@ -296,7 +317,10 @@ describe("Avatar", () => {
   })
 
   it("shows the initials while the image cannot load", async () => {
-    const style = await styleFor(["registry/hokusai/ui/avatar.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/avatar.tsx",
+      "registry/hokusai/ui/avatar-variants.ts",
+    ])
     render(
       <Avatar>
         <AvatarImage src="/ren.png" alt="Ren Okada" />
@@ -319,7 +343,10 @@ describe("Avatar", () => {
   })
 
   it("shows the image once it loads, fading in, in place of the initials", async () => {
-    const style = await styleFor(["registry/hokusai/ui/avatar.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/avatar.tsx",
+      "registry/hokusai/ui/avatar-variants.ts",
+    ])
     imagesLoad()
     render(
       <Avatar size="lg">
@@ -337,7 +364,10 @@ describe("Avatar", () => {
   })
 
   it("groups avatars at one size, named as a group, ending with a count", async () => {
-    const style = await styleFor(["registry/hokusai/ui/avatar.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/avatar.tsx",
+      "registry/hokusai/ui/avatar-variants.ts",
+    ])
     render(
       <AvatarGroup size="sm" aria-label="Mika Tanaka, Ren Okada and 3 others">
         <Avatar aria-hidden>
@@ -368,7 +398,9 @@ describe("Avatar", () => {
   it("cuts each avatar out of the one before in the colour of the surface it sits on", async () => {
     const applied = await appliedFor([
       "registry/hokusai/ui/avatar.tsx",
+      "registry/hokusai/ui/avatar-variants.ts",
       "registry/hokusai/ui/card.tsx",
+      "registry/hokusai/ui/card-variants.ts",
     ])
     render(
       <>

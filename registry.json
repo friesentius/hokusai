@@ -1839,6 +1839,10 @@
         {
           "path": "registry/hokusai/ui/sheet.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/hokusai/ui/sheet-variants.ts",
+          "type": "registry:ui"
         }
       ],
       "dependencies": [
@@ -2001,6 +2005,10 @@
         {
           "path": "registry/hokusai/ui/card.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/hokusai/ui/card-variants.ts",
+          "type": "registry:ui"
         }
       ],
       "dependencies": [
@@ -2027,6 +2035,10 @@
         {
           "path": "registry/hokusai/ui/badge.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/hokusai/ui/badge-variants.ts",
+          "type": "registry:ui"
         }
       ],
       "dependencies": [
@@ -2051,6 +2063,10 @@
       "files": [
         {
           "path": "registry/hokusai/ui/avatar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/hokusai/ui/avatar-variants.ts",
           "type": "registry:ui"
         }
       ],
@@ -2128,6 +2144,10 @@
       "files": [
         {
           "path": "registry/hokusai/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/hokusai/ui/toggle-group-variants.ts",
           "type": "registry:ui"
         }
       ],
@@ -3336,6 +3356,10 @@
       "files": [
         {
           "path": "registry/hokusai/ui/chip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/hokusai/ui/chip-variants.ts",
           "type": "registry:ui"
         }
       ],

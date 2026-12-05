@@ -167,7 +167,10 @@ export const sourceItems: SourceItem[] = [
       "Base UI dialog that slides in from any edge, with header, scrolling body and footer, flush or floating.",
     dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
     registryDependencies: ["utils", "button"],
-    files: [{ path: "registry/hokusai/ui/sheet.tsx", type: "registry:ui" }],
+    files: [
+      { path: "registry/hokusai/ui/sheet.tsx", type: "registry:ui" },
+      { path: "registry/hokusai/ui/sheet-variants.ts", type: "registry:ui" },
+    ],
     css: "registry/hokusai/ui/sheet.css",
   },
   {
@@ -233,7 +236,10 @@ export const sourceItems: SourceItem[] = [
       "A raised surface with header, title, description, action, content and footer slots, and an interactive variant that lifts and presses.",
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: ["utils"],
-    files: [{ path: "registry/hokusai/ui/card.tsx", type: "registry:ui" }],
+    files: [
+      { path: "registry/hokusai/ui/card.tsx", type: "registry:ui" },
+      { path: "registry/hokusai/ui/card-variants.ts", type: "registry:ui" },
+    ],
     css: "registry/hokusai/ui/card.css",
   },
   {
@@ -244,7 +250,10 @@ export const sourceItems: SourceItem[] = [
       "A short label for status, counts and categories: solid status colours, neutral tags, and links.",
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: ["utils"],
-    files: [{ path: "registry/hokusai/ui/badge.tsx", type: "registry:ui" }],
+    files: [
+      { path: "registry/hokusai/ui/badge.tsx", type: "registry:ui" },
+      { path: "registry/hokusai/ui/badge-variants.ts", type: "registry:ui" },
+    ],
     css: "registry/hokusai/ui/badge.css",
   },
   {
@@ -255,7 +264,10 @@ export const sourceItems: SourceItem[] = [
       "Base UI avatar: an image that fades in, initials while it loads or fails, and overlapping groups with a count.",
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: ["utils"],
-    files: [{ path: "registry/hokusai/ui/avatar.tsx", type: "registry:ui" }],
+    files: [
+      { path: "registry/hokusai/ui/avatar.tsx", type: "registry:ui" },
+      { path: "registry/hokusai/ui/avatar-variants.ts", type: "registry:ui" },
+    ],
     css: "registry/hokusai/ui/avatar.css",
   },
   {
@@ -288,7 +300,10 @@ export const sourceItems: SourceItem[] = [
       "Base UI toggle group, single or multiple, segmented like the tabs or as joined outlined buttons, for text and icons.",
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: ["utils"],
-    files: [{ path: "registry/hokusai/ui/toggle-group.tsx", type: "registry:ui" }],
+    files: [
+      { path: "registry/hokusai/ui/toggle-group.tsx", type: "registry:ui" },
+      { path: "registry/hokusai/ui/toggle-group-variants.ts", type: "registry:ui" },
+    ],
     css: "registry/hokusai/ui/toggle-group.css",
   },
   {
@@ -759,7 +774,10 @@ export const sourceItems: SourceItem[] = [
       "A removable chip for an applied filter, a recipient, a tag or an attachment, popping in and out.",
     dependencies: ["class-variance-authority", "lucide-react"],
     registryDependencies: ["utils"],
-    files: [{ path: "registry/hokusai/ui/chip.tsx", type: "registry:ui" }],
+    files: [
+      { path: "registry/hokusai/ui/chip.tsx", type: "registry:ui" },
+      { path: "registry/hokusai/ui/chip-variants.ts", type: "registry:ui" },
+    ],
     css: "registry/hokusai/ui/chip.css",
   },
   {

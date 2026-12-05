@@ -118,7 +118,14 @@ describe.each(
         (each.dependencies ?? []).map((dependency) => dependency.replace(/(?<=.)@.*$/, "")),
       ),
     )
-    const names = new Set(installed.map((each) => each.name))
+    // A local import may also name a sibling file published in the same item, such as a
+    // component's own server-safe variants module, rather than another Hokusai item.
+    const names = new Set(
+      installed.flatMap((each) => [
+        each.name,
+        ...each.files.map((file) => path.basename(file.path).replace(/\.[^.]+$/, "")),
+      ]),
+    )
     for (const source of sources) {
       const { module, errors } = parseSync(source, readFileSync(path.join(root, source), "utf8"))
       expect(errors, source).toEqual([])

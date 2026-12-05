@@ -2,27 +2,12 @@
 
 import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
-import { cva, type VariantProps } from "class-variance-authority"
+import type { VariantProps } from "class-variance-authority"
 
+import { avatarVariants, type AvatarSize } from "@/components/ui/avatar-variants"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
-
-const avatarVariants = cva(
-  "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-avatar align-middle select-none",
-  {
-    variants: {
-      size: {
-        sm: "size-7 text-[0.6875rem]",
-        default: "size-9 text-[0.8125rem]",
-        lg: "size-12 text-base",
-      },
-    },
-    defaultVariants: { size: "default" },
-  },
-)
-
-type AvatarSize = NonNullable<VariantProps<typeof avatarVariants>["size"]>
 
 /** The size an AvatarGroup gives the avatars inside it. */
 const GroupSize = React.createContext<AvatarSize | undefined>(undefined)

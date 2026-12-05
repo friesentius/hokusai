@@ -20,7 +20,11 @@ import {
 
 import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
 
-const sources = ["registry/hokusai/ui/table.tsx", "registry/hokusai/ui/card.tsx"]
+const sources = [
+  "registry/hokusai/ui/table.tsx",
+  "registry/hokusai/ui/card.tsx",
+  "registry/hokusai/ui/card-variants.ts",
+]
 
 const stocks = [
   { name: "Munken Pure", weight: 120 },

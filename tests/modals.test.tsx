@@ -220,7 +220,7 @@ function JobTicket({ side, container }: { side?: SheetSide; container?: HTMLElem
   )
 }
 
-const sheetSources = ["registry/hokusai/ui/sheet.tsx"]
+const sheetSources = ["registry/hokusai/ui/sheet.tsx", "registry/hokusai/ui/sheet-variants.ts"]
 
 describe("Sheet", () => {
   it("opens a labelled, described panel at the inline end and moves focus in", async () => {

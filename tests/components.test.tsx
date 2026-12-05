@@ -1414,7 +1414,10 @@ function toggleNamed(name: string) {
 
 describe("ToggleGroup", () => {
   it("is a named group of buttons that show whether they are pressed, and squash when pressed", async () => {
-    const sources = ["registry/hokusai/ui/toggle-group.tsx"]
+    const sources = [
+      "registry/hokusai/ui/toggle-group.tsx",
+      "registry/hokusai/ui/toggle-group-variants.ts",
+    ]
     const style = await styleFor(sources)
     render(<Finishes defaultValue={["uncoated"]} />)
     const group = screen.getByRole("group", { name: "Finish" })
@@ -1497,7 +1500,10 @@ describe("ToggleGroup", () => {
   })
 
   it("joins outlined toggles and fills a pressed one with primary", async () => {
-    const applied = await appliedFor(["registry/hokusai/ui/toggle-group.tsx"])
+    const applied = await appliedFor([
+      "registry/hokusai/ui/toggle-group.tsx",
+      "registry/hokusai/ui/toggle-group-variants.ts",
+    ])
     render(<Finishes variant="outline" size="sm" defaultValue={["coated"]} />)
     const group = screen.getByRole("group", { name: "Finish" })
     expect(group).toHaveAttribute("data-variant", "outline")
@@ -1523,7 +1529,10 @@ describe("ToggleGroup", () => {
   })
 
   it("squares an icon-only toggle", async () => {
-    const style = await styleFor(["registry/hokusai/ui/toggle-group.tsx"])
+    const style = await styleFor([
+      "registry/hokusai/ui/toggle-group.tsx",
+      "registry/hokusai/ui/toggle-group-variants.ts",
+    ])
     render(
       <ToggleGroup aria-label="Text style">
         <ToggleGroupItem value="bold" aria-label="Bold">

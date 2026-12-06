@@ -1,6 +1,7 @@
 /**
- * Writes every generated file: registry.json, public/r/*.json and the skill's
- * token and pattern references.
+ * Writes every generated file: registry.json, public/r/*.json, the release's
+ * configuration catalogue and schema in public/config, and the skill's token
+ * and pattern references.
  *
  *   node scripts/generate.ts                 write the files
  *   node scripts/generate.ts --check         fail if any generated file is stale
@@ -32,10 +33,11 @@ if (values.check) {
     const target = path.join(outDir, file)
     if (!existsSync(target) || readFileSync(target, "utf8") !== content) stale.push(file)
   }
-  const publishedDir = path.join(outDir, "public/r")
-  if (existsSync(publishedDir)) {
+  for (const dir of ["public/r", "public/config"]) {
+    const publishedDir = path.join(outDir, dir)
+    if (!existsSync(publishedDir)) continue
     for (const file of readdirSync(publishedDir)) {
-      if (!outputs.has(`public/r/${file}`)) stale.push(`public/r/${file} (no longer generated)`)
+      if (!outputs.has(`${dir}/${file}`)) stale.push(`${dir}/${file} (no longer generated)`)
     }
   }
   if (stale.length > 0) {
@@ -47,6 +49,7 @@ if (values.check) {
   console.log(`All ${outputs.size} generated files are up to date.`)
 } else {
   rmSync(path.join(outDir, "public/r"), { recursive: true, force: true })
+  rmSync(path.join(outDir, "public/config"), { recursive: true, force: true })
   for (const [file, content] of outputs) {
     const target = path.join(outDir, file)
     mkdirSync(path.dirname(target), { recursive: true })

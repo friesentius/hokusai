@@ -1,0 +1,1913 @@
+{
+  "version": "0.1.0",
+  "defaultPreset": "sumi",
+  "tokens": {
+    "color": [
+      "background",
+      "foreground",
+      "card",
+      "card-foreground",
+      "popover",
+      "popover-foreground",
+      "primary",
+      "primary-foreground",
+      "secondary",
+      "secondary-foreground",
+      "muted",
+      "muted-foreground",
+      "accent",
+      "accent-foreground",
+      "destructive",
+      "destructive-foreground",
+      "success",
+      "success-foreground",
+      "warning",
+      "warning-foreground",
+      "border",
+      "input",
+      "control",
+      "ring",
+      "overlay",
+      "chart-1",
+      "chart-2",
+      "chart-3",
+      "chart-4",
+      "chart-5"
+    ],
+    "elevation": [
+      "elevation-control",
+      "elevation-raised",
+      "elevation-overlay",
+      "elevation-modal"
+    ],
+    "shared": [
+      "radius",
+      "spacing",
+      "typeface-sans",
+      "typeface-heading",
+      "typeface-mono",
+      "heading-weight",
+      "heading-tracking",
+      "motion-fast",
+      "motion-base",
+      "motion-slow",
+      "motion-ease-standard",
+      "motion-ease-enter",
+      "motion-ease-exit",
+      "motion-pop-scale",
+      "motion-distance",
+      "motion-press-scale",
+      "motion-press-offset",
+      "focus-width",
+      "focus-offset"
+    ],
+    "component": [
+      "button-radius",
+      "button-shadow",
+      "button-border",
+      "input-radius",
+      "input-background",
+      "input-shadow",
+      "checkbox-radius",
+      "radio-radius",
+      "switch-radius",
+      "switch-press-thumb",
+      "popover-radius",
+      "popover-shadow",
+      "select-radius",
+      "select-shadow",
+      "tabs-radius",
+      "dialog-radius",
+      "dialog-shadow",
+      "dialog-width",
+      "sheet-width",
+      "sheet-radius",
+      "sheet-inset",
+      "card-radius",
+      "card-shadow",
+      "badge-radius",
+      "avatar-radius",
+      "accordion-radius",
+      "slider-radius",
+      "toggle-group-radius",
+      "table-row-height",
+      "progress-radius",
+      "skeleton-radius",
+      "table-sort-motion",
+      "skeleton-sweep",
+      "kbd-radius",
+      "scroll-area-radius",
+      "drawer-radius",
+      "sidebar-width",
+      "border-beam-radius",
+      "magic-card-size",
+      "bento-grid-row",
+      "loading-state-radius",
+      "calendar-month-motion",
+      "calendar-month-motion-axis",
+      "carousel-nav-hover-motion",
+      "carousel-nav-press-motion",
+      "alert-radius",
+      "stepper-radius",
+      "chip-radius",
+      "file-drop-zone-radius",
+      "sortable-list-radius",
+      "composer-radius",
+      "chart-radius",
+      "chart-bar-shadow"
+    ]
+  },
+  "tokenInfo": [
+    {
+      "name": "background",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Page canvas."
+    },
+    {
+      "name": "foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Default text on the canvas."
+    },
+    {
+      "name": "card",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Raised surfaces that sit in the page: cards, panels, list groups."
+    },
+    {
+      "name": "card-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text on card."
+    },
+    {
+      "name": "popover",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Floating surfaces: dialogs, menus, popovers, tooltips."
+    },
+    {
+      "name": "popover-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text on popover."
+    },
+    {
+      "name": "primary",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "The brand and the one main action on a screen."
+    },
+    {
+      "name": "primary-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text and icons on primary."
+    },
+    {
+      "name": "secondary",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Quiet filled actions that sit beside a primary one."
+    },
+    {
+      "name": "secondary-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text on secondary."
+    },
+    {
+      "name": "muted",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Subdued fills: wells, disabled fields, table stripes."
+    },
+    {
+      "name": "muted-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Secondary text: hints, descriptions, metadata."
+    },
+    {
+      "name": "accent",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Interactive highlight: hover, selected and active rows or items."
+    },
+    {
+      "name": "accent-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text on accent."
+    },
+    {
+      "name": "destructive",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Irreversible or dangerous actions and error states."
+    },
+    {
+      "name": "destructive-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text on destructive."
+    },
+    {
+      "name": "success",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Positive status: saved, healthy, complete."
+    },
+    {
+      "name": "success-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text on success."
+    },
+    {
+      "name": "warning",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Cautionary status that needs attention but is not an error."
+    },
+    {
+      "name": "warning-foreground",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Text on warning."
+    },
+    {
+      "name": "border",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Hairlines and outlines of surfaces, dividers."
+    },
+    {
+      "name": "input",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Borders of form fields, a step stronger than border."
+    },
+    {
+      "name": "control",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface."
+    },
+    {
+      "name": "ring",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Keyboard focus outline."
+    },
+    {
+      "name": "overlay",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Backdrop behind modal surfaces."
+    },
+    {
+      "name": "chart-1",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "First data series in a chart, and the colour of a chart with one. The five chart colours are taken in order, never by rank; each reaches 3:1 on every surface and its neighbours stay apart with colour vision deficiency."
+    },
+    {
+      "name": "chart-2",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Second data series in a chart."
+    },
+    {
+      "name": "chart-3",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Third data series in a chart."
+    },
+    {
+      "name": "chart-4",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Fourth data series in a chart."
+    },
+    {
+      "name": "chart-5",
+      "group": "color",
+      "kind": "color",
+      "perMode": true,
+      "description": "Fifth data series in a chart."
+    },
+    {
+      "name": "elevation-control",
+      "group": "elevation",
+      "kind": "shadow",
+      "perMode": true,
+      "description": "Resting shadow of buttons and fields."
+    },
+    {
+      "name": "elevation-raised",
+      "group": "elevation",
+      "kind": "shadow",
+      "perMode": true,
+      "description": "Cards and other surfaces raised off the page."
+    },
+    {
+      "name": "elevation-overlay",
+      "group": "elevation",
+      "kind": "shadow",
+      "perMode": true,
+      "description": "Menus, popovers and other floating surfaces."
+    },
+    {
+      "name": "elevation-modal",
+      "group": "elevation",
+      "kind": "shadow",
+      "perMode": true,
+      "description": "Dialogs and sheets above a backdrop."
+    },
+    {
+      "name": "radius",
+      "group": "radius",
+      "kind": "length",
+      "perMode": false,
+      "description": "Base corner radius. rounded-sm to rounded-4xl scale from it."
+    },
+    {
+      "name": "spacing",
+      "group": "density",
+      "kind": "length",
+      "perMode": false,
+      "description": "Density. Tailwind's spacing unit: every padding, gap and control height scales with it."
+    },
+    {
+      "name": "typeface-sans",
+      "group": "typography",
+      "kind": "font",
+      "perMode": false,
+      "description": "Body and interface typeface (font-sans)."
+    },
+    {
+      "name": "typeface-heading",
+      "group": "typography",
+      "kind": "font",
+      "perMode": false,
+      "description": "Heading typeface (font-heading, type-heading)."
+    },
+    {
+      "name": "typeface-mono",
+      "group": "typography",
+      "kind": "font",
+      "perMode": false,
+      "description": "Code and tabular typeface (font-mono)."
+    },
+    {
+      "name": "heading-weight",
+      "group": "typography",
+      "kind": "weight",
+      "perMode": false,
+      "description": "Weight of headings and titles."
+    },
+    {
+      "name": "heading-tracking",
+      "group": "typography",
+      "kind": "length",
+      "perMode": false,
+      "description": "Letter spacing of headings and titles."
+    },
+    {
+      "name": "motion-fast",
+      "group": "motion",
+      "kind": "duration",
+      "perMode": false,
+      "description": "Hover, press and colour changes; every exit."
+    },
+    {
+      "name": "motion-base",
+      "group": "motion",
+      "kind": "duration",
+      "perMode": false,
+      "description": "Entrances of popups, dialogs and menus."
+    },
+    {
+      "name": "motion-slow",
+      "group": "motion",
+      "kind": "duration",
+      "perMode": false,
+      "description": "Large surfaces that travel: sheets, drawers, page-level reveals."
+    },
+    {
+      "name": "motion-ease-standard",
+      "group": "motion",
+      "kind": "easing",
+      "perMode": false,
+      "description": "State changes of things already on screen."
+    },
+    {
+      "name": "motion-ease-enter",
+      "group": "motion",
+      "kind": "easing",
+      "perMode": false,
+      "description": "Things arriving: fast start, soft landing."
+    },
+    {
+      "name": "motion-ease-exit",
+      "group": "motion",
+      "kind": "easing",
+      "perMode": false,
+      "description": "Things leaving: gentle start, quick finish."
+    },
+    {
+      "name": "motion-pop-scale",
+      "group": "motion",
+      "kind": "number",
+      "perMode": false,
+      "description": "Scale a popup grows from (motion-pop). 1 means fade only."
+    },
+    {
+      "name": "motion-distance",
+      "group": "motion",
+      "kind": "length",
+      "perMode": false,
+      "description": "Distance a part travels as it enters (motion-rise)."
+    },
+    {
+      "name": "motion-press-scale",
+      "group": "motion",
+      "kind": "number",
+      "perMode": false,
+      "description": "Scale of a pressed control (motion-press). 1 means no squash."
+    },
+    {
+      "name": "motion-press-offset",
+      "group": "motion",
+      "kind": "length",
+      "perMode": false,
+      "description": "How far a pressed control sinks, down and to the right (motion-press)."
+    },
+    {
+      "name": "focus-width",
+      "group": "focus",
+      "kind": "length",
+      "perMode": false,
+      "description": "Width of the keyboard focus outline."
+    },
+    {
+      "name": "focus-offset",
+      "group": "focus",
+      "kind": "length",
+      "perMode": false,
+      "description": "Gap between a control and its focus outline."
+    },
+    {
+      "name": "button-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of buttons, and of a table's sort buttons.",
+      "fallback": "calc(var(--radius) * 0.8)"
+    },
+    {
+      "name": "button-shadow",
+      "group": "component",
+      "kind": "shadow",
+      "perMode": false,
+      "description": "Resting shadow of filled and outline buttons.",
+      "fallback": "var(--elevation-control)"
+    },
+    {
+      "name": "button-border",
+      "group": "component",
+      "kind": "color",
+      "perMode": false,
+      "description": "Border colour of filled buttons (primary, secondary, destructive).",
+      "fallback": "transparent"
+    },
+    {
+      "name": "input-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of text fields and select triggers: inputs, textareas, selects and comboboxes. A combobox's chips and buttons sit one spacing unit inside, with corners that much tighter.",
+      "fallback": "calc(var(--radius) * 0.8)"
+    },
+    {
+      "name": "input-background",
+      "group": "component",
+      "kind": "color",
+      "perMode": false,
+      "description": "Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off.",
+      "fallback": "transparent"
+    },
+    {
+      "name": "input-shadow",
+      "group": "component",
+      "kind": "shadow",
+      "perMode": false,
+      "description": "Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches.",
+      "fallback": "var(--elevation-control)"
+    },
+    {
+      "name": "checkbox-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio.",
+      "fallback": "min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))"
+    },
+    {
+      "name": "radio-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox.",
+      "fallback": "9999px"
+    },
+    {
+      "name": "switch-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "switch-press-thumb",
+      "group": "component",
+      "kind": "number",
+      "perMode": false,
+      "description": "Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put.",
+      "fallback": "0"
+    },
+    {
+      "name": "popover-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list. Items inside sit one spacing unit in, with corners that much tighter.",
+      "fallback": "var(--radius)"
+    },
+    {
+      "name": "popover-shadow",
+      "group": "component",
+      "kind": "shadow",
+      "perMode": false,
+      "description": "Shadow of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list.",
+      "fallback": "var(--elevation-overlay)"
+    },
+    {
+      "name": "select-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of the select list alone. Its items sit one spacing unit inside, with corners that much tighter.",
+      "fallback": "var(--popover-radius, var(--radius))"
+    },
+    {
+      "name": "select-shadow",
+      "group": "component",
+      "kind": "shadow",
+      "perMode": false,
+      "description": "Shadow of the select list alone.",
+      "fallback": "var(--popover-shadow, var(--elevation-overlay))"
+    },
+    {
+      "name": "tabs-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of the segmented tab list. Its tabs and the sliding indicator sit one spacing unit inside, with corners that much tighter.",
+      "fallback": "var(--radius)"
+    },
+    {
+      "name": "dialog-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of dialogs and alert dialogs. An alert dialog's icon tile is round in rounded presets and square in square ones.",
+      "fallback": "calc(var(--radius) * 1.4)"
+    },
+    {
+      "name": "dialog-shadow",
+      "group": "component",
+      "kind": "shadow",
+      "perMode": false,
+      "description": "Shadow of dialogs and alert dialogs.",
+      "fallback": "var(--elevation-modal)"
+    },
+    {
+      "name": "dialog-width",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Maximum width of the default dialog and of alert dialogs.",
+      "fallback": "28rem"
+    },
+    {
+      "name": "sheet-width",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Width of sheets at the inline start or end. On a narrow screen they leave twelve spacing units of the page showing; top and bottom sheets leave the same height.",
+      "fallback": "24rem"
+    },
+    {
+      "name": "sheet-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of sheets on the side facing the page. Unset, it follows the dialogs.",
+      "fallback": "var(--dialog-radius, calc(var(--radius) * 1.4))"
+    },
+    {
+      "name": "sheet-inset",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Gap between a sheet and the edge of the screen. 0 sits flush, rounded only on the side facing the page; a gap floats the sheet with every corner rounded.",
+      "fallback": "0px"
+    },
+    {
+      "name": "card-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of cards. A table at the top or foot of a card clips its rows to these corners.",
+      "fallback": "calc(var(--radius) * 1.4)"
+    },
+    {
+      "name": "card-shadow",
+      "group": "component",
+      "kind": "shadow",
+      "perMode": false,
+      "description": "Resting shadow of cards. An interactive card takes the overlay shadow on hover.",
+      "fallback": "var(--elevation-raised)"
+    },
+    {
+      "name": "badge-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of badges: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "avatar-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of avatars, the count that ends a group and skeleton avatars: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "accordion-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a contained accordion. Each heading's focus ring sits two spacing units inside, with corners that much tighter.",
+      "fallback": "calc(var(--radius) * 1.4)"
+    },
+    {
+      "name": "slider-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of slider rails, ranges and thumbs: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "toggle-group-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter.",
+      "fallback": "var(--tabs-radius, var(--radius))"
+    },
+    {
+      "name": "table-row-height",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter, and at least eight tall. A table's `density` sets it for one table.",
+      "fallback": "calc(var(--spacing) * 12)"
+    },
+    {
+      "name": "progress-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of progress tracks and bars: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "skeleton-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card.",
+      "fallback": "calc(var(--radius) * 0.6)"
+    },
+    {
+      "name": "table-sort-motion",
+      "group": "component",
+      "kind": "number",
+      "perMode": false,
+      "description": "Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table.",
+      "fallback": "0"
+    },
+    {
+      "name": "skeleton-sweep",
+      "group": "component",
+      "kind": "keyword",
+      "perMode": false,
+      "description": "How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder.",
+      "fallback": "normal"
+    },
+    {
+      "name": "kbd-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap.",
+      "fallback": "calc(var(--radius) * 0.5)"
+    },
+    {
+      "name": "scroll-area-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a scroll area's thumb: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "drawer-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog.",
+      "fallback": "var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))"
+    },
+    {
+      "name": "sidebar-width",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square.",
+      "fallback": "16rem"
+    },
+    {
+      "name": "border-beam-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates.",
+      "fallback": "var(--card-radius, calc(var(--radius) * 1.4))"
+    },
+    {
+      "name": "magic-card-size",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Radius of a Magic Card's glow, in cqw so it stays the same proportion of the card at any size.",
+      "fallback": "40cqw"
+    },
+    {
+      "name": "bento-grid-row",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them.",
+      "fallback": "22rem"
+    },
+    {
+      "name": "loading-state-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a Loading State's nine dots: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "calendar-month-motion",
+      "group": "component",
+      "kind": "number",
+      "perMode": false,
+      "description": "Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one.",
+      "fallback": "0"
+    },
+    {
+      "name": "calendar-month-motion-axis",
+      "group": "component",
+      "kind": "number",
+      "perMode": false,
+      "description": "Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one.",
+      "fallback": "0"
+    },
+    {
+      "name": "carousel-nav-hover-motion",
+      "group": "component",
+      "kind": "keyword",
+      "perMode": false,
+      "description": "How CarouselPrevious and CarouselNext move while hovered: `none` (colour only), `lift`, `nudge` toward the slide they lead to, `arrow` (only the arrow leans ahead), `grow`, `glow` or `fill` (a primary fill wipes across in the arrow's direction). Reduced motion drops every distance and scale and keeps the colour. A nav button's own `hoverMotion` sets it for one.",
+      "fallback": "none"
+    },
+    {
+      "name": "carousel-nav-press-motion",
+      "group": "component",
+      "kind": "keyword",
+      "perMode": false,
+      "description": "How CarouselPrevious and CarouselNext move while pressed: `preset` (the preset's own press, as any Button), `none`, `squash`, `push` toward the slide they lead to, `sink`, `spring` (squash, then back on the enter curve over the slow duration), `kick` (the arrow shoots ahead) or `pulse` (a ring ripples out on each click). Reduced motion drops every distance and scale. A nav button's own `pressMotion` sets it for one.",
+      "fallback": "preset"
+    },
+    {
+      "name": "alert-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark.",
+      "fallback": "var(--radius)"
+    },
+    {
+      "name": "stepper-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a stepper's step indicators: round in rounded presets, square in square ones.",
+      "fallback": "calc(var(--radius) * 9999)"
+    },
+    {
+      "name": "chip-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter.",
+      "fallback": "var(--badge-radius, calc(var(--radius) * 9999))"
+    },
+    {
+      "name": "file-drop-zone-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners.",
+      "fallback": "var(--card-radius, calc(var(--radius) * 1.4))"
+    },
+    {
+      "name": "sortable-list-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter.",
+      "fallback": "var(--radius)"
+    },
+    {
+      "name": "composer-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons keep the button radius.",
+      "fallback": "var(--input-radius, calc(var(--radius) * 0.8))"
+    },
+    {
+      "name": "chart-radius",
+      "group": "component",
+      "kind": "length",
+      "perMode": false,
+      "description": "Corner radius of a bar's data end in a chart; the end on the baseline stays square. The legend's swatches round by half of it.",
+      "fallback": "calc(var(--radius) * 0.5)"
+    },
+    {
+      "name": "chart-bar-shadow",
+      "group": "component",
+      "kind": "shadow",
+      "perMode": false,
+      "description": "Hard offset shadow the bars of a chart cast, as one silhouette: only its offset and colour are drawn, and a stacked column casts one shadow, not one per segment. None by default; a preset whose surfaces cast hard shadows sets an elevation here.",
+      "fallback": "none"
+    }
+  ],
+  "fonts": [
+    {
+      "label": "Geist",
+      "role": "sans",
+      "stack": "\"Geist Variable\", ui-sans-serif, system-ui, sans-serif",
+      "package": "@fontsource-variable/geist",
+      "imports": [
+        "@fontsource-variable/geist"
+      ]
+    },
+    {
+      "label": "Instrument Sans",
+      "role": "sans",
+      "stack": "\"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif",
+      "package": "@fontsource-variable/instrument-sans",
+      "imports": [
+        "@fontsource-variable/instrument-sans"
+      ]
+    },
+    {
+      "label": "IBM Plex Sans",
+      "role": "sans",
+      "stack": "\"IBM Plex Sans\", ui-sans-serif, system-ui, sans-serif",
+      "package": "@fontsource/ibm-plex-sans",
+      "imports": [
+        "@fontsource/ibm-plex-sans/400.css",
+        "@fontsource/ibm-plex-sans/500.css",
+        "@fontsource/ibm-plex-sans/600.css"
+      ]
+    },
+    {
+      "label": "Space Grotesk",
+      "role": "sans",
+      "stack": "\"Space Grotesk Variable\", ui-sans-serif, system-ui, sans-serif",
+      "package": "@fontsource-variable/space-grotesk",
+      "imports": [
+        "@fontsource-variable/space-grotesk"
+      ]
+    },
+    {
+      "label": "System UI",
+      "role": "sans",
+      "stack": "ui-sans-serif, system-ui, sans-serif"
+    },
+    {
+      "label": "Fraunces",
+      "role": "serif",
+      "stack": "\"Fraunces Variable\", ui-serif, Georgia, serif",
+      "package": "@fontsource-variable/fraunces",
+      "imports": [
+        "@fontsource-variable/fraunces"
+      ]
+    },
+    {
+      "label": "System serif",
+      "role": "serif",
+      "stack": "ui-serif, Georgia, serif"
+    },
+    {
+      "label": "Geist Mono",
+      "role": "mono",
+      "stack": "\"Geist Mono Variable\", ui-monospace, SFMono-Regular, monospace",
+      "package": "@fontsource-variable/geist-mono",
+      "imports": [
+        "@fontsource-variable/geist-mono"
+      ]
+    },
+    {
+      "label": "JetBrains Mono",
+      "role": "mono",
+      "stack": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, monospace",
+      "package": "@fontsource-variable/jetbrains-mono",
+      "imports": [
+        "@fontsource-variable/jetbrains-mono"
+      ]
+    },
+    {
+      "label": "IBM Plex Mono",
+      "role": "mono",
+      "stack": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+      "package": "@fontsource/ibm-plex-mono",
+      "imports": [
+        "@fontsource/ibm-plex-mono/400.css",
+        "@fontsource/ibm-plex-mono/500.css"
+      ]
+    },
+    {
+      "label": "System mono",
+      "role": "mono",
+      "stack": "ui-monospace, SFMono-Regular, monospace"
+    }
+  ],
+  "presets": [
+    {
+      "name": "sumi",
+      "label": "Sumi",
+      "description": "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
+      "light": {
+        "background": "oklch(0.99 0.002 260)",
+        "foreground": "oklch(0.2 0.008 260)",
+        "card": "oklch(1 0 0)",
+        "card-foreground": "oklch(0.2 0.008 260)",
+        "popover": "oklch(1 0 0)",
+        "popover-foreground": "oklch(0.2 0.008 260)",
+        "primary": "oklch(0.24 0.01 260)",
+        "primary-foreground": "oklch(0.985 0.002 260)",
+        "secondary": "oklch(0.955 0.004 260)",
+        "secondary-foreground": "oklch(0.24 0.01 260)",
+        "muted": "oklch(0.96 0.003 260)",
+        "muted-foreground": "oklch(0.5 0.012 260)",
+        "accent": "oklch(0.955 0.005 260)",
+        "accent-foreground": "oklch(0.2 0.008 260)",
+        "destructive": "oklch(0.53 0.2 27)",
+        "destructive-foreground": "oklch(0.985 0.005 27)",
+        "success": "oklch(0.5 0.12 155)",
+        "success-foreground": "oklch(0.985 0.01 155)",
+        "warning": "oklch(0.83 0.15 80)",
+        "warning-foreground": "oklch(0.3 0.07 60)",
+        "border": "oklch(0.915 0.004 260)",
+        "input": "oklch(0.87 0.006 260)",
+        "control": "oklch(0.62 0.008 260)",
+        "ring": "oklch(0.58 0.04 260)",
+        "overlay": "oklch(0.18 0.01 260 / 0.28)",
+        "chart-1": "oklch(0.52 0.13 255)",
+        "chart-2": "oklch(0.62 0.13 70)",
+        "chart-3": "oklch(0.57 0.11 185)",
+        "chart-4": "oklch(0.56 0.15 30)",
+        "chart-5": "oklch(0.5 0.12 300)",
+        "elevation-control": "0 1px 2px 0 oklch(0.22 0.01 260 / 0.05)",
+        "elevation-raised": "0 1px 3px 0 oklch(0.22 0.01 260 / 0.06), 0 1px 2px -1px oklch(0.22 0.01 260 / 0.06)",
+        "elevation-overlay": "0 8px 20px -4px oklch(0.22 0.01 260 / 0.1), 0 2px 6px -2px oklch(0.22 0.01 260 / 0.06)",
+        "elevation-modal": "0 24px 56px -12px oklch(0.22 0.01 260 / 0.24), 0 8px 16px -8px oklch(0.22 0.01 260 / 0.08)"
+      },
+      "dark": {
+        "background": "oklch(0.16 0.004 260)",
+        "foreground": "oklch(0.96 0.003 260)",
+        "card": "oklch(0.195 0.005 260)",
+        "card-foreground": "oklch(0.96 0.003 260)",
+        "popover": "oklch(0.215 0.006 260)",
+        "popover-foreground": "oklch(0.96 0.003 260)",
+        "primary": "oklch(0.94 0.004 260)",
+        "primary-foreground": "oklch(0.2 0.008 260)",
+        "secondary": "oklch(0.27 0.006 260)",
+        "secondary-foreground": "oklch(0.96 0.003 260)",
+        "muted": "oklch(0.24 0.005 260)",
+        "muted-foreground": "oklch(0.71 0.012 260)",
+        "accent": "oklch(0.27 0.007 260)",
+        "accent-foreground": "oklch(0.97 0.003 260)",
+        "destructive": "oklch(0.67 0.19 24)",
+        "destructive-foreground": "oklch(0.18 0.03 24)",
+        "success": "oklch(0.7 0.14 155)",
+        "success-foreground": "oklch(0.18 0.03 155)",
+        "warning": "oklch(0.82 0.14 80)",
+        "warning-foreground": "oklch(0.25 0.06 60)",
+        "border": "oklch(1 0 0 / 0.09)",
+        "input": "oklch(1 0 0 / 0.15)",
+        "control": "oklch(1 0 0 / 0.4)",
+        "ring": "oklch(0.68 0.04 260)",
+        "overlay": "oklch(0.05 0 0 / 0.6)",
+        "chart-1": "oklch(0.66 0.13 255)",
+        "chart-2": "oklch(0.69 0.12 75)",
+        "chart-3": "oklch(0.62 0.11 185)",
+        "chart-4": "oklch(0.63 0.15 30)",
+        "chart-5": "oklch(0.62 0.12 300)",
+        "elevation-control": "0 1px 2px 0 oklch(0 0 0 / 0.3)",
+        "elevation-raised": "0 1px 3px 0 oklch(0 0 0 / 0.35), 0 1px 2px -1px oklch(0 0 0 / 0.3)",
+        "elevation-overlay": "0 10px 24px -4px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.4)",
+        "elevation-modal": "0 28px 64px -12px oklch(0 0 0 / 0.7), 0 8px 16px -8px oklch(0 0 0 / 0.4)"
+      },
+      "shared": {
+        "radius": "0.5rem",
+        "spacing": "0.25rem",
+        "typeface-sans": "\"Geist Variable\", ui-sans-serif, system-ui, sans-serif",
+        "typeface-heading": "\"Geist Variable\", ui-sans-serif, system-ui, sans-serif",
+        "typeface-mono": "\"Geist Mono Variable\", ui-monospace, SFMono-Regular, monospace",
+        "heading-weight": "600",
+        "heading-tracking": "-0.015em",
+        "motion-fast": "120ms",
+        "motion-base": "200ms",
+        "motion-slow": "320ms",
+        "motion-ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
+        "motion-ease-enter": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "motion-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+        "motion-pop-scale": "0.96",
+        "motion-distance": "0.375rem",
+        "motion-press-scale": "0.98",
+        "motion-press-offset": "0px",
+        "focus-width": "2px",
+        "focus-offset": "2px"
+      },
+      "components": {
+        "switch-press-thumb": "1"
+      },
+      "defaults": {
+        "button": {
+          "size": "default"
+        },
+        "input": {
+          "size": "default"
+        },
+        "select": {
+          "size": "default"
+        },
+        "switch": {
+          "size": "default"
+        },
+        "toggle-group": {
+          "variant": "default",
+          "size": "default"
+        },
+        "tabs": {
+          "variant": "default"
+        },
+        "accordion": {
+          "variant": "default"
+        },
+        "card": {
+          "size": "default"
+        },
+        "avatar": {
+          "size": "default"
+        },
+        "badge": {
+          "variant": "default"
+        },
+        "chip": {
+          "variant": "secondary",
+          "size": "default"
+        },
+        "sheet": {
+          "side": "inline-end"
+        },
+        "tooltip": {
+          "delay": 500,
+          "side": "top"
+        },
+        "toast": {
+          "timeout": 5000,
+          "limit": 3
+        },
+        "calendar": {
+          "weekStartsOn": 0
+        }
+      }
+    },
+    {
+      "name": "ember",
+      "label": "Ember",
+      "description": "Warm paper and terracotta. Serif headings, pill buttons, soft springy motion.",
+      "light": {
+        "background": "oklch(0.975 0.011 80)",
+        "foreground": "oklch(0.25 0.025 45)",
+        "card": "oklch(0.992 0.006 80)",
+        "card-foreground": "oklch(0.25 0.025 45)",
+        "popover": "oklch(0.995 0.005 80)",
+        "popover-foreground": "oklch(0.25 0.025 45)",
+        "primary": "oklch(0.55 0.15 40)",
+        "primary-foreground": "oklch(0.985 0.01 80)",
+        "secondary": "oklch(0.935 0.022 72)",
+        "secondary-foreground": "oklch(0.3 0.04 45)",
+        "muted": "oklch(0.945 0.016 78)",
+        "muted-foreground": "oklch(0.48 0.03 50)",
+        "accent": "oklch(0.93 0.03 62)",
+        "accent-foreground": "oklch(0.3 0.05 40)",
+        "destructive": "oklch(0.52 0.19 25)",
+        "destructive-foreground": "oklch(0.985 0.01 80)",
+        "success": "oklch(0.5 0.1 150)",
+        "success-foreground": "oklch(0.985 0.01 80)",
+        "warning": "oklch(0.82 0.13 75)",
+        "warning-foreground": "oklch(0.3 0.06 55)",
+        "border": "oklch(0.895 0.02 72)",
+        "input": "oklch(0.845 0.026 66)",
+        "control": "oklch(0.6 0.03 62)",
+        "ring": "oklch(0.6 0.15 42)",
+        "overlay": "oklch(0.28 0.04 45 / 0.3)",
+        "chart-1": "oklch(0.58 0.15 40)",
+        "chart-2": "oklch(0.53 0.11 235)",
+        "chart-3": "oklch(0.61 0.13 85)",
+        "chart-4": "oklch(0.5 0.12 340)",
+        "chart-5": "oklch(0.57 0.12 140)",
+        "elevation-control": "0 1px 2px 0 oklch(0.32 0.05 45 / 0.07)",
+        "elevation-raised": "0 2px 8px -2px oklch(0.32 0.05 45 / 0.1), 0 1px 2px 0 oklch(0.32 0.05 45 / 0.05)",
+        "elevation-overlay": "0 14px 32px -8px oklch(0.32 0.05 45 / 0.18), 0 2px 6px -2px oklch(0.32 0.05 45 / 0.08)",
+        "elevation-modal": "0 32px 72px -16px oklch(0.32 0.05 45 / 0.32), 0 10px 20px -10px oklch(0.32 0.05 45 / 0.12)"
+      },
+      "dark": {
+        "background": "oklch(0.19 0.012 50)",
+        "foreground": "oklch(0.94 0.015 75)",
+        "card": "oklch(0.225 0.014 50)",
+        "card-foreground": "oklch(0.94 0.015 75)",
+        "popover": "oklch(0.245 0.016 50)",
+        "popover-foreground": "oklch(0.94 0.015 75)",
+        "primary": "oklch(0.72 0.14 45)",
+        "primary-foreground": "oklch(0.2 0.03 45)",
+        "secondary": "oklch(0.3 0.02 50)",
+        "secondary-foreground": "oklch(0.94 0.015 75)",
+        "muted": "oklch(0.27 0.016 50)",
+        "muted-foreground": "oklch(0.74 0.025 65)",
+        "accent": "oklch(0.31 0.03 50)",
+        "accent-foreground": "oklch(0.95 0.015 75)",
+        "destructive": "oklch(0.68 0.17 28)",
+        "destructive-foreground": "oklch(0.2 0.04 28)",
+        "success": "oklch(0.7 0.12 150)",
+        "success-foreground": "oklch(0.2 0.03 150)",
+        "warning": "oklch(0.82 0.13 75)",
+        "warning-foreground": "oklch(0.26 0.05 55)",
+        "border": "oklch(0.95 0.03 75 / 0.1)",
+        "input": "oklch(0.95 0.03 75 / 0.17)",
+        "control": "oklch(0.95 0.03 75 / 0.4)",
+        "ring": "oklch(0.74 0.13 48)",
+        "overlay": "oklch(0.1 0.02 45 / 0.6)",
+        "chart-1": "oklch(0.68 0.14 45)",
+        "chart-2": "oklch(0.64 0.11 235)",
+        "chart-3": "oklch(0.69 0.12 85)",
+        "chart-4": "oklch(0.62 0.12 340)",
+        "chart-5": "oklch(0.66 0.12 140)",
+        "elevation-control": "0 1px 2px 0 oklch(0.08 0.02 45 / 0.35)",
+        "elevation-raised": "0 2px 8px -2px oklch(0.08 0.02 45 / 0.45), 0 1px 2px 0 oklch(0.08 0.02 45 / 0.3)",
+        "elevation-overlay": "0 14px 32px -8px oklch(0.08 0.02 45 / 0.6), 0 2px 6px -2px oklch(0.08 0.02 45 / 0.4)",
+        "elevation-modal": "0 32px 72px -16px oklch(0.06 0.02 45 / 0.75), 0 10px 20px -10px oklch(0.06 0.02 45 / 0.45)"
+      },
+      "shared": {
+        "radius": "0.875rem",
+        "spacing": "0.26rem",
+        "typeface-sans": "\"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif",
+        "typeface-heading": "\"Fraunces Variable\", ui-serif, Georgia, serif",
+        "typeface-mono": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, monospace",
+        "heading-weight": "560",
+        "heading-tracking": "-0.01em",
+        "motion-fast": "160ms",
+        "motion-base": "320ms",
+        "motion-slow": "480ms",
+        "motion-ease-standard": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "motion-ease-enter": "linear(0, 0.047, 0.156, 0.292, 0.433, 0.564, 0.678, 0.772, 0.847, 0.904, 0.946, 0.975, 0.994, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1)",
+        "motion-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+        "motion-pop-scale": "0.92",
+        "motion-distance": "0.75rem",
+        "motion-press-scale": "0.96",
+        "motion-press-offset": "0px",
+        "focus-width": "3px",
+        "focus-offset": "2px"
+      },
+      "components": {
+        "button-radius": "9999px",
+        "tabs-radius": "9999px",
+        "switch-press-thumb": "1"
+      },
+      "defaults": {
+        "button": {
+          "size": "default"
+        },
+        "input": {
+          "size": "default"
+        },
+        "select": {
+          "size": "default"
+        },
+        "switch": {
+          "size": "default"
+        },
+        "toggle-group": {
+          "variant": "default",
+          "size": "default"
+        },
+        "tabs": {
+          "variant": "default"
+        },
+        "accordion": {
+          "variant": "contained"
+        },
+        "card": {
+          "size": "default"
+        },
+        "avatar": {
+          "size": "default"
+        },
+        "badge": {
+          "variant": "secondary"
+        },
+        "chip": {
+          "variant": "secondary",
+          "size": "default"
+        },
+        "sheet": {
+          "side": "inline-end"
+        },
+        "tooltip": {
+          "delay": 500,
+          "side": "top"
+        },
+        "toast": {
+          "timeout": 5000,
+          "limit": 3
+        },
+        "calendar": {
+          "weekStartsOn": 0
+        }
+      }
+    },
+    {
+      "name": "ledger",
+      "label": "Ledger",
+      "description": "Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
+      "light": {
+        "background": "oklch(0.965 0.008 95)",
+        "foreground": "oklch(0.17 0 0)",
+        "card": "oklch(0.99 0.004 95)",
+        "card-foreground": "oklch(0.17 0 0)",
+        "popover": "oklch(0.99 0.004 95)",
+        "popover-foreground": "oklch(0.17 0 0)",
+        "primary": "oklch(0.91 0.2 122)",
+        "primary-foreground": "oklch(0.17 0 0)",
+        "secondary": "oklch(0.915 0.01 95)",
+        "secondary-foreground": "oklch(0.17 0 0)",
+        "muted": "oklch(0.93 0.008 95)",
+        "muted-foreground": "oklch(0.43 0.01 95)",
+        "accent": "oklch(0.93 0.09 122)",
+        "accent-foreground": "oklch(0.17 0 0)",
+        "destructive": "oklch(0.55 0.22 28)",
+        "destructive-foreground": "oklch(0.99 0.004 95)",
+        "success": "oklch(0.52 0.13 150)",
+        "success-foreground": "oklch(0.99 0.004 95)",
+        "warning": "oklch(0.86 0.16 88)",
+        "warning-foreground": "oklch(0.17 0 0)",
+        "border": "oklch(0.17 0 0)",
+        "input": "oklch(0.17 0 0)",
+        "control": "oklch(0.17 0 0)",
+        "ring": "oklch(0.55 0.18 122)",
+        "overlay": "oklch(0.17 0 0 / 0.45)",
+        "chart-1": "oklch(0.58 0.15 140)",
+        "chart-2": "oklch(0.5 0.2 262)",
+        "chart-3": "oklch(0.61 0.13 75)",
+        "chart-4": "oklch(0.48 0.17 305)",
+        "chart-5": "oklch(0.58 0.19 35)",
+        "elevation-control": "2px 2px 0 0 oklch(0.17 0 0)",
+        "elevation-raised": "4px 4px 0 0 oklch(0.17 0 0)",
+        "elevation-overlay": "4px 4px 0 0 oklch(0.17 0 0)",
+        "elevation-modal": "8px 8px 0 0 oklch(0.17 0 0)"
+      },
+      "dark": {
+        "background": "oklch(0.15 0 0)",
+        "foreground": "oklch(0.95 0.006 95)",
+        "card": "oklch(0.19 0 0)",
+        "card-foreground": "oklch(0.95 0.006 95)",
+        "popover": "oklch(0.2 0 0)",
+        "popover-foreground": "oklch(0.95 0.006 95)",
+        "primary": "oklch(0.91 0.2 122)",
+        "primary-foreground": "oklch(0.17 0 0)",
+        "secondary": "oklch(0.26 0 0)",
+        "secondary-foreground": "oklch(0.95 0.006 95)",
+        "muted": "oklch(0.235 0 0)",
+        "muted-foreground": "oklch(0.74 0.008 95)",
+        "accent": "oklch(0.32 0.07 122)",
+        "accent-foreground": "oklch(0.97 0.01 122)",
+        "destructive": "oklch(0.66 0.21 28)",
+        "destructive-foreground": "oklch(0.17 0 0)",
+        "success": "oklch(0.72 0.15 150)",
+        "success-foreground": "oklch(0.17 0 0)",
+        "warning": "oklch(0.86 0.16 88)",
+        "warning-foreground": "oklch(0.17 0 0)",
+        "border": "oklch(0.84 0.006 95)",
+        "input": "oklch(0.84 0.006 95)",
+        "control": "oklch(0.84 0.006 95)",
+        "ring": "oklch(0.72 0.17 122)",
+        "overlay": "oklch(0.05 0 0 / 0.7)",
+        "chart-1": "oklch(0.68 0.16 140)",
+        "chart-2": "oklch(0.62 0.17 258)",
+        "chart-3": "oklch(0.7 0.13 80)",
+        "chart-4": "oklch(0.6 0.16 305)",
+        "chart-5": "oklch(0.66 0.18 35)",
+        "elevation-control": "2px 2px 0 0 oklch(0.84 0.006 95)",
+        "elevation-raised": "4px 4px 0 0 oklch(0.84 0.006 95)",
+        "elevation-overlay": "4px 4px 0 0 oklch(0.84 0.006 95)",
+        "elevation-modal": "8px 8px 0 0 oklch(0.91 0.2 122)"
+      },
+      "shared": {
+        "radius": "0rem",
+        "spacing": "0.24rem",
+        "typeface-sans": "\"IBM Plex Sans\", ui-sans-serif, system-ui, sans-serif",
+        "typeface-heading": "\"Space Grotesk Variable\", ui-sans-serif, system-ui, sans-serif",
+        "typeface-mono": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+        "heading-weight": "700",
+        "heading-tracking": "-0.025em",
+        "motion-fast": "70ms",
+        "motion-base": "110ms",
+        "motion-slow": "180ms",
+        "motion-ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
+        "motion-ease-enter": "cubic-bezier(0.2, 0, 0, 1)",
+        "motion-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+        "motion-pop-scale": "1",
+        "motion-distance": "0.25rem",
+        "motion-press-scale": "1",
+        "motion-press-offset": "2px",
+        "focus-width": "2px",
+        "focus-offset": "3px"
+      },
+      "components": {
+        "button-border": "var(--border)",
+        "input-shadow": "none",
+        "chart-bar-shadow": "var(--elevation-control)",
+        "table-row-height": "calc(var(--spacing) * 9)"
+      },
+      "defaults": {
+        "button": {
+          "size": "default"
+        },
+        "input": {
+          "size": "default"
+        },
+        "select": {
+          "size": "default"
+        },
+        "switch": {
+          "size": "default"
+        },
+        "toggle-group": {
+          "variant": "outline",
+          "size": "default"
+        },
+        "tabs": {
+          "variant": "line"
+        },
+        "accordion": {
+          "variant": "default"
+        },
+        "card": {
+          "size": "sm"
+        },
+        "avatar": {
+          "size": "default"
+        },
+        "badge": {
+          "variant": "outline"
+        },
+        "chip": {
+          "variant": "secondary",
+          "size": "default"
+        },
+        "sheet": {
+          "side": "inline-end"
+        },
+        "tooltip": {
+          "delay": 500,
+          "side": "top"
+        },
+        "toast": {
+          "timeout": 5000,
+          "limit": 3
+        },
+        "calendar": {
+          "weekStartsOn": 0
+        }
+      }
+    }
+  ],
+  "components": {
+    "button": {
+      "label": "Button",
+      "props": {
+        "size": {
+          "type": "enum",
+          "label": "Size",
+          "description": "The height and padding of buttons with a text label.",
+          "values": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "labels": {
+            "sm": "Small",
+            "default": "Default",
+            "lg": "Large"
+          },
+          "stock": "default",
+          "elements": [
+            "Button"
+          ],
+          "semantic": [
+            "icon",
+            "icon-sm",
+            "icon-lg"
+          ]
+        }
+      }
+    },
+    "input": {
+      "label": "Input",
+      "props": {
+        "size": {
+          "type": "enum",
+          "label": "Size",
+          "description": "The height of text fields.",
+          "values": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "labels": {
+            "sm": "Small",
+            "default": "Default",
+            "lg": "Large"
+          },
+          "stock": "default",
+          "elements": [
+            "Input"
+          ]
+        }
+      }
+    },
+    "select": {
+      "label": "Select",
+      "props": {
+        "size": {
+          "type": "enum",
+          "label": "Size",
+          "description": "The height of a select's trigger.",
+          "values": [
+            "sm",
+            "default"
+          ],
+          "labels": {
+            "sm": "Small",
+            "default": "Default",
+            "lg": "Large"
+          },
+          "stock": "default",
+          "elements": [
+            "SelectTrigger"
+          ]
+        }
+      }
+    },
+    "switch": {
+      "label": "Switch",
+      "props": {
+        "size": {
+          "type": "enum",
+          "label": "Size",
+          "description": "The size of switches.",
+          "values": [
+            "sm",
+            "default"
+          ],
+          "labels": {
+            "sm": "Small",
+            "default": "Default",
+            "lg": "Large"
+          },
+          "stock": "default",
+          "elements": [
+            "Switch"
+          ]
+        }
+      }
+    },
+    "toggle-group": {
+      "label": "Toggle group",
+      "props": {
+        "variant": {
+          "type": "enum",
+          "label": "Style",
+          "description": "Toggles on a tinted track, or outlined.",
+          "values": [
+            "default",
+            "outline"
+          ],
+          "labels": {
+            "default": "Track",
+            "outline": "Outline"
+          },
+          "stock": "default",
+          "elements": [
+            "ToggleGroup"
+          ]
+        },
+        "size": {
+          "type": "enum",
+          "label": "Size",
+          "description": "The height of the toggles.",
+          "values": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "labels": {
+            "sm": "Small",
+            "default": "Default",
+            "lg": "Large"
+          },
+          "stock": "default",
+          "elements": [
+            "ToggleGroup"
+          ]
+        }
+      }
+    },
+    "tabs": {
+      "label": "Tabs",
+      "props": {
+        "variant": {
+          "type": "enum",
+          "label": "Style",
+          "description": "Tabs on a tinted track, or underlined.",
+          "values": [
+            "default",
+            "line"
+          ],
+          "labels": {
+            "default": "Track",
+            "line": "Underline"
+          },
+          "stock": "default",
+          "elements": [
+            "TabsList"
+          ]
+        }
+      }
+    },
+    "accordion": {
+      "label": "Accordion",
+      "props": {
+        "variant": {
+          "type": "enum",
+          "label": "Style",
+          "description": "Rows divided by rules, or a bordered box of rows.",
+          "values": [
+            "default",
+            "contained"
+          ],
+          "labels": {
+            "default": "Rules",
+            "contained": "Contained"
+          },
+          "stock": "default",
+          "elements": [
+            "Accordion"
+          ]
+        }
+      }
+    },
+    "card": {
+      "label": "Card",
+      "props": {
+        "size": {
+          "type": "enum",
+          "label": "Padding",
+          "description": "The padding and gaps inside cards.",
+          "values": [
+            "default",
+            "sm"
+          ],
+          "labels": {
+            "default": "Comfortable",
+            "sm": "Compact"
+          },
+          "stock": "default",
+          "elements": [
+            "Card"
+          ]
+        }
+      }
+    },
+    "avatar": {
+      "label": "Avatar",
+      "props": {
+        "size": {
+          "type": "enum",
+          "label": "Size",
+          "description": "The size of avatars and avatar groups.",
+          "values": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "labels": {
+            "sm": "Small",
+            "default": "Default",
+            "lg": "Large"
+          },
+          "stock": "default",
+          "elements": [
+            "Avatar",
+            "AvatarGroup"
+          ]
+        }
+      }
+    },
+    "badge": {
+      "label": "Badge",
+      "props": {
+        "variant": {
+          "type": "enum",
+          "label": "Neutral style",
+          "description": "The look of a badge with no status: a category, a count, a tag. Status badges keep their colours.",
+          "values": [
+            "default",
+            "secondary",
+            "outline"
+          ],
+          "labels": {
+            "default": "Primary",
+            "secondary": "Secondary",
+            "outline": "Outline"
+          },
+          "stock": "default",
+          "elements": [
+            "Badge"
+          ],
+          "semantic": [
+            "destructive",
+            "success",
+            "warning"
+          ]
+        }
+      }
+    },
+    "chip": {
+      "label": "Chip",
+      "props": {
+        "variant": {
+          "type": "enum",
+          "label": "Style",
+          "description": "Filled or outlined chips.",
+          "values": [
+            "secondary",
+            "outline"
+          ],
+          "labels": {
+            "secondary": "Filled",
+            "outline": "Outline"
+          },
+          "stock": "secondary",
+          "elements": [
+            "Chip"
+          ]
+        },
+        "size": {
+          "type": "enum",
+          "label": "Size",
+          "description": "The height of chips.",
+          "values": [
+            "sm",
+            "default"
+          ],
+          "labels": {
+            "sm": "Small",
+            "default": "Default",
+            "lg": "Large"
+          },
+          "stock": "default",
+          "elements": [
+            "Chip"
+          ]
+        }
+      }
+    },
+    "sheet": {
+      "label": "Sheet",
+      "props": {
+        "side": {
+          "type": "enum",
+          "label": "Side",
+          "description": "The edge sheets come in from. The inline sides follow the reading direction.",
+          "values": [
+            "inline-end",
+            "inline-start",
+            "top",
+            "bottom"
+          ],
+          "labels": {
+            "inline-end": "End",
+            "inline-start": "Start",
+            "top": "Top",
+            "bottom": "Bottom"
+          },
+          "stock": "inline-end",
+          "elements": [
+            "SheetContent"
+          ]
+        }
+      }
+    },
+    "tooltip": {
+      "label": "Tooltip",
+      "props": {
+        "delay": {
+          "type": "integer",
+          "label": "Delay",
+          "description": "How long the pointer rests on a control before its tooltip shows.",
+          "min": 0,
+          "max": 2000,
+          "unit": "ms",
+          "suggested": [
+            0,
+            200,
+            300,
+            500,
+            700,
+            1000
+          ],
+          "stock": 500,
+          "elements": [
+            "TooltipProvider",
+            "TooltipTrigger"
+          ]
+        },
+        "side": {
+          "type": "enum",
+          "label": "Side",
+          "description": "Where tooltips show around their control.",
+          "values": [
+            "top",
+            "bottom",
+            "inline-start",
+            "inline-end"
+          ],
+          "labels": {
+            "top": "Top",
+            "bottom": "Bottom",
+            "inline-start": "Start",
+            "inline-end": "End"
+          },
+          "stock": "top",
+          "elements": [
+            "TooltipContent"
+          ]
+        }
+      }
+    },
+    "toast": {
+      "label": "Toast",
+      "props": {
+        "timeout": {
+          "type": "integer",
+          "label": "Duration",
+          "description": "How long a toast stays before it leaves on its own. 0 keeps it until closed.",
+          "min": 0,
+          "max": 60000,
+          "unit": "ms",
+          "suggested": [
+            3000,
+            4000,
+            5000,
+            7000,
+            10000,
+            0
+          ],
+          "stock": 5000,
+          "elements": [
+            "Toaster"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "label": "Stack limit",
+          "description": "How many toasts show at once.",
+          "min": 1,
+          "max": 10,
+          "suggested": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "stock": 3,
+          "elements": [
+            "Toaster"
+          ]
+        }
+      }
+    },
+    "calendar": {
+      "label": "Calendar",
+      "props": {
+        "weekStartsOn": {
+          "type": "enum",
+          "label": "Week starts on",
+          "description": "The first day of the week in calendars and date pickers.",
+          "values": [
+            0,
+            1
+          ],
+          "labels": {
+            "0": "Sunday",
+            "1": "Monday"
+          },
+          "stock": 0,
+          "elements": [
+            "Calendar",
+            "DatePicker"
+          ]
+        }
+      }
+    }
+  }
+}

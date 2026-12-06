@@ -111,4 +111,11 @@ export const ledger = definePreset({
     // Newsprint sets tight: tables run dense.
     "table-row-height": "calc(var(--spacing) * 9)",
   },
+  // Hard rules and tight setting: underlined tabs, outlined toggles and tags, compact cards.
+  defaults: {
+    tabs: { variant: "line" },
+    "toggle-group": { variant: "outline" },
+    badge: { variant: "outline" },
+    card: { size: "sm" },
+  },
 })

@@ -28,6 +28,15 @@ import path from "node:path"
 import { parseArgs } from "node:util"
 
 import cli from "../packages/cli/package.json" with { type: "json" }
+import {
+  normalizeConfig,
+  recommendedConfig,
+  resolveConfig,
+  schemaUrl,
+  type HokusaiConfig,
+} from "../packages/cli/lib/config.js"
+import { defaultsModuleText } from "../packages/cli/lib/project.js"
+import { buildCatalogue } from "../registry/catalogue.ts"
 import { sourceItems } from "../registry/items.ts"
 import { HOKUSAI, SHADCN_VERSION, VERSION } from "../registry/release.ts"
 import {
@@ -230,16 +239,32 @@ function itemsInstalled(baseUrl: string, names: string[]): Map<string, Published
  * from every file, as the CLI fixes shadcn to, never from some files and not others.
  */
 function assertHokusaiFile(app: string, file: string) {
-  const sources: Record<string, string> = {
-    "src/lib/utils.ts": "lib/utils.ts",
-    "src/lib/hokusai-defaults.ts": "lib/hokusai-defaults.ts",
-  }
+  const sources: Record<string, string> = { "src/lib/utils.ts": "lib/utils.ts" }
   const ui = /^src\/components\/ui\/(.+\.tsx?)$/.exec(file)?.[1]
   const source = sources[file] ?? (ui && `ui/${ui}`)
   assert(source, `${file} is a file Hokusai installs`)
   assert(
     read(path.join(app, file)) === withoutUseClientDirective(registrySource(source)),
     `${file} is Hokusai's, unchanged but for "use client"`,
+  )
+}
+
+const catalogue = buildCatalogue()
+
+/**
+ * Checks the project's hokusai.json is the given configuration in its canonical form, pinned to
+ * the release, and that the defaults module is the one it generates.
+ */
+function assertProjectConfig(app: string, config: HokusaiConfig, template: string) {
+  const expected = normalizeConfig({ ...config, $schema: schemaUrl(template) }, catalogue)
+  assert(
+    read(path.join(app, "hokusai.json")) === `${JSON.stringify(expected, null, 2)}\n`,
+    `hokusai.json is the ${config.preset} configuration, written out in full`,
+  )
+  assert(
+    read(path.join(app, "src/lib/hokusai-defaults.ts")) ===
+      defaultsModuleText(resolveConfig(expected, catalogue), catalogue, true),
+    "src/lib/hokusai-defaults.ts is what hokusai.json generates",
   )
 }
 
@@ -264,9 +289,12 @@ try {
     "package/README.md",
     "package/bin/hokusai.js",
     "package/lib/callsites.js",
+    "package/lib/check.js",
     "package/lib/cli.js",
     "package/lib/config.js",
     "package/lib/hokusai.js",
+    "package/lib/project.js",
+    "package/lib/questions.js",
     "package/lib/shadcn-fixes.js",
     "package/package.json",
   ]
@@ -296,6 +324,7 @@ try {
   const changed = changes(fresh)
   const expectedChanges = [
     "components.json",
+    "hokusai.json",
     "package-lock.json",
     "package.json",
     "src/components/ui/button.tsx",
@@ -310,9 +339,13 @@ try {
     JSON.stringify([...changed.keys()].toSorted()) === JSON.stringify(expectedChanges),
     `init and add changed ${[...changed.keys()].join(", ")}`,
   )
-  for (const file of expectedChanges.filter((each) => /\.tsx?$/.test(each))) {
+  for (const file of expectedChanges.filter(
+    (each) => /\.tsx?$/.test(each) && each !== "src/lib/hokusai-defaults.ts",
+  )) {
     assertHokusaiFile(fresh, file)
   }
+  // Without a terminal and with no hokusai.json, init takes the default preset's recommendation.
+  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), template)
   const installed = itemsInstalled(baseUrl, ["hokusai", ...added])
   const packageJson = JSON.parse(read(path.join(fresh, "package.json")))
   for (const [name, item] of installed) {
@@ -326,6 +359,10 @@ try {
   writeFileSync(path.join(fresh, "src/App.tsx"), APP_TSX)
   await run("npm", ["run", "build"], fresh)
   commit(fresh, "Install Hokusai")
+
+  const checked = await hokusai(fresh, ["check"], env)
+  assert(checked.code === 0, "check passes on a project as init and add leave it")
+  assert(checked.output.includes("The project matches hokusai.json."), "check says so")
 
   step("init and add again change nothing")
   const again = await hokusai(fresh, ["init"], env)
@@ -345,7 +382,7 @@ try {
   )
   assertUnchanged(fresh, "an unknown name")
 
-  step("A preset exported from the showcase installs from a local file")
+  step("add never replaces the tokens hokusai.json sets")
   const exported = presetThemeItem(
     definePreset({
       ...ember,
@@ -355,10 +392,55 @@ try {
     }),
   )
   writeFileSync(path.join(fresh, "preset-ember-studio.json"), JSON.stringify(exported, null, 2))
-  const local = await hokusai(fresh, ["add", "./preset-ember-studio.json"], env)
-  assert(local.code === 0, "add of a local preset succeeds")
-  assert(read(path.join(fresh, "src/index.css")).includes("--radius: 1.125rem;"), "sets --radius")
-  commit(fresh, "Add an exported preset")
+  commit(fresh, "Keep an exported preset")
+  const shipped = await hokusai(fresh, ["add", "preset-ember"], env)
+  assert(shipped.code === 1, "add of a preset over hokusai.json fails")
+  assert(shipped.output.includes("refresh --preset ember"), "and points at refresh")
+  const localPreset = await hokusai(fresh, ["add", "./preset-ember-studio.json"], env)
+  assert(localPreset.code === 1, "add of an exported preset over hokusai.json fails")
+  assertUnchanged(fresh, "add of a preset over hokusai.json")
+
+  step("check fails on drift, add never rewrites the defaults module, init --force repairs")
+  const stylesheet = path.join(fresh, "src/index.css")
+  writeFileSync(stylesheet, read(stylesheet).replace(/--radius: [^;]+;/, "--radius: 1rem;"))
+  const module = path.join(fresh, "src/lib/hokusai-defaults.ts")
+  const generated = read(module)
+  const handEdited = generated.replace('button: { size: "default" }', 'button: { size: "lg" }')
+  assert(handEdited !== generated, "the module sets the button size")
+  writeFileSync(module, handEdited)
+  const drift = await hokusai(fresh, ["check"], env)
+  assert(drift.code === 1, "check fails on drift")
+  assert(drift.output.includes(":root --radius is 1rem"), "check names the drifted token")
+  assert(drift.output.includes("src/lib/hokusai-defaults.ts"), "check names the defaults module")
+  const addOnDrift = await hokusai(fresh, ["add", "badge"], env)
+  assert(addOnDrift.code === 0, "add succeeds on a drifted project")
+  assert(addOnDrift.output.includes("differs from what hokusai.json generates"), "and warns")
+  assert(read(module) === handEdited, "add leaves the edited defaults module alone")
+  const repaired = await hokusai(fresh, ["init", "--force"], env)
+  assert(repaired.code === 0, "init --force succeeds")
+  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), template)
+  const clean = await hokusai(fresh, ["check"], env)
+  assert(clean.code === 0, "init --force wrote the tokens and module again from hokusai.json")
+  commit(fresh, "Repair drift")
+
+  step("add writes a missing defaults module from hokusai.json")
+  rmSync(module)
+  const recreated = await hokusai(fresh, ["add", "badge"], env)
+  assert(recreated.code === 0, "add succeeds without the defaults module")
+  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), template)
+  assertUnchanged(fresh, "add with the defaults module missing")
+
+  step("check warns on a call site that overrides a default, and --strict fails on it")
+  writeFileSync(
+    path.join(fresh, "src/Toolbar.tsx"),
+    `import { Button } from "@/components/ui/button"\n\nexport const Toolbar = () => <Button size="sm">Filter</Button>\n`,
+  )
+  const warned = await hokusai(fresh, ["check"], env)
+  assert(warned.code === 0, "an override is a warning")
+  assert(warned.output.includes("src/Toolbar.tsx:3"), "check names the call site")
+  const strict = await hokusai(fresh, ["check", "--strict"], env)
+  assert(strict.code === 1, "check --strict fails on the warning")
+  rmSync(path.join(fresh, "src/Toolbar.tsx"))
 
   // The README's order: components, then patterns, which pull some of those components in again.
   // Untouched components must not read as changed files, which the shadcn CLI drops the
@@ -382,6 +464,16 @@ try {
   const patternsAgain = await hokusai(fresh, ["add", ...patternNames], env)
   assert(patternsAgain.code === 0, "add of every pattern again succeeds")
   assertUnchanged(fresh, "add of every pattern again")
+
+  step("A project set up before hokusai.json takes an exported preset, with a hint to adopt")
+  rmSync(path.join(fresh, "hokusai.json"))
+  commit(fresh, "A project from before hokusai.json")
+  const legacy = await hokusai(fresh, ["add", "./preset-ember-studio.json"], env)
+  assert(legacy.code === 0, "add of a local preset succeeds without hokusai.json")
+  assert(read(stylesheet).includes("--radius: 1.125rem;"), "the exported preset sets --radius")
+  assert(legacy.output.includes("adopt"), "add suggests adopting the setup")
+  const unchecked = await hokusai(fresh, ["check"], env)
+  assert(unchecked.code === 1 && unchecked.output.includes("no hokusai.json"), "check asks for one")
 
   step("Scaffold a Vite app with a shadcn/ui setup, another registry and a changed button")
   const existing = await scaffold(work, "existing")
@@ -410,14 +502,17 @@ try {
   assert(notSetUp.code === 1 && notSetUp.output.includes("init first"), "add needs init")
   assertUnchanged(existing, "add before init")
 
-  const forced = await hokusai(existing, ["init", "--force"], env)
+  // A configuration from elsewhere, as an agent or a design plan brings it: the preset alone, so
+  // every default is the preset's recommendation.
+  writeFileSync(path.join(existing, "ledger.json"), JSON.stringify({ preset: "ledger" }))
+  const forced = await hokusai(existing, ["init", "--force", "--config", "./ledger.json"], env)
   assert(forced.code === 0, "init --force succeeds")
   const merged = JSON.parse(read(path.join(existing, "components.json")))
   assert(merged.registries?.["@acme"] === existingConfig.registries["@acme"], "keeps @acme")
   assert(merged.registries?.["@hokusai"] === template, "records the release")
   assert(read(buttonFile) === customButton, "init keeps the changed button")
   assertHokusaiFile(existing, "src/lib/utils.ts")
-  assertHokusaiFile(existing, "src/lib/hokusai-defaults.ts")
+  assertProjectConfig(existing, recommendedConfig(catalogue, "ledger"), template)
   commit(existing, "Set Hokusai up")
 
   const conflict = await hokusai(existing, ["add", ...added], env)
@@ -449,8 +544,21 @@ try {
   git(next, "init", "--quiet")
   commit(next, "Scaffold")
   await installCli(next, tarball)
+  // A hokusai.json the project already holds, as a clone or a design plan leaves it: init
+  // applies it as it is, with the preset's recommendation for the defaults it leaves out.
+  const planned: HokusaiConfig = {
+    preset: "ember",
+    tokens: { light: { primary: "oklch(0.5 0.13 250)" } },
+    defaults: { button: { size: "sm" }, badge: { variant: "secondary" } },
+  }
+  writeFileSync(path.join(next, "hokusai.json"), JSON.stringify(planned))
   const nextInit = await hokusai(next, ["init"], env)
   assert(nextInit.code === 0, "hokusai init succeeds in Next.js")
+  assertProjectConfig(next, planned, template)
+  assert(
+    read(path.join(next, "src/app/globals.css")).includes("--primary: oklch(0.5 0.13 250);"),
+    "the stylesheet takes hokusai.json's primary colour",
+  )
   const nextConfig = JSON.parse(read(path.join(next, "components.json")))
   assert(nextConfig.registries?.["@hokusai"] === template, "components.json records the release")
   assert(nextConfig.rsc === true, "components.json detects Next.js as an RSC framework")
@@ -476,18 +584,31 @@ try {
   step("Build a Server Component page with the installed components (prerenders every page)")
   writeFileSync(path.join(next, "src/app/page.tsx"), NEXT_PAGE_TSX)
   await run("npm", ["run", "build"], next)
+  const prerendered = read(path.join(next, ".next/server/app/index.html"))
+  const tag = (check: string) =>
+    new RegExp(`<[a-z]+[^>]*data-check="${check}"[^>]*>`).exec(prerendered)?.[0] ?? ""
+  assert(tag("button-default").includes('data-size="sm"'), "a Button takes hokusai.json's size")
+  assert(
+    tag("badge-default").includes("bg-secondary"),
+    "badgeVariants() in a Server Component takes hokusai.json's variant",
+  )
+  const nextCheck = await hokusai(next, ["check"], env)
+  assert(nextCheck.code === 0, "check passes in Next.js")
 
   if (published.origin) {
     step("The CLI fetched every registry file from the release, and nothing outside it")
     const fetched = assertServedFromRelease(published)
-    for (const name of ["registry", ...installed.keys()]) {
+    for (const name of ["registry", "config/catalogue", ...installed.keys()]) {
       assert(fetched.has(`${name}.json`), `the CLI fetched ${name} from the release`)
     }
     const knownNames = new Set(sourceItems.map((item) => item.name))
     for (const fetchedFile of fetched) {
       const name = fetchedFile.replace(/\.json$/, "")
       assert(
-        name === "registry" || name.startsWith("hokusai") || knownNames.has(name),
+        name === "registry" ||
+          name === "config/catalogue" ||
+          name.startsWith("hokusai") ||
+          knownNames.has(name),
         `the CLI fetched ${fetchedFile}, which is not a Hokusai item`,
       )
     }

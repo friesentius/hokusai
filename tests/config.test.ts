@@ -13,6 +13,7 @@ import {
   normalizeConfig,
   parseAssignment,
   recommendedConfig,
+  recommendedDefaults,
   resolveConfig,
   schemaUrl,
   stockDefaults,
@@ -103,6 +104,19 @@ describe("a project's configuration", () => {
     expect(recommendedConfig(catalogue, "ledger").defaults?.tabs).toEqual({ variant: "line" })
   })
 
+  it("takes the preset's recommendation for every default a hand-written config leaves out", () => {
+    const resolved = resolveConfig(
+      { preset: "ledger", defaults: { button: { size: "lg" } } },
+      catalogue,
+    )
+    expect(resolved.defaults.button).toEqual({ size: "lg" })
+    // Ledger recommends underlined tabs (tokens/presets/ledger.ts); the stock style is the track.
+    expect(resolved.defaults.tabs).toEqual({ variant: "line" })
+    expect(resolveConfig({ preset: "sumi" }, catalogue).defaults.tabs).toEqual({
+      variant: "default",
+    })
+  })
+
   it("writes the same stylesheet tokens a shipped preset installs", () => {
     for (const preset of presets) {
       const item = themeItem(resolveConfig({ preset: preset.name }, catalogue), catalogue)
@@ -128,7 +142,7 @@ describe("a project's configuration", () => {
       components: { "button-radius": null, "card-shadow": "none" },
     })
     const resolved = resolveConfig({ preset: "ember", tokens: overrides }, catalogue)
-    expect(resolved).toEqual({ ...values, defaults: completeDefaults(catalogue, undefined) })
+    expect(resolved).toEqual({ ...values, defaults: recommendedDefaults(catalogue, "ember") })
     expect(themeItem(resolved, catalogue).css[":root"]["--button-radius"]).toBe("initial")
   })
 

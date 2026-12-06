@@ -9,16 +9,20 @@ npx hokusai-ui init
 npx hokusai-ui add button dialog card
 ```
 
-`init` sets up Hokusai's tokens, motion system, base styles, `cn()` and a preset (`--preset sumi`, the default, `ember` or `ledger`), and records the Hokusai release it installed in `components.json`. `add` installs components, patterns, presets and the agent skill by name, from the release `components.json` records. The code lands in your project, so it is yours to change.
+`init` sets up Hokusai's tokens, motion system, base styles, `cn()` and a preset (`--preset sumi`, the default, `ember` or `ledger`), and records the Hokusai release it installed in `components.json`. It writes `hokusai.json`, the project's design system (the preset, the token values that differ from it and the default props every component takes), and generates the stylesheet's tokens and `src/lib/hokusai-defaults.ts` from it: commit the three together. At a terminal it asks whether to take the recommended setup or answer a few questions; where a `hokusai.json` already exists, it applies it. `add` installs components, patterns, presets and the agent skill by name, from the release `components.json` records. `check` tells you whether the project still matches `hokusai.json`. The code lands in your project, so it is yours to change.
 
 | Option                | What it does                                                                              |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `-p, --preset <name>` | `init`: the preset to start from.                                                         |
+| `-y, --yes`           | `init`: take the preset's recommended setup without asking.                               |
+| `--config <file>`     | `init`: set the project up from this `hokusai.json`.                                      |
 | `-f, --force`         | `init`: go ahead in a project that already has a shadcn/ui or Hokusai setup.              |
 | `-o, --overwrite`     | `add`: replace existing files that differ from Hokusai's, such as a component you edited. |
+| `--strict`            | `check`: fail on warnings too.                                                            |
+| `--json`              | `check`: print the report as JSON.                                                        |
 | `-c, --cwd <dir>`     | The project directory. Defaults to the current directory.                                 |
 
-Neither command changes your work without asking. In a terminal they ask first. Where they cannot ask, as when an agent or CI runs them, they change nothing and say why: `init` in a shadcn/ui project fails until you pass `--force`, and `add` fails, listing the files it would overwrite, until you pass `--overwrite`. Running `init` again where Hokusai is set up changes nothing unless you pass `--force`, which resets your stylesheet's tokens to the default preset (or the one `--preset` names) and `cn()`, and never moves a project to another release. An unknown name fails with a suggestion and never installs another registry's component.
+Neither command changes your work without asking. In a terminal they ask first. Where they cannot ask, as when an agent or CI runs them, they change nothing and say why: `init` in a shadcn/ui project fails until you pass `--force`, and `add` fails, listing the files it would overwrite, until you pass `--overwrite`. Running `init` again where Hokusai is set up changes nothing unless you pass `--force`, which writes your stylesheet's tokens and the defaults module again from `hokusai.json` and resets `cn()`, and never moves a project to another release. Where `hokusai.json` exists, `init` never changes it, and `add` refuses a preset rather than replace the tokens it sets. An unknown name fails with a suggestion and never installs another registry's component.
 
 The package's command is `hokusai`. Each version installs the Hokusai release of the same version and bundles the exact shadcn CLI that release is tested with, which it runs to install.
 

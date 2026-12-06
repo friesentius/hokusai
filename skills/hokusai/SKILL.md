@@ -23,7 +23,7 @@ A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn
 npx hokusai-ui init
 ```
 
-Start from another preset with `--preset ember` or `--preset ledger`. Then add components by name:
+At a terminal, `init` asks the user how to set the project up. Where it cannot ask, or with `--yes`, it takes the preset's recommended setup; pass `--yes` only when the user asked you to choose. Start from another preset with `--preset ember` or `--preset ledger`, or set the project up from a file with `--config ./hokusai.json`. `init` writes `hokusai.json`, the project's design system: the preset, the token values that differ from it, and the default props every component takes. The stylesheet's tokens and `src/lib/hokusai-defaults.ts` are generated from it; commit the three together, and never edit the two generated ones by hand. Then add components by name:
 
 ```sh
 npx hokusai-ui add button input textarea checkbox radio-group switch select combobox field dialog alert-dialog sheet popover tooltip menu tabs toast card badge avatar accordion slider toggle-group table progress skeleton
@@ -34,6 +34,8 @@ npx hokusai-ui add button input textarea checkbox radio-group switch select comb
 - `add` installs from the release `components.json` records, so the project stays on one release. A project set up with the shadcn CLI works the same way.
 - When `add` stops and lists files that differ from Hokusai's, they hold the user's edits or another library's component of the same name. Leave them, or ask the user before you rerun with `--overwrite`.
 - In a project that already has a shadcn/ui setup, `init` stops unless you pass `--force`. It keeps the other registries and the components, but replaces `cn()` and the stylesheet's theme variables, so ask the user first.
+- Where `hokusai.json` exists, `init` applies it as it is (`init --force` writes the generated files again from it), and `add` refuses a preset. Do not work around that: changing the design system is the user's decision.
+- After feature work, run `npx hokusai-ui check`. Fix every error. A warning that your code restates or overrides a project default, or restyles a component's corners, shadow or height through `className`, means the code works against the system: drop the prop or class, unless this one instance has a reason the user would agree with.
 - **Next.js App Router:** interactive components and blocks carry `"use client"`, so a default Server Component page can import and render them. That makes every other export of those files client-only, including `fieldVariants`: calling it from a Server Component throws "Attempted to call fieldVariants() from the server". Call it from a Client Component, or render the component itself. `badgeVariants`, `avatarVariants`, `cardVariants`, `chipVariants`, `sheetVariants`, `toggleGroupVariants` and `toggleGroupItemVariants` have no such limit: each lives in its own server-safe module, `@/components/ui/<name>-variants`. In a Server Component, import it from there, as in `import { badgeVariants } from "@/components/ui/badge-variants"`, and `<Link className={badgeVariants({ variant: "outline" })}>` works. The component file still re-exports it for Client Components and existing imports, but that path stays client-only.
 
 ## Presets
@@ -44,7 +46,7 @@ npx hokusai-ui add button input textarea checkbox radio-group switch select comb
 | `ember`          | Warm paper, terracotta, Fraunces headings, pill buttons, soft spring motion | Consumer, editorial, hospitality, anything that should feel warm |
 | `ledger`         | Newsprint, hard rules, square corners, hard shadows, brisk motion           | Bold marketing, developer tools with attitude, brutalist briefs  |
 
-Switch an installed project to another preset (every token is replaced, component tokens included):
+Switch a project without `hokusai.json` to another preset (every token is replaced, component tokens included):
 
 ```sh
 npx hokusai-ui add preset-ember

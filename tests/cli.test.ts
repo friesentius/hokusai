@@ -249,4 +249,39 @@ describe("hokusai", () => {
     expect(await main(["init", "--preset", "sepia", "--cwd", project()])).toBe(1)
     expect(output()).toContain("Unknown preset: sepia")
   })
+
+  it("rejects options of another command, before it reads anything", async () => {
+    expect(await main(["check", "--yes"])).toBe(1)
+    expect(await main(["add", "button", "--strict"])).toBe(1)
+    expect(await main(["init", "--json"])).toBe(1)
+    expect(await main(["init", "--yes", "--config", "hokusai.json", "--cwd", project()])).toBe(1)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("never lets init change a project's hokusai.json, pointing at refresh", async () => {
+    const dir = project({ registries: { "@hokusai": template } })
+    writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify({ preset: "sumi" }))
+    expect(await main(["init", "--preset", "ember", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui refresh --preset ember")
+    expect(await main(["init", "--config", "other.json", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui refresh --config other.json")
+    expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe('{"preset":"sumi"}')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("refuses to add a preset over a project's hokusai.json, pointing at refresh", async () => {
+    const dir = project({ registries: { "@hokusai": template } })
+    writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify({ preset: "sumi" }))
+    expect(await main(["add", "button", "preset-ember", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui refresh --preset ember")
+    expect(output()).toContain("Nothing changed.")
+    // Only the release's item list was read: nothing ran.
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("checks nothing where Hokusai is not set up", async () => {
+    expect(await main(["check", "--cwd", project({ registries: {} })])).toBe(1)
+    expect(output()).toContain("Hokusai is not set up")
+    expect(fetch).not.toHaveBeenCalled()
+  })
 })

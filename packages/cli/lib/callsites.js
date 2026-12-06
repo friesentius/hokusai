@@ -1,7 +1,7 @@
 /**
- * Finds where a project's source uses a Hokusai component with one of the catalogued project
- * default props, so `check` can flag a call site that restates or overrides a default and
- * `refresh` can say which call sites follow a change and which pin their own value.
+ * Finds where a project's source uses a Hokusai component, and which of the catalogued project
+ * default props it passes, so `check` can flag a call site that restates or overrides a default
+ * and `refresh` can say which call sites follow a change and which pin their own value.
  *
  * Only elements imported from the project's ui alias count: a `Button` from another library is
  * not Hokusai's. A prop given as a literal reports its value; one given as an expression is
@@ -26,6 +26,15 @@ import { parse } from "@babel/parser"
  *   line: number,
  *   column: number,
  * }} ClassNameSite
+ * @typedef {{
+ *   element: string,
+ *   props: string[],
+ *   given: Record<string, CallSite>,
+ *   spread: boolean,
+ *   line: number,
+ *   column: number,
+ * }} ElementSite An element: the props it names, the catalogued ones among them by name, and
+ *   whether a spread may pass others.
  */
 
 /**
@@ -82,19 +91,33 @@ function literalOf(value) {
 }
 
 /**
- * Every use of a catalogued prop on a Hokusai component in one source file, and every
- * `className` given to a Hokusai component.
- * @param {string} source The file's text (TSX, JSX, TS or JS).
+ * The parser plugins a file's extension calls for. A `.ts` file is never JSX, which is what lets
+ * it hold a type assertion such as `<T>(x: T) => x`; a `.js` file may be.
+ * @param {string | undefined} filename
+ * @returns {import("@babel/parser").ParserPlugin[]}
+ */
+function pluginsFor(filename) {
+  if (/\.[mc]?ts$/.test(filename ?? "")) return ["typescript"]
+  if (/\.[mc]?jsx?$/.test(filename ?? "")) return ["jsx"]
+  return ["jsx", "typescript"]
+}
+
+/**
+ * Every Hokusai element in one source file, every use of a catalogued prop on one, and every
+ * `className` given to one.
+ * @param {string} source The file's text (TSX, JSX, TS or JS, as the filename's extension says;
+ *   TSX without one).
  * @param {Catalogue} catalogue
  * @param {{ uiAlias?: string, filename?: string }} [options] `uiAlias` is components.json's
  *   `aliases.ui`, `@/components/ui` by default.
- * @returns {{ props: CallSite[], classNames: ClassNameSite[] }}
+ * @returns {{ elements: ElementSite[], props: CallSite[], classNames: ClassNameSite[] }}
+ * @throws {SyntaxError} When the file cannot be parsed.
  */
 export function scanSource(source, catalogue, { uiAlias = "@/components/ui", filename } = {}) {
   const ast = parse(source, {
     sourceType: "module",
     sourceFilename: filename,
-    plugins: ["jsx", "typescript"],
+    plugins: pluginsFor(filename),
     errorRecovery: true,
   })
   const prefix = `${uiAlias.replace(/\/$/, "")}/`
@@ -119,13 +142,27 @@ export function scanSource(source, catalogue, { uiAlias = "@/components/ui", fil
   const props = []
   /** @type {ClassNameSite[]} */
   const classNames = []
+  /** @type {ElementSite[]} */
+  const elements = []
   walk(ast.program, (node) => {
     if (node.type !== "JSXOpeningElement" || node.name.type !== "JSXIdentifier") return
     const element = hokusai.get(node.name.name)
     if (!element) return
     const catalogued = byElement.get(element) ?? []
+    /** @type {ElementSite} */
+    const site = {
+      element,
+      props: [],
+      given: {},
+      spread: false,
+      line: node.loc.start.line,
+      column: node.loc.start.column + 1,
+    }
+    elements.push(site)
     for (const attribute of node.attributes) {
+      if (attribute.type === "JSXSpreadAttribute") site.spread = true
       if (attribute.type !== "JSXAttribute" || attribute.name.type !== "JSXIdentifier") continue
+      site.props.push(attribute.name.name)
       const name = attribute.name.name
       const where = { line: attribute.loc.start.line, column: attribute.loc.start.column + 1 }
       if (name === "className") {
@@ -135,9 +172,11 @@ export function scanSource(source, catalogue, { uiAlias = "@/components/ui", fil
       }
       for (const { component, prop } of catalogued) {
         if (prop !== name) continue
-        props.push({ component, prop, element, ...literalOf(attribute.value), ...where })
+        const given = { component, prop, element, ...literalOf(attribute.value), ...where }
+        props.push(given)
+        site.given[prop] = given
       }
     }
   })
-  return { props, classNames }
+  return { elements, props, classNames }
 }

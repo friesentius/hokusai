@@ -4,7 +4,7 @@
  * from another release. Call sites that restate or override a design default, or restyle a
  * Hokusai component through `className`, are warnings, which `--strict` makes errors.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 
 import { scanSource } from "./callsites.js"
@@ -12,6 +12,7 @@ import {
   CONFIG_FILE,
   expectedDeclarations,
   resolveConfig,
+  sameValue,
   schemaUrl,
   validateConfig,
 } from "./config.js"
@@ -20,7 +21,7 @@ import {
   defaultsModuleText,
   projectFiles,
   readConfigFile,
-  sameValue,
+  sourceFiles,
   stylesheetTokens,
 } from "./project.js"
 
@@ -30,9 +31,6 @@ import {
  * @typedef {{ file: string, line?: number, message: string }} Problem
  * @typedef {{ errors: Problem[], warnings: Problem[] }} Report
  */
-
-/** Directories never scanned for call sites. */
-const SKIPPED = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"])
 
 /** Utilities that restyle what a component token or a default sets. */
 const RESTYLES = [
@@ -50,28 +48,6 @@ const SIZED = new Set([
   "Chip",
   "Avatar",
 ])
-
-/**
- * The project's source files, outside the folders Hokusai installs into and build output.
- * @param {string} cwd
- * @param {string[]} skip Absolute directories to leave out.
- */
-function sourceFiles(cwd, skip) {
-  /** @type {string[]} */
-  const files = []
-  /** @param {string} dir */
-  const visit = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const full = path.join(dir, name)
-      if (SKIPPED.has(name) || skip.includes(full)) continue
-      const stat = statSync(full)
-      if (stat.isDirectory()) visit(full)
-      else if (/\.[jt]sx?$/.test(name) && !name.endsWith(".d.ts")) files.push(full)
-    }
-  }
-  visit(cwd)
-  return files
-}
 
 /**
  * Checks a project against its hokusai.json.
@@ -156,10 +132,17 @@ export function checkProject(cwd, componentsJson, template, catalogue) {
   for (const file of sourceFiles(cwd, files.installed)) {
     const source = readFileSync(file, "utf8")
     if (!source.includes(files.ui)) continue
-    const { props, classNames } = scanSource(source, catalogue, {
-      uiAlias: files.ui,
-      filename: file,
-    })
+    let scanned
+    try {
+      scanned = scanSource(source, catalogue, { uiAlias: files.ui, filename: file })
+    } catch (error) {
+      report.warnings.push({
+        file: relative(file),
+        message: `Could not be parsed (${error instanceof Error ? error.message : error}), so its call sites were not checked.`,
+      })
+      continue
+    }
+    const { props, classNames } = scanned
     for (const site of props) {
       if (site.dynamic) continue
       const spec = catalogue.components[site.component]?.props[site.prop]

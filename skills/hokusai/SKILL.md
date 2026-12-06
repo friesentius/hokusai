@@ -35,6 +35,7 @@ npx hokusai-ui add button input textarea checkbox radio-group switch select comb
 - When `add` stops and lists files that differ from Hokusai's, they hold the user's edits or another library's component of the same name. Leave them, or ask the user before you rerun with `--overwrite`.
 - In a project that already has a shadcn/ui setup, `init` stops unless you pass `--force`. It keeps the other registries and the components, but replaces `cn()` and the stylesheet's theme variables, so ask the user first.
 - Where `hokusai.json` exists, `init` applies it as it is (`init --force` writes the generated files again from it), and `add` refuses a preset. Do not work around that: changing the design system is the user's decision.
+- A change to the whole system ("make every button smaller", "rounder cards", another preset) is a `refresh`, never an edit to a screen or a generated file. Run it without `--yes` first, for example `npx hokusai-ui refresh --set button.size=sm` or `--preset ember`, and show the user what it prints: every changed token and default, and the call sites that follow or pin their own value. Run it again with `--yes` only after the user approves. `--json` gives the same plan as data, and `npx hokusai-ui config --json` the current system. In a project without `hokusai.json`, `refresh` adopts its current setup first.
 - After feature work, run `npx hokusai-ui check`. Fix every error. A warning that your code restates or overrides a project default, or restyles a component's corners, shadow or height through `className`, means the code works against the system: drop the prop or class, unless this one instance has a reason the user would agree with.
 - **Next.js App Router:** interactive components and blocks carry `"use client"`, so a default Server Component page can import and render them. That makes every other export of those files client-only, including `fieldVariants`: calling it from a Server Component throws "Attempted to call fieldVariants() from the server". Call it from a Client Component, or render the component itself. `badgeVariants`, `avatarVariants`, `cardVariants`, `chipVariants`, `sheetVariants`, `toggleGroupVariants` and `toggleGroupItemVariants` have no such limit: each lives in its own server-safe module, `@/components/ui/<name>-variants`. In a Server Component, import it from there, as in `import { badgeVariants } from "@/components/ui/badge-variants"`, and `<Link className={badgeVariants({ variant: "outline" })}>` works. The component file still re-exports it for Client Components and existing imports, but that path stays client-only.
 
@@ -46,10 +47,10 @@ npx hokusai-ui add button input textarea checkbox radio-group switch select comb
 | `ember`          | Warm paper, terracotta, Fraunces headings, pill buttons, soft spring motion | Consumer, editorial, hospitality, anything that should feel warm |
 | `ledger`         | Newsprint, hard rules, square corners, hard shadows, brisk motion           | Bold marketing, developer tools with attitude, brutalist briefs  |
 
-Switch a project without `hokusai.json` to another preset (every token is replaced, component tokens included):
+Switch an installed project to another preset (every token is replaced, component tokens included; defaults stay), after the user has seen the plan:
 
 ```sh
-npx hokusai-ui add preset-ember
+npx hokusai-ui refresh --preset ember
 ```
 
 **Create a preset** when the project has its own brand:

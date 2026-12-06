@@ -60,7 +60,7 @@ export function capture(
   args: string[],
   cwd: string,
   env?: NodeJS.ProcessEnv,
-): Promise<{ code: number; output: string }> {
+): Promise<{ code: number; output: string; stdout: string }> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd,
@@ -68,14 +68,18 @@ export function capture(
       env: environment(env),
     })
     let output = ""
+    let stdout = ""
     const collect = (chunk: Buffer) => {
       output += chunk
       process.stdout.write(chunk)
     }
-    child.stdout.on("data", collect)
+    child.stdout.on("data", (chunk: Buffer) => {
+      stdout += chunk
+      collect(chunk)
+    })
     child.stderr.on("data", collect)
     child.on("error", reject)
-    child.on("close", (code) => resolve({ code: code ?? 1, output }))
+    child.on("close", (code) => resolve({ code: code ?? 1, output, stdout }))
   })
 }
 

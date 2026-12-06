@@ -1,0 +1,417 @@
+// @vitest-environment node
+import { readFileSync, rmSync, writeFileSync } from "node:fs"
+import path from "node:path"
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { main } from "../packages/cli/lib/cli.js"
+import {
+  configFromDeclarations,
+  configBaseUrl,
+  mergeProposal,
+  recommendedConfig,
+  resolveConfig,
+  themeItem,
+  themeItemDeclarations,
+  type HokusaiConfig,
+} from "../packages/cli/lib/config.js"
+import { indexUrl } from "../packages/cli/lib/hokusai.js"
+import { projectFiles } from "../packages/cli/lib/project.js"
+import {
+  adoptProject,
+  driftOf,
+  planChanges,
+  readDefaultsModule,
+  scanProject,
+} from "../packages/cli/lib/refresh.js"
+import { stockDefaults } from "../registry/defaults.ts"
+import { RELEASE_BASE_URL } from "../registry/release.ts"
+import { buildAll } from "../scripts/lib/build.ts"
+import { ember, ledger, presets, sumi } from "../tokens/presets/index.ts"
+import { definePreset } from "../tokens/preset.ts"
+import { presetThemeItem } from "../tokens/serialize.ts"
+import {
+  catalogue,
+  componentsJson,
+  presetStylesheet,
+  project,
+  setUp,
+  template,
+  viteTsconfigs,
+} from "./support/cli-project.ts"
+
+/** The defaults module every registry:base item installs: what a legacy project holds. */
+const stockModule = readFileSync(
+  path.resolve(import.meta.dirname, "../registry/hokusai/lib/hokusai-defaults.ts"),
+  "utf8",
+)
+
+/** A project set up before hokusai.json: a shipped preset's stylesheet and the stock module. */
+function legacy(files: Record<string, string> = {}, preset = sumi) {
+  return project({
+    ...viteTsconfigs,
+    "components.json": JSON.stringify(componentsJson),
+    "src/index.css": presetStylesheet(preset),
+    "src/lib/hokusai-defaults.ts": stockModule,
+    ...files,
+  })
+}
+
+const screenWithButtons = `import { Button } from "@/components/ui/button"
+
+export function App() {
+  return (
+    <main>
+      <Button size="lg">Big</Button>
+      <Button>Save</Button>
+      <Button>Cancel</Button>
+    </main>
+  )
+}
+`
+
+const read = (dir: string, file: string) => readFileSync(path.join(dir, file), "utf8")
+const generated = (dir: string) =>
+  ["hokusai.json", "src/index.css", "src/lib/hokusai-defaults.ts"].map((file) => read(dir, file))
+
+const overrideCount = (config: HokusaiConfig) =>
+  Object.values(config.tokens ?? {}).reduce(
+    (count, group) => count + Object.keys(group ?? {}).length,
+    0,
+  )
+
+describe("adopting a project set up before hokusai.json", () => {
+  it("reads an untouched install of every preset back as that preset, with nothing of its own", () => {
+    for (const preset of presets) {
+      const dir = legacy({}, preset)
+      const { config, ignored, missing } = adoptProject(
+        projectFiles(dir, componentsJson),
+        catalogue,
+      )
+      expect(config.preset, preset.name).toBe(preset.name)
+      expect(overrideCount(config), preset.name).toBe(0)
+      expect(config.defaults, preset.name).toEqual(stockDefaults())
+      expect(ignored).toEqual([])
+      expect(missing).toEqual([])
+    }
+  })
+
+  it("keeps the values a project changed, however its stylesheet is formatted", () => {
+    const dir = legacy({
+      "src/index.css": presetStylesheet(ember, (root) => {
+        root["--primary"] = "oklch( 0.5   0.2 260 )"
+        root["--radius"] = "1rem"
+        root["--button-radius"] = "initial"
+        root["--card-shadow"] = "none"
+        // A formatter's spacing on a value the preset has is still the preset's value.
+        root["--background"] = (root["--background"] ?? "").replace("(", "( ")
+      }),
+    })
+    const { config } = adoptProject(projectFiles(dir, componentsJson), catalogue)
+    expect(config.preset).toBe("ember")
+    expect(config.tokens).toEqual({
+      light: { primary: "oklch( 0.5   0.2 260 )" },
+      dark: {},
+      shared: { radius: "1rem" },
+      components: { "button-radius": null, "card-shadow": "none" },
+    })
+    // Ember sets button-radius; initial unsets it, which is an override of its own.
+    expect(ember.components["button-radius"]).toBeDefined()
+  })
+
+  it("reads the defaults a project's module holds, and drops values the release does not allow", () => {
+    const edited = stockModule
+      .replace('button: { size: "default" }', 'button: { size: "sm" }')
+      .replace("weekStartsOn: 0", "weekStartsOn: 9")
+    const { defaults, ignored } = readDefaultsModule(edited, catalogue)
+    expect(defaults.button).toEqual({ size: "sm" })
+    expect(defaults.calendar).toEqual({ weekStartsOn: 0 })
+    expect(ignored).toEqual(["calendar.weekStartsOn = 9"])
+  })
+
+  it("refuses to replace a defaults module it cannot read as data", () => {
+    const dir = legacy({
+      "src/lib/hokusai-defaults.ts": `import { mine } from "./mine"\nexport const defaults = mine()\n`,
+    })
+    expect(() => adoptProject(projectFiles(dir, componentsJson), catalogue)).toThrow(
+      /cannot be read[\s\S]*nothing changed/i,
+    )
+  })
+
+  it("reads an exported preset back as the shipped preset it came from", () => {
+    for (const preset of presets) {
+      const { config, missing } = configFromDeclarations(
+        catalogue,
+        themeItemDeclarations(presetThemeItem(preset)),
+        stockDefaults(),
+      )
+      expect(config.preset).toBe(preset.name)
+      expect(overrideCount(config)).toBe(0)
+      expect(missing).toEqual([])
+    }
+  })
+})
+
+describe("an exported preset's fonts", () => {
+  it("are the ones refresh installs when it reads the preset back", () => {
+    // A preset with its own mix of typefaces, as the builder exports it.
+    const mixed = definePreset({
+      ...ledger,
+      name: "ledger-serif",
+      label: "Ledger serif",
+      shared: { ...ledger.shared, "typeface-heading": ember.shared["typeface-heading"] },
+    })
+    for (const preset of [...presets, mixed]) {
+      const item = presetThemeItem(preset)
+      const { config } = configFromDeclarations(
+        catalogue,
+        themeItemDeclarations(item),
+        stockDefaults(),
+      )
+      const written = themeItem(resolveConfig(config, catalogue), catalogue)
+      expect(written.dependencies.toSorted(), preset.name).toEqual(item.dependencies.toSorted())
+      expect(
+        Object.keys(written.css)
+          .filter((key) => key.startsWith("@import"))
+          .toSorted(),
+      ).toEqual(
+        Object.keys(item.css)
+          .filter((key) => key.startsWith("@import"))
+          .toSorted(),
+      )
+    }
+  })
+})
+
+describe("a proposal", () => {
+  it("replaces the configuration when it is a whole one, and changes only what it names otherwise", () => {
+    const tinted = mergeProposal(
+      recommendedConfig(catalogue, "ember"),
+      { tokens: { light: { primary: "red" } } },
+      catalogue,
+    )
+    // A whole hokusai.json on the same preset leaves out the tint: it is gone.
+    const whole = mergeProposal(tinted, recommendedConfig(catalogue, "ember"), catalogue)
+    expect(resolveConfig(whole, catalogue).light.primary).toBe(ember.light.primary)
+    // A partial one keeps it.
+    const partial = mergeProposal(tinted, { defaults: { button: { size: "sm" } } }, catalogue)
+    expect(resolveConfig(partial, catalogue).light.primary).toBe("red")
+  })
+})
+
+describe("where a change lands", () => {
+  const screen = `
+import { Button as UiButton } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Button as Other } from "other-library"
+
+export function Toolbar(props: { size: "sm" | "lg" }) {
+  return (
+    <Card className="rounded-none p-4">
+      <UiButton>Save</UiButton>
+      <UiButton size="lg">Publish</UiButton>
+      <UiButton size="icon" aria-label="More" />
+      <UiButton {...props}>Spread</UiButton>
+      <UiButton size={props.size}>Chosen</UiButton>
+      <Other size="sm">Not Hokusai's</Other>
+    </Card>
+  )
+}
+`
+
+  it("counts the call sites that follow a default and lists the ones that pin their own", () => {
+    const dir = setUp(sumi, {
+      "src/Toolbar.tsx": screen,
+      "src/Other.tsx": `import { Button } from "@/components/ui/button"\nexport const A = () => <Button>A</Button>\n`,
+      // Hokusai's own components are not the project's call sites.
+      "src/components/ui/date-picker.tsx": `import { Button } from "@/components/ui/button"\nexport const B = () => <Button>B</Button>\n`,
+    })
+    const files = projectFiles(dir, componentsJson)
+    const from = resolveConfig(recommendedConfig(catalogue, "sumi"), catalogue)
+    const to = resolveConfig(
+      mergeProposal(
+        recommendedConfig(catalogue, "sumi"),
+        {
+          defaults: { button: { size: "sm" } },
+          tokens: { components: { "card-radius": "2rem" } },
+        },
+        catalogue,
+      ),
+      catalogue,
+    )
+    const changes = planChanges(from, to, scanProject(dir, files, catalogue), catalogue)
+    const size = changes.find((change) => change.kind === "default")
+    expect(size?.impact).toEqual({
+      follow: 2,
+      followFiles: 2,
+      // The icon size is a different button, not a pinned default.
+      pinned: [{ file: "src/Toolbar.tsx", line: 10, value: "lg" }],
+      unknown: [
+        { file: "src/Toolbar.tsx", line: 12 },
+        { file: "src/Toolbar.tsx", line: 13 },
+      ],
+    })
+    const radius = changes.find((change) => change.kind === "token")
+    expect(radius?.impact).toMatchObject({
+      shadowed: [{ file: "src/Toolbar.tsx", line: 8, className: "rounded-none" }],
+    })
+  })
+
+  it("names the generated files that no longer match hokusai.json", () => {
+    const dir = setUp(sumi, {
+      "src/index.css": presetStylesheet(sumi, (root) => {
+        root["--radius"] = "2rem"
+      }),
+    })
+    const files = projectFiles(dir, componentsJson)
+    writeFileSync(files.defaultsModule, stockModule.replace('"default"', '"sm"'))
+    const drift = driftOf(
+      files,
+      resolveConfig(recommendedConfig(catalogue, "sumi"), catalogue),
+      catalogue,
+    )
+    expect(drift).toEqual([
+      `:root --radius: 2rem -> ${sumi.shared.radius}`,
+      "the defaults module: edited -> written from hokusai.json",
+    ])
+  })
+})
+
+describe("hokusai refresh", () => {
+  const root = path.resolve(import.meta.dirname, "..")
+  const built = buildAll({ root, baseUrl: RELEASE_BASE_URL })
+  const served = new Map([
+    [indexUrl(template), built.get("public/r/registry.json")],
+    [`${configBaseUrl(template)}/catalogue.json`, built.get("public/config/catalogue.json")],
+  ])
+  const fetch = vi.fn(async (url: string) => {
+    const body = served.get(url)
+    return body === undefined
+      ? new Response("Not found", { status: 404 })
+      : new Response(body, { status: 200 })
+  })
+  let printed: string[]
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetch)
+    vi.stubEnv("HOKUSAI_REGISTRY_ORIGIN", "")
+    printed = []
+    const collect = (...args: unknown[]) => void printed.push(args.join(" "))
+    vi.spyOn(console, "log").mockImplementation(collect)
+    vi.spyOn(console, "error").mockImplementation(collect)
+  })
+
+  afterEach(() => {
+    fetch.mockClear()
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  const output = () => printed.join("\n")
+  it("shows a change and writes nothing without --yes where it cannot ask", async () => {
+    const dir = setUp(sumi, { "src/App.tsx": screenWithButtons })
+    const before = generated(dir)
+    expect(await main(["refresh", "--set", "button.size=sm", "--cwd", dir])).toBe(0)
+    expect(output()).toContain("Button size (button.size): Default -> Small")
+    expect(output()).toContain("2 call sites in 1 file leave it out and change.")
+    expect(output()).toContain("src/App.tsx:6")
+    expect(output()).toContain("Nothing changed. To apply, run the same command with --yes")
+    expect(generated(dir)).toEqual(before)
+  })
+
+  it("applies a defaults change with --yes, leaving the stylesheet alone", async () => {
+    const dir = setUp(sumi)
+    const css = read(dir, "src/index.css")
+    expect(
+      await main([
+        "refresh",
+        "--set",
+        "button.size=sm",
+        "--set",
+        "tabs.variant=line",
+        "--yes",
+        "--cwd",
+        dir,
+      ]),
+    ).toBe(0)
+    const config = JSON.parse(read(dir, "hokusai.json"))
+    expect(config.defaults.button).toEqual({ size: "sm" })
+    expect(config.defaults.tabs).toEqual({ variant: "line" })
+    expect(read(dir, "src/lib/hokusai-defaults.ts")).toContain('button: { size: "sm" }')
+    expect(read(dir, "src/index.css")).toBe(css)
+    expect(output()).toContain("Commit these together")
+  })
+
+  it("changes nothing when the proposal is what hokusai.json already says", async () => {
+    const dir = setUp(ember)
+    const before = generated(dir)
+    expect(await main(["refresh", "--preset", "ember", "--yes", "--cwd", dir])).toBe(0)
+    expect(output()).toContain("hokusai.json already says this. Nothing changed.")
+    expect(generated(dir)).toEqual(before)
+  })
+
+  it("prints the plan as JSON only, and never asks", async () => {
+    const dir = setUp(sumi)
+    expect(await main(["refresh", "--preset", "ledger", "--json", "--cwd", dir])).toBe(0)
+    const report = JSON.parse(output())
+    expect(report).toMatchObject({ applied: false, adopted: false, config: { preset: "ledger" } })
+    expect(report.changes[0]).toMatchObject({ kind: "preset", from: "sumi", to: "ledger" })
+    const radius = report.changes.find(
+      (change: { kind: string; name?: string }) =>
+        change.kind === "token" && change.name === "radius",
+    )
+    expect(radius).toMatchObject({ from: sumi.shared.radius, to: ledger.shared.radius })
+  })
+
+  it("adopts a project without hokusai.json, writing only what describes it", async () => {
+    const dir = legacy()
+    const css = read(dir, "src/index.css")
+    expect(await main(["refresh", "--yes", "--cwd", dir])).toBe(0)
+    expect(output()).toContain("adopts its current setup: the sumi preset, 0 token values")
+    const config = JSON.parse(read(dir, "hokusai.json"))
+    expect(config.preset).toBe("sumi")
+    expect(config.defaults).toEqual(stockDefaults())
+    expect(read(dir, "src/index.css")).toBe(css)
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+  })
+
+  it("refuses to change a project whose stylesheet it cannot find", async () => {
+    const dir = setUp(sumi)
+    rmSync(path.join(dir, "src/index.css"))
+    const before = read(dir, "hokusai.json")
+    expect(await main(["refresh", "--preset", "ember", "--yes", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("cannot write the tokens. Nothing changed.")
+    expect(read(dir, "hokusai.json")).toBe(before)
+  })
+
+  it("adds the release's $schema to a hokusai.json written without one", async () => {
+    const dir = setUp(sumi, {
+      "hokusai.json": JSON.stringify(recommendedConfig(catalogue, "sumi")),
+    })
+    expect(await main(["refresh", "--cwd", dir])).toBe(0)
+    expect(output()).toContain("hokusai.json has no $schema; applying adds this release's")
+  })
+
+  it("prints the project's design system with config", async () => {
+    const dir = setUp(ember)
+    expect(await main(["config", "--json", "--cwd", dir])).toBe(0)
+    const shown = JSON.parse(output())
+    expect(shown.config.preset).toBe("ember")
+    expect(shown.tokens.light.primary).toBe(ember.light.primary)
+    expect(shown.defaults.accordion).toEqual(ember.defaults?.accordion ?? { variant: "default" })
+  })
+
+  it("rejects what is not a proposal, before it reads anything", async () => {
+    const dir = setUp(sumi)
+    expect(await main(["refresh", "ember", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("--preset ember")
+    expect(await main(["refresh", "--strict", "--cwd", dir])).toBe(1)
+    expect(await main(["config", "--yes", "--cwd", dir])).toBe(1)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(await main(["refresh", "--set", "button.size=huge", "--cwd", dir])).toBe(1)
+    expect(output()).toContain('"defaults.button.size" must be one of')
+    expect(await main(["refresh", "--preset", "sepia", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("Unknown preset: sepia")
+  })
+})

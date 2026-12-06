@@ -7,8 +7,9 @@
  * 3. In a fresh Vite app with Tailwind CSS v4: install the tarball, run the documented
  *    `npx hokusai-ui init` and `npx hokusai-ui add button dialog card`, check every file they
  *    change, check every item and npm dependency came from the release, and build the app.
- * 4. Run init and add again, and add unknown names: nothing changes. Add a preset exported from
- *    the showcase from a local file.
+ * 4. Run init and add again, and add unknown names: nothing changes. Hold init, add and check to
+ *    the rules for hokusai.json, change the design system with refresh (a default, then a
+ *    preset), and adopt a project set up before hokusai.json, nothing visible changing.
  * 5. In an app with a shadcn/ui setup, another registry and a changed button: init and add
  *    change nothing without consent; init --force keeps the registry and the button; a "no" at
  *    add's prompt keeps the button while the rest installs; --overwrite replaces it. Build it.
@@ -32,10 +33,11 @@ import {
   normalizeConfig,
   recommendedConfig,
   resolveConfig,
+  sameValue,
   schemaUrl,
   type HokusaiConfig,
 } from "../packages/cli/lib/config.js"
-import { defaultsModuleText } from "../packages/cli/lib/project.js"
+import { defaultsModuleText, stylesheetTokens } from "../packages/cli/lib/project.js"
 import { buildCatalogue } from "../registry/catalogue.ts"
 import { sourceItems } from "../registry/items.ts"
 import { HOKUSAI, SHADCN_VERSION, VERSION } from "../registry/release.ts"
@@ -54,8 +56,8 @@ import {
 import { NEXT_PAGE_TSX, nextComponents, scaffoldNext } from "./lib/next-app.ts"
 import { buildAll } from "./lib/build.ts"
 import { definePreset } from "../tokens/preset.ts"
-import { ember } from "../tokens/presets/index.ts"
-import { presetThemeItem } from "../tokens/serialize.ts"
+import { ember, ledger } from "../tokens/presets/index.ts"
+import { presetCss, presetThemeItem } from "../tokens/serialize.ts"
 
 const { values } = parseArgs({
   options: {
@@ -252,6 +254,42 @@ function assertHokusaiFile(app: string, file: string) {
 const catalogue = buildCatalogue()
 
 /**
+ * Checks the stylesheet holds every token value a fresh install of the preset writes, as the
+ * registry's own serialiser gives them: an oracle independent of how the CLI resolves
+ * hokusai.json.
+ */
+function assertPresetTokens(app: string, preset: typeof ember) {
+  const actual = stylesheetTokens(read(path.join(app, "src/index.css")))
+  const { cssVars, css } = presetCss(preset)
+  const expected = {
+    ":root": {
+      ...Object.fromEntries(
+        Object.entries(cssVars.light).map(([name, value]) => [`--${name}`, value]),
+      ),
+      ...(css[":root"] as Record<string, string>),
+    },
+    ".dark": {
+      ...Object.fromEntries(
+        Object.entries(cssVars.dark).map(([name, value]) => [`--${name}`, value]),
+      ),
+      ...(css[".dark"] as Record<string, string>),
+    },
+  }
+  for (const selector of [":root", ".dark"] as const) {
+    for (const [name, value] of Object.entries(expected[selector])) {
+      const found = actual[selector][name]
+      assert(
+        found !== undefined && sameValue(found) === sameValue(value),
+        `${selector} ${name} is ${preset.name}'s ${value}, not ${found}`,
+      )
+    }
+  }
+}
+
+/** The files that differ from the last commit, sorted. */
+const changedFiles = (app: string) => [...changes(app).keys()].toSorted()
+
+/**
  * Checks the project's hokusai.json is the given configuration in its canonical form, pinned to
  * the release, and that the defaults module is the one it generates.
  */
@@ -295,6 +333,7 @@ try {
     "package/lib/hokusai.js",
     "package/lib/project.js",
     "package/lib/questions.js",
+    "package/lib/refresh.js",
     "package/lib/shadcn-fixes.js",
     "package/package.json",
   ]
@@ -445,6 +484,64 @@ try {
   assert(warned.output.includes("src/Toolbar.tsx:3"), "check names the call site")
   const strict = await hokusai(fresh, ["check", "--strict"], env)
   assert(strict.code === 1, "check --strict fails on the warning")
+
+  step("refresh shows a default change and where it lands, and writes nothing without --yes")
+  writeFileSync(
+    path.join(fresh, "src/Toolbar.tsx"),
+    `import { Button } from "@/components/ui/button"\n\nexport const Toolbar = () => (\n  <div>\n    <Button>Save</Button>\n    <Button size="lg">Publish</Button>\n  </div>\n)\n`,
+  )
+  commit(fresh, "A toolbar")
+  const preview = await hokusai(fresh, ["refresh", "--set", "button.size=sm"], env)
+  assert(preview.code === 0, "refresh without --yes succeeds")
+  assert(
+    preview.output.includes("Button size (button.size): Default -> Small"),
+    "it shows the change",
+  )
+  // The three Buttons of App.tsx and the toolbar's first leave the size out.
+  assert(
+    preview.output.includes("4 call sites in 2 files leave it out and change"),
+    "and who follows",
+  )
+  assert(preview.output.includes("src/Toolbar.tsx:6"), "and who pins their own size")
+  assert(preview.output.includes("Nothing changed."), "and says it wrote nothing")
+  assertUnchanged(fresh, "refresh without --yes")
+
+  step("refresh --yes applies a default change to hokusai.json and the module alone")
+  const smaller = await hokusai(fresh, ["refresh", "--set", "button.size=sm", "--yes"], env)
+  assert(smaller.code === 0, "refresh --yes succeeds")
+  const smallButtons: HokusaiConfig = {
+    ...recommendedConfig(catalogue, "sumi"),
+    defaults: {
+      ...recommendedConfig(catalogue, "sumi").defaults,
+      button: { size: "sm" },
+    },
+  }
+  assertProjectConfig(fresh, smallButtons, template)
+  assert(
+    changedFiles(fresh).join(" ") === "hokusai.json src/lib/hokusai-defaults.ts",
+    `a defaults change writes hokusai.json and the module only, not ${changedFiles(fresh).join(", ")}`,
+  )
+  assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes after refresh")
+  commit(fresh, "Smaller buttons")
+
+  step("refresh --preset moves every token to the preset and keeps the defaults")
+  const moved = await hokusai(fresh, ["refresh", "--preset", "ember", "--yes"], env)
+  assert(moved.code === 0, "refresh --preset succeeds")
+  assert(moved.output.includes("Preset: sumi -> ember"), "it shows the preset change")
+  assert(moved.output.includes("ember recommends"), "and the defaults ember recommends")
+  assertPresetTokens(fresh, ember)
+  assertProjectConfig(fresh, { ...smallButtons, preset: "ember" }, template)
+  const movedPackage = JSON.parse(read(path.join(fresh, "package.json")))
+  for (const font of ember.fonts) {
+    assert(movedPackage.dependencies?.[font.package], `refresh installs ${font.package}`)
+  }
+  assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes after a preset change")
+  commit(fresh, "Move to Ember")
+
+  step("refresh with what hokusai.json already says changes nothing")
+  const same = await hokusai(fresh, ["refresh", "--preset", "ember", "--yes"], env)
+  assert(same.code === 0 && same.output.includes("Nothing changed."), "a no-op refresh succeeds")
+  assertUnchanged(fresh, "a no-op refresh")
   rmSync(path.join(fresh, "src/Toolbar.tsx"))
 
   // The README's order: components, then patterns, which pull some of those components in again.
@@ -479,6 +576,75 @@ try {
   assert(legacy.output.includes("adopt"), "add suggests adopting the setup")
   const unchecked = await hokusai(fresh, ["check"], env)
   assert(unchecked.code === 1 && unchecked.output.includes("no hokusai.json"), "check asks for one")
+  commit(fresh, "Take an exported preset")
+
+  step("refresh adopts the project as it is: the nearest preset, its own values and defaults")
+  const adoptPreview = await hokusai(fresh, ["refresh"], env)
+  assert(adoptPreview.code === 0, "refresh without --yes succeeds on a project to adopt")
+  assert(
+    adoptPreview.output.includes("adopts its current setup: the ember preset, 1 token value"),
+    "it names the preset and the one value of its own",
+  )
+  assertUnchanged(fresh, "refresh without --yes on a project to adopt")
+  const adopted = await hokusai(fresh, ["refresh", "--yes"], env)
+  assert(adopted.code === 0, "refresh --yes adopts the project")
+  assert(
+    changedFiles(fresh).join(" ") === "hokusai.json",
+    `adopting writes hokusai.json alone, not ${changedFiles(fresh).join(", ")}`,
+  )
+  assertProjectConfig(
+    fresh,
+    { ...smallButtons, preset: "ember", tokens: { shared: { radius: "1.125rem" } } },
+    template,
+  )
+  assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes on the adopted project")
+  commit(fresh, "Adopt")
+  const adoptedAgain = await hokusai(fresh, ["refresh", "--yes"], env)
+  assert(adoptedAgain.output.includes("Nothing changed."), "refresh after adopting is a no-op")
+  assertUnchanged(fresh, "refresh after adopting")
+
+  step("refresh --preset reads an exported preset back as the values it changes")
+  const back = await hokusai(
+    fresh,
+    ["refresh", "--preset", "./preset-ember-studio.json", "--json"],
+    env,
+  )
+  assert(back.code === 0, "refresh --preset with a file succeeds")
+  assert(back.output.includes('"applied": false'), "--json reports a plan, not applied")
+  assert(back.output.includes('"changes": []'), "the preset the project wears is no change")
+  assertUnchanged(fresh, "refresh --json without --yes")
+
+  step("refresh --preset applies another exported preset, printing only JSON with --json")
+  const ledgerStudio = definePreset({
+    ...ledger,
+    name: "ledger-studio",
+    label: "Ledger studio",
+    shared: { ...ledger.shared, radius: "0.75rem" },
+  })
+  writeFileSync(
+    path.join(fresh, "preset-ledger-studio.json"),
+    JSON.stringify(presetThemeItem(ledgerStudio), null, 2),
+  )
+  commit(fresh, "Keep another exported preset")
+  const toLedger = await hokusai(
+    fresh,
+    ["refresh", "--preset", "./preset-ledger-studio.json", "--yes", "--json"],
+    env,
+  )
+  assert(toLedger.code === 0, "refresh --preset with a file and --yes succeeds")
+  const applied = JSON.parse(toLedger.stdout)
+  assert(applied.applied === true, "--json --yes prints the applied plan, and nothing else")
+  assertPresetTokens(fresh, ledgerStudio)
+  assertProjectConfig(
+    fresh,
+    { ...smallButtons, preset: "ledger", tokens: { shared: { radius: "0.75rem" } } },
+    template,
+  )
+  const ledgerPackage = JSON.parse(read(path.join(fresh, "package.json")))
+  for (const font of ledger.fonts) {
+    assert(ledgerPackage.dependencies?.[font.package], `refresh installs ${font.package}`)
+  }
+  assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes on the new preset")
 
   step("Scaffold a Vite app with a shadcn/ui setup, another registry and a changed button")
   const existing = await scaffold(work, "existing")

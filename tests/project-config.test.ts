@@ -1,107 +1,25 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { checkProject } from "../packages/cli/lib/check.js"
-import { recommendedConfig, resolveConfig, schemaUrl } from "../packages/cli/lib/config.js"
-import { aliasDirectory, defaultsModuleText, fetchCatalogue } from "../packages/cli/lib/project.js"
-import { askSetup } from "../packages/cli/lib/questions.js"
-import { buildCatalogue } from "../registry/catalogue.ts"
+import { recommendedConfig, schemaUrl } from "../packages/cli/lib/config.js"
 import { registryTemplate, releaseBaseUrl } from "../packages/cli/lib/hokusai.js"
+import { aliasDirectory, fetchCatalogue } from "../packages/cli/lib/project.js"
+import { askSetup } from "../packages/cli/lib/questions.js"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { ember, sumi } from "../tokens/presets/index.ts"
-import type { Preset } from "../tokens/preset.ts"
-import { presetCss } from "../tokens/serialize.ts"
-
-const catalogue = buildCatalogue()
-const template = registryTemplate(RELEASE_BASE_URL)
-
-const dirs: string[] = []
-afterAll(() => {
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true })
-})
-
-/** A project directory with the given files. */
-function project(files: Record<string, string>): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "hokusai-config-test-"))
-  dirs.push(dir)
-  for (const [file, content] of Object.entries(files)) {
-    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
-    writeFileSync(path.join(dir, file), content)
-  }
-  return dir
-}
-
-/** A CSS rule with the given custom properties. */
-const block = (selector: string, values: Record<string, string>) =>
-  `${selector} {\n${Object.entries(values)
-    .map(([name, value]) => `  ${name}: ${value};`)
-    .join("\n")}\n}\n`
-
-/**
- * The stylesheet a shipped preset installs, as the registry's own serialiser writes it: an
- * oracle independent of how the CLI resolves hokusai.json.
- */
-function presetStylesheet(
-  preset: Preset,
-  change: (root: Record<string, string>) => void = () => {},
-) {
-  const { cssVars, css } = presetCss(preset)
-  const root: Record<string, string> = {
-    ...cssVars.light,
-    ...(css[":root"] as Record<string, string>),
-  }
-  const dark: Record<string, string> = {
-    ...cssVars.dark,
-    ...(css[".dark"] as Record<string, string>),
-  }
-  for (const name of Object.keys(cssVars.light)) {
-    root[`--${name}`] = root[name] ?? ""
-    delete root[name]
-  }
-  for (const name of Object.keys(cssVars.dark)) {
-    dark[`--${name}`] = dark[name] ?? ""
-    delete dark[name]
-  }
-  change(root)
-  return `@import "tailwindcss";\n\n${block(":root", root)}\n${block(".dark", dark)}`
-}
-
-const componentsJson = {
-  tsx: true,
-  tailwind: { css: "src/index.css" },
-  aliases: { ui: "@/components/ui", lib: "@/lib", components: "@/components" },
-  registries: { "@hokusai": template },
-}
-
-const viteTsconfigs = {
-  "tsconfig.json": `{
-    // A Vite app keeps its paths in the referenced app config.
-    "files": [],
-    "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
-  }`,
-  "tsconfig.app.json": `{ "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["./src/*"] } } }`,
-}
-
-/** A project set up on a preset's recommended configuration, as init leaves it. */
-function setUp(preset: Preset, files: Record<string, string> = {}) {
-  const config = { $schema: schemaUrl(template), ...recommendedConfig(catalogue, preset.name) }
-  return project({
-    ...viteTsconfigs,
-    "components.json": JSON.stringify(componentsJson),
-    "hokusai.json": JSON.stringify(config),
-    "src/index.css": presetStylesheet(preset),
-    "src/lib/hokusai-defaults.ts": defaultsModuleText(
-      resolveConfig(config, catalogue),
-      catalogue,
-      true,
-    ),
-    ...files,
-  })
-}
+import {
+  catalogue,
+  componentsJson,
+  presetStylesheet,
+  project,
+  setUp,
+  template,
+  viteTsconfigs,
+} from "./support/cli-project.ts"
 
 describe("the project's files", () => {
   it("resolves an alias through the tsconfig a Vite app references", () => {
@@ -232,6 +150,17 @@ export const Day = () => <Button size="sm" />
       'src/App.tsx:10 <Button className="rounded-none"> restyles its corners (a radius token)',
       'src/App.tsx:10 <Button className="h-12"> restyles its height (its size default)',
     ])
+  })
+
+  it("reads TypeScript files as TypeScript, and names a file it cannot parse", () => {
+    const dir = setUp(sumi, {
+      "src/helpers.ts": `import { buttonVariants } from "@/components/ui/button"\nexport const id = <T>(value: T) => value\n`,
+      "src/Broken.tsx": `import { Button } from "@/components/ui/button"\nexport const A = () => <Button size="sm">\n`,
+    })
+    const { errors, warnings } = checkProject(dir, componentsJson, template, catalogue)
+    expect(errors).toEqual([])
+    expect(warnings.map((each) => each.file)).toEqual(["src/Broken.tsx"])
+    expect(warnings[0]?.message).toContain("Could not be parsed")
   })
 
   it("asks for a hokusai.json in a project without one", () => {

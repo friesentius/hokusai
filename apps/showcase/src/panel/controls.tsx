@@ -26,14 +26,23 @@ function isWide(): boolean {
  */
 export function Sections({
   open,
+  value,
+  onValueChange,
   children,
 }: {
   /** The sections that start open on a wide screen. */
-  open: string[]
+  open?: string[]
+  /** The open sections, for a parent that owns them; `open` is then ignored. */
+  value?: string[]
+  onValueChange?: (value: string[]) => void
   children: ReactNode
 }) {
-  const [initial] = useState(() => (isWide() ? open : open.slice(0, 1)))
-  return (
+  const [initial] = useState(() => (isWide() ? (open ?? []) : (open ?? []).slice(0, 1)))
+  return value ? (
+    <Accordion multiple value={value} onValueChange={(next) => onValueChange?.(next as string[])}>
+      {children}
+    </Accordion>
+  ) : (
     <Accordion multiple defaultValue={initial}>
       {children}
     </Accordion>
@@ -54,7 +63,7 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <AccordionItem value={value}>
+    <AccordionItem value={value} data-section={value}>
       <AccordionTrigger className="gap-2 py-3.5 text-[0.8125rem] font-semibold tracking-tight hover:no-underline">
         <span className="flex-1">{title}</span>
         {count ? (
@@ -182,7 +191,7 @@ export function Select({
   changed,
   onChange,
 }: {
-  label: string
+  label: ReactNode
   value: string
   options: Array<{ label: string; value: string }>
   changed?: boolean

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
-import { CheckIcon, CopyIcon, DownloadIcon } from "lucide-react"
+import { useMemo } from "react"
+import { DownloadIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -11,11 +11,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 
+import { recommendedDefaults } from "../../../../packages/cli/lib/config.js"
+import type { ProjectDefaults } from "../../../../registry/defaults.ts"
 import { HOKUSAI } from "../../../../registry/release.ts"
 import { fontsFor } from "../../../../tokens/fonts.ts"
 import type { Preset } from "../../../../tokens/preset.ts"
 import { presetFontSetup, presetStylesheet, presetThemeItem } from "../../../../tokens/serialize.ts"
 import type { Builder } from "../builder.ts"
+import { catalogue, configText, download } from "../setup/config.ts"
+import { CopyButton } from "./CopyButton.tsx"
 
 /**
  * The draft as a preset of its own: renamed when edited, so it never shadows a
@@ -38,24 +42,6 @@ function exported(builder: Builder): Preset {
   }
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 1600)
-    return () => window.clearTimeout(timer)
-  }, [copied])
-  const copy = () => {
-    void navigator.clipboard?.writeText(text).then(() => setCopied(true))
-  }
-  return (
-    <Button variant="outline" size="sm" onClick={copy}>
-      {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-      {copied ? "Copied" : label}
-    </Button>
-  )
-}
-
 const code = "font-mono text-[0.8125rem] text-foreground"
 /** Long commands and comments wrap inside the box, so nothing runs off its edge unseen. */
 const pre =
@@ -67,15 +53,17 @@ export function ExportDialog({ builder }: { builder: Builder }) {
   const fonts = useMemo(() => presetFontSetup(preset), [preset])
   const item = useMemo(() => `${JSON.stringify(presetThemeItem(preset), null, 2)}\n`, [preset])
   const file = `preset-${preset.name}.json`
-
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([item], { type: "application/json" }))
-    const link = document.createElement("a")
-    link.href = url
-    link.download = file
-    link.click()
-    URL.revokeObjectURL(url)
-  }
+  // A new project's hokusai.json: the shipped preset the draft starts from, the tokens changed
+  // from it, and that preset's recommended component defaults.
+  const config = useMemo(
+    () =>
+      configText({
+        base: builder.base,
+        tokens: builder.draft,
+        defaults: recommendedDefaults(catalogue, builder.base.name) as unknown as ProjectDefaults,
+      }),
+    [builder.base, builder.draft],
+  )
 
   return (
     <Dialog>
@@ -85,17 +73,18 @@ export function ExportDialog({ builder }: { builder: Builder }) {
           <DialogTitle>Export {preset.label}</DialogTitle>
           <DialogDescription>
             Move a project to it with the Hokusai CLI, which shows every change first and also sets
-            up its fonts. Or set it up by hand: install the fonts, put their{" "}
-            <code className={code}>@import</code> lines at the top of your stylesheet right after{" "}
-            <code className={code}>@import "tailwindcss"</code>, and paste the CSS over the{" "}
-            <code className={code}>:root</code> and <code className={code}>.dark</code> blocks.
+            up its fonts, or start a new project from its hokusai.json. Or set it up by hand:
+            install the fonts, put their <code className={code}>@import</code> lines at the top of
+            your stylesheet right after <code className={code}>@import "tailwindcss"</code>, and
+            paste the CSS over the <code className={code}>:root</code> and{" "}
+            <code className={code}>.dark</code> blocks.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[0.8125rem] font-medium">Registry item</h3>
-            <Button variant="outline" size="sm" onClick={download}>
+            <Button variant="outline" size="sm" onClick={() => download(item, file)}>
               <DownloadIcon aria-hidden />
               Download {file}
             </Button>
@@ -103,6 +92,17 @@ export function ExportDialog({ builder }: { builder: Builder }) {
           <pre className={pre}>
             {HOKUSAI} refresh --preset ./{file}
           </pre>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[0.8125rem] font-medium">hokusai.json</h3>
+            <Button variant="outline" size="sm" onClick={() => download(config, "hokusai.json")}>
+              <DownloadIcon aria-hidden />
+              Download hokusai.json
+            </Button>
+          </div>
+          <pre className={pre}>{HOKUSAI} init --config ./hokusai.json</pre>
         </div>
 
         {fonts && (

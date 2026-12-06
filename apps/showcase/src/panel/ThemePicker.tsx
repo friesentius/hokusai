@@ -46,7 +46,7 @@ export function ThemePicker({
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <span id="theme-label" className="text-[0.8125rem] text-foreground">
-          Colour theme
+          Brand colour
         </span>
         <span className="text-xs text-muted-foreground">
           {!theme ? "Preset colours" : custom ? `Custom ${custom.name}` : theme.label}

@@ -1,0 +1,283 @@
+import { useState } from "react"
+import { ChevronDownIcon, DownloadIcon, PencilIcon, Undo2Icon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+
+import type { Change } from "../../../../packages/cli/lib/config.js"
+import { HOKUSAI } from "../../../../registry/release.ts"
+import type { Preset } from "../../../../tokens/preset.ts"
+import { tokenByName, type TokenName } from "../../../../tokens/schema.ts"
+import type { Builder } from "../builder.ts"
+import { CopyButton } from "../panel/CopyButton.tsx"
+import { ComparePreview } from "./ComparePreview.tsx"
+import { changesBetween, configText, download, PROPOSAL_FILE, type SetupValues } from "./config.ts"
+import { componentDefaults, type DefaultsComponent } from "../../../../registry/defaults.ts"
+import {
+  defaultLabel,
+  formatDefault,
+  stepTokens,
+  type DefaultKey,
+  type Setup,
+  type StepId,
+} from "./state.ts"
+
+const heading = "text-[0.9375rem] font-semibold tracking-tight"
+const row = "flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b py-2 last:border-b-0"
+const pre =
+  "max-h-96 overflow-auto rounded-lg border bg-muted px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre text-foreground"
+
+function Value({ value, colour }: { value: string; colour: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      {colour && value !== "unset" ? (
+        <span
+          aria-hidden
+          className="size-3.5 shrink-0 rounded-sm border"
+          style={{ background: value }}
+        />
+      ) : null}
+      <span className="min-w-0 truncate" title={value}>
+        {value}
+      </span>
+    </span>
+  )
+}
+
+/** One change as a row: what it is, its value now and proposed, and a way to keep it as it is. */
+function ChangeRow({ change, onKeep }: { change: Change; onKeep: () => void }) {
+  let label: string
+  let detail: string
+  let from: string
+  let to: string
+  let colour = false
+  if (change.kind === "preset") {
+    label = "Preset"
+    detail = "Every token moves to the new preset's value, unless changed below"
+    from = change.from
+    to = change.to
+  } else if (change.kind === "default") {
+    const key: DefaultKey = { component: change.component as DefaultsComponent, prop: change.prop }
+    label = `${componentDefaults[key.component].label}: ${defaultLabel(key).toLowerCase()}`
+    detail = `defaults.${change.component}.${change.prop}`
+    from = formatDefault(key, change.from)
+    to = formatDefault(key, change.to)
+  } else {
+    label = `--${change.name}`
+    detail =
+      change.group === "light" || change.group === "dark"
+        ? `${change.group === "light" ? "Light" : "Dark"} mode`
+        : (tokenByName.get(change.name as never)?.description ?? "")
+    from = change.from ?? "unset"
+    to = change.to ?? "unset"
+    colour = tokenByName.get(change.name as never)?.kind === "color"
+  }
+  return (
+    <li className={row}>
+      <span className="flex min-w-0 basis-full flex-col sm:flex-1 sm:basis-auto">
+        <span className="truncate text-sm font-medium">{label}</span>
+        <span className="truncate text-xs text-muted-foreground">{detail}</span>
+      </span>
+      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-sm sm:w-80 sm:flex-none">
+        <span className="text-muted-foreground line-through decoration-muted-foreground/60">
+          <Value value={from} colour={colour} />
+        </span>
+        <span aria-label="becomes" className="text-muted-foreground">
+          {"->"}
+        </span>
+        <Value value={to} colour={colour} />
+      </span>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="shrink-0"
+        aria-label={`Keep ${label} as it is`}
+        onClick={onKeep}
+      >
+        <Undo2Icon aria-hidden />
+        Keep
+      </Button>
+    </li>
+  )
+}
+
+/**
+ * A refresh's review: every change the proposal makes to the project's hokusai.json, its
+ * components as they are now beside the proposal, and the file to hand to `refresh`.
+ */
+export function Changes({
+  builder,
+  setup,
+  project,
+}: {
+  builder: Builder
+  setup: Setup
+  project: SetupValues
+}) {
+  const proposal: SetupValues = {
+    base: builder.base,
+    tokens: builder.draft,
+    defaults: setup.defaults,
+  }
+  const changes = changesBetween(project, proposal)
+  const text = configText(proposal)
+  const tokensOf = (step: StepId) =>
+    changes.filter(
+      (each) => each.kind === "token" && stepTokens[step].includes(each.name as TokenName),
+    )
+  const all: { title: string; step: StepId; rows: Change[] }[] = [
+    { title: "Preset", step: "preset", rows: changes.filter((each) => each.kind === "preset") },
+    {
+      title: "Defaults",
+      step: "components",
+      rows: changes.filter((each) => each.kind === "default"),
+    },
+    { title: "Colour", step: "colour", rows: tokensOf("colour") },
+    { title: "Shape", step: "shape", rows: tokensOf("shape") },
+    { title: "Type", step: "type", rows: tokensOf("type") },
+    { title: "Motion", step: "motion", rows: tokensOf("motion") },
+    { title: "Component tokens", step: "components", rows: tokensOf("components") },
+  ]
+  // Keeping a change puts its value back to what the project has now, so the proposal drops it.
+  const keep = (change: Change) => {
+    if (change.kind === "preset") builder.selectPreset(change.from)
+    else if (change.kind === "default") {
+      setup.setDefault(
+        { component: change.component as DefaultsComponent, prop: change.prop },
+        change.from,
+      )
+    } else builder.setTokenIn(change.group, change.name as TokenName, change.from)
+  }
+  const groups = all.filter((group) => group.rows.length > 0)
+
+  // With a new preset most tokens just move to its values: those fold away under their group,
+  // and the tokens set apart from it stay in view.
+  const presetChange = changes.find((each) => each.kind === "preset")
+  const follows = (change: Change) => {
+    if (!presetChange || change.kind !== "token") return false
+    const own =
+      change.group === "components"
+        ? (builder.base.components[change.name as keyof Preset["components"]] ?? null)
+        : (builder.base[change.group] as Record<string, string>)[change.name]
+    return change.to === own
+  }
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set())
+  const unfold = (title: string) =>
+    setUnfolded((current) => {
+      const next = new Set(current)
+      if (next.has(title)) next.delete(title)
+      else next.add(title)
+      return next
+    })
+  const command = `${HOKUSAI} refresh --config ./${PROPOSAL_FILE}`
+
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-10 px-5 pt-10 pb-20 sm:px-10">
+      <div className="flex max-w-3xl flex-col gap-2">
+        <p className="text-[0.8125rem] font-medium text-muted-foreground">Nothing is written yet</p>
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight">Review the changes</h1>
+        <p className="text-[0.9375rem] text-pretty text-muted-foreground">
+          {changes.length === 0
+            ? "The proposal is what your hokusai.json already says. Go back to any step to change something."
+            : `${changes.length} change${changes.length === 1 ? "" : "s"} to your hokusai.json. Running the refresh shows where each one lands in your code before it writes anything.`}
+        </p>
+      </div>
+
+      <section aria-labelledby="changes-list" className="flex flex-col gap-5">
+        <h2 id="changes-list" className={heading}>
+          Every change
+        </h2>
+        {groups.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No changes yet.</p>
+        ) : (
+          groups.map((group) => (
+            <div key={group.title} className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-[0.8125rem] font-medium">
+                  {group.title}{" "}
+                  <span className="text-muted-foreground tabular-nums">{group.rows.length}</span>
+                </h3>
+                <Button variant="ghost" size="sm" onClick={() => setup.setStep(group.step)}>
+                  <PencilIcon aria-hidden />
+                  Edit
+                </Button>
+              </div>
+              {group.rows.some((change) => !follows(change) || unfolded.has(group.title)) ? (
+                <ul className="flex flex-col rounded-lg border bg-card px-4">
+                  {group.rows
+                    .filter((change) => !follows(change) || unfolded.has(group.title))
+                    .map((change) => (
+                      <ChangeRow
+                        key={
+                          change.kind === "token"
+                            ? `${change.group}.${change.name}`
+                            : change.kind === "default"
+                              ? `${change.component}.${change.prop}`
+                              : "preset"
+                        }
+                        change={change}
+                        onKeep={() => keep(change)}
+                      />
+                    ))}
+                </ul>
+              ) : null}
+              {group.rows.some(follows) ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ms-2.5 self-start"
+                  aria-expanded={unfolded.has(group.title)}
+                  onClick={() => unfold(group.title)}
+                >
+                  <ChevronDownIcon
+                    aria-hidden
+                    className={unfolded.has(group.title) ? "rotate-180" : undefined}
+                  />
+                  {unfolded.has(group.title)
+                    ? `Fold the ${group.rows.filter(follows).length} that follow ${builder.base.label}`
+                    : `Show ${group.rows.filter(follows).length} that follow ${builder.base.label}`}
+                </Button>
+              ) : null}
+            </div>
+          ))
+        )}
+      </section>
+
+      <section aria-labelledby="changes-compare" className="flex flex-col gap-4">
+        <h2 id="changes-compare" className={heading}>
+          Before and after
+        </h2>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <ComparePreview
+            label="Now"
+            tokens={project.tokens}
+            mode={builder.mode}
+            pinned={project.defaults}
+          />
+          <ComparePreview label="Proposed" tokens={builder.draft} mode={builder.mode} />
+        </div>
+      </section>
+
+      <section aria-labelledby="changes-apply" className="flex max-w-3xl flex-col gap-3">
+        <h2 id="changes-apply" className={heading}>
+          Apply it
+        </h2>
+        <p className="text-sm text-pretty text-muted-foreground">
+          Download the proposal into your project and run the refresh there. It lists every change
+          again with the call sites that follow it and the ones that keep their own value, and
+          writes hokusai.json, the stylesheet&apos;s tokens and the defaults module together only
+          when you say yes.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={() => download(text, PROPOSAL_FILE)} disabled={changes.length === 0}>
+            <DownloadIcon aria-hidden />
+            Download {PROPOSAL_FILE}
+          </Button>
+          <CopyButton text={command} label="Copy command" />
+        </div>
+        <pre className={pre}>{command}</pre>
+        <h3 className="mt-2 text-[0.8125rem] font-medium">{PROPOSAL_FILE}</h3>
+        <pre className={pre}>{text}</pre>
+      </section>
+    </div>
+  )
+}

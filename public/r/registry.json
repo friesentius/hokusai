@@ -3537,6 +3537,11 @@
           "path": "skills/hokusai/references/patterns.md",
           "type": "registry:file",
           "target": "~/.claude/skills/hokusai/references/patterns.md"
+        },
+        {
+          "path": "skills/hokusai/references/defaults.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/hokusai/references/defaults.md"
         }
       ],
       "docs": "The Hokusai skill is in .claude/skills/hokusai. Other agents: copy that folder to wherever your agent reads skills."

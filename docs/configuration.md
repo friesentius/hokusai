@@ -1,0 +1,95 @@
+# Project configuration
+
+A Hokusai project keeps its design system in one file, `hokusai.json`, at the project root beside `components.json`. This page covers how a project gets one, what it holds, what the CLI generates from it and never overwrites, how the system changes later, and how agents work with it. The commands are summarised in the [README](../README.md#project-configuration).
+
+## Setting a project up
+
+`npx hokusai-ui init` sets Hokusai up and writes `hokusai.json`. It decides the setup in this order:
+
+1. **The project already has a `hokusai.json`**, as a fresh clone or a planning tool leaves it. `init` applies it as it is and never asks. `--preset`, `--config` and `--open` are refused: changing an existing system is `refresh`'s job.
+2. **`--config ./hokusai.json`** sets the project up from a file you bring, whole or partial: what it leaves out takes the preset's recommendation.
+3. **`--open`** opens the visual setup in your browser (below).
+4. **`--yes`**, or a run without a terminal (an agent, CI), takes the preset's recommended setup. `--preset ember` or `--preset ledger` picks the preset; `sumi` is the default.
+5. **At a terminal**, `init` asks how to set the project up: in the visual setup (the recommended answer), by answering a few questions there (the preset, the control size, the style of tabs and accordions, and the first day of the week), or by taking the recommended setup.
+
+### The visual setup
+
+`init --open`, or the first answer to `init`'s question, serves the showcase's guided setup from the CLI package on `127.0.0.1` and opens it in your browser. Its steps are Preset, Colour, Shape, Type, Motion, Components and Review, beside a live preview of real components that read the defaults you choose, as your project's will. Every step can go back to the recommendation, so you can click straight through. Finishing hands the `hokusai.json` back to the CLI, which applies it as it would a file. Nothing is written before that; Cancel in the page, or Ctrl+C at the terminal, writes nothing.
+
+The page is the CLI's own build, so it shows only its release's presets and defaults. It answers only at its own address and only to the page it opened, which carries a one-time key in the address's fragment. If the browser does not open, the CLI prints the address: open it yourself. `BROWSER=none` stops it opening one, and `BROWSER=<command>` opens that one.
+
+The same steps run in the showcase at `?setup` (`npm run dev` in this repository), without the CLI: they end with a `hokusai.json` to download and hand to `init --config`. The showcase's Export preset dialog also offers a `hokusai.json` for the preset you built.
+
+## What `hokusai.json` holds
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/config/hokusai.schema.json",
+  "preset": "ember",
+  "tokens": {
+    "light": { "primary": "oklch(0.5 0.13 250)" },
+    "dark": {},
+    "shared": { "radius": "0.75rem" },
+    "components": { "button-radius": null }
+  },
+  "defaults": {
+    "button": { "size": "sm" },
+    "tabs": { "variant": "line" }
+  }
+}
+```
+
+- **`$schema`** pins the file to its release. Editors validate it against the release's schema, and `check` fails when it names another release than `components.json`.
+- **`preset`** is the shipped preset the tokens start from: `sumi`, `ember` or `ledger`.
+- **`tokens`** holds only the values that differ from the preset, by where they live: `light` and `dark` for the colours and shadows each mode sets, `shared` for everything both modes share (radius, density, type, motion, focus), and `components` for the optional per-component tokens, where `null` unsets one the preset sets. Every token and its purpose is listed in [the token reference](../skills/hokusai/references/tokens.md).
+- **`defaults`** holds the default props every component takes when an instance leaves the prop out. The CLI writes them out in full; a file you write may leave some out, and those take the preset's recommendation. Every configurable prop, its values and each preset's recommendation are in [the defaults reference](../skills/hokusai/references/defaults.md).
+
+Only style and behaviour props are configurable: a button's size, a tab list's style, a tooltip's delay, the first day of the week. Props that carry meaning for one instance never are: a button's `variant` (one primary action per region), status badges, Alert variants, destructive menu items, icon sizes, Field `orientation`, and the placement of menus, selects, popovers and hover cards. Neither are functional props such as content, handlers, `disabled` or `aria-*`.
+
+## What the CLI generates from it
+
+`hokusai.json` is the source of truth. Two files are generated from it, and the three are committed together:
+
+- **The stylesheet's token blocks**, `:root` and `.dark` in the stylesheet `components.json` names: the preset's values with `tokens` over them.
+- **`src/lib/hokusai-defaults.ts`**, the defaults module. Every Hokusai component imports it as `@/lib/hokusai-defaults` and reads its default props from it: through its parameter defaults, and through `defaultVariants` for the variant helpers, so `badgeVariants()` in a Server Component takes the project's neutral badge style too. A project installed with the shadcn CLI alone gets the stock module, which matches the components' shipped defaults.
+
+Edit neither by hand. `npx hokusai-ui check` fails when either differs from what `hokusai.json` generates, and `init --force` writes both again.
+
+## What the CLI never overwrites
+
+| Situation                                    | What happens                                                                                                                                                                                                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init` where `hokusai.json` exists           | Applies it as it is and never asks for a preset. `--preset`, `--config` and `--open` are refused, naming the `refresh` to run instead.                                                                                                               |
+| `init --force`                               | Writes the stylesheet's tokens and the defaults module again from `hokusai.json`, and resets `cn()`. It never changes `hokusai.json`, and never moves a project to another release.                                                                  |
+| `add <component>`                            | Installs the component and asks (or, without a terminal, refuses) before it overwrites a file you changed. It never touches the tokens, `hokusai.json` or the defaults module; it creates the module only if it is missing, and warns if it drifted. |
+| `add preset-<name>` or `add ./preset-x.json` | Refused where `hokusai.json` exists, naming the `refresh --preset` that does it with a preview. In a project set up before `hokusai.json`, it switches the preset as before and suggests adopting.                                                   |
+| `npx shadcn add @hokusai/preset-x`           | The shadcn CLI cannot be stopped from replacing the tokens; `check` then reports the drift.                                                                                                                                                          |
+| A project set up before `hokusai.json`       | `refresh` adopts it: it reads the stylesheet and the defaults module back into a `hokusai.json` on the nearest preset, with the values of its own as overrides, so nothing visible changes.                                                          |
+
+## Checking a project
+
+`npx hokusai-ui check` compares the project with `hokusai.json`. Errors, which fail it: `hokusai.json` is invalid for its release, names another release than `components.json`, or the stylesheet's tokens or the defaults module differ from what it generates. Warnings, which `--strict` turns into failures: a call site that restates a default (`<Button size="default">` where `default` is the project's size), one that overrides a configurable default, or a `className` on a Hokusai component that replaces its corners, shadow or height (`rounded-*`, `shadow-*`, `h-*`). Hokusai's own files in `components/ui` and `components/blocks` are not scanned. `--json` prints the report. It reads the release's catalogue once and works offline after.
+
+## Changing the system: refresh
+
+`npx hokusai-ui refresh` is the one way the design system changes. A proposal comes from any of:
+
+- `--set button.size=sm` for a default (`<component>.<prop>=<value>`), or `--set light.primary="oklch(0.55 0.2 260)"` for a token (`<light|dark|shared|components>.<token>=<value>`; `components.<token>=null` unsets one). Repeat it for more.
+- `--preset ember`, or `--preset ./preset-studio.json` for a preset exported from the showcase. A preset change keeps the project's defaults and says which ones the new preset recommends.
+- `--config proposal.json`: a `hokusai.json`, whole or partial. A partial one changes only what it names.
+
+`refresh` then lists every token and default that changes, before and after, and where each lands in your code: how many call sites leave the prop out and follow the new default, which pass a value of their own and stay (listed by file and line, for you to review), and which `className` overrides replace a changed token. It never edits your screens.
+
+- **At a terminal** it asks before it writes `hokusai.json`, the stylesheet's tokens and the defaults module together, then lists the files to commit.
+- **Without a terminal** it prints the plan and writes nothing, unless you pass `--yes`. `--json` prints the plan as data instead.
+- **`--open`** shows the same review in your browser: every step starts from `hokusai.json` with the proposal over it, the last lists each change beside the components as they are now, with where it lands in your code and a Keep button to drop it, and applying it there writes the files. It takes neither `--yes` nor `--json`, and works without a terminal. A project on another release reviews with that release's CLI: `npx hokusai-ui@<release> refresh --open`.
+
+The showcase does the same at `?refresh`: open a project's `hokusai.json`, change what you like, and download the proposal for `refresh --config`.
+
+## For agents
+
+The [agent skill](../skills/hokusai/SKILL.md) teaches these rules: read `hokusai.json` first, leave the project's defaults out, never restyle a component through `className`, change the system only through `refresh`, and run `check` before finishing. A tool that plans designs works through the same commands:
+
+- **Read the current system:** `npx hokusai-ui config --json` prints the release, `hokusai.json`, every token value per mode it resolves to, and every default. The release's catalogue (presets, tokens, configurable props and their values, each preset's recommended defaults) is `public/config/catalogue.json` at the release's tag, and the file's schema `public/config/hokusai.schema.json`.
+- **Set a project up:** write `hokusai.json` (or a file elsewhere), then `npx hokusai-ui init` (or `init --config <file>`).
+- **Propose a change:** `npx hokusai-ui refresh --config <proposal> --json` returns the plan without writing: `{ release, adopted, applied, changes, drift, config }`, each change with where it lands. Show it to the person who owns the design system, and apply with `--yes` only after they approve, or let them review and apply it themselves with `--open`.

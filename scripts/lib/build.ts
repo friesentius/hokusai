@@ -14,6 +14,7 @@ import type { Preset } from "../../tokens/preset.ts"
 import { defaultPreset, presets } from "../../tokens/presets/index.ts"
 import { AUTHOR, ITEM_SCHEMA, presetCss, presetThemeItem } from "../../tokens/serialize.ts"
 import { cssToRegistry, type CssObject } from "./css-to-registry.ts"
+import { defaultsReference } from "./defaults-reference.ts"
 import { patternReference } from "./pattern-reference.ts"
 import { tokenReaders } from "./token-readers.ts"
 import { tokenReference } from "./token-reference.ts"
@@ -24,6 +25,7 @@ const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json"
 const TOKEN_LAYER = "registry/hokusai/styles/hokusai.css"
 const TOKEN_REFERENCE = "skills/hokusai/references/tokens.md"
 const PATTERN_REFERENCE = "skills/hokusai/references/patterns.md"
+const DEFAULTS_REFERENCE = "skills/hokusai/references/defaults.md"
 /** The stock defaults module: what a project's components read until it has a hokusai.json. */
 export const DEFAULTS_MODULE = "registry/hokusai/lib/hokusai-defaults.ts"
 export const CATALOGUE = "public/config/catalogue.json"
@@ -75,6 +77,7 @@ export function buildAll({ root, baseUrl }: BuildOptions): Outputs {
   const catalogue = buildCatalogue(tokenReaders(root))
   outputs.set(TOKEN_REFERENCE, tokenReference(presets))
   outputs.set(PATTERN_REFERENCE, patternReference(sourceItems, read))
+  outputs.set(DEFAULTS_REFERENCE, defaultsReference(presets, catalogue))
   outputs.set(
     DEFAULTS_MODULE,
     generateDefaultsModule(stockDefaults(), catalogue, { header: false }),

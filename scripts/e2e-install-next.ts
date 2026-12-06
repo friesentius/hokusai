@@ -99,7 +99,12 @@ try {
 
   step("shadcn add @hokusai/skill")
   await run(shadcn, ["add", "@hokusai/skill", "--yes"], app)
-  for (const file of ["SKILL.md", "references/tokens.md", "references/patterns.md"]) {
+  for (const file of [
+    "SKILL.md",
+    "references/tokens.md",
+    "references/patterns.md",
+    "references/defaults.md",
+  ]) {
     const installed = readFileSync(path.join(app, ".claude/skills/hokusai", file), "utf8")
     const source = readFileSync(path.join(repo, "skills/hokusai", file), "utf8")
     assert(installed === source, `.claude/skills/hokusai/${file} is the Hokusai skill`)

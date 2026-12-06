@@ -168,7 +168,7 @@ describe("a project's configuration", () => {
     expect(problems).toHaveLength(11)
     expect(problems.join("\n")).toContain(`"preset" must be one of sumi, ember, ledger`)
     expect(problems.join("\n")).toContain(`Unknown key "colour"`)
-    expect(problems.join("\n")).toContain(`"tokens.light.primary" must be a CSS value`)
+    expect(problems.join("\n")).toContain(`"tokens.light.primary" must be one CSS value`)
     expect(problems.join("\n")).toContain(`"defaults.button.size" must be one of`)
     expect(problems.join("\n")).toContain(`"defaults.button.variant" is not a configurable default`)
     expect(problems.join("\n")).toContain(`"defaults.dialog" is not a configurable component`)
@@ -186,7 +186,9 @@ describe("a project's configuration", () => {
           { preset: "sumi", tokens: { shared: { "typeface-sans": broken } } },
           catalogue,
         ),
-      ).toHaveLength(1)
+      ).toEqual([
+        `"tokens.shared.typeface-sans" must be one CSS value: no ; { } < > \\ line breaks or comments, with quotes and brackets closed.`,
+      ])
     }
     expect(
       validateConfig(

@@ -315,7 +315,7 @@ export function validateConfig(config, catalogue) {
             // null unsets a component token the preset sets: the component uses its fallback.
           } else if (typeof value !== "string" || !safeValue(value)) {
             problems.push(
-              `"${where}" must be a CSS value without ; { } < > or line breaks${group === "components" ? ", or null to unset it" : ""}.`,
+              `"${where}" must be one CSS value: no ; { } < > \\ line breaks or comments, with quotes and brackets closed${group === "components" ? ", or null to unset it" : ""}.`,
             )
           }
         }

@@ -87,10 +87,16 @@ export function readConfig(
   } catch (error) {
     return { problems: [`It is not JSON: ${error instanceof Error ? error.message : error}`] }
   }
-  const problems = validateConfig(parsed, catalogue)
+  return valuesOf(parsed)
+}
+
+/** A hokusai.json object as the setup's values, or every reason this release cannot apply it. */
+export function valuesOf(
+  config: unknown,
+): { values: SetupValues; problems?: undefined } | { values?: undefined; problems: string[] } {
+  const problems = validateConfig(config, catalogue)
   if (problems.length) return { problems }
-  const config = parsed as HokusaiConfig
-  const resolved = resolveConfig(config, catalogue)
+  const resolved = resolveConfig(config as HokusaiConfig, catalogue)
   const base = presets.find((preset) => preset.name === resolved.preset)
   if (!base) return { problems: [`"preset" ${resolved.preset} is not one of this release's.`] }
   const components: Preset["components"] = {}

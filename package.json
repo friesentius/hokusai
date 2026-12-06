@@ -12,6 +12,7 @@
     "dev": "vite --config apps/showcase/vite.config.ts",
     "build": "npm run generate && npm run showcase:build",
     "showcase:build": "vite build --config apps/showcase/vite.config.ts",
+    "cli:setup": "vite build --config apps/showcase/vite.setup.config.ts",
     "preview": "vite preview --config apps/showcase/vite.config.ts",
     "generate": "node scripts/generate.ts",
     "generate:check": "node scripts/generate.ts --check",

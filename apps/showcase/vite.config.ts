@@ -33,6 +33,9 @@ export default defineConfig({
             { name: "react", test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
             { name: "base-ui", test: /[\\/]node_modules[\\/]@(?:base-ui|floating-ui)[\\/]/ },
             { name: "vendor", test: /[\\/]node_modules[\\/]/ },
+            // Hokusai's own components and blocks, which every page shares.
+            { name: "components", test: /[\\/]registry[\\/]hokusai[\\/](?:ui|lib|hooks)[\\/]/ },
+            { name: "blocks", test: /[\\/]registry[\\/]hokusai[\\/]blocks[\\/]/ },
           ],
         },
       },

@@ -179,8 +179,11 @@ export interface Setup {
   resetDefaultKeys: (keys: readonly DefaultKey[]) => void
   /** How many defaults differ from the recommendation. */
   chosenCount: number
-  /** Starts again from a project's defaults, which become what the steps reset to. */
-  load: (defaults: ProjectDefaults) => void
+  /**
+   * Starts again from a project's defaults, which become what the steps reset to. With proposed
+   * defaults, those are chosen over them.
+   */
+  load: (defaults: ProjectDefaults, proposed?: ProjectDefaults) => void
   /**
    * Starts again from a hokusai.json's choices: the defaults that differ from its preset's
    * recommendation are chosen over it.
@@ -220,7 +223,12 @@ export function useSetup(builder: Builder): Setup {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     params.set("setup", step)
-    window.history.replaceState(null, "", `${window.location.pathname}?${params}`)
+    // The fragment stays: it carries the session key when the CLI opened the page.
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?${params}${window.location.hash}`,
+    )
   }, [step])
 
   const setStep = useCallback((next: StepId) => {
@@ -260,9 +268,9 @@ export function useSetup(builder: Builder): Setup {
       }),
     chosenCount,
     loaded: loaded !== undefined,
-    load: (values) => {
+    load: (values, proposed) => {
       setLoaded(structuredClone(values))
-      setChosen({})
+      setChosen(proposed ? (structuredClone(proposed) as unknown as Values) : {})
     },
     open: (preset, values) => {
       const recommendation = recommendedFor(preset)

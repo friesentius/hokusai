@@ -9,7 +9,8 @@
   },
   "files": [
     "bin",
-    "lib"
+    "lib",
+    "setup"
   ],
   "engines": {
     "node": ">=20.18.1"
@@ -21,7 +22,7 @@
   },
   "homepage": "https://github.com/friesentius/hokusai#readme",
   "scripts": {
-    "prepack": "npm ci --ignore-scripts --no-audit --no-fund"
+    "prepack": "npm ci --ignore-scripts --no-audit --no-fund && npm run --prefix ../.. cli:setup"
   },
   "keywords": [
     "hokusai",

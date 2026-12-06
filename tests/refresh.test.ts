@@ -16,7 +16,7 @@ import {
   themeItemDeclarations,
   type HokusaiConfig,
 } from "../packages/cli/lib/config.js"
-import { indexUrl } from "../packages/cli/lib/hokusai.js"
+import { indexUrl, VERSION } from "../packages/cli/lib/hokusai.js"
 import { projectFiles } from "../packages/cli/lib/project.js"
 import {
   adoptProject,
@@ -603,5 +603,21 @@ describe("hokusai refresh", () => {
     expect(await main(["refresh", "--preset", "preset-ember", "--yes", "--cwd", dir])).toBe(1)
     expect(output()).toContain("refresh --preset ember.")
     expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(before)
+  })
+
+  it("opens the browser only on this release's project, and never with --yes or --json", async () => {
+    const dir = setUp(sumi)
+    expect(await main(["refresh", "--open", "--yes", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("takes neither --json nor --yes")
+    expect(await main(["refresh", "--open", "--json", "--cwd", dir])).toBe(1)
+    // init leaves a project with a hokusai.json to refresh.
+    expect(await main(["init", "--open", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("To change it in your browser, run npx hokusai-ui refresh --open.")
+    // The page is this CLI's own build, so a project on another release reviews with its own.
+    const file = path.join(dir, "components.json")
+    writeFileSync(file, readFileSync(file, "utf8").replaceAll(`/v${VERSION}/`, "/v0.0.9/"))
+    expect(await main(["refresh", "--open", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui@0.0.9 refresh --open")
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

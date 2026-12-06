@@ -58,27 +58,41 @@ function optionsOf(catalogue, component, prop) {
 }
 
 /**
- * Asks how to set the project up, and returns its preset and defaults. Every question offers the
- * preset's recommendation, so pressing Enter throughout takes the recommended setup.
+ * Asks how to set the project up, and returns its preset and defaults, or "visual" when the
+ * person chose the visual setup. Every question offers the preset's recommendation, so pressing
+ * Enter throughout takes the recommended setup, or the visual setup when it is offered.
  * @param {Io} io
  * @param {Catalogue} catalogue
  * @param {string} presetName The preset to recommend first.
- * @returns {Promise<{ preset: string, defaults: Defaults }>}
+ * @param {{ visual?: boolean }} [offer] Whether to offer the visual setup, first.
+ * @returns {Promise<{ preset: string, defaults: Defaults } | "visual">}
  */
-export async function askSetup(io, catalogue, presetName) {
+export async function askSetup(io, catalogue, presetName, { visual = false } = {}) {
   const startWith = presetOf(catalogue, presetName)
+  const recommendedOption = {
+    label: `Take the recommended setup for the ${startWith.label} preset`,
+    value: /** @type {const} */ ("recommended"),
+  }
+  const questions = {
+    label: "Answer a few questions here",
+    value: /** @type {const} */ ("questions"),
+  }
   const how = await choose(
     io,
     "How would you like to set Hokusai up?",
-    [
-      {
-        label: `Take the recommended setup for the ${startWith.label} preset`,
-        value: "recommended",
-      },
-      { label: "Answer a few questions here", value: "questions" },
-    ],
+    visual
+      ? [
+          {
+            label: "Open the visual setup in your browser, with a live preview",
+            value: /** @type {const} */ ("visual"),
+          },
+          questions,
+          recommendedOption,
+        ]
+      : [recommendedOption, questions],
     0,
   )
+  if (how === "visual") return "visual"
   if (how === "recommended") {
     return { preset: startWith.name, defaults: recommendedDefaults(catalogue, startWith.name) }
   }

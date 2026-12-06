@@ -13,20 +13,25 @@
  * 5. In an app with a shadcn/ui setup, another registry and a changed button: init and add
  *    change nothing without consent; init --force keeps the registry and the button; a "no" at
  *    add's prompt keeps the button while the rest installs; --overwrite replaces it. Build it.
+ *    Set a fresh app up, and refresh one, in the browser (init --open, refresh --open), with
+ *    Playwright playing the person.
  * 6. In a fresh Next.js App Router app: init, add every component and block, render a selection
  *    from a Server Component page and build it, which prerenders the page.
  * 7. Check the CLI fetched every registry file from the release, and nothing outside it.
  *
  *   node scripts/e2e-cli.ts [--keep] [--dir <path>] [--release]
  *
- * Needs network access to npm, and util-linux `script` to answer a prompt at a terminal.
+ * Needs network access to npm, util-linux `script` to answer a prompt at a terminal, and
+ * Playwright's Chromium (npx playwright install chromium) to play a person in the browser.
  * --release runs the CLI against the published release at its git tag instead.
  */
 import { execFileSync, spawn } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { parseArgs } from "node:util"
+
+import { chromium, type Page } from "playwright"
 
 import cli from "../packages/cli/package.json" with { type: "json" }
 import {
@@ -158,6 +163,72 @@ const registrySource = (file: string) => read(path.join(repo, "registry/hokusai"
 async function hokusai(app: string, args: string[], env: NodeJS.ProcessEnv) {
   step(`${HOKUSAI} ${args.join(" ")}`)
   return capture("npx", [cli.name, ...args], app, env)
+}
+
+/**
+ * The documented command with --open, as an agent runs it for a person: without a terminal and
+ * without a browser of its own (BROWSER=none), so it prints the setup's address. Playwright
+ * opens that address and plays the person with `drive`; the command's exit code and output come
+ * back once it ends.
+ */
+async function inBrowser(
+  app: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  drive: (page: Page) => Promise<void>,
+) {
+  step(`${HOKUSAI} ${args.join(" ")}, finished in the browser`)
+  const child = spawn("npx", [cli.name, ...args], {
+    cwd: app,
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, CI: "1", npm_config_yes: "true", ...env, BROWSER: "none" },
+  })
+  let output = ""
+  const ended = new Promise<number>((resolve, reject) => {
+    child.on("error", reject)
+    child.on("close", (code) => resolve(code ?? 1))
+  })
+  const url = await new Promise<string>((resolve, reject) => {
+    const collect = (chunk: Buffer) => {
+      output += chunk
+      process.stdout.write(chunk)
+      const found = /http:\/\/127\.0\.0\.1:\d+\/\S*#session=\S+/.exec(output)
+      if (found) resolve(found[0])
+    }
+    child.stdout.on("data", collect)
+    child.stderr.on("data", collect)
+    void ended.then(() => reject(new Error(`${args.join(" ")} ended before it served the setup`)))
+  })
+  const browser = await chromium.launch()
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.goto(url)
+    await drive(page)
+    const code = await ended
+    assert(errors.length === 0, `the setup page ran without errors: ${errors.join("; ")}`)
+    return { code, output }
+  } finally {
+    await browser.close()
+    child.kill()
+  }
+}
+
+/** Opens a step of the setup from its step rail. */
+async function goToStep(page: Page, name: RegExp) {
+  await page.getByRole("navigation", { name: "Setup steps" }).getByRole("button", { name }).click()
+}
+
+/** Sets a component's default size in the Components step. */
+async function chooseSize(page: Page, component: string, size: string) {
+  await goToStep(page, /^Components/)
+  await page.getByRole("button", { name: new RegExp(`^${component}( |$)`) }).click()
+  await page
+    .getByRole("complementary")
+    .getByLabel("Default size")
+    .first()
+    .selectOption({ label: size })
 }
 
 /**
@@ -334,12 +405,23 @@ try {
     "package/lib/project.js",
     "package/lib/questions.js",
     "package/lib/refresh.js",
+    "package/lib/serve.js",
     "package/lib/shadcn-fixes.js",
     "package/package.json",
   ]
+  // The visual setup, built at packing: its asset names carry content hashes.
+  const setup = own.filter((file) => file.startsWith("package/setup/"))
+  const others = own.filter((file) => !file.startsWith("package/setup/"))
   assert(
-    JSON.stringify(own) === JSON.stringify(expectedFiles),
-    `the tarball holds ${own.join(", ")}`,
+    JSON.stringify(others) === JSON.stringify(expectedFiles),
+    `the tarball holds ${others.join(", ")}`,
+  )
+  for (const file of ["package/setup/index.html", "package/setup/release.json"]) {
+    assert(setup.includes(file), `the tarball holds the visual setup's ${file}`)
+  }
+  assert(
+    setup.some((file) => /^package\/setup\/assets\/setup-[\w-]+\.js$/.test(file)),
+    "the tarball holds the visual setup's script",
   )
   assert(listed.includes("package/node_modules/shadcn/package.json"), "the tarball bundles shadcn")
 
@@ -348,6 +430,9 @@ try {
   git(fresh, "init", "--quiet")
   commit(fresh, "Scaffold")
   await installCli(fresh, tarball)
+  // A copy, still without Hokusai, for the visual setup later.
+  const visual = path.join(work, "visual")
+  cpSync(fresh, visual, { recursive: true, verbatimSymlinks: true })
   const version = await hokusai(fresh, ["--version"], env)
   assert(version.output.includes(`shadcn ${SHADCN_VERSION}`), "hokusai runs the bundled shadcn")
 
@@ -542,6 +627,57 @@ try {
   const same = await hokusai(fresh, ["refresh", "--preset", "ember", "--yes"], env)
   assert(same.code === 0 && same.output.includes("Nothing changed."), "a no-op refresh succeeds")
   assertUnchanged(fresh, "a no-op refresh")
+
+  step("refresh --open: the person changes the system in the browser, sees where it lands, applies")
+  const reviewed = await inBrowser(fresh, ["refresh", "--open"], env, async (page) => {
+    await chooseSize(page, "Button", "Large")
+    await goToStep(page, /^Changes/)
+    // The CLI's own count: the three Buttons of App.tsx and the toolbar's first.
+    await page.getByText("4 call sites in 2 files leave it out and change.").waitFor()
+    await page.getByText("src/Toolbar.tsx:6").waitFor()
+    await page.getByRole("button", { name: "Apply the changes" }).click()
+    await page.getByRole("dialog").getByRole("button", { name: "Apply the changes" }).click()
+    await page.getByRole("heading", { name: "Back to your terminal" }).waitFor()
+  })
+  assert(reviewed.code === 0, "refresh --open succeeds")
+  assert(
+    reviewed.output.includes("Button size (button.size): Small -> Large"),
+    "it prints the change",
+  )
+  // From here on the project has Ember and large buttons.
+  const largeButtons: HokusaiConfig = {
+    ...smallButtons,
+    preset: "ember",
+    defaults: { ...smallButtons.defaults, button: { size: "lg" } },
+  }
+  assertProjectConfig(fresh, largeButtons, template)
+  assert(
+    changedFiles(fresh).join(" ") === "hokusai.json src/lib/hokusai-defaults.ts",
+    `the browser's default change writes hokusai.json and the module only, not ${changedFiles(fresh).join(", ")}`,
+  )
+  assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes after refresh --open")
+  commit(fresh, "Larger buttons, from the browser")
+
+  // As an agent hands a person its proposal: the page opens on it, over the project as it is.
+  const proposedArgs = [
+    "refresh",
+    "--open",
+    "--set",
+    "button.size=sm",
+    "--set",
+    "shared.radius=0.75rem",
+  ]
+  const cancelled = await inBrowser(fresh, proposedArgs, env, async (page) => {
+    await goToStep(page, /^Changes/)
+    const list = page.getByRole("region", { name: "Every change" })
+    await list.getByText("Button: default size").waitFor()
+    await list.getByText("--radius", { exact: true }).waitFor()
+    await page.getByText("2 changes to your hokusai.json.").waitFor()
+    await page.getByRole("button", { name: "Cancel, writing nothing" }).click()
+    await page.getByRole("heading", { name: "Nothing changed" }).waitFor()
+  })
+  assert(cancelled.code === 0 && cancelled.output.includes("Nothing changed."), "cancel succeeds")
+  assertUnchanged(fresh, "refresh --open cancelled in the browser")
   rmSync(path.join(fresh, "src/Toolbar.tsx"))
 
   // The README's order: components, then patterns, which pull some of those components in again.
@@ -594,7 +730,7 @@ try {
   )
   assertProjectConfig(
     fresh,
-    { ...smallButtons, preset: "ember", tokens: { shared: { radius: "1.125rem" } } },
+    { ...largeButtons, tokens: { shared: { radius: "1.125rem" } } },
     template,
   )
   assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes on the adopted project")
@@ -637,7 +773,7 @@ try {
   assertPresetTokens(fresh, ledgerStudio)
   assertProjectConfig(
     fresh,
-    { ...smallButtons, preset: "ledger", tokens: { shared: { radius: "0.75rem" } } },
+    { ...largeButtons, preset: "ledger", tokens: { shared: { radius: "0.75rem" } } },
     template,
   )
   const ledgerPackage = JSON.parse(read(path.join(fresh, "package.json")))
@@ -645,6 +781,29 @@ try {
     assert(ledgerPackage.dependencies?.[font.package], `refresh installs ${font.package}`)
   }
   assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes on the new preset")
+
+  step("init --open sets a fresh app up from the visual setup")
+  const openedInit = await inBrowser(
+    visual,
+    ["init", "--open", "--preset", "ledger"],
+    env,
+    async (page) => {
+      await chooseSize(page, "Button", "Small")
+      await goToStep(page, /Review/)
+      await page.getByRole("button", { name: "Finish setup" }).click()
+      await page.getByRole("dialog").getByRole("button", { name: "Set the project up" }).click()
+      await page.getByRole("heading", { name: "Back to your terminal" }).waitFor()
+    },
+  )
+  assert(openedInit.code === 0, "init --open succeeds")
+  const ledgerSmall = recommendedConfig(catalogue, "ledger")
+  assertProjectConfig(
+    visual,
+    { ...ledgerSmall, defaults: { ...ledgerSmall.defaults, button: { size: "sm" } } },
+    template,
+  )
+  assertPresetTokens(visual, ledger)
+  assert((await hokusai(visual, ["check"], env)).code === 0, "check passes after init --open")
 
   step("Scaffold a Vite app with a shadcn/ui setup, another registry and a changed button")
   const existing = await scaffold(work, "existing")

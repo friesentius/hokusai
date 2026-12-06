@@ -53,6 +53,7 @@ import {
 } from "./project.js"
 import { askSetup } from "./questions.js"
 import { adoptProject, driftOf, formatPlan, planChanges, scanProject } from "./refresh.js"
+import { openBrowser, readBundle, serveSetup, SETUP_DIR } from "./serve.js"
 
 export const USAGE = `Usage: hokusai <command> [options]
 
@@ -75,6 +76,9 @@ Options:
                        refresh: propose this hokusai.json, whole or in part.
       --set <a=b>      refresh: propose one value, such as button.size=sm or
                        light.primary=oklch(0.55 0.2 260). Repeat it for more.
+      --open           init: set the project up in your browser, with a live preview.
+                       refresh: review and change the proposal in your browser, beside how
+                       the components look now; applying there writes it.
   -f, --force          init: go ahead in a project that already has a shadcn or Hokusai setup.
   -o, --overwrite      add: replace existing files that differ from Hokusai's.
       --strict         check: fail on warnings too.
@@ -89,6 +93,7 @@ Examples:
   ${COMMAND} add button dialog card
   ${COMMAND} check
   ${COMMAND} refresh --set button.size=sm
+  ${COMMAND} refresh --open
   ${COMMAND} refresh --preset ember --yes`
 
 /** Whether a person can answer prompts: the shadcn CLI's and this CLI's own. */
@@ -176,6 +181,7 @@ async function confirm(question) {
  *   strict?: boolean,
  *   json?: boolean,
  *   set?: string[],
+ *   open?: boolean,
  *   cwd?: string,
  * }} Options
  * @typedef {import("./config.js").Catalogue} Catalogue
@@ -244,9 +250,41 @@ function overridesTokens(config, catalogue) {
 }
 
 /**
+ * A hokusai.json the browser sent, as an object for the release's checks.
+ * @param {unknown} body
+ * @returns {Partial<HokusaiConfig>}
+ */
+function sentConfig(body) {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    throw new UsageError("The setup sent something that is not a hokusai.json object.")
+  }
+  return /** @type {Partial<HokusaiConfig>} */ (body)
+}
+
+/**
+ * Serves the visual setup, opens it in the browser and waits for the person to finish there.
+ * @param {Parameters<typeof serveSetup>[1]} handlers
+ * @param {string} page The page's address on the server, such as `/?setup`.
+ * @param {string} what What the page is, for the message.
+ */
+async function inBrowser(handlers, page, what) {
+  const served = await serveSetup(readBundle(), handlers, { path: page })
+  console.log(
+    `\nOpening the ${what} in your browser. If it does not open, go to:\n  ${served.url}\n` +
+      "Nothing is written until you finish there. Press Ctrl+C to stop.",
+  )
+  openBrowser(served.url)
+  const outcome = await served.outcome
+  if (outcome.action === "cancel") console.log("Cancelled in the browser. Nothing changed.")
+  if (outcome.action === "interrupt") console.log("\nStopped. Nothing changed.")
+  return outcome
+}
+
+/**
  * Sets Hokusai up from this CLI's release, as hokusai.json says, or as a new hokusai.json says:
  * one the person brings with --config, the preset's recommended setup (--yes, or no terminal),
- * or the answers to a few questions at the terminal. A project that already has a shadcn or
+ * the visual setup in the browser (--open, or chosen at the terminal), or the answers to a few
+ * questions at the terminal. A project that already has a shadcn or
  * Hokusai setup is changed only with consent: an answer at the terminal, or --force. An existing
  * hokusai.json is applied, never replaced: changing it is refresh's job.
  * @param {Options} options
@@ -264,11 +302,18 @@ async function init(options) {
       `This project's design system is set in ${CONFIG_FILE}, so init applies it as it is. To change it, run ${COMMAND} refresh ${options.preset ? `--preset ${options.preset}` : `--config ${options.config}`}.`,
     )
   }
-  if (options.config && (options.yes || options.preset)) {
+  if (existing !== undefined && options.open) {
     throw new UsageError(
-      `--config and ${options.yes ? "--yes" : "--preset"} each choose the setup: pass one.`,
+      `This project's design system is set in ${CONFIG_FILE}, so init applies it as it is. To change it in your browser, run ${COMMAND} refresh --open.`,
     )
   }
+  if ([options.config, options.yes, options.open].filter(Boolean).length > 1) {
+    throw new UsageError("--config, --yes and --open each choose the setup: pass one.")
+  }
+  if (options.config && options.preset) {
+    throw new UsageError("--config and --preset each choose the setup: pass one.")
+  }
+  if (options.open) readBundle()
 
   if (current) {
     const release = releaseOf(current)
@@ -330,15 +375,40 @@ async function init(options) {
   } else if (options.config) {
     const file = path.resolve(process.cwd(), options.config)
     project = checkedConfig(readJsonFile(file), catalogue, file)
-  } else if (interactive() && !options.yes) {
-    const { io, close } = terminalIo()
-    try {
-      project = await askSetup(io, catalogue, named)
-    } finally {
-      close()
-    }
   } else {
-    project = recommendedConfig(catalogue, named)
+    /** @type {Awaited<ReturnType<typeof askSetup>> | undefined} */
+    let chosen = options.open ? "visual" : undefined
+    if (chosen === undefined && interactive() && !options.yes) {
+      const { io, close } = terminalIo()
+      try {
+        chosen = await askSetup(io, catalogue, named, {
+          visual: existsSync(path.join(SETUP_DIR, "index.html")),
+        })
+      } finally {
+        close()
+      }
+    }
+    if (chosen === "visual") {
+      const outcome = await inBrowser(
+        {
+          session: { mode: "setup", release: VERSION, preset: named },
+          accept: (body) =>
+            checkedConfig(
+              { ...sentConfig(body), $schema: schemaUrl(template) },
+              catalogue,
+              "The setup",
+            ),
+        },
+        // The preset travels in the session, not the address: on Windows, `start` cuts an
+        // address at its first "&", which would lose the session key after it.
+        "/?setup",
+        "visual setup",
+      )
+      if (outcome.action !== "finish") return outcome.action === "interrupt" ? 130 : 1
+      project = /** @type {HokusaiConfig} */ (outcome.value)
+    } else {
+      project = chosen ?? recommendedConfig(catalogue, named)
+    }
   }
   project = { ...project, $schema: schemaUrl(template) }
   const item = presets.get(project.preset)
@@ -569,8 +639,9 @@ function presetProposal(value, current, catalogue) {
 /**
  * Changes the design system: works out a proposal's every change and where it lands, shows them,
  * and writes hokusai.json, the stylesheet's tokens and the defaults module together, after a yes
- * at the terminal or with --yes. Without either it changes nothing. A project set up before
- * hokusai.json is adopted first, read back from its stylesheet and defaults module.
+ * at the terminal or with --yes. Without either it changes nothing. With --open the person
+ * reviews and changes the proposal in the browser, and applying it there is the yes. A project
+ * set up before hokusai.json is adopted first, read back from its stylesheet and defaults module.
  * @param {Options} options
  */
 async function refresh(options) {
@@ -579,6 +650,25 @@ async function refresh(options) {
   const template = hokusaiRegistry(componentsJson)
   if (!componentsJson || !template) {
     throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
+  }
+  if (options.open) {
+    if (options.json || options.yes) {
+      throw new UsageError(
+        `--open applies the proposal when the person applies it in the browser, so it takes neither --json nor --yes.`,
+      )
+    }
+    // The page is this CLI's own build: it shows only this release's presets and defaults.
+    const own = registryTemplate(
+      releaseBaseUrl(VERSION, process.env.HOKUSAI_REGISTRY_ORIGIN || undefined),
+    )
+    if (template !== own) {
+      const release = releaseOf(template)
+      throw new UsageError(
+        `This project is on ${release ? `Hokusai v${release}` : `Hokusai from ${template}`}, and this CLI's visual review is v${VERSION}'s.` +
+          (release ? ` Run ${COMMAND}@${release} refresh --open.` : ""),
+      )
+    }
+    readBundle()
   }
   const catalogue = await fetchCatalogue(template, cwd)
   const files = projectFiles(cwd, componentsJson)
@@ -628,19 +718,51 @@ async function refresh(options) {
       throw error
     }
   }
-  next = normalizeConfig(
-    { ...checkedConfig(next, catalogue, "The proposal"), $schema: schemaUrl(template) },
-    catalogue,
-  )
+  /** @param {Partial<HokusaiConfig>} proposal */
+  const finished = (proposal, source = "The proposal") =>
+    normalizeConfig(
+      { ...checkedConfig(proposal, catalogue, source), $schema: schemaUrl(template) },
+      catalogue,
+    )
+  next = finished(next)
 
-  const from = resolveConfig(current, catalogue)
-  const to = resolveConfig(next, catalogue)
   if (!files.stylesheet || !existsSync(files.stylesheet)) {
     throw new UsageError(
       `components.json names no stylesheet Hokusai can find (tailwind.css${files.stylesheet ? `: ${path.relative(cwd, files.stylesheet)}` : ""}), so refresh cannot write the tokens. Nothing changed.`,
     )
   }
-  const changes = planChanges(from, to, scanProject(cwd, files, catalogue), catalogue)
+  const from = resolveConfig(current, catalogue)
+  const scanned = scanProject(cwd, files, catalogue)
+
+  let approved = false
+  if (options.open) {
+    /** @param {unknown} body */
+    const sent = (body) =>
+      finished(mergeProposal(current, sentConfig(body), catalogue), "The browser's proposal")
+    const outcome = await inBrowser(
+      {
+        session: {
+          mode: "refresh",
+          release: VERSION,
+          current,
+          proposal: next,
+          adopted: adopted !== undefined,
+        },
+        plan: (body) => ({
+          changes: planChanges(from, resolveConfig(sent(body), catalogue), scanned, catalogue),
+        }),
+        accept: sent,
+      },
+      "/?refresh",
+      "refresh",
+    )
+    if (outcome.action !== "finish") return outcome.action === "interrupt" ? 130 : 0
+    next = /** @type {HokusaiConfig} */ (outcome.value)
+    approved = true
+  }
+
+  const to = resolveConfig(next, catalogue)
+  const changes = planChanges(from, to, scanned, catalogue)
   const drift = adopted ? [] : driftOf(files, from, catalogue)
   const schemaChanged = existing !== undefined && current.$schema !== next.$schema
   const hints = []
@@ -677,7 +799,15 @@ async function refresh(options) {
 
   if (!work) {
     if (options.json) console.log(JSON.stringify(report(false), null, 2))
-    else console.log(`hokusai.json already says this. Nothing changed.`)
+    else {
+      const proposed = options.config || options.preset || options.set?.length
+      console.log(
+        `hokusai.json already says this. Nothing changed.` +
+          (proposed
+            ? ""
+            : `\nTo change the system, propose a change with --set, --preset or --config, or review and change it in your browser with ${COMMAND} refresh --open.`),
+      )
+    }
     return 0
   }
   if (!options.json) {
@@ -693,7 +823,7 @@ async function refresh(options) {
     )
   }
 
-  let apply = options.yes === true
+  let apply = options.yes === true || approved
   if (!apply && !options.json && interactive()) {
     apply = await confirm(adopted && !changes.length ? "\nAdopt?" : "\nApply?")
   }
@@ -796,6 +926,7 @@ export async function main(argv) {
         strict: { type: "boolean" },
         json: { type: "boolean" },
         set: { type: "string", multiple: true },
+        open: { type: "boolean" },
         overwrite: { type: "boolean", short: "o" },
         cwd: { type: "string", short: "c" },
         version: { type: "boolean", short: "v" },
@@ -821,6 +952,7 @@ export async function main(argv) {
         "strict",
         "json",
         "set",
+        "open",
       ]).filter((option) => values[option] !== undefined && !allowed.includes(option))
       if (others.length) {
         throw new UsageError(
@@ -830,7 +962,7 @@ export async function main(argv) {
     }
     if (command === "init") {
       if (rest.length) throw new UsageError(`init takes no items. To add some, run ${COMMAND} add.`)
-      only("init", ["preset", "yes", "config", "force"])
+      only("init", ["preset", "yes", "config", "force", "open"])
       return await init(values)
     }
     if (command === "add") {
@@ -848,7 +980,7 @@ export async function main(argv) {
           `refresh takes its proposal as options, such as --preset ${rest[0]} or --set ${rest[0]}. Run hokusai --help.`,
         )
       }
-      only("refresh", ["preset", "config", "set", "json", "yes"])
+      only("refresh", ["preset", "config", "set", "json", "yes", "open"])
       return await refresh(values)
     }
     if (command === "config") {

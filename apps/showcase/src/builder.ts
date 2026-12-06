@@ -50,9 +50,9 @@ export interface Builder {
   reset: () => void
   /**
    * Starts again from a project's tokens: its shipped preset, and the tokens it has now, which
-   * become the baseline the steps reset to.
+   * become the baseline the steps reset to. With a proposal, the draft starts from it instead.
    */
-  load: (base: Preset, tokens: Preset) => void
+  load: (base: Preset, tokens: Preset, proposal?: { base: Preset; tokens: Preset }) => void
   /**
    * Starts again from a hokusai.json's choices: its shipped preset stays the baseline, and the
    * tokens it changes from it are edits over it.
@@ -266,12 +266,15 @@ export function useBuilder(): Builder {
     setDraft(clone(baseline))
   }, [baseline])
 
-  const load = useCallback((nextBase: Preset, tokens: Preset) => {
-    setThemeState(undefined)
-    setBase(nextBase)
-    setLoaded(clone(tokens))
-    setDraft(clone(tokens))
-  }, [])
+  const load = useCallback(
+    (nextBase: Preset, tokens: Preset, proposal?: { base: Preset; tokens: Preset }) => {
+      setThemeState(undefined)
+      setBase(proposal?.base ?? nextBase)
+      setLoaded(clone(tokens))
+      setDraft(clone(proposal?.tokens ?? tokens))
+    },
+    [],
+  )
 
   const open = useCallback((nextBase: Preset, tokens: Preset) => {
     setThemeState(undefined)

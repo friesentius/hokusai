@@ -172,6 +172,31 @@ describe("a project's configuration", () => {
     expect(problems.join("\n")).toContain(`"defaults.button.size" must be one of`)
     expect(problems.join("\n")).toContain(`"defaults.button.variant" is not a configurable default`)
     expect(problems.join("\n")).toContain(`"defaults.dialog" is not a configurable component`)
+    for (const broken of [
+      "Inter /* x",
+      "Inter */",
+      "oklch(0.5 0.1 250",
+      "oklch(0.5 0.1 250))",
+      "var(--a]",
+      "'Inter, sans-serif",
+      "   ",
+    ]) {
+      expect(
+        validateConfig(
+          { preset: "sumi", tokens: { shared: { "typeface-sans": broken } } },
+          catalogue,
+        ),
+      ).toHaveLength(1)
+    }
+    expect(
+      validateConfig(
+        {
+          preset: "sumi",
+          tokens: { shared: { "typeface-sans": `"Inter (Variable)", 'A [b', sans-serif` } },
+        },
+        catalogue,
+      ),
+    ).toEqual([])
     expect(() => assertConfig({ preset: "sepia" }, catalogue)).toThrow(/not a valid Hokusai/)
     expect(validateConfig([], catalogue)).toEqual(["hokusai.json must hold an object."])
   })
@@ -259,6 +284,29 @@ describe("a change to the configuration", () => {
     expect(resolveConfig(applied, catalogue)).toEqual(resolveConfig(moved, catalogue))
   })
 
+  it("keeps a token the proposal keeps when it moves to another preset", () => {
+    const sumi = mergeProposal(recommendedConfig(catalogue, "sumi"), {
+      tokens: { light: { primary: "red" } },
+    })
+    const moved = mergeProposal(sumi, { preset: "ember", tokens: { light: { primary: "red" } } })
+    const from = resolveConfig(sumi, catalogue)
+    const changes = diffResolved(from, resolveConfig(moved, catalogue), catalogue)
+    const applied = applyChanges(from, changes, catalogue)
+    expect(resolveConfig(applied, catalogue).light.primary).toBe("red")
+    expect(resolveConfig(applied, catalogue)).toEqual(resolveConfig(moved, catalogue))
+
+    const presetOnly = applyChanges(
+      from,
+      changes.filter((change) => change.kind === "preset"),
+      catalogue,
+    )
+    expect(presetOnly.preset).toBe("ember")
+    expect(resolveConfig(presetOnly, catalogue).light.background).toBe(
+      resolveConfig(sumi, catalogue).light.background,
+    )
+    expect(resolveConfig(presetOnly, catalogue).defaults).toEqual(from.defaults)
+  })
+
   it("reads --set for defaults and tokens", () => {
     expect(parseAssignment("button.size=sm", catalogue)).toEqual({
       defaults: { button: { size: "sm" } },
@@ -276,5 +324,11 @@ describe("a change to the configuration", () => {
       tokens: { components: { "button-radius": null } },
     })
     expect(() => parseAssignment("button", catalogue)).toThrow(/--set takes/)
+    for (const assignment of ["toast.timeout=", "tooltip.delay= ", "calendar.weekStartsOn=one"]) {
+      const proposal = parseAssignment(assignment, catalogue)
+      const config = mergeProposal(recommendedConfig(catalogue, "sumi"), proposal)
+      const [problem] = validateConfig(config, catalogue)
+      expect(problem).toContain(JSON.stringify(assignment.split("=")[1]))
+    }
   })
 })

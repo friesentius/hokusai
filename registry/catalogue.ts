@@ -61,7 +61,12 @@ export function buildCatalogue(): Catalogue {
 }
 
 const string = { type: "string" } as const
-const value = { type: "string", minLength: 1, maxLength: 400, pattern: "^[^;{}<>\\\\\\n\\r]+$" }
+const value = {
+  type: "string",
+  minLength: 1,
+  maxLength: 400,
+  pattern: "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$",
+}
 
 /** An object schema's properties: each name with the same schema. */
 const props = (names: readonly string[], schema: object) =>

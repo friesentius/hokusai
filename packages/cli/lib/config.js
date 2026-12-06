@@ -242,11 +242,25 @@ function tokenGroups(catalogue) {
 }
 
 /**
- * A token value that can go in a stylesheet as it is: a single declaration value.
+ * A token value that can go in a stylesheet as it is: a single declaration value, with no
+ * comment and with its quotes and brackets closed.
  * @param {string} value
  */
 function safeValue(value) {
-  return value.trim() !== "" && value.length <= MAX_VALUE && !/[;{}<>\\\n\r]/.test(value)
+  if (value.trim() === "" || value.length > MAX_VALUE) return false
+  if (/[;{}<>\\\n\r]|\/\*|\*\//.test(value)) return false
+  /** @type {string[]} */
+  const open = []
+  /** @type {string | null} */
+  let quote = null
+  for (const char of value) {
+    if (quote) {
+      if (char === quote) quote = null
+    } else if (char === '"' || char === "'") quote = char
+    else if (char === "(" || char === "[") open.push(char === "(" ? ")" : "]")
+    else if ((char === ")" || char === "]") && open.pop() !== char) return false
+  }
+  return quote === null && open.length === 0
 }
 
 /**
@@ -494,8 +508,8 @@ export function diffResolved(from, to, catalogue) {
 }
 
 /**
- * A configuration with only the chosen changes of a diff applied to `from`. Changing the preset
- * is one change: it takes the new preset's values, and any token changes on top of it.
+ * A configuration with only the chosen changes of a diff applied to `from`. Every token and
+ * default not chosen keeps its value in `from`, so applying the whole diff gives its `to`.
  * @param {Resolved} from
  * @param {Change[]} changes
  * @param {Catalogue} catalogue
@@ -506,18 +520,12 @@ export function applyChanges(from, changes, catalogue, schema) {
   const preset = changes.find((change) => change.kind === "preset")
   /** @type {Resolved} */
   const next = structuredClone(from)
-  if (preset?.kind === "preset") {
-    const base = resolveConfig({ preset: preset.to }, catalogue)
-    next.preset = base.preset
-    next.light = base.light
-    next.dark = base.dark
-    next.shared = base.shared
-    next.components = base.components
-  }
+  if (preset?.kind === "preset") next.preset = presetOf(catalogue, preset.to).name
   for (const change of changes) {
     if (change.kind === "token") {
       if (change.group === "components") next.components[change.name] = change.to
-      else if (change.to !== null) next[change.group][change.name] = change.to
+      else if (change.to === null) delete next[change.group][change.name]
+      else next[change.group][change.name] = change.to
     } else if (change.kind === "default") {
       ;/** @type {Record<string, string | number>} */ (next.defaults[change.component])[
         change.prop
@@ -585,7 +593,8 @@ export function parseAssignment(assignment, catalogue) {
   }
   const spec = catalogue.components[head]?.props[name]
   const value =
-    spec?.type === "integer" || (spec?.type === "enum" && typeof spec.values[0] === "number")
+    (spec?.type === "integer" || (spec?.type === "enum" && typeof spec.values[0] === "number")) &&
+    /^-?\d+$/.test(raw)
       ? Number(raw)
       : raw
   return { defaults: { [head]: { [name]: value } } }

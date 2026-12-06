@@ -33,205 +33,205 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "card": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "card-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "popover": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "popover-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "primary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "primary-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "secondary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "secondary-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "muted": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "muted-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "accent": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "accent-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "destructive": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "destructive-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "success": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "success-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "warning": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "warning-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "border": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "input": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "control": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "ring": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "overlay": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-1": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-2": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-3": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-4": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-5": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-control": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-raised": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-overlay": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-modal": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             }
           }
         },
@@ -243,205 +243,205 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "card": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "card-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "popover": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "popover-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "primary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "primary-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "secondary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "secondary-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "muted": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "muted-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "accent": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "accent-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "destructive": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "destructive-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "success": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "success-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "warning": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "warning-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "border": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "input": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "control": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "ring": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "overlay": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-1": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-2": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-3": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-4": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "chart-5": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-control": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-raised": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-overlay": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "elevation-modal": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             }
           }
         },
@@ -453,115 +453,115 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "spacing": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "typeface-sans": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "typeface-heading": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "typeface-mono": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "heading-weight": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "heading-tracking": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-fast": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-base": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-slow": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-ease-standard": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-ease-enter": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-ease-exit": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-pop-scale": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-distance": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-press-scale": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "motion-press-offset": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "focus-width": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "focus-offset": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,
-              "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             }
           }
         },
@@ -576,7 +576,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -589,7 +589,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -602,7 +602,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -615,7 +615,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -628,7 +628,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -641,7 +641,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -654,7 +654,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -667,7 +667,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -680,7 +680,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -693,7 +693,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -706,7 +706,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -719,7 +719,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -732,7 +732,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -745,7 +745,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -758,7 +758,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -771,7 +771,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -784,7 +784,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -797,7 +797,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -810,7 +810,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -823,7 +823,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -836,7 +836,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -849,7 +849,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -862,7 +862,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -875,7 +875,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -888,7 +888,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -901,7 +901,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -914,7 +914,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -927,7 +927,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -940,7 +940,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -953,7 +953,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -966,7 +966,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -979,7 +979,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -992,7 +992,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1005,7 +1005,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1018,7 +1018,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1031,7 +1031,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1044,7 +1044,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1057,7 +1057,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1070,7 +1070,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1083,7 +1083,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1096,7 +1096,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1109,7 +1109,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1122,7 +1122,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1135,7 +1135,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1148,7 +1148,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1161,7 +1161,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1174,7 +1174,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1187,7 +1187,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1200,7 +1200,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1213,7 +1213,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1226,7 +1226,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1239,7 +1239,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"
@@ -1252,7 +1252,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 400,
-                  "pattern": "^[^;{}<>\\\\\\n\\r]+$"
+                  "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
                 },
                 {
                   "type": "null"

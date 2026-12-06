@@ -205,6 +205,22 @@ export default function Home() {
             </span>
           </div>
         </nav>
+        {/* The project's defaults, read by a component and by the server-safe helpers called
+            with no arguments: the install test writes a defaults module with Button size sm
+            and Badge secondary, and checks the prerendered HTML wears them. */}
+        <nav className="flex flex-wrap items-center gap-2" aria-label="Project defaults">
+          <Link href="/drafts" data-check="badge-default" className={badgeVariants()}>
+            Drafts
+          </Link>
+          <Button data-check="button-default">Approve proof</Button>
+          <span className={avatarVariants()}>MS</span>
+          <div className={cardVariants()}>Card with the project's padding</div>
+          <span className={chipVariants()}>Chip with the project's style</span>
+          <div className={sheetVariants()} aria-hidden />
+          <div className={toggleGroupVariants()}>
+            <span className={toggleGroupItemVariants()}>Grid</span>
+          </div>
+        </nav>
         <DatePicker name="proof-date" />
         <Calendar />
         <Accordion>

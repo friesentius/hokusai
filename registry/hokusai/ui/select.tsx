@@ -2,6 +2,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cva, type VariantProps } from "class-variance-authority"
 import { CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "lucide-react"
 
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
@@ -47,7 +48,7 @@ const selectTriggerVariants = cva(
         default: "h-9",
       },
     },
-    defaultVariants: { size: "default" },
+    defaultVariants: defaults.select,
   },
 )
 
@@ -55,7 +56,12 @@ type SelectTriggerProps = WithClassName<SelectPrimitive.Trigger.Props> &
   VariantProps<typeof selectTriggerVariants>
 
 /** The field that shows the value and opens the list. It reads the Input's tokens. */
-function SelectTrigger({ className, size = "default", children, ...props }: SelectTriggerProps) {
+function SelectTrigger({
+  className,
+  size = defaults.select.size,
+  children,
+  ...props
+}: SelectTriggerProps) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"

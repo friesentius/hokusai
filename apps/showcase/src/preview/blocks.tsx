@@ -455,28 +455,49 @@ export function InputsBlock() {
     <Block
       id="component-input"
       title="Input"
-      note="Rest, filled, disabled and invalid. Tab through to see the focus ring."
+      note="Rest, filled, disabled and invalid in three sizes, each at the height of the Button beside it. Tab through to see the focus ring."
     >
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>Project name</FieldLabel>
-          <Input placeholder="Spring lookbook" autoComplete="off" />
-          <FieldDescription>Shown on proofs and invoices.</FieldDescription>
-        </Field>
-        <Field>
-          <FieldLabel>Client</FieldLabel>
-          <Input defaultValue="Kanagawa Editions" autoComplete="off" />
-        </Field>
-        <Field disabled>
-          <FieldLabel>Print shop</FieldLabel>
-          <Input defaultValue="Hokuto Offset" />
-          <FieldDescription>Set by your studio owner.</FieldDescription>
-        </Field>
-        <Field invalid>
-          <FieldLabel>Copies</FieldLabel>
-          <Input defaultValue="120" inputMode="numeric" autoComplete="off" />
-          <FieldError>Enter at least 250 copies for offset.</FieldError>
-        </Field>
+      <div className="flex flex-col gap-8">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>Project name</FieldLabel>
+            <Input placeholder="Spring lookbook" autoComplete="off" />
+            <FieldDescription>Shown on proofs and invoices.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Client</FieldLabel>
+            <Input defaultValue="Kanagawa Editions" autoComplete="off" />
+          </Field>
+          <Field disabled>
+            <FieldLabel>Print shop</FieldLabel>
+            <Input defaultValue="Hokuto Offset" />
+            <FieldDescription>Set by your studio owner.</FieldDescription>
+          </Field>
+          <Field invalid>
+            <FieldLabel>Copies</FieldLabel>
+            <Input defaultValue="120" inputMode="numeric" autoComplete="off" />
+            <FieldError>Enter at least 250 copies for offset.</FieldError>
+          </Field>
+        </div>
+        <div className="flex flex-col gap-3 border-t pt-6">
+          <span className="text-xs text-muted-foreground">Sizes</span>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3">
+            {sizes.map((size) => (
+              <div key={size} className="contents">
+                <span className="pe-3 text-[0.8125rem] text-muted-foreground">{size}</span>
+                <Input
+                  size={size}
+                  aria-label={`Job name, ${size}`}
+                  placeholder="Job name"
+                  autoComplete="off"
+                />
+                <Button size={size} variant="outline">
+                  Save
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </Block>
   )

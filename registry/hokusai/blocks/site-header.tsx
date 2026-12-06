@@ -99,6 +99,7 @@ export function SiteHeader() {
             >
               <MenuIcon aria-hidden />
             </SheetTrigger>
+            {/* The menu slides in from the edge its trigger sits on, whatever the project's default side. */}
             <SheetContent side="inline-end">
               <SheetHeader>
                 <SheetTitle>Menu</SheetTitle>

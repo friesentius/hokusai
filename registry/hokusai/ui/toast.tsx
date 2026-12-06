@@ -6,6 +6,7 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { CheckIcon, ExclamationMarkIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 /**
@@ -34,8 +35,8 @@ type ToasterProps = Omit<ToastPrimitive.Provider.Props, "children"> & {
  */
 function Toaster({
   toastManager = toast,
-  limit = 3,
-  timeout = 5000,
+  limit = defaults.toast.limit,
+  timeout = defaults.toast.timeout,
   container,
   className,
   children,

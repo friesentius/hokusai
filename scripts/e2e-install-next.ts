@@ -19,6 +19,8 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { parseArgs } from "node:util"
 
+import { completeDefaults, generateDefaultsModule } from "../packages/cli/lib/config.js"
+import { buildCatalogue } from "../registry/catalogue.ts"
 import { sourceItems } from "../registry/items.ts"
 import { buildAll } from "./lib/build.ts"
 import { assert, repo, run, serve, step } from "./lib/e2e-support.ts"
@@ -58,6 +60,12 @@ try {
     "components.json gains the @hokusai registry",
   )
   assert(config.rsc === true, "components.json detects Next.js as an RSC framework")
+  const defaultsModule = path.join(app, "src/lib/hokusai-defaults.ts")
+  assert(
+    readFileSync(defaultsModule, "utf8") ===
+      readFileSync(path.join(repo, "registry/hokusai/lib/hokusai-defaults.ts"), "utf8"),
+    "shadcn init installs the stock defaults module, src/lib/hokusai-defaults.ts",
+  )
 
   step(`shadcn add ${components.map((name) => `@hokusai/${name}`).join(" ")}`)
   await run(shadcn, ["add", ...components.map((name) => `@hokusai/${name}`), "--yes"], app)
@@ -97,11 +105,34 @@ try {
     assert(installed === source, `.claude/skills/hokusai/${file} is the Hokusai skill`)
   }
 
+  step("Give the project its own defaults, as the Hokusai CLI writes them")
+  const catalogue = buildCatalogue()
+  writeFileSync(
+    defaultsModule,
+    generateDefaultsModule(
+      completeDefaults(catalogue, { button: { size: "sm" }, badge: { variant: "secondary" } }),
+      catalogue,
+    ),
+  )
+
   step("Build an ordinary Server Component page with the installed components")
   writeFileSync(path.join(app, "src/app/page.tsx"), NEXT_PAGE_TSX)
 
   step("Build the app with the installed components (prerenders every page)")
   await run("npm", ["run", "build"], app)
+
+  step("The prerendered page wears the project's defaults")
+  const html = readFileSync(path.join(app, ".next/server/app/index.html"), "utf8")
+  const tag = (check: string) =>
+    new RegExp(`<[a-z]+[^>]*data-check="${check}"[^>]*>`).exec(html)?.[0] ?? ""
+  assert(
+    tag("button-default").includes('data-size="sm"'),
+    "a Button with no size takes the project's size, sm",
+  )
+  assert(
+    tag("badge-default").includes("bg-secondary"),
+    "badgeVariants() called by a Server Component takes the project's variant, secondary",
+  )
 
   console.log("\nNext.js install test passed.")
   if (values.keep) console.log(`App kept at ${app}`)

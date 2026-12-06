@@ -24,7 +24,13 @@
       "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
     }
   },
-  "files": [],
+  "files": [
+    {
+      "path": "registry/hokusai/lib/hokusai-defaults.ts",
+      "type": "registry:lib",
+      "content": "export const defaults = {\n  button: { size: \"default\" },\n  input: { size: \"default\" },\n  select: { size: \"default\" },\n  switch: { size: \"default\" },\n  \"toggle-group\": { variant: \"default\", size: \"default\" },\n  tabs: { variant: \"default\" },\n  accordion: { variant: \"default\" },\n  card: { size: \"default\" },\n  avatar: { size: \"default\" },\n  badge: { variant: \"default\" },\n  chip: { variant: \"secondary\", size: \"default\" },\n  sheet: { side: \"inline-end\" },\n  tooltip: { delay: 500, side: \"top\" },\n  toast: { timeout: 5000, limit: 3 },\n  calendar: { weekStartsOn: 0 },\n} as const\n"
+    }
+  ],
   "cssVars": {
     "theme": {
       "color-background": "var(--background)",

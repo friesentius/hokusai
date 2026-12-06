@@ -1,0 +1,17 @@
+export const defaults = {
+  button: { size: "default" },
+  input: { size: "default" },
+  select: { size: "default" },
+  switch: { size: "default" },
+  "toggle-group": { variant: "default", size: "default" },
+  tabs: { variant: "default" },
+  accordion: { variant: "default" },
+  card: { size: "default" },
+  avatar: { size: "default" },
+  badge: { variant: "default" },
+  chip: { variant: "secondary", size: "default" },
+  sheet: { side: "inline-end" },
+  tooltip: { delay: 500, side: "top" },
+  toast: { timeout: 5000, limit: 3 },
+  calendar: { weekStartsOn: 0 },
+} as const

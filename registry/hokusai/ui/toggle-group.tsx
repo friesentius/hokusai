@@ -10,14 +10,13 @@ import {
   toggleGroupVariants,
   type ToggleGroupStyle,
 } from "@/components/ui/toggle-group-variants"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
 
-const ToggleGroupContext = React.createContext<ToggleGroupStyle>({
-  variant: "default",
-  size: "default",
-})
+/** The group's style, which its items wear; an item outside a group wears the project's. */
+const ToggleGroupContext = React.createContext<ToggleGroupStyle | null>(null)
 
 type ToggleGroupProps = WithClassName<ToggleGroupPrimitive.Props> &
   VariantProps<typeof toggleGroupItemVariants>
@@ -29,12 +28,15 @@ type ToggleGroupProps = WithClassName<ToggleGroupPrimitive.Props> &
  */
 function ToggleGroup({
   className,
-  variant = "default",
-  size = "default",
+  variant = defaults["toggle-group"].variant,
+  size = defaults["toggle-group"].size,
   ...props
 }: ToggleGroupProps) {
   const style = React.useMemo(
-    () => ({ variant: variant ?? "default", size: size ?? "default" }),
+    () => ({
+      variant: variant ?? defaults["toggle-group"].variant,
+      size: size ?? defaults["toggle-group"].size,
+    }),
     [variant, size],
   )
   return (
@@ -55,7 +57,7 @@ function ToggleGroup({
  * an `aria-label`; it is then square.
  */
 function ToggleGroupItem({ className, ...props }: WithClassName<TogglePrimitive.Props>) {
-  const { variant, size } = React.useContext(ToggleGroupContext)
+  const { variant, size } = React.useContext(ToggleGroupContext) ?? defaults["toggle-group"]
   return (
     <TogglePrimitive
       data-slot="toggle-group-item"

@@ -28,7 +28,12 @@
           "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
         }
       },
-      "files": [],
+      "files": [
+        {
+          "path": "registry/hokusai/lib/hokusai-defaults.ts",
+          "type": "registry:lib"
+        }
+      ],
       "cssVars": {
         "theme": {
           "color-background": "var(--background)",
@@ -363,7 +368,12 @@
           "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
         }
       },
-      "files": [],
+      "files": [
+        {
+          "path": "registry/hokusai/lib/hokusai-defaults.ts",
+          "type": "registry:lib"
+        }
+      ],
       "cssVars": {
         "theme": {
           "color-background": "var(--background)",
@@ -699,7 +709,12 @@
           "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
         }
       },
-      "files": [],
+      "files": [
+        {
+          "path": "registry/hokusai/lib/hokusai-defaults.ts",
+          "type": "registry:lib"
+        }
+      ],
       "cssVars": {
         "theme": {
           "color-background": "var(--background)",
@@ -1565,7 +1580,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "Base UI text field with token-driven fill, border, focus and invalid states.",
+      "description": "Base UI text field in three sizes, with token-driven fill, border, focus and invalid states.",
       "author": "Hokusai (https://github.com/friesentius/hokusai)",
       "files": [
         {
@@ -1574,7 +1589,8 @@
         }
       ],
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"

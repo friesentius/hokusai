@@ -110,12 +110,24 @@ describe("the Hokusai CLI", () => {
   })
 
   it("bundles the exact shadcn CLI the install tests run, from its own lockfile", () => {
-    expect(cli.dependencies).toEqual({ shadcn: SHADCN_VERSION })
-    expect(cli.bundleDependencies).toEqual(["shadcn"])
+    expect(cli.dependencies.shadcn).toBe(SHADCN_VERSION)
+    expect(cli.bundleDependencies.toSorted()).toEqual(Object.keys(cli.dependencies).toSorted())
     expect(lock.name).toBe(cli.name)
     expect(lock.version).toBe(cli.version)
     expect(lock.packages[""].dependencies).toEqual(cli.dependencies)
     expect(lock.packages["node_modules/shadcn"].version).toBe(SHADCN_VERSION)
+  })
+
+  it("depends otherwise only on packages the shadcn CLI already bundles, at the same version", () => {
+    for (const [name, version] of Object.entries<string>(cli.dependencies)) {
+      if (name === "shadcn") continue
+      // One copy in the tree, the one shadcn's own dependencies resolve to: nothing is added.
+      const copies = Object.keys(lock.packages).filter((where) =>
+        where.endsWith(`node_modules/${name}`),
+      )
+      expect(copies, name).toEqual([`node_modules/${name}`])
+      expect(lock.packages[`node_modules/${name}`].version, name).toBe(version)
+    }
   })
 
   it("ships the repository's licence", () => {

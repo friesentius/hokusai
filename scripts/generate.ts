@@ -1,7 +1,7 @@
 /**
  * Writes every generated file: registry.json, public/r/*.json, the release's
- * configuration catalogue and schema in public/config, and the skill's token
- * and pattern references.
+ * configuration catalogue and schema in public/config, the stock defaults
+ * module and the skill's token and pattern references.
  *
  *   node scripts/generate.ts                 write the files
  *   node scripts/generate.ts --check         fail if any generated file is stale

@@ -5,6 +5,7 @@ import type { VariantProps } from "class-variance-authority"
 import { XIcon } from "lucide-react"
 
 import { chipVariants } from "@/components/ui/chip-variants"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type ChipGroupContextValue = {
@@ -60,8 +61,8 @@ type ChipProps = Omit<React.HTMLAttributes<HTMLElement>, "className"> &
  */
 function Chip({
   className,
-  variant = "secondary",
-  size = "default",
+  variant = defaults.chip.variant,
+  size = defaults.chip.size,
   onRemove,
   removeLabel,
   disabled = false,

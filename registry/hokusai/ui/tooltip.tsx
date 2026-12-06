@@ -1,15 +1,29 @@
+"use client"
+
+import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
+
+/** Whether a trigger sits in a TooltipProvider, which then sets its delay. */
+const InProvider = React.createContext(false)
 
 /**
  * Groups tooltips: once one shows, the next one opens at once while the
  * pointer moves along a toolbar. Wrap the app (or a toolbar) in it.
  */
-function TooltipProvider({ delay = 500, ...props }: TooltipPrimitive.Provider.Props) {
-  return <TooltipPrimitive.Provider delay={delay} {...props} />
+function TooltipProvider({
+  delay = defaults.tooltip.delay,
+  ...props
+}: TooltipPrimitive.Provider.Props) {
+  return (
+    <InProvider value={true}>
+      <TooltipPrimitive.Provider delay={delay} {...props} />
+    </InProvider>
+  )
 }
 
 /**
@@ -21,8 +35,16 @@ function Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
   return <TooltipPrimitive.Root {...props} />
 }
 
-function TooltipTrigger<Payload>(props: TooltipPrimitive.Trigger.Props<Payload>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
+/** The control the tooltip labels. Outside a TooltipProvider it waits the project's delay. */
+function TooltipTrigger<Payload>({ delay, ...props }: TooltipPrimitive.Trigger.Props<Payload>) {
+  const inProvider = React.useContext(InProvider)
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      delay={delay ?? (inProvider ? undefined : defaults.tooltip.delay)}
+      {...props}
+    />
+  )
 }
 
 type TooltipContentProps = WithClassName<TooltipPrimitive.Popup.Props> &
@@ -38,7 +60,7 @@ type TooltipContentProps = WithClassName<TooltipPrimitive.Popup.Props> &
 function TooltipContent({
   className,
   container,
-  side = "top",
+  side = defaults.tooltip.side,
   sideOffset = 6,
   align = "center",
   alignOffset = 0,

@@ -55,8 +55,9 @@ export const sourceItems: SourceItem[] = [
     name: "input",
     type: "registry:ui",
     title: "Input",
-    description: "Base UI text field with token-driven fill, border, focus and invalid states.",
-    dependencies: ["@base-ui/react"],
+    description:
+      "Base UI text field in three sizes, with token-driven fill, border, focus and invalid states.",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/input.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/input.css",

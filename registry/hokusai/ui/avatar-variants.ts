@@ -1,5 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
+
 const avatarVariants = cva(
   "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-avatar align-middle select-none",
   {
@@ -10,7 +12,7 @@ const avatarVariants = cva(
         lg: "size-12 text-base",
       },
     },
-    defaultVariants: { size: "default" },
+    defaultVariants: defaults.avatar,
   },
 )
 

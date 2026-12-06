@@ -5,6 +5,7 @@ import { useDirection } from "@base-ui/react/direction-provider"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 function startOfMonth(date: Date): Date {
@@ -185,7 +186,7 @@ function Calendar(props: CalendarProps) {
     isDateDisabled,
     disabled = false,
     locale = "en-US",
-    weekStartsOn = 0,
+    weekStartsOn = defaults.calendar.weekStartsOn,
     monthMotion,
     monthMotionAxis,
     "aria-label": ariaLabel,

@@ -141,6 +141,8 @@ Its pages are an overview of real screens, a page per component (`#/components/s
 
 ## Development
 
+Open pull requests against `dev`; `main` holds only releases (see [Releasing](#releasing)).
+
 ```sh
 npm run check        # lint, format check, typecheck, tests, generated files up to date, browser tests
 npm run test:browser # browser tests only
@@ -163,13 +165,29 @@ The tests check, among other things, that every preset reaches WCAG AA contrast 
 
 ### Releasing
 
-A release is a git tag, `v<version>`, and the registry files committed at it. Every registry URL is built from the `version` in `package.json` (`registry/release.ts`), so the files at a tag link only to that tag.
+`main` holds only releases, and every push to it runs the release workflow. Work happens on `dev`: open feature and fix pull requests against `dev`, never `main`.
 
-1. Bump `version` in `package.json` and `packages/cli/package.json`, run `npm install --package-lock-only` in `packages/cli` and `npm run generate`, and change the version in the install URLs and commands of this README, `docs/shadcn.md` and `skills/hokusai/SKILL.md` (the tests fail until they match). Merge.
-2. Tag the merge commit `v<version>` and push the tag. The release workflow checks the tag matches the version, installs the release from its tag in a fresh Vite app, and runs the packed CLI against it.
-3. Once it passes, publish the CLI from the tag with `npm publish ./packages/cli`, from a checkout with the root dependencies installed (`npm ci`). Packing reinstalls the CLI's locked dependencies first, so the bundled shadcn CLI is the tested one, and builds the visual setup into the package (`npm run cli:setup`), so it is the release's own.
+A release is a git tag, `v<version>`, the registry files committed at it, and the CLI published to npm from it. Every registry URL is built from the `version` in `package.json` (`registry/release.ts`), so the files at a tag link only to that tag.
 
-A raw GitHub URL is only as immutable as its tag: never move or delete a release tag, and protect `v*` tags with a repository ruleset.
+1. On `dev`, bump `version` in `package.json` and `packages/cli/package.json`, run `npm install --package-lock-only` in `packages/cli` and `npm run generate`, and change the version in the install URLs and commands of this README, `docs/shadcn.md` and `skills/hokusai/SKILL.md` (the tests fail until they match).
+2. Open a pull request from `dev` into `main` and squash-merge it once CI passes.
+3. The merge releases the new version (`.github/workflows/release.yml`). `scripts/release-plan.ts` finds no `v<version>` tag, so the workflow runs every CI check, tags the merge commit, installs the release from its tag in a fresh Vite app, runs the packed CLI against it, publishes the CLI with `npm publish ./packages/cli`, and creates the GitHub release with generated notes. Packing reinstalls the CLI's locked dependencies first, so the bundled shadcn CLI is the tested one, and builds the visual setup into the package (`npm run cli:setup`), so it is the release's own. A push to `main` whose version is already released does nothing.
+4. Merge `main` back into `dev` with a merge commit, so `dev` carries the release and the next release pull request holds only new work.
+
+A run that stops after tagging never moves or deletes the tag. If a check from the tag finds a fault in the release itself, fix it on `dev` and release the next patch version. If the run stopped for another reason, such as a network error or npm refusing the publish, fix that and run the workflow by hand on `main` (Actions, Release, Run workflow): it finds the tag on the same commit, checks the release from its tag again, and publishes what is missing.
+
+A raw GitHub URL is only as immutable as its tag: a repository ruleset keeps `v*` tags from being moved or deleted, and the release workflow only ever creates them.
+
+#### Publishing to npm
+
+The workflow publishes with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): npm accepts the release workflow's GitHub OIDC token in place of an npm token, so no token is stored anywhere. It is set up once, on npmjs.com under the `hokusai-ui` package's Settings, Trusted publishing, GitHub Actions:
+
+| Field             | Value         |
+| ----------------- | ------------- |
+| Organization/user | `friesentius` |
+| Repository        | `hokusai`     |
+| Workflow filename | `release.yml` |
+| Environment       | (empty)       |
 
 ## Credits
 

@@ -1,0 +1,7 @@
+# Per-repo no-mistakes overrides.
+#
+# Feature and fix PRs land on `dev`; a release is a `dev` -> `main` PR, and a
+# push to `main` publishes it (see "Releasing" in the README). Without this the
+# gate falls back to the repository's default branch, `main`.
+pr:
+  base_branch: dev

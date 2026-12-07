@@ -269,14 +269,17 @@ export function Toolbar(props: { size: "sm" | "lg" }) {
     })
   })
 
-  it("lists a component token's className overrides only on the parts that read it", () => {
-    const dir = setUp(sumi, {
-      "src/Screen.tsx": `import { Button } from "@/components/ui/button"
+  /** One override of each kind on parts that read a token and on parts beside them that do not. */
+  const overrides = `import { AlertDialog, AlertDialogAction } from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Menu, MenuContent } from "@/components/ui/menu"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
+import { Select, SelectTrigger } from "@/components/ui/select"
 import { Combobox, ComboboxContent } from "@/components/ui/combobox"
-import { Table, TableBody, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCaption, TableCell, TableRow } from "@/components/ui/table"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 export function Screen() {
   return (
@@ -284,55 +287,98 @@ export function Screen() {
       <Card className="rounded-none shadow-none">Card</Card>
       <Button className="rounded-full h-12">Wide</Button>
       <Dialog>
-        <DialogContent className="rounded-none">Hi</DialogContent>
+        <DialogTrigger className="rounded-full">Open</DialogTrigger>
+        <DialogContent className="rounded-none">
+          <DialogTitle className="rounded-sm">Hi</DialogTitle>
+        </DialogContent>
       </Dialog>
+      <AlertDialog>
+        <AlertDialogAction className="rounded-full">Delete</AlertDialogAction>
+      </AlertDialog>
       <Menu>
-        <MenuContent className="shadow-none">Items</MenuContent>
+        <MenuContent className="shadow-none rounded-sm">Items</MenuContent>
       </Menu>
       <Combobox>
         <ComboboxContent className="shadow-lg">Options</ComboboxContent>
       </Combobox>
+      <Popover>
+        <PopoverTrigger className="rounded-full">More</PopoverTrigger>
+      </Popover>
+      <Select>
+        <SelectTrigger className="rounded-full">Pick</SelectTrigger>
+      </Select>
+      <Tooltip>
+        <TooltipTrigger className="rounded-full">?</TooltipTrigger>
+      </Tooltip>
       <Table>
+        <TableCaption className="h-4">Rows</TableCaption>
         <TableBody>
-          <TableRow className="h-8">Row</TableRow>
+          <TableRow className="h-8 rounded-none">
+            <TableCell className="h-6">Cell</TableCell>
+          </TableRow>
         </TableBody>
       </Table>
     </>
   )
 }
-`,
-    })
+`
+  const overrideProposal = {
+    tokens: {
+      shared: { radius: "0" },
+      components: {
+        "button-radius": "0",
+        "card-radius": "0",
+        "dialog-radius": "0",
+        "popover-radius": "0",
+        "popover-shadow": "none",
+        "table-row-height": "8",
+      },
+    },
+  }
+
+  /** The overrides a change to each token misses, as "line className", by token. */
+  function overridesByToken(planCatalogue: typeof catalogue) {
+    const dir = setUp(sumi, { "src/Screen.tsx": overrides })
     const files = projectFiles(dir, componentsJson)
-    const from = resolveConfig(recommendedConfig(catalogue, "sumi"), catalogue)
+    const from = resolveConfig(recommendedConfig(planCatalogue, "sumi"), planCatalogue)
     const to = resolveConfig(
-      mergeProposal(
-        recommendedConfig(catalogue, "sumi"),
-        {
-          tokens: {
-            shared: { radius: "0" },
-            components: {
-              "card-radius": "0",
-              "dialog-radius": "0",
-              "popover-shadow": "none",
-              "table-row-height": "8",
-            },
-          },
-        },
-        catalogue,
-      ),
-      catalogue,
+      mergeProposal(recommendedConfig(planCatalogue, "sumi"), overrideProposal, planCatalogue),
+      planCatalogue,
     )
-    const changes = planChanges(from, to, scanProject(dir, files, catalogue), catalogue)
-    const shadowed = (name: string) =>
-      changes
-        .find((change) => change.kind === "token" && change.name === name)
-        ?.impact.shadowed.map(({ line, className }) => `${line} ${className}`)
-    expect(shadowed("card-radius")).toEqual(["11 rounded-none"])
-    expect(shadowed("dialog-radius")).toEqual(["14 rounded-none"])
-    expect(shadowed("popover-shadow")).toEqual(["17 shadow-none", "20 shadow-lg"])
-    expect(shadowed("table-row-height")).toEqual(["24 h-8"])
+    const changes = planChanges(from, to, scanProject(dir, files, planCatalogue), planCatalogue)
+    return (name: string) => {
+      const impact = changes.find(
+        (change) => change.kind === "token" && change.name === name,
+      )?.impact
+      return impact && "shadowed" in impact
+        ? impact.shadowed.map(({ line, className }) => `${line} ${className}`)
+        : undefined
+    }
+  }
+
+  it("lists a component token's className overrides only on the parts that read it", () => {
+    const shadowed = overridesByToken(catalogue)
+    // The card's own surface; not a table row beside it, a dialog or a button.
+    expect(shadowed("card-radius")).toEqual(["15 rounded-none"])
+    // The dialog's popup; not its trigger or its title.
+    expect(shadowed("dialog-radius")).toEqual(["19 rounded-none"])
+    // A button, and an alert dialog's action, which is a button.
+    expect(shadowed("button-radius")).toEqual(["16 rounded-full", "24 rounded-full"])
+    // The popups; not the triggers that open them.
+    expect(shadowed("popover-radius")).toEqual(["27 rounded-sm"])
+    expect(shadowed("popover-shadow")).toEqual(["27 shadow-none", "30 shadow-lg"])
+    // The cells a row height sizes; not the caption.
+    expect(shadowed("table-row-height")).toEqual(["45 h-6"])
     // Every Hokusai element reads the shared radius.
-    expect(shadowed("radius")).toEqual(["11 rounded-none", "12 rounded-full", "14 rounded-none"])
+    expect(shadowed("radius")).toHaveLength(11)
+  })
+
+  it("lists a component token's overrides on every part when the release names no readers", () => {
+    const older = {
+      ...catalogue,
+      tokenInfo: catalogue.tokenInfo.map(({ elements: _elements, ...token }) => token),
+    }
+    expect(overridesByToken(older)("card-radius")).toEqual(overridesByToken(catalogue)("radius"))
   })
 
   it("names the generated files that no longer match hokusai.json", () => {

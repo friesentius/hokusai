@@ -257,7 +257,8 @@ function defaultImpact(change, scanned, catalogue) {
 
 /**
  * What a token change styles, and the `className` overrides that replace it at a call site: on
- * the elements that read it for a component token, on every Hokusai element for a shared one.
+ * the elements the release says read it, or on every Hokusai element for a shared token or one
+ * the release lists no readers for.
  * @param {import("./config.js").TokenChange} change
  * @param {ScannedFile[]} scanned
  * @param {Catalogue} catalogue
@@ -266,7 +267,8 @@ function defaultImpact(change, scanned, catalogue) {
 function tokenImpact(change, scanned, catalogue) {
   const info = catalogue.tokenInfo.find((each) => each.name === change.name)
   const description = info?.description
-  const readers = change.group === "components" ? new Set(info?.elements ?? []) : undefined
+  const readers =
+    change.group === "components" && info?.elements ? new Set(info.elements) : undefined
   const rule = SHADOWING.find((each) => each.token(change.name))
   /** @type {TokenImpact["shadowed"]} */
   const shadowed = []

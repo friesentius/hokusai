@@ -13,10 +13,11 @@ import { registryTemplate } from "../../packages/cli/lib/hokusai.js"
 import { defaultsModuleText } from "../../packages/cli/lib/project.js"
 import { buildCatalogue } from "../../registry/catalogue.ts"
 import { RELEASE_BASE_URL } from "../../registry/release.ts"
+import { tokenReaders } from "../../scripts/lib/token-readers.ts"
 import type { Preset } from "../../tokens/preset.ts"
 import { presetCss } from "../../tokens/serialize.ts"
 
-export const catalogue = buildCatalogue()
+export const catalogue = buildCatalogue(tokenReaders(path.resolve(import.meta.dirname, "../..")))
 export const template = registryTemplate(RELEASE_BASE_URL)
 
 const dirs: string[] = []

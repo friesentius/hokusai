@@ -15,6 +15,7 @@ import { defaultPreset, presets } from "../../tokens/presets/index.ts"
 import { AUTHOR, ITEM_SCHEMA, presetCss, presetThemeItem } from "../../tokens/serialize.ts"
 import { cssToRegistry, type CssObject } from "./css-to-registry.ts"
 import { patternReference } from "./pattern-reference.ts"
+import { tokenReaders } from "./token-readers.ts"
 import { tokenReference } from "./token-reference.ts"
 
 export const HOMEPAGE = `https://github.com/${REPOSITORY}`
@@ -71,7 +72,7 @@ export function buildAll({ root, baseUrl }: BuildOptions): Outputs {
   const url = (name: string) => `${baseUrl.replace(/\/$/, "")}/${name}.json`
   const outputs: Outputs = new Map()
 
-  const catalogue = buildCatalogue()
+  const catalogue = buildCatalogue(tokenReaders(root))
   outputs.set(TOKEN_REFERENCE, tokenReference(presets))
   outputs.set(PATTERN_REFERENCE, patternReference(sourceItems, read))
   outputs.set(

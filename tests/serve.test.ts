@@ -4,10 +4,19 @@ import { request as httpRequest } from "node:http"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { UsageError, VERSION } from "../packages/cli/lib/hokusai.js"
-import { MAX_BODY, readBundle, serveSetup } from "../packages/cli/lib/serve.js"
+import { MAX_BODY, openBrowser, readBundle, serveSetup } from "../packages/cli/lib/serve.js"
+
+const spawned = vi.hoisted(() => [] as unknown[][])
+vi.mock("node:child_process", async (original) => ({
+  ...(await original<typeof import("node:child_process")>()),
+  spawn: (...args: unknown[]) => {
+    spawned.push(args)
+    return { on: () => {}, unref: () => {} }
+  },
+}))
 
 /**
  * The CLI's local server for the visual setup, over real HTTP on a free port: what it serves,
@@ -222,5 +231,60 @@ describe("the setup server", () => {
     expect((await api("POST", "/api/cancel", {})).status).toBe(200)
     await expect(served.outcome).resolves.toEqual({ action: "cancel" })
     expect(accepted).toEqual([])
+  })
+})
+
+describe("openBrowser", () => {
+  const platform = process.platform
+  const browser = process.env.BROWSER
+
+  beforeEach(() => {
+    spawned.length = 0
+    delete process.env.BROWSER
+  })
+
+  afterEach(() => {
+    Object.defineProperty(process, "platform", { value: platform })
+    if (browser === undefined) delete process.env.BROWSER
+    else process.env.BROWSER = browser
+  })
+
+  // cmd.exe does not undo the quoting Node applies to each argument, so `start` would read
+  // `"\"\""` as its window title; verbatim arguments hand it the empty title "" as written.
+  it("on Windows, hands cmd's start an empty title and the address verbatim", () => {
+    Object.defineProperty(process, "platform", { value: "win32" })
+    const url = "http://127.0.0.1:4000/?refresh#session=abc"
+    openBrowser(url)
+    expect(spawned).toHaveLength(1)
+    const [command, args, options] = spawned[0] as [
+      string,
+      string[],
+      { windowsVerbatimArguments?: boolean },
+    ]
+    expect(command).toBe("cmd")
+    expect(args).toEqual(["/c", "start", '""', url])
+    expect(options.windowsVerbatimArguments).toBe(true)
+  })
+
+  it("elsewhere, and with $BROWSER, passes the address as one quoted argument", () => {
+    Object.defineProperty(process, "platform", { value: "linux" })
+    openBrowser("http://127.0.0.1:4000/?setup#session=abc")
+    process.env.BROWSER = "firefox"
+    openBrowser("http://127.0.0.1:4000/?setup#session=abc")
+    expect(
+      spawned.map(([command, , options]) => [
+        command,
+        (options as { windowsVerbatimArguments?: boolean }).windowsVerbatimArguments,
+      ]),
+    ).toEqual([
+      ["xdg-open", false],
+      ["firefox", false],
+    ])
+  })
+
+  it("opens nothing with BROWSER=none", () => {
+    process.env.BROWSER = "none"
+    openBrowser("http://127.0.0.1:4000/?setup#session=abc")
+    expect(spawned).toEqual([])
   })
 })

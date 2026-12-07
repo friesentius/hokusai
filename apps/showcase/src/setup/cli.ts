@@ -75,6 +75,7 @@ export interface Cli {
   plan: (config: HokusaiConfig) => Promise<PlannedChange[]>
   /** Hands the CLI the result. Throws the problems the CLI found with it. */
   finish: (config: HokusaiConfig) => Promise<void>
+  /** Tells the CLI to stop, writing nothing. When the CLI is gone, the page says so. */
   cancel: () => Promise<void>
 }
 
@@ -129,8 +130,15 @@ export function useCli(onSession: (session: CliSession) => string[] | void): Cli
   )
   const cancel = useCallback(async () => {
     if (!key) return
-    await call(key, "/api/cancel", {})
-    setState({ status: "cancelled" })
+    try {
+      await call(key, "/api/cancel", {})
+      setState({ status: "cancelled" })
+    } catch (error) {
+      setState({
+        status: "failed",
+        problems: error instanceof CliError ? error.problems : [String(error)],
+      })
+    }
   }, [key])
 
   return key ? { state, plan, finish, cancel } : undefined

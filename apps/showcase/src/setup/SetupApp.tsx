@@ -652,7 +652,7 @@ export function SetupApp() {
             size="sm"
             className="shrink-0 max-sm:px-2"
             aria-label="Cancel, writing nothing"
-            onClick={() => void cli.cancel().catch(() => {})}
+            onClick={() => void cli.cancel()}
           >
             <XIcon aria-hidden />
             <span className="max-sm:hidden">Cancel</span>

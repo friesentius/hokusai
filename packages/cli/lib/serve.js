@@ -276,15 +276,20 @@ export async function serveSetup(bundle, handlers, page) {
 export function openBrowser(url) {
   const chosen = process.env.BROWSER
   if (chosen === "none") return
+  const windows = !chosen && process.platform === "win32"
   const [command, args] = chosen
     ? [chosen, [url]]
     : process.platform === "darwin"
       ? ["open", [url]]
-      : process.platform === "win32"
+      : windows
         ? ["cmd", ["/c", "start", '""', url]]
         : ["xdg-open", [url]]
   try {
-    const child = spawn(command, args, { detached: true, stdio: "ignore" })
+    const child = spawn(command, args, {
+      detached: true,
+      stdio: "ignore",
+      windowsVerbatimArguments: windows,
+    })
     child.on("error", () => {})
     child.unref()
   } catch {

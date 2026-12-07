@@ -269,15 +269,20 @@ export function Toolbar(props: { size: "sm" | "lg" }) {
     })
   })
 
-  it("lists the className overrides on every part that reads a component token", () => {
+  it("lists a component token's className overrides only on the parts that read it", () => {
     const dir = setUp(sumi, {
-      "src/Popups.tsx": `import { Dialog, DialogContent } from "@/components/ui/dialog"
+      "src/Screen.tsx": `import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Menu, MenuContent } from "@/components/ui/menu"
 import { Combobox, ComboboxContent } from "@/components/ui/combobox"
+import { Table, TableBody, TableRow } from "@/components/ui/table"
 
-export function Popups() {
+export function Screen() {
   return (
     <>
+      <Card className="rounded-none shadow-none">Card</Card>
+      <Button className="rounded-full h-12">Wide</Button>
       <Dialog>
         <DialogContent className="rounded-none">Hi</DialogContent>
       </Dialog>
@@ -287,6 +292,11 @@ export function Popups() {
       <Combobox>
         <ComboboxContent className="shadow-lg">Options</ComboboxContent>
       </Combobox>
+      <Table>
+        <TableBody>
+          <TableRow className="h-8">Row</TableRow>
+        </TableBody>
+      </Table>
     </>
   )
 }
@@ -297,23 +307,32 @@ export function Popups() {
     const to = resolveConfig(
       mergeProposal(
         recommendedConfig(catalogue, "sumi"),
-        { tokens: { components: { "dialog-radius": "0", "popover-shadow": "none" } } },
+        {
+          tokens: {
+            shared: { radius: "0" },
+            components: {
+              "card-radius": "0",
+              "dialog-radius": "0",
+              "popover-shadow": "none",
+              "table-row-height": "8",
+            },
+          },
+        },
         catalogue,
       ),
       catalogue,
     )
     const changes = planChanges(from, to, scanProject(dir, files, catalogue), catalogue)
-    const token = (name: string) =>
-      changes.find((change) => change.kind === "token" && change.name === name)
-    expect(token("dialog-radius")?.impact).toMatchObject({
-      shadowed: [{ file: "src/Popups.tsx", line: 9, className: "rounded-none" }],
-    })
-    expect(token("popover-shadow")?.impact).toMatchObject({
-      shadowed: [
-        { file: "src/Popups.tsx", line: 12, className: "shadow-none" },
-        { file: "src/Popups.tsx", line: 15, className: "shadow-lg" },
-      ],
-    })
+    const shadowed = (name: string) =>
+      changes
+        .find((change) => change.kind === "token" && change.name === name)
+        ?.impact.shadowed.map(({ line, className }) => `${line} ${className}`)
+    expect(shadowed("card-radius")).toEqual(["11 rounded-none"])
+    expect(shadowed("dialog-radius")).toEqual(["14 rounded-none"])
+    expect(shadowed("popover-shadow")).toEqual(["17 shadow-none", "20 shadow-lg"])
+    expect(shadowed("table-row-height")).toEqual(["24 h-8"])
+    // Every Hokusai element reads the shared radius.
+    expect(shadowed("radius")).toEqual(["11 rounded-none", "12 rounded-full", "14 rounded-none"])
   })
 
   it("names the generated files that no longer match hokusai.json", () => {

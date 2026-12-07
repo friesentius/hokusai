@@ -17,10 +17,12 @@ import {
 } from "../tokens/schema.ts"
 import { componentDefaults, stockDefaults } from "./defaults.ts"
 import { REPOSITORY, VERSION } from "./release.ts"
+import { tokenReaders } from "./token-readers.ts"
 
 /** The release's catalogue. */
 export function buildCatalogue(): Catalogue {
   const stock = stockDefaults() as Record<string, Record<string, string | number>>
+  const readers = tokenReaders()
   return {
     version: VERSION,
     defaultPreset: defaultPreset.name,
@@ -30,7 +32,10 @@ export function buildCatalogue(): Catalogue {
       shared: sharedTokens,
       component: componentTokens,
     },
-    tokenInfo: tokens.map((token) => ({ ...token })),
+    tokenInfo: tokens.map((token) => ({
+      ...token,
+      ...(token.name in readers ? { elements: readers[token.name] } : {}),
+    })),
     fonts: typefaces.map(({ label, role, stack, font }) => ({
       label,
       role,

@@ -68,6 +68,7 @@
  *   perMode: boolean,
  *   description: string,
  *   fallback?: string,
+ *   elements?: readonly string[],
  * }} CatalogueToken
  * @typedef {{
  *   version: string,

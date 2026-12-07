@@ -128,7 +128,10 @@ export function useBuilder(): Builder {
       const next = presetNamed(name)
       setBase(next)
       // Back to a loaded project's preset is back to the tokens it has.
-      setDraft(loaded && loaded.name === next.name ? clone(loaded) : recolor(next, theme))
+      if (loaded && loaded.name === next.name) {
+        setThemeState(undefined)
+        setDraft(clone(loaded))
+      } else setDraft(recolor(next, theme))
     },
     [theme, loaded],
   )
@@ -136,10 +139,11 @@ export function useBuilder(): Builder {
   const returnToPreset = useCallback(
     (name: string) => {
       const next = presetNamed(name)
-      const followed = recolor(base, theme)
+      const followed = base
+      setThemeState(undefined)
       setBase(next)
       setDraft((current) => {
-        const kept = loaded && loaded.name === next.name ? clone(loaded) : recolor(next, theme)
+        const kept = clone(loaded && loaded.name === next.name ? loaded : next)
         for (const group of ["light", "dark", "shared"] as const) {
           const from = followed[group] as Record<string, string>
           const to = current[group] as Record<string, string>
@@ -157,7 +161,7 @@ export function useBuilder(): Builder {
         return kept
       })
     },
-    [base, theme, loaded],
+    [base, loaded],
   )
 
   const setTheme = useCallback(

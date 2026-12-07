@@ -376,3 +376,35 @@ test("a refresh groups token changes by the step that sets them, and Keep takes 
   await page.getByRole("button", { name: "Keep --radius as it is" }).click()
   await expect(page.getByText("The proposal is what your hokusai.json already says.")).toBeVisible()
 })
+
+test("keeping the preset keeps a brand colour picked after it, and the picker shows the colours as set", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/?refresh")
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "hokusai.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ preset: "ember" })),
+  })
+  const rail = page.getByRole("navigation", { name: "Setup steps" })
+  await page.getByRole("radio", { name: /Ledger/ }).click()
+  await rail.getByRole("button", { name: /^Colour/ }).click()
+  await page.getByRole("radio", { name: "Blue", exact: true }).click()
+  await rail.getByRole("button", { name: /^Changes/ }).click()
+
+  const list = page.getByRole("region", { name: "Every change" })
+  const primary = list.getByRole("listitem").filter({ hasText: /^--primary\s*Light mode/ })
+  await expect(primary).toHaveCount(1)
+  const blue = (await primary.textContent()) ?? ""
+
+  await page.getByRole("button", { name: "Keep Preset as it is" }).click()
+  await expect(list.getByRole("heading", { level: 3, name: /^Preset/ })).toHaveCount(0)
+  await expect(primary).toHaveCount(1)
+  expect(await primary.textContent()).toBe(blue)
+
+  // The blue is kept as colours set by hand over Ember, not as a theme of Ember.
+  await rail.getByRole("button", { name: /^Colour/ }).click()
+  await expect(page.getByRole("radio", { name: "Preset colours" })).toBeChecked()
+  await expect(page.getByRole("radio", { name: "Blue", exact: true })).not.toBeChecked()
+})

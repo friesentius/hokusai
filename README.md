@@ -29,7 +29,7 @@ It also writes `hokusai.json`, the project's design system in one file, and asks
 npx hokusai-ui add button input textarea checkbox radio-group switch select combobox field dialog alert-dialog sheet popover tooltip menu tabs toast card badge avatar accordion slider toggle-group table progress skeleton separator kbd spinner aspect-ratio scroll-area collapsible breadcrumb pagination hover-card context-menu menubar navigation-menu one-time-code-input drawer empty-state calendar date-picker command-palette sidebar resizable carousel marquee border-beam shimmer-button rainbow-button aurora-text retro-grid animated-grid-pattern interactive-hover-button text-animate number-ticker streaming-text magic-card tool-chips bento-grid loading-state thinking-state task-rows approval-card prompt-bar alert input-group stepper chip file-drop-zone sortable-list composer chart
 ```
 
-The package is `hokusai-ui` (the `hokusai` name on npm belongs to another project); installed in a project with `npm install -D hokusai-ui`, its command is `hokusai`. `npx hokusai-ui` runs the latest release, and `npx hokusai-ui@0.1.0 init` installs this one. The CLI runs the exact shadcn CLI the install tests run, bundled with it, so there is nothing else to set up.
+The package is `hokusai-ui` (the `hokusai` name on npm belongs to another project); installed in a project with `npm install -D hokusai-ui`, its command is `hokusai`. `npx hokusai-ui` runs the latest release, and `npx hokusai-ui@0.2.0 init` installs this one. The CLI runs the exact shadcn CLI the install tests run, bundled with it, so there is nothing else to set up.
 
 ### In an existing project
 

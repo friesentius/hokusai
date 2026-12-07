@@ -14,10 +14,10 @@
     }
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json"
   ],
   "categories": [
     "forms"

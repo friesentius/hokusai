@@ -17,12 +17,12 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/navigation-menu.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/separator.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sheet.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/navigation-menu.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/separator.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sheet.json"
   ],
   "categories": [
     "shell"

@@ -15,7 +15,7 @@
         "@fontsource-variable/geist-mono"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "config": {
         "style": "base-nova",
@@ -25,7 +25,7 @@
           "cssVariables": true
         },
         "registries": {
-          "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
+          "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/{name}.json"
         }
       },
       "files": [
@@ -355,7 +355,7 @@
         "@fontsource-variable/jetbrains-mono"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "config": {
         "style": "base-nova",
@@ -365,7 +365,7 @@
           "cssVariables": true
         },
         "registries": {
-          "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
+          "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/{name}.json"
         }
       },
       "files": [
@@ -696,7 +696,7 @@
         "@fontsource/ibm-plex-mono"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "config": {
         "style": "base-nova",
@@ -706,7 +706,7 @@
           "cssVariables": true
         },
         "registries": {
-          "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
+          "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/{name}.json"
         }
       },
       "files": [
@@ -1566,7 +1566,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1593,7 +1593,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1619,7 +1619,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1646,7 +1646,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1673,7 +1673,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1701,7 +1701,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1730,7 +1730,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1760,7 +1760,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1791,7 +1791,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -1811,8 +1811,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -1839,8 +1839,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -1873,8 +1873,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -1902,7 +1902,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1927,7 +1927,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1953,7 +1953,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -1980,7 +1980,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2006,8 +2006,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -2038,7 +2038,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2068,7 +2068,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2097,7 +2097,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2123,7 +2123,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2148,7 +2148,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2178,7 +2178,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2204,7 +2204,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2231,7 +2231,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2268,7 +2268,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2303,7 +2303,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -2319,7 +2319,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -2339,7 +2339,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -2358,8 +2358,8 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json"
       ]
     },
     {
@@ -2378,7 +2378,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2403,8 +2403,8 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json"
       ]
     },
     {
@@ -2424,7 +2424,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2450,7 +2450,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2477,8 +2477,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -2506,8 +2506,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ]
     },
     {
@@ -2527,10 +2527,10 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/calendar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/popover.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/calendar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/popover.json"
       ]
     },
     {
@@ -2550,7 +2550,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2577,9 +2577,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sheet.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sheet.json"
       ],
       "cssVars": {
         "theme": {
@@ -2603,8 +2603,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ]
     },
     {
@@ -2623,7 +2623,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -2639,7 +2639,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2664,7 +2664,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2689,7 +2689,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2713,8 +2713,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -2758,7 +2758,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {}
@@ -2789,7 +2789,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2810,7 +2810,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {}
@@ -2849,7 +2849,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -2881,8 +2881,8 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {}
@@ -2912,8 +2912,8 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {}
@@ -2943,7 +2943,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {}
@@ -2973,7 +2973,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {}
@@ -3003,7 +3003,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3019,8 +3019,8 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ]
     },
     {
@@ -3036,7 +3036,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {}
@@ -3067,7 +3067,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3083,7 +3083,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3099,8 +3099,8 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json"
       ]
     },
     {
@@ -3119,9 +3119,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/spinner.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/spinner.json"
       ]
     },
     {
@@ -3137,8 +3137,8 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json"
       ]
     },
     {
@@ -3154,7 +3154,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -3194,9 +3194,9 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/collapsible.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/spinner.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/collapsible.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/spinner.json"
       ],
       "cssVars": {
         "theme": {}
@@ -3229,10 +3229,10 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/accordion.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/spinner.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/accordion.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/spinner.json"
       ]
     },
     {
@@ -3251,13 +3251,13 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/radio-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/radio-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json"
       ]
     },
     {
@@ -3277,9 +3277,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/kbd.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/kbd.json"
       ],
       "cssVars": {
         "theme": {
@@ -3305,8 +3305,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -3332,8 +3332,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json"
       ],
       "cssVars": {
         "theme": {
@@ -3359,7 +3359,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -3390,7 +3390,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -3415,7 +3415,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -3441,7 +3441,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -3468,9 +3468,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/chip.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/chip.json"
       ],
       "cssVars": {
         "theme": {
@@ -3498,7 +3498,7 @@
         "react-is"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "cssVars": {
         "theme": {
@@ -3587,8 +3587,8 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3605,7 +3605,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json"
       ]
     },
     {
@@ -3625,9 +3625,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/separator.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/separator.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3644,9 +3644,9 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/spinner.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/spinner.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3663,7 +3663,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3680,7 +3680,7 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ]
     },
     {
@@ -3700,18 +3700,18 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/breadcrumb.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/command-search.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/kbd.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/separator.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sidebar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/breadcrumb.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/command-search.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/kbd.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/separator.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sidebar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "shell"
@@ -3734,11 +3734,11 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/tabs.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/tabs.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "shell"
@@ -3761,12 +3761,12 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/navigation-menu.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/separator.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sheet.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/navigation-menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/separator.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sheet.json"
       ],
       "categories": [
         "shell"
@@ -3789,11 +3789,11 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/command-palette.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/kbd.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toast.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/command-palette.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/kbd.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toast.json"
       ],
       "categories": [
         "shell"
@@ -3816,12 +3816,12 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/alert.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/auth-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/alert.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/auth-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json"
       ],
       "categories": [
         "auth"
@@ -3841,11 +3841,11 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/auth-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/auth-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json"
       ],
       "categories": [
         "auth"
@@ -3868,10 +3868,10 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/auth-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/auth-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json"
       ],
       "categories": [
         "auth"
@@ -3894,10 +3894,10 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/auth-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/one-time-code-input.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/auth-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/one-time-code-input.json"
       ],
       "categories": [
         "auth"
@@ -3917,10 +3917,10 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json"
       ],
       "categories": [
         "forms"
@@ -3940,21 +3940,21 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/alert.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/date-picker.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/form-section.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/radio-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/save-bar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/switch.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/textarea.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toast.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/alert.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/date-picker.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/form-section.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/radio-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/save-bar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/switch.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/textarea.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toast.json"
       ],
       "categories": [
         "forms"
@@ -3977,15 +3977,15 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/radio-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/stepper.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/radio-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/stepper.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "forms"
@@ -4008,11 +4008,11 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/progress.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/progress.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "forms"
@@ -4035,13 +4035,13 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/alert-dialog.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/dialog.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toast.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/alert-dialog.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/dialog.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toast.json"
       ],
       "categories": [
         "forms"
@@ -4064,17 +4064,17 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/chip.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/date-picker.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/separator.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sheet.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/slider.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/chip.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/date-picker.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/separator.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sheet.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/slider.json"
       ],
       "categories": [
         "forms"
@@ -4097,24 +4097,24 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/alert.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/pagination.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/skeleton.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/table.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toast.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/alert.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/pagination.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/skeleton.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/table.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toast.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "data"
@@ -4137,18 +4137,18 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/description-list.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/drawer.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/tabs.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/timeline.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/use-media-query.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/description-list.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/drawer.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/tabs.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/timeline.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/use-media-query.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "data"
@@ -4171,15 +4171,15 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/kbd.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/pagination.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/tabs.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/kbd.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/pagination.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/tabs.json"
       ],
       "categories": [
         "data"
@@ -4202,15 +4202,15 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sortable-list.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toggle-group.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sortable-list.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toggle-group.json"
       ],
       "categories": [
         "data"
@@ -4233,14 +4233,14 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/calendar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toggle-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/use-media-query.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/calendar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toggle-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/use-media-query.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "data"
@@ -4263,8 +4263,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "data"
@@ -4287,12 +4287,12 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json"
       ],
       "categories": [
         "data"
@@ -4312,10 +4312,10 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "data"
@@ -4338,16 +4338,16 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/activity-feed.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/chart-card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/stat-cards.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/activity-feed.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/chart-card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/stat-cards.json"
       ],
       "categories": [
         "dashboards"
@@ -4370,8 +4370,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "dashboards"
@@ -4391,10 +4391,10 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/chart.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toggle-group.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/chart.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toggle-group.json"
       ],
       "categories": [
         "dashboards"
@@ -4414,10 +4414,10 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json"
       ],
       "categories": [
         "dashboards"
@@ -4440,10 +4440,10 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/popover.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/tabs.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/popover.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/tabs.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "dashboards"
@@ -4466,17 +4466,17 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/composer.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/separator.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/use-media-query.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/composer.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/separator.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/use-media-query.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "communication"
@@ -4499,13 +4499,13 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/composer.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/composer.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "communication"
@@ -4528,11 +4528,11 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/file-drop-zone.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/progress.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/file-drop-zone.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/progress.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "files"
@@ -4555,14 +4555,14 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/artwork.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/aspect-ratio.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/dialog.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toggle-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/artwork.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/aspect-ratio.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/dialog.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toggle-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "files"
@@ -4585,21 +4585,21 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/save-bar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/switch.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toast.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toggle-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/save-bar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/switch.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toast.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toggle-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "account"
@@ -4622,16 +4622,16 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/activity-feed.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/artwork.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/description-list.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/tabs.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/activity-feed.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/artwork.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/description-list.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/tabs.json"
       ],
       "categories": [
         "account"
@@ -4654,19 +4654,19 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/dialog.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/menu.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/progress.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/tabs.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/textarea.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toast.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/dialog.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/menu.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/progress.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/tabs.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/textarea.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toast.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "account"
@@ -4689,14 +4689,14 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/radio-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/toggle-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/radio-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/toggle-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "account"
@@ -4719,14 +4719,14 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/progress.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/table.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/progress.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/table.json"
       ],
       "categories": [
         "account"
@@ -4749,18 +4749,18 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/checkbox.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/collapsible.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/radio-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/select.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/separator.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/collapsible.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/radio-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/select.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/separator.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "account"
@@ -4783,12 +4783,12 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/artwork.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/stat-cards.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/artwork.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/stat-cards.json"
       ],
       "categories": [
         "marketing"
@@ -4811,7 +4811,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json"
       ],
       "categories": [
         "marketing"
@@ -4834,12 +4834,12 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/plan-picker.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/plan-picker.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "marketing"
@@ -4859,12 +4859,12 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/avatar.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marquee.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/avatar.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marquee.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
       ],
       "categories": [
         "marketing"
@@ -4884,8 +4884,8 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/accordion.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/accordion.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json"
       ],
       "categories": [
         "marketing"
@@ -4908,8 +4908,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json"
       ],
       "categories": [
         "marketing"
@@ -4929,10 +4929,10 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/brand-mark.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/field.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/brand-mark.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/field.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input-group.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json"
       ],
       "categories": [
         "marketing"
@@ -4952,14 +4952,14 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/cta-band.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/faq.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/feature-grid.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/hero.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/pricing.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/site-footer.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/site-header.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/testimonials.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/cta-band.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/faq.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/feature-grid.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/hero.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/pricing.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/site-footer.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/site-header.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/testimonials.json"
       ],
       "categories": [
         "marketing"
@@ -4982,9 +4982,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/input-group.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/input-group.json"
       ],
       "categories": [
         "states"
@@ -5004,11 +5004,11 @@
         }
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/skeleton.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/spinner.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/skeleton.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/spinner.json"
       ],
       "categories": [
         "states"
@@ -5031,11 +5031,11 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/alert.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/spinner.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/alert.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/empty-state.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/spinner.json"
       ],
       "categories": [
         "states"
@@ -5058,9 +5058,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/empty-state.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/empty-state.json"
       ],
       "categories": [
         "states"
@@ -5083,8 +5083,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/system-page.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/system-page.json"
       ],
       "categories": [
         "states"
@@ -5107,8 +5107,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/system-page.json"
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+        "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/system-page.json"
       ],
       "categories": [
         "states"

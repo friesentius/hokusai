@@ -255,6 +255,10 @@ describe("hokusai", () => {
     expect(await main(["add", "button", "--strict"])).toBe(1)
     expect(await main(["init", "--json"])).toBe(1)
     expect(await main(["init", "--yes", "--config", "hokusai.json", "--cwd", project()])).toBe(1)
+    expect(
+      await main(["init", "--preset", "ember", "--config", "x.json", "--cwd", project()]),
+    ).toBe(1)
+    expect(output()).toContain("--config and --preset each choose the setup")
     expect(fetch).not.toHaveBeenCalled()
   })
 

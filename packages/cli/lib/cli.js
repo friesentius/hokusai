@@ -242,8 +242,10 @@ async function init(options) {
       `This project's design system is set in ${CONFIG_FILE}, so init applies it as it is. To change it, run ${COMMAND} refresh ${options.preset ? `--preset ${options.preset}` : `--config ${options.config}`}.`,
     )
   }
-  if (options.config && options.yes) {
-    throw new UsageError("--config and --yes each choose the setup: pass one.")
+  if (options.config && (options.yes || options.preset)) {
+    throw new UsageError(
+      `--config and ${options.yes ? "--yes" : "--preset"} each choose the setup: pass one.`,
+    )
   }
 
   if (current) {
@@ -372,16 +374,25 @@ async function add(names, options) {
   }
 
   const project = readConfigFile(cwd)
-  const presetArgs = names.filter(
-    (name) =>
-      index.items.some((each) => each.type === "registry:theme" && each.name === name) ||
-      ((/^\.{0,2}\//.test(name) || name.endsWith(".json")) &&
-        isThemeFile(path.resolve(process.cwd(), name))),
+  const shippedPresets = names.filter((name) =>
+    index.items.some((each) => each.type === "registry:theme" && each.name === name),
   )
+  const presetArgs = [
+    ...shippedPresets,
+    ...names.filter(
+      (name) =>
+        !shippedPresets.includes(name) &&
+        (/^\.{0,2}\//.test(name) || name.endsWith(".json")) &&
+        isThemeFile(path.resolve(process.cwd(), name)),
+    ),
+  ]
   if (project !== undefined && presetArgs.length) {
-    const [first = ""] = presetArgs
+    const [shipped] = shippedPresets
+    const change = shipped
+      ? `To move the project to ${shipped}, run ${COMMAND} refresh --preset ${shipped.replace(/^preset-/, "")}`
+      : `To change them, run ${COMMAND} refresh`
     throw new UsageError(
-      `This project's tokens come from ${CONFIG_FILE}, so add does not replace them. To move the project to ${first}, run ${COMMAND} refresh --preset ${first.replace(/^preset-/, "")}, which shows every change before it writes any.\nNothing changed.`,
+      `This project's tokens come from ${CONFIG_FILE}, so add does not replace them. ${change}, which shows every change before it writes any.\nNothing changed.`,
     )
   }
 

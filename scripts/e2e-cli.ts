@@ -398,6 +398,11 @@ try {
   assert(shipped.output.includes("refresh --preset ember"), "and points at refresh")
   const localPreset = await hokusai(fresh, ["add", "./preset-ember-studio.json"], env)
   assert(localPreset.code === 1, "add of an exported preset over hokusai.json fails")
+  assert(
+    localPreset.output.includes("To change them, run npx hokusai-ui refresh,") &&
+      !localPreset.output.includes("--preset"),
+    "and points at refresh without a preset name",
+  )
   assertUnchanged(fresh, "add of a preset over hokusai.json")
 
   step("check fails on drift, add never rewrites the defaults module, init --force repairs")

@@ -2,6 +2,7 @@
  * A project's Hokusai configuration on disk: hokusai.json, the release catalogue it is checked
  * against, the generated defaults module and the stylesheet's token blocks.
  */
+import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
@@ -101,13 +102,11 @@ export async function fetchCatalogue(template, cwd) {
   const url = `${configBaseUrl(template)}/catalogue.json`
   const release = releaseOf(template)
   const cacheDir = path.join(cwd, "node_modules/.cache/hokusai")
-  const cached = release ? path.join(cacheDir, `catalogue-${release}.json`) : undefined
+  const key = createHash("sha256").update(url).digest("hex").slice(0, 12)
+  const cached = release ? path.join(cacheDir, `catalogue-${release}-${key}.json`) : undefined
   if (cached && existsSync(cached)) {
-    try {
-      return JSON.parse(readFileSync(cached, "utf8"))
-    } catch {
-      // A damaged cache is fetched again.
-    }
+    const catalogue = parseCatalogue(readFileSync(cached, "utf8"))
+    if (catalogue) return catalogue
   }
   let response
   try {
@@ -122,16 +121,27 @@ export async function fetchCatalogue(template, cwd) {
     )
   }
   const text = await response.text()
-  /** @type {Catalogue} */
-  const catalogue = JSON.parse(text)
-  if (!catalogue?.components || !Array.isArray(catalogue.presets)) {
-    throw new UsageError(`${url} is not a Hokusai catalogue.`)
-  }
+  const catalogue = parseCatalogue(text)
+  if (!catalogue) throw new UsageError(`${url} is not a Hokusai catalogue.`)
   if (cached && existsSync(path.join(cwd, "node_modules"))) {
     mkdirSync(cacheDir, { recursive: true })
     writeFileSync(cached, text)
   }
   return catalogue
+}
+
+/**
+ * A catalogue's text read as one, or undefined when it is not JSON with components and presets.
+ * @param {string} text
+ * @returns {Catalogue | undefined}
+ */
+function parseCatalogue(text) {
+  try {
+    const catalogue = JSON.parse(text)
+    return catalogue?.components && Array.isArray(catalogue.presets) ? catalogue : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /**

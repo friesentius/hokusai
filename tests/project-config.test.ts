@@ -1,16 +1,16 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
-import { afterAll, describe, expect, it } from "vitest"
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest"
 
 import { checkProject } from "../packages/cli/lib/check.js"
 import { recommendedConfig, resolveConfig, schemaUrl } from "../packages/cli/lib/config.js"
-import { aliasDirectory, defaultsModuleText } from "../packages/cli/lib/project.js"
+import { aliasDirectory, defaultsModuleText, fetchCatalogue } from "../packages/cli/lib/project.js"
 import { askSetup } from "../packages/cli/lib/questions.js"
 import { buildCatalogue } from "../registry/catalogue.ts"
-import { registryTemplate } from "../packages/cli/lib/hokusai.js"
+import { registryTemplate, releaseBaseUrl } from "../packages/cli/lib/hokusai.js"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { ember, sumi } from "../tokens/presets/index.ts"
 import type { Preset } from "../tokens/preset.ts"
@@ -114,6 +114,39 @@ describe("the project's files", () => {
     expect(aliasDirectory(js, "~/lib")).toBe(path.join(js, "app/lib"))
     const bare = project({ "src/main.tsx": "" })
     expect(aliasDirectory(bare, "@/lib")).toBe(path.join(bare, "src/lib"))
+  })
+})
+
+describe("the release's catalogue", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("is fetched again when its cached copy is not a catalogue, or is another origin's", async () => {
+    const fetch = vi.fn(async (url: string) =>
+      Response.json(
+        url.startsWith("http://127.0.0.1") ? { ...catalogue, version: "local" } : catalogue,
+      ),
+    )
+    vi.stubGlobal("fetch", fetch)
+    const dir = project({ "node_modules/.keep": "" })
+    const cacheDir = path.join(dir, "node_modules/.cache/hokusai")
+
+    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
+    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    for (const file of readdirSync(cacheDir)) {
+      writeFileSync(path.join(cacheDir, file), JSON.stringify({ components: {} }))
+    }
+    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    const local = registryTemplate(releaseBaseUrl(catalogue.version, "http://127.0.0.1:4000"))
+    expect((await fetchCatalogue(local, dir)).version).toBe("local")
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 })
 

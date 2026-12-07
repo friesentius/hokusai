@@ -139,7 +139,7 @@ export function Changes({
   ]
   // Keeping a change puts its value back to what the project has now, so the proposal drops it.
   const keep = (change: Change) => {
-    if (change.kind === "preset") builder.selectPreset(change.from)
+    if (change.kind === "preset") builder.returnToPreset(change.from)
     else if (change.kind === "default") {
       setup.setDefault(
         { component: change.component as DefaultsComponent, prop: change.prop },

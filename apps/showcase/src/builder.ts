@@ -25,6 +25,11 @@ export interface Builder {
   /** Whether the draft differs from the baseline in any mode. */
   edited: boolean
   selectPreset: (name: string) => void
+  /**
+   * Goes back to a preset, keeping every token the draft sets apart from the current preset as
+   * an override over it: only the tokens that followed the current preset move.
+   */
+  returnToPreset: (name: string) => void
   setMode: (mode: Mode) => void
   /** Recolours the brand roles in both modes from the shipped preset, keeping other edits. */
   setTheme: (theme: ColorTheme | undefined) => void
@@ -48,6 +53,11 @@ export interface Builder {
    * become the baseline the steps reset to.
    */
   load: (base: Preset, tokens: Preset) => void
+  /**
+   * Starts again from a hokusai.json's choices: its shipped preset stays the baseline, and the
+   * tokens it changes from it are edits over it.
+   */
+  open: (base: Preset, tokens: Preset) => void
 }
 
 const clone = (preset: Preset): Preset => structuredClone(preset)
@@ -121,6 +131,33 @@ export function useBuilder(): Builder {
       setDraft(loaded && loaded.name === next.name ? clone(loaded) : recolor(next, theme))
     },
     [theme, loaded],
+  )
+
+  const returnToPreset = useCallback(
+    (name: string) => {
+      const next = presetNamed(name)
+      const followed = recolor(base, theme)
+      setBase(next)
+      setDraft((current) => {
+        const kept = loaded && loaded.name === next.name ? clone(loaded) : recolor(next, theme)
+        for (const group of ["light", "dark", "shared"] as const) {
+          const from = followed[group] as Record<string, string>
+          const to = current[group] as Record<string, string>
+          const into = kept[group] as Record<string, string>
+          for (const [key, value] of Object.entries(to)) if (value !== from[key]) into[key] = value
+        }
+        for (const token of tokenByName.values()) {
+          if (token.group !== "component") continue
+          const key = token.name as ComponentToken
+          const value = current.components[key]
+          if (value === followed.components[key]) continue
+          if (value === undefined) delete kept.components[key]
+          else kept.components[key] = value
+        }
+        return kept
+      })
+    },
+    [base, theme, loaded],
   )
 
   const setTheme = useCallback(
@@ -232,6 +269,13 @@ export function useBuilder(): Builder {
     setDraft(clone(tokens))
   }, [])
 
+  const open = useCallback((nextBase: Preset, tokens: Preset) => {
+    setThemeState(undefined)
+    setBase(nextBase)
+    setLoaded(undefined)
+    setDraft(clone(tokens))
+  }, [])
+
   return {
     base,
     baseline,
@@ -242,6 +286,7 @@ export function useBuilder(): Builder {
     changed,
     edited,
     selectPreset,
+    returnToPreset,
     setMode,
     setTheme,
     setReducedMotion,
@@ -251,6 +296,7 @@ export function useBuilder(): Builder {
     resetTokens,
     reset,
     load,
+    open,
   }
 }
 

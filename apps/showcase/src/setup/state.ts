@@ -181,6 +181,11 @@ export interface Setup {
   chosenCount: number
   /** Starts again from a project's defaults, which become what the steps reset to. */
   load: (defaults: ProjectDefaults) => void
+  /**
+   * Starts again from a hokusai.json's choices: the defaults that differ from its preset's
+   * recommendation are chosen over it.
+   */
+  open: (preset: Preset, defaults: ProjectDefaults) => void
   /** Whether a project's defaults are loaded, so the baseline is "current", not "recommended". */
   loaded: boolean
 }
@@ -258,6 +263,17 @@ export function useSetup(builder: Builder): Setup {
     load: (values) => {
       setLoaded(structuredClone(values))
       setChosen({})
+    },
+    open: (preset, values) => {
+      const recommendation = recommendedFor(preset)
+      const next: Values = {}
+      for (const key of defaultKeys) {
+        const value = valueOf(values, key)
+        if (value === valueOf(recommendation, key)) continue
+        next[key.component] = { ...next[key.component], [key.prop]: value }
+      }
+      setLoaded(undefined)
+      setChosen(next)
     },
   }
 }

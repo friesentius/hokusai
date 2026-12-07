@@ -371,10 +371,17 @@ export function SetupApp() {
   // setup's choices: set before the browser paints, and the preview renders again to read them.
   useLayoutEffect(() => setProjectDefaults(setup.defaults), [setup.defaults])
 
+  // A refresh starts from the project's values; the setup takes a file's values as choices over
+  // its preset's recommendation.
   const open = (values: SetupValues) => {
-    builder.load(values.base, values.tokens)
-    setup.load(values.defaults)
-    setProject(refreshing ? values : undefined)
+    if (refreshing) {
+      builder.load(values.base, values.tokens)
+      setup.load(values.defaults)
+      setProject(values)
+    } else {
+      builder.open(values.base, values.tokens)
+      setup.open(values.base, values.defaults)
+    }
   }
 
   const index = stepIndex(setup.step)

@@ -171,6 +171,49 @@ test("the review downloads the hokusai.json it shows, and a file opens back into
   await expect(page.locator("pre", { hasText: '"size": "sm"' }).first()).toBeVisible()
 })
 
+test("a hokusai.json opened in the setup is the person's choices over its preset's recommendation", async ({
+  page,
+}) => {
+  await page.goto("/?setup=review")
+  // Ember recommends the stock medium buttons, so small is a choice.
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "hokusai.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ preset: "ember", defaults: { button: { size: "sm" } } })),
+  })
+  await expect(page.locator("pre", { hasText: '"preset": "ember"' })).toBeVisible()
+  const choices = page.getByRole("region", { name: "Your choices" })
+  await expect(
+    choices.getByRole("listitem").filter({ hasText: "defaults.button.size" }),
+  ).toContainText("Small")
+  await expect(page.getByText("1 changed", { exact: true })).toBeVisible()
+
+  await page.getByRole("button", { name: /component defaults$/ }).click()
+  const size = page
+    .locator('[data-section="defaults"] li')
+    .filter({ hasText: "Button" })
+    .filter({ hasText: "Default size" })
+  await expect(size).toContainText("Small")
+  await expect(size).toContainText("Your choice")
+  await expect(size).not.toContainText("Recommended")
+
+  // Every step resets to Ember's recommendation, which the rows mark.
+  await page
+    .getByRole("navigation", { name: "Setup steps" })
+    .getByRole("button", { name: /^Components/ })
+    .click()
+  await expect(page.getByRole("button", { name: "Reset to recommended" })).toBeVisible()
+  await page.getByRole("button", { name: "Button 1 edited", exact: true }).click()
+  const select = page
+    .getByRole("complementary", { name: "Components settings" })
+    .getByLabel("Default size")
+    .first()
+  await expect(select.locator("option:checked")).toHaveText("Small")
+  await expect(select.locator("option", { hasText: "(recommended)" })).toHaveText(
+    "Default (recommended)",
+  )
+})
+
 test("a file that is not a hokusai.json says why, and changes nothing", async ({ page }) => {
   await page.goto("/?refresh")
   await page.locator('input[type="file"]').setInputFiles({
@@ -323,10 +366,13 @@ test("a refresh groups token changes by the step that sets them, and Keep takes 
   await expect(page.getByRole("heading", { level: 1, name: "Shape" })).toBeVisible()
   await rail.getByRole("button", { name: /^Changes/ }).click()
 
-  // Keeping the radius takes its row out; keeping the preset takes the rest with it.
-  await page.getByRole("button", { name: "Keep --radius as it is" }).click()
-  await expect(list.getByText("--radius", { exact: true })).toHaveCount(0)
-  expect(await counted()).toBe(total - 1)
+  // Keeping the preset takes back only the tokens that followed Ledger: the radius set by hand
+  // stays, now over Ember. Keeping the radius then leaves nothing to change.
   await page.getByRole("button", { name: "Keep Preset as it is" }).click()
+  await expect(list.getByRole("heading", { level: 3, name: /^Preset/ })).toHaveCount(0)
+  await expect(list.getByText("--radius", { exact: true })).toBeVisible()
+  await expect(list.getByRole("listitem")).toHaveCount(1)
+  expect(await counted()).toBe(1)
+  await page.getByRole("button", { name: "Keep --radius as it is" }).click()
   await expect(page.getByText("The proposal is what your hokusai.json already says.")).toBeVisible()
 })

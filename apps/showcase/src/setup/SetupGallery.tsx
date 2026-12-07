@@ -236,7 +236,7 @@ const sampleToasts = [
 ] as const
 
 /** Toasts that stay, in their own stage, so the stack limit shows at once. */
-function ToastStage({ container, limit }: { container: HTMLElement; limit?: number }) {
+function ToastStage({ container }: { container: HTMLElement }) {
   const [manager] = useState(() => ToastPrimitive.createToastManager())
   useEffect(() => {
     const ids = sampleToasts.map((each) =>
@@ -248,7 +248,6 @@ function ToastStage({ container, limit }: { container: HTMLElement; limit?: numb
     <Toaster
       toastManager={manager}
       container={container}
-      limit={limit}
       timeout={0}
       className="end-4 bottom-4 w-[calc(100%-2rem)] sm:end-4 sm:bottom-4 sm:w-[calc(100%-2rem)]"
     />
@@ -267,16 +266,12 @@ function shown(defaults: ProjectDefaults, component: DefaultsComponent, prop: st
   return formatDefault(key, valueOf(defaults, key)).toLowerCase()
 }
 
-/** Every floating surface open at once, each in its own stage. */
 /**
- * The floating surfaces, held open. Without `pinned` every component leaves its defaults out
- * and reads the project's defaults module, as in a project; with it, each is passed the pinned
- * value, as the Before side of a refresh shows the defaults a project has now.
+ * The floating surfaces, held open. Every component leaves its defaults out and reads the
+ * project's defaults module, as in a project.
  */
-export function FloatingSurfaces({ pinned }: { pinned?: ProjectDefaults }) {
-  const live = useProjectDefaults()
-  const s = pinned ?? live
-  const d = pinned
+export function FloatingSurfaces() {
+  const s = useProjectDefaults()
   return (
     <div className="@container flex flex-col gap-5">
       <div className="grid gap-5">
@@ -287,7 +282,7 @@ export function FloatingSurfaces({ pinned }: { pinned?: ProjectDefaults }) {
         >
           {(container) => (
             <Sheet open modal={false}>
-              <SheetContent container={container} side={d?.sheet.side} initialFocus={false}>
+              <SheetContent container={container} initialFocus={false}>
                 <SheetHeader>
                   <SheetTitle>Job ticket</SheetTitle>
                   <SheetDescription>Hokuto Offset prints from it.</SheetDescription>
@@ -306,10 +301,8 @@ export function FloatingSurfaces({ pinned }: { pinned?: ProjectDefaults }) {
                   <DialogDescription>The print run starts tomorrow.</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
-                  <Button variant="outline" size={d?.button.size}>
-                    Not yet
-                  </Button>
-                  <Button size={d?.button.size}>Approve</Button>
+                  <Button variant="outline">Not yet</Button>
+                  <Button>Approve</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -337,9 +330,7 @@ export function FloatingSurfaces({ pinned }: { pinned?: ProjectDefaults }) {
           {(container) => (
             <div className="absolute inset-x-0 bottom-24 flex justify-center">
               <Popover open modal={false}>
-                <PopoverTrigger render={<Button variant="outline" size={d?.button.size} />}>
-                  Delivery
-                </PopoverTrigger>
+                <PopoverTrigger render={<Button variant="outline" />}>Delivery</PopoverTrigger>
                 <PopoverContent container={container} side="top" initialFocus={false}>
                   <PopoverHeader>
                     <PopoverTitle>Friday, by courier</PopoverTitle>
@@ -360,7 +351,7 @@ export function FloatingSurfaces({ pinned }: { pinned?: ProjectDefaults }) {
               {/* Opening scrolls the chosen item into view, which would scroll the page to an
                   off-screen stage, so the list opens once the whole stage is on screen. */}
               <Select items={papers} defaultValue="munken" open={seen} modal={false}>
-                <SelectTrigger size={d?.select.size} className="w-60" aria-label="Paper">
+                <SelectTrigger className="w-60" aria-label="Paper">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent container={container} alignItemWithTrigger={false}>
@@ -382,11 +373,11 @@ export function FloatingSurfaces({ pinned }: { pinned?: ProjectDefaults }) {
           {(container) => (
             <div className="absolute inset-0 flex items-center justify-center pt-10">
               <Tooltip open>
-                <TooltipTrigger render={<Button size={d?.button.size} />}>
+                <TooltipTrigger render={<Button />}>
                   <PrinterIcon aria-hidden />
                   Send to press
                 </TooltipTrigger>
-                <TooltipContent container={container} side={d?.tooltip.side}>
+                <TooltipContent container={container}>
                   Hokuto Offset starts within a day
                 </TooltipContent>
               </Tooltip>
@@ -398,7 +389,7 @@ export function FloatingSurfaces({ pinned }: { pinned?: ProjectDefaults }) {
           preview="toast"
           shows={`Up to ${s.toast.limit} at once; each stays ${shown(s, "toast", "timeout")}. Four are sent here.`}
         >
-          {(container) => <ToastStage container={container} limit={d?.toast.limit} />}
+          {(container) => <ToastStage container={container} />}
         </Stage>
       </div>
     </div>
@@ -452,10 +443,8 @@ const queue = ["Autumn catalogue", "Harbour atlas", "Winter menu"]
 const spreads = ["Cover", "Spread 2-3", "Spread 4-5", "Spread 6-7"]
 
 /** Every other component a setting reaches, each wearing its tokens. */
-/** Every other component with a setting; `pinned` as for FloatingSurfaces. */
-export function TokenGallery({ pinned }: { pinned?: ProjectDefaults }) {
+export function TokenGallery() {
   useProjectDefaults()
-  const d = pinned
   const portal = usePortalContainer()
   const [order, setOrder] = useState(queue)
   const [step, setStep] = useState(1)
@@ -637,14 +626,14 @@ export function TokenGallery({ pinned }: { pinned?: ProjectDefaults }) {
           shows="Border beam corners, and the glow size of Magic card on hover."
         >
           <div className="grid gap-4 @md:grid-cols-2">
-            <Card className="relative overflow-hidden" size={d?.card.size}>
+            <Card className="relative overflow-hidden">
               <BorderBeam />
               <CardHeader>
                 <CardTitle>Proof 3</CardTitle>
                 <CardDescription>Ready for review</CardDescription>
               </CardHeader>
             </Card>
-            <MagicCard size={d?.card.size}>
+            <MagicCard>
               <CardHeader>
                 <CardTitle>Spring catalogue</CardTitle>
                 <CardDescription>Hover for the glow</CardDescription>

@@ -339,5 +339,5 @@
       }
     }
   },
-  "docs": "Hokusai is set up with the Ember preset. Add components with \"npx hokusai-ui add button\", switch presets with \"npx hokusai-ui add preset-<name>\", and give your agent the skill with \"npx hokusai-ui add skill\"."
+  "docs": "Hokusai is set up with the Ember preset. Add components with \"npx hokusai-ui add button\", change the preset or any default with \"npx hokusai-ui refresh\", which shows every change first, and give your agent the skill with \"npx hokusai-ui add skill\"."
 }

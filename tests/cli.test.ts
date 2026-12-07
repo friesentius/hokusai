@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
@@ -24,8 +24,10 @@ import { buildAll } from "../scripts/lib/build.ts"
 import { defaultPreset, presets } from "../tokens/presets/index.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
-const registryJson = buildAll({ root, baseUrl: RELEASE_BASE_URL }).get("public/r/registry.json")
-if (!registryJson) throw new Error("The build publishes no registry.json")
+const built = buildAll({ root, baseUrl: RELEASE_BASE_URL })
+const registryJson = built.get("public/r/registry.json")
+const catalogueJson = built.get("public/config/catalogue.json")
+if (!registryJson || !catalogueJson) throw new Error("The build publishes no registry or catalogue")
 const index = JSON.parse(registryJson)
 const template = registryTemplate(RELEASE_BASE_URL)
 
@@ -165,7 +167,10 @@ describe("the dry run report", () => {
 })
 
 describe("hokusai", () => {
-  const fetch = vi.fn(async () => new Response(registryJson, { status: 200 }))
+  const fetch = vi.fn(
+    async (url: string) =>
+      new Response(url.endsWith("/catalogue.json") ? catalogueJson : registryJson, { status: 200 }),
+  )
   let printed: string[]
 
   beforeEach(() => {
@@ -248,5 +253,54 @@ describe("hokusai", () => {
   it("rejects an unknown preset", async () => {
     expect(await main(["init", "--preset", "sepia", "--cwd", project()])).toBe(1)
     expect(output()).toContain("Unknown preset: sepia")
+  })
+
+  it("rejects options of another command, before it reads anything", async () => {
+    expect(await main(["check", "--yes"])).toBe(1)
+    expect(await main(["add", "button", "--strict"])).toBe(1)
+    expect(await main(["init", "--json"])).toBe(1)
+    expect(await main(["init", "--yes", "--config", "hokusai.json", "--cwd", project()])).toBe(1)
+    expect(
+      await main(["init", "--preset", "ember", "--config", "x.json", "--cwd", project()]),
+    ).toBe(1)
+    expect(output()).toContain("--config and --preset each choose the setup")
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("never lets init change a project's hokusai.json, pointing at refresh", async () => {
+    const dir = project({ registries: { "@hokusai": template } })
+    writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify({ preset: "sumi" }))
+    expect(await main(["init", "--preset", "ember", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui refresh --preset ember")
+    expect(await main(["init", "--config", "other.json", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui refresh --config other.json")
+    expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe('{"preset":"sumi"}')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("refuses to add a preset over a project's hokusai.json, pointing at refresh", async () => {
+    const dir = project({ registries: { "@hokusai": template } })
+    writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify({ preset: "sumi" }))
+    expect(await main(["add", "button", "preset-ember", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui refresh --preset ember")
+    expect(output()).toContain("Nothing changed.")
+    // Only the release's item list was read: nothing ran.
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("adds nothing when the project's hokusai.json is not valid for its release", async () => {
+    const dir = project({ registries: { "@hokusai": template } })
+    const invalid = JSON.stringify({ preset: "sumi", defaults: { button: { size: "huge" } } })
+    writeFileSync(path.join(dir, "hokusai.json"), invalid)
+    expect(await main(["add", "dialog", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("is not a valid Hokusai configuration")
+    expect(readdirSync(dir).toSorted()).toEqual(["components.json", "hokusai.json"])
+    expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(invalid)
+  })
+
+  it("checks nothing where Hokusai is not set up", async () => {
+    expect(await main(["check", "--cwd", project({ registries: {} })])).toBe(1)
+    expect(output()).toContain("Hokusai is not set up")
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

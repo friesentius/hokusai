@@ -144,7 +144,7 @@ function baseItem(
     files: [{ path: DEFAULTS_MODULE, type: "registry:lib" }],
     cssVars: { theme: layer.theme, ...values.cssVars },
     css: { ...values.css, ...layer.css },
-    docs: `Hokusai is set up with the ${preset.label} preset. Add components with "${HOKUSAI} add button", switch presets with "${HOKUSAI} add preset-<name>", and give your agent the skill with "${HOKUSAI} add skill".`,
+    docs: `Hokusai is set up with the ${preset.label} preset. Add components with "${HOKUSAI} add button", change the preset or any default with "${HOKUSAI} refresh", which shows every change first, and give your agent the skill with "${HOKUSAI} add skill".`,
   }
 }
 

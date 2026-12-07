@@ -385,7 +385,8 @@ export function assertConfig(config, catalogue, source = "hokusai.json") {
 }
 
 /**
- * Every token value and default a configuration sets, with the preset's own values for the rest.
+ * Every token value and default a configuration sets, with the preset's own values for the rest:
+ * its tokens, and the defaults it recommends for any hokusai.json leaves out.
  * @param {HokusaiConfig} config
  * @param {Catalogue} catalogue
  * @returns {Resolved}
@@ -405,8 +406,23 @@ export function resolveConfig(config, catalogue) {
     dark: { ...preset.dark, ...tokens.dark },
     shared: { ...preset.shared, ...tokens.shared },
     components,
-    defaults: completeDefaults(catalogue, config.defaults),
+    defaults: completeDefaults(catalogue, mergeDefaults(preset.defaults, config.defaults)),
   }
+}
+
+/**
+ * Defaults with others laid over them, prop by prop.
+ * @param {Defaults | undefined} base
+ * @param {Defaults | undefined} over
+ * @returns {Defaults}
+ */
+function mergeDefaults(base, over) {
+  /** @type {Defaults} */
+  const out = structuredClone(base ?? {})
+  for (const [component, props] of Object.entries(over ?? {})) {
+    out[component] = { ...out[component], ...props }
+  }
+  return out
 }
 
 /**

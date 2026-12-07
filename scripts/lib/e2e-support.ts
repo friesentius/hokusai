@@ -113,9 +113,12 @@ export async function serve(
 /** The registry files of a build, by the URL they are served at. */
 function published(outputs: Outputs, baseUrl: string): Map<string, string> {
   const files = new Map<string, string>()
+  const configUrl = baseUrl.replace(/\/r$/, "/config")
   for (const [file, content] of outputs) {
     if (file.startsWith("public/r/")) {
       files.set(`${baseUrl}/${file.slice("public/r/".length)}`, content)
+    } else if (file.startsWith("public/config/")) {
+      files.set(`${configUrl}/${file.slice("public/config/".length)}`, content)
     }
   }
   return files
@@ -165,14 +168,28 @@ export async function registry(work: string, release: boolean): Promise<Registry
   return { baseUrl, origin: url, served, close: () => server.close() }
 }
 
-/** Checks every request the local origin answered was for a release file it has. */
+/**
+ * Checks every request the local origin answered was for a release file it has: a registry item,
+ * or the configuration catalogue beside them. Returns the registry files asked for by name, and
+ * the configuration files as `config/<name>`.
+ */
 export function assertServedFromRelease({ baseUrl, served }: Registry): Set<string> {
   const basePath = new URL(baseUrl).pathname
+  const configPath = basePath.replace(/\/r$/, "/config")
   const missing = served.filter((request) => request.status !== 200)
   assert(missing.length === 0, `the CLI asked for ${missing.map((each) => each.path).join(", ")}`)
-  const outside = served.filter((request) => !request.path.startsWith(`${basePath}/`))
+  const outside = served.filter(
+    (request) =>
+      !request.path.startsWith(`${basePath}/`) && !request.path.startsWith(`${configPath}/`),
+  )
   assert(outside.length === 0, `the CLI asked for ${outside.map((each) => each.path).join(", ")}`)
-  return new Set(served.map((request) => request.path.slice(basePath.length + 1)))
+  return new Set(
+    served.map((request) =>
+      request.path.startsWith(`${configPath}/`)
+        ? `config/${request.path.slice(configPath.length + 1)}`
+        : request.path.slice(basePath.length + 1),
+    ),
+  )
 }
 
 /** Scaffolds a fresh Vite React app with Tailwind v4 and the @ alias, as the shadcn Vite guide does. */

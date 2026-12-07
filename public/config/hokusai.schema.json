@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/config/hokusai.schema.json",
+  "$id": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/config/hokusai.schema.json",
   "title": "Hokusai project configuration",
   "description": "The design system's source of truth in a project: a preset, the token values that differ from it, and the project defaults. Change it with `npx hokusai-ui refresh`.",
   "type": "object",

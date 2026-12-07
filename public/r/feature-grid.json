@@ -17,7 +17,7 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/marketing-layout.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/marketing-layout.json"
   ],
   "categories": [
     "marketing"

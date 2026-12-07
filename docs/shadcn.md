@@ -5,7 +5,7 @@ Hokusai is a shadcn-compatible registry, and the [Hokusai CLI](../README.md#inst
 You need a React project with Tailwind CSS v4 and an `@/*` import alias, as in the shadcn/ui [Vite](https://ui.shadcn.com/docs/installation/vite) or [Next.js](https://ui.shadcn.com/docs/installation/next) setup. Then:
 
 ```sh
-npx shadcn@4.23.1 init https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/hokusai.json
+npx shadcn@4.23.1 init https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/hokusai.json
 ```
 
 That one command adds the token layer, the motion utilities, the base styles, `cn()` and the default preset to your stylesheet, installs the fonts and `src/lib/hokusai-defaults.ts` (the default props the components read), and registers the `@hokusai` namespace in `components.json`. Start from another preset with `hokusai-ember.json` or `hokusai-ledger.json` in place of `hokusai.json`. Then add components:

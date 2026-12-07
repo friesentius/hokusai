@@ -17,14 +17,14 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/app-shell.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/badge.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/button.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/card.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/page-header.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/progress.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/sample-data.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/table.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/app-shell.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/badge.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/button.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/card.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/page-header.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/progress.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/sample-data.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/table.json"
   ],
   "categories": [
     "account"

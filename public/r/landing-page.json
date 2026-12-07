@@ -14,14 +14,14 @@
     }
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/cta-band.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/faq.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/feature-grid.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/hero.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/pricing.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/site-footer.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/site-header.json",
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/testimonials.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/cta-band.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/faq.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/feature-grid.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/hero.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/pricing.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/site-footer.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/site-header.json",
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/testimonials.json"
   ],
   "categories": [
     "marketing"

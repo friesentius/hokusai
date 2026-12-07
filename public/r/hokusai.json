@@ -11,7 +11,7 @@
     "@fontsource-variable/geist-mono"
   ],
   "registryDependencies": [
-    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"
+    "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/utils.json"
   ],
   "config": {
     "style": "base-nova",
@@ -21,7 +21,7 @@
       "cssVariables": true
     },
     "registries": {
-      "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/{name}.json"
+      "@hokusai": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/{name}.json"
     }
   },
   "files": [

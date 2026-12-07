@@ -1,6 +1,6 @@
 {
   "name": "hokusai-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Set up Hokusai, the token-driven React + Tailwind design system, and add its components to your project.",
   "license": "MIT",
   "type": "module",

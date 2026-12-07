@@ -6,7 +6,7 @@ A Hokusai project keeps its design system in one file, `hokusai.json`, at the pr
 
 `npx hokusai-ui init` sets Hokusai up and writes `hokusai.json`. It decides the setup in this order:
 
-1. **The project already has a `hokusai.json`**, as a fresh clone or a planning tool leaves it. `init` applies it as it is and never asks. `--preset`, `--config` and `--open` are refused: changing an existing system is `refresh`'s job.
+1. **The project already has a `hokusai.json`.** A project a planning tool started, with `hokusai.json` but no Hokusai setup yet, is set up from it as it is, without asking for a preset. A project already set up, such as a fresh clone, carries the generated files too, so `init` changes nothing; `init --force` writes the stylesheet's tokens and the defaults module again from `hokusai.json` (at a terminal, `init` asks before it does). `--preset`, `--config` and `--open` are refused: changing an existing system is `refresh`'s job.
 2. **`--config ./hokusai.json`** sets the project up from a file you bring, whole or partial: what it leaves out takes the preset's recommendation.
 3. **`--open`** opens the visual setup in your browser (below).
 4. **`--yes`**, or a run without a terminal (an agent, CI), takes the preset's recommended setup. `--preset ember` or `--preset ledger` picks the preset; `sumi` is the default.

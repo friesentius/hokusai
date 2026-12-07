@@ -197,7 +197,9 @@ describe("the terminal setup", () => {
   it("sets every control to its nearest size from one answer, and asks again on a bad one", async () => {
     // Questions, then preset 3 (ledger), Large, then Enter for the rest, with one typo.
     const { io, asked } = typing(["2", "3", "9", "3", "", "", ""])
-    const { preset, defaults } = await askSetup(io, catalogue, "sumi")
+    const answered = await askSetup(io, catalogue, "sumi")
+    if (answered === "visual") throw new Error("the visual setup was not offered")
+    const { preset, defaults } = answered
     expect(preset).toBe("ledger")
     expect(defaults.button?.size).toBe("lg")
     expect(defaults.input?.size).toBe("lg")
@@ -209,5 +211,18 @@ describe("the terminal setup", () => {
       recommendedConfig(catalogue, "ledger").defaults?.tabs?.variant,
     )
     expect(asked).toHaveLength(7)
+  })
+
+  it("offers the visual setup first when the CLI has it, and Enter takes it", async () => {
+    expect(await askSetup(typing([""]).io, catalogue, "ember", { visual: true })).toBe("visual")
+    // The other two follow it: the questions, then the recommended setup.
+    expect(await askSetup(typing(["3"]).io, catalogue, "ember", { visual: true })).toEqual({
+      preset: "ember",
+      defaults: recommendedConfig(catalogue, "ember").defaults,
+    })
+    const { io, asked } = typing(["2", "", "", "", "", ""])
+    const answered = await askSetup(io, catalogue, "ember", { visual: true })
+    expect(answered).not.toBe("visual")
+    expect(asked).toHaveLength(6)
   })
 })

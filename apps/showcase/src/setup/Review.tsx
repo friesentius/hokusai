@@ -117,7 +117,11 @@ export function Review({ builder, setup }: { builder: Builder; setup: Setup }) {
     const params = new URLSearchParams(window.location.search)
     if (component) params.set("component", component)
     else params.delete("component")
-    window.history.replaceState(null, "", `${window.location.pathname}?${params}`)
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?${params}${window.location.hash}`,
+    )
     setup.setStep(step)
   }
   const tokenRow = (change: (typeof changes)[number]): Row => ({

@@ -18,5 +18,11 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["scripts", "config", "apps/showcase/vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "scripts",
+    "config",
+    "apps/showcase/vite.config.ts",
+    "apps/showcase/vite.setup.config.ts",
+    "vitest.config.ts"
+  ]
 }

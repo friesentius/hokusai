@@ -27,4 +27,5 @@ jobs:
           fi
       - run: npm run generate:check
       - run: npm run registry:e2e -- --release
+      - run: npx playwright install --with-deps chromium
       - run: npm run cli:e2e -- --release

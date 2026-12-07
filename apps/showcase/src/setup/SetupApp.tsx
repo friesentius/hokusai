@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -6,8 +6,10 @@ import {
   DownloadIcon,
   FileUpIcon,
   MoonIcon,
+  SendIcon,
   RotateCcwIcon,
   SunIcon,
+  XIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -34,8 +36,17 @@ import { Segmented } from "../panel/controls.tsx"
 import { PresetPicker } from "../panel/PresetPicker.tsx"
 import { PortalContext } from "../preview/portal.ts"
 import { Changes } from "./Changes.tsx"
+import { CliError, useCli, type Cli } from "./cli.ts"
 import { ComponentsStep } from "./ComponentsStep.tsx"
-import { configText, download, PROPOSAL_FILE, readConfig, type SetupValues } from "./config.ts"
+import {
+  configOf,
+  configText,
+  download,
+  PROPOSAL_FILE,
+  readConfig,
+  valuesOf,
+  type SetupValues,
+} from "./config.ts"
 import { Review } from "./Review.tsx"
 import { SetupPreview } from "./SetupPreview.tsx"
 import {
@@ -90,6 +101,38 @@ function scrollIntoView(element: HTMLButtonElement | null) {
   element?.scrollIntoView({ block: "nearest", inline: "nearest" })
 }
 
+/** How far a scrolling rail fades at an edge that has more steps beyond it: a step's scroll-mx-6. */
+const RAIL_FADE = "1.5rem"
+
+/**
+ * Which ends of a scrolling rail hide steps, kept current as it scrolls and resizes, so the rail
+ * fades there instead of cutting a step's label off at its edge.
+ */
+function useHiddenEnds() {
+  const [ends, setEnds] = useState({ start: false, end: false })
+  const ref = useCallback((rail: HTMLElement | null) => {
+    if (!rail) return
+    const measure = () => {
+      const start = rail.scrollLeft > 1
+      const end = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1
+      setEnds((was) => (was.start === start && was.end === end ? was : { start, end }))
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(rail)
+    if (rail.firstElementChild) observer.observe(rail.firstElementChild)
+    rail.addEventListener("scroll", measure, { passive: true })
+    return () => {
+      observer.disconnect()
+      rail.removeEventListener("scroll", measure)
+    }
+  }, [])
+  const mask =
+    ends.start || ends.end
+      ? `linear-gradient(to right, ${ends.start ? `transparent, #000 ${RAIL_FADE}` : "#000"}, ${ends.end ? `#000 calc(100% - ${RAIL_FADE}), transparent` : "#000"})`
+      : undefined
+  return { ref, style: mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined }
+}
+
 function StepRail({
   builder,
   setup,
@@ -100,8 +143,14 @@ function StepRail({
   project?: SetupValues
 }) {
   const current = stepIndex(setup.step)
+  const rail = useHiddenEnds()
   return (
-    <nav aria-label="Setup steps" className="min-w-0 flex-1 overflow-x-auto">
+    <nav
+      ref={rail.ref}
+      aria-label="Setup steps"
+      className="min-w-0 flex-1 overflow-x-auto"
+      style={rail.style}
+    >
       <ol className="flex w-max items-center gap-0.5 md:gap-1 md:px-1 lg:mx-auto">
         {steps.map((step, index) => {
           const done = index < current
@@ -122,7 +171,7 @@ function StepRail({
                 aria-current={index === current ? "step" : undefined}
                 onClick={() => setup.setStep(step.id)}
                 className={cn(
-                  "flex h-9 cursor-pointer items-center rounded-md px-1 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground focus-ring outline-none select-none md:px-2",
+                  "flex h-9 cursor-pointer scroll-mx-6 items-center rounded-md px-1 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground focus-ring outline-none select-none md:px-2",
                   "transition-[color,background-color] duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
                   "aria-[current=step]:bg-accent aria-[current=step]:text-foreground",
                 )}
@@ -227,22 +276,72 @@ function recommendationFor(builder: Builder, setup: Setup, project?: SetupValues
 function FinishDialog({
   open,
   onOpenChange,
-  text,
+  values,
   project,
+  cli,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The hokusai.json the setup ends with. */
-  text: string
+  /** What the setup ends with. */
+  values: SetupValues
   project?: SetupValues
+  /** The CLI that opened the page, which takes the result instead of a download. */
+  cli?: Cli
 }) {
+  const [problems, setProblems] = useState<string[]>([])
+  const [sending, setSending] = useState(false)
+  const text = configText(values)
   const file = project ? PROPOSAL_FILE : "hokusai.json"
   const command = project ? `${HOKUSAI} refresh --config ./${PROPOSAL_FILE}` : `${HOKUSAI} init`
+  const title = project ? "Your refresh is ready" : "Your setup is ready"
+
+  if (cli) {
+    const send = async () => {
+      setSending(true)
+      try {
+        await cli.finish(configOf(values))
+      } catch (error) {
+        setProblems(error instanceof CliError ? error.problems : [String(error)])
+      } finally {
+        setSending(false)
+      }
+    }
+    return (
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setProblems([])
+          onOpenChange(next)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>
+              {project
+                ? "The Hokusai CLI that opened this page writes hokusai.json, the stylesheet's tokens and the defaults module together, and lists them to commit."
+                : "The Hokusai CLI that opened this page sets your project up from it: it writes hokusai.json, the stylesheet's tokens and the defaults module, and lists them to commit."}
+            </DialogDescription>
+          </DialogHeader>
+          <Problems problems={problems} title="The CLI did not take it:" />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Not yet
+            </Button>
+            <Button onClick={send} disabled={sending}>
+              <SendIcon aria-hidden />
+              {project ? "Apply the changes" : "Set the project up"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    )
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{project ? "Your refresh is ready" : "Your setup is ready"}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {project
               ? `Download ${file} into your project and run the refresh there. It shows every change and where it lands, and writes nothing until you say yes.`
@@ -261,6 +360,21 @@ function FinishDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** Reasons something could not be used, announced as they appear. */
+function Problems({ problems, title }: { problems: string[]; title: string }) {
+  if (!problems.length) return null
+  return (
+    <div role="alert" className="flex flex-col gap-1 text-[0.8125rem] text-destructive">
+      <p className="font-medium">{title}</p>
+      <ul className="list-disc ps-5">
+        {problems.map((problem) => (
+          <li key={problem}>{problem}</li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -302,36 +416,128 @@ function OpenConfig({
         <FileUpIcon aria-hidden />
         Open hokusai.json
       </Button>
-      {problems.length ? (
-        <div role="alert" className="flex flex-col gap-1 text-[0.8125rem] text-destructive">
-          <p className="font-medium">That file is not a hokusai.json this release can use:</p>
-          <ul className="list-disc ps-5">
-            {problems.map((problem) => (
-              <li key={problem}>{problem}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <Problems problems={problems} title="That file is not a hokusai.json this release can use:" />
     </div>
   )
 }
 
-/** The refresh before a project is open: what it is for, and the way to open one. */
-function OpenProject({ onOpen }: { onOpen: (values: SetupValues) => void }) {
+/**
+ * A page of its own instead of the steps: the header, and a message with what to do next.
+ */
+function Notice({
+  builder,
+  title,
+  eyebrow,
+  heading,
+  children,
+}: {
+  builder: Builder
+  title: string
+  eyebrow: string
+  heading: string
+  children: ReactNode
+}) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-5 pt-10 pb-16 sm:justify-center sm:py-16">
-      <div className="flex flex-col gap-2">
-        <p className="text-[0.8125rem] font-medium text-muted-foreground">Refresh</p>
-        <h1 className="text-3xl leading-tight font-semibold tracking-tight">
-          Change your design system
-        </h1>
-        <p className="text-[0.9375rem] text-pretty text-muted-foreground">
-          Open your project&apos;s hokusai.json. Every step starts from what it says; change what
-          you like, then review each change beside how the components look now.
+    <div className="flex min-h-svh flex-col">
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-2.5 border-b bg-card px-3 sm:px-5">
+        <Logo className="size-7" />
+        <span className="flex flex-col">
+          <span className="text-sm leading-tight font-semibold tracking-tight">Hokusai</span>
+          <span className="text-xs leading-tight text-muted-foreground">{title}</span>
+        </span>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="ms-auto shrink-0"
+          aria-label={builder.mode === "dark" ? "Light mode" : "Dark mode"}
+          onClick={() => builder.setMode(builder.mode === "dark" ? "light" : "dark")}
+        >
+          {builder.mode === "dark" ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
+        </Button>
+      </header>
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-5 pt-10 pb-16 sm:pt-16 lg:justify-center lg:py-16">
+        <div className="flex flex-col gap-2">
+          <p className="text-[0.8125rem] font-medium text-muted-foreground">{eyebrow}</p>
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance">
+            {heading}
+          </h1>
+        </div>
+        {children}
+      </main>
+    </div>
+  )
+}
+
+const noticeText = "text-[0.9375rem] text-pretty text-muted-foreground"
+
+/**
+ * The page when the CLI opened it and the steps are not the thing to show: while it connects,
+ * once it is done, and when the CLI is gone.
+ */
+function CliNotice({ builder, cli, title }: { builder: Builder; cli: Cli; title: string }) {
+  const { state } = cli
+  if (state.status === "finished") {
+    const refresh = state.session.mode === "refresh"
+    return (
+      <Notice builder={builder} title={title} eyebrow="Done" heading="Back to your terminal">
+        <p className={noticeText}>
+          {refresh
+            ? "The Hokusai CLI is writing hokusai.json, the stylesheet's tokens and the defaults module, and lists the files to commit together. You can close this tab."
+            : "The Hokusai CLI is setting your project up: it writes hokusai.json, the stylesheet's tokens and the defaults module, and lists the files to commit together. You can close this tab."}
         </p>
-      </div>
+      </Notice>
+    )
+  }
+  if (state.status === "cancelled") {
+    return (
+      <Notice builder={builder} title={title} eyebrow="Cancelled" heading="Nothing changed">
+        <p className={noticeText}>
+          The Hokusai CLI stopped without writing anything. You can close this tab.
+        </p>
+      </Notice>
+    )
+  }
+  if (state.status === "failed") {
+    return (
+      <Notice
+        builder={builder}
+        title={title}
+        eyebrow="Not connected"
+        heading="This page has lost the Hokusai CLI"
+      >
+        <p className={noticeText}>
+          Each run of the CLI opens its own page, which works only while that run waits for it. Run
+          the command again, and use the page it opens.
+        </p>
+        <Problems problems={state.problems} title="The CLI said:" />
+      </Notice>
+    )
+  }
+  return (
+    <Notice builder={builder} title={title} eyebrow="Connecting" heading="Reading your project">
+      <p className={noticeText}>Asking the Hokusai CLI for your project&apos;s design system.</p>
+    </Notice>
+  )
+}
+
+/** The refresh before a project is open: what it is for, and the way to open one. */
+function OpenProject({
+  builder,
+  title,
+  onOpen,
+}: {
+  builder: Builder
+  title: string
+  onOpen: (values: SetupValues) => void
+}) {
+  return (
+    <Notice builder={builder} title={title} eyebrow="Refresh" heading="Change your design system">
+      <p className={noticeText}>
+        Open your project&apos;s hokusai.json. Every step starts from what it says; change what you
+        like, then review each change beside how the components look now.
+      </p>
       <OpenConfig onOpen={onOpen} variant="default" />
-    </main>
+    </Notice>
   )
 }
 
@@ -371,12 +577,12 @@ export function SetupApp() {
   // setup's choices: set before the browser paints, and the preview renders again to read them.
   useLayoutEffect(() => setProjectDefaults(setup.defaults), [setup.defaults])
 
-  // A refresh starts from the project's values; the setup takes a file's values as choices over
-  // its preset's recommendation.
-  const open = (values: SetupValues) => {
+  // A refresh starts from the project's values, with any proposal it was run with; the setup
+  // takes a file's values as choices over its preset's recommendation.
+  const open = (values: SetupValues, proposal?: SetupValues) => {
     if (refreshing) {
-      builder.load(values.base, values.tokens)
-      setup.load(values.defaults)
+      builder.load(values.base, values.tokens, proposal)
+      setup.load(values.defaults, proposal?.defaults)
       setProject(values)
     } else {
       builder.open(values.base, values.tokens)
@@ -384,36 +590,40 @@ export function SetupApp() {
     }
   }
 
+  // The CLI that opened the page (init --open, refresh --open), if one did. A refresh it opened
+  // starts from the project as it is, with the proposal it was run with.
+  const cli = useCli((handed) => {
+    if (handed.mode === "setup") {
+      builder.selectPreset(handed.preset)
+      return
+    }
+    const current = valuesOf(handed.current)
+    const proposal = valuesOf(handed.proposal)
+    if (current.values && proposal.values) open(current.values, proposal.values)
+    else return [...(current.problems ?? []), ...(proposal.problems ?? [])]
+  })
+  const session =
+    cli?.state.status === "ready" || cli?.state.status === "finished"
+      ? cli.state.session
+      : undefined
+
   const index = stepIndex(setup.step)
   const step = steps[index] ?? steps[0]
   const previous = steps[index - 1]
   const next = steps[index + 1]
   const recommended = recommendationFor(builder, setup, project)
-  const text = configText({ base: builder.base, tokens: builder.draft, defaults: setup.defaults })
+  const values: SetupValues = {
+    base: builder.base,
+    tokens: builder.draft,
+    defaults: setup.defaults,
+  }
   const title = refreshing ? "Refresh" : "Project setup"
 
+  if (cli && (cli.state.status !== "ready" || (refreshing && !project))) {
+    return <CliNotice builder={builder} cli={cli} title={title} />
+  }
   if (refreshing && !project) {
-    return (
-      <div className="flex min-h-svh flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-2.5 border-b bg-card px-3 sm:px-5">
-          <Logo className="size-7" />
-          <span className="flex flex-col">
-            <span className="text-sm leading-tight font-semibold tracking-tight">Hokusai</span>
-            <span className="text-xs leading-tight text-muted-foreground">{title}</span>
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="ms-auto shrink-0"
-            aria-label={builder.mode === "dark" ? "Light mode" : "Dark mode"}
-            onClick={() => builder.setMode(builder.mode === "dark" ? "light" : "dark")}
-          >
-            {builder.mode === "dark" ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
-          </Button>
-        </header>
-        <OpenProject onOpen={open} />
-      </div>
-    )
+    return <OpenProject builder={builder} title={title} onOpen={open} />
   }
 
   return (
@@ -436,6 +646,18 @@ export function SetupApp() {
         >
           {builder.mode === "dark" ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
         </Button>
+        {cli ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0 max-sm:px-2"
+            aria-label="Cancel, writing nothing"
+            onClick={() => void cli.cancel()}
+          >
+            <XIcon aria-hidden />
+            <span className="max-sm:hidden">Cancel</span>
+          </Button>
+        ) : null}
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row">
@@ -480,14 +702,16 @@ export function SetupApp() {
               {setup.step === "review" ? (
                 project ? (
                   <p className="text-sm/relaxed text-pretty text-muted-foreground">
-                    Every change is listed beside the components as they are now. Finish to download
-                    the proposal and the command that applies it.
+                    {cli
+                      ? "Every change is listed beside the components as they are now, with where it lands in your code. Finish to apply it to your project."
+                      : "Every change is listed beside the components as they are now. Finish to download the proposal and the command that applies it."}
                   </p>
                 ) : (
                   <>
                     <p className="text-sm/relaxed text-pretty text-muted-foreground">
-                      Every choice is listed in the review, with the hokusai.json the setup writes.
-                      Finish to download it and the command that sets your project up from it.
+                      {cli
+                        ? "Every choice is listed in the review, with the hokusai.json the setup writes. Finish to set your project up from it."
+                        : "Every choice is listed in the review, with the hokusai.json the setup writes. Finish to download it and the command that sets your project up from it."}
                     </p>
                     <p className="text-sm/relaxed text-pretty text-muted-foreground">
                       Starting from a hokusai.json you already have? Open it, and every step takes
@@ -547,7 +771,14 @@ export function SetupApp() {
         {setup.step === "review" ? (
           <main aria-label={project ? "Changes" : "Review"} className="min-w-0 flex-1">
             {project ? (
-              <Changes builder={builder} setup={setup} project={project} />
+              <Changes
+                builder={builder}
+                setup={setup}
+                project={project}
+                cli={cli}
+                adopted={session?.mode === "refresh" && session.adopted}
+                onApply={() => setFinished(true)}
+              />
             ) : (
               <Review builder={builder} setup={setup} />
             )}
@@ -586,7 +817,13 @@ export function SetupApp() {
           </main>
         )}
       </div>
-      <FinishDialog open={finished} onOpenChange={setFinished} text={text} project={project} />
+      <FinishDialog
+        open={finished}
+        onOpenChange={setFinished}
+        values={values}
+        project={project}
+        cli={cli}
+      />
     </div>
   )
 }

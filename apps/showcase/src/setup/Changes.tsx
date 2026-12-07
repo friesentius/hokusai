@@ -1,14 +1,16 @@
-import { useState } from "react"
-import { ChevronDownIcon, DownloadIcon, PencilIcon, Undo2Icon } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ChevronDownIcon, DownloadIcon, PencilIcon, SendIcon, Undo2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
-import type { Change } from "../../../../packages/cli/lib/config.js"
+import type { Change, HokusaiConfig } from "../../../../packages/cli/lib/config.js"
+import type { PlannedChange } from "../../../../packages/cli/lib/refresh.js"
 import { HOKUSAI } from "../../../../registry/release.ts"
 import type { Preset } from "../../../../tokens/preset.ts"
 import { tokenByName, type TokenName } from "../../../../tokens/schema.ts"
 import type { Builder } from "../builder.ts"
 import { CopyButton } from "../panel/CopyButton.tsx"
+import type { Cli } from "./cli.ts"
 import { ComparePreview } from "./ComparePreview.tsx"
 import { changesBetween, configText, download, PROPOSAL_FILE, type SetupValues } from "./config.ts"
 import { componentDefaults, type DefaultsComponent } from "../../../../registry/defaults.ts"
@@ -43,8 +45,57 @@ function Value({ value, colour }: { value: string; colour: boolean }) {
   )
 }
 
+/** A change's identity, the same in this page's list and in the CLI's plan. */
+function keyOf(change: Change): string {
+  if (change.kind === "token") return `token.${change.group}.${change.name}`
+  if (change.kind === "default") return `default.${change.component}.${change.prop}`
+  return "preset"
+}
+
+/** Up to three places, as `file:line`, and how many more. */
+function places(list: { file: string; line: number }[]): string {
+  const shown = list.slice(0, 3).map((place) => `${place.file}:${place.line}`)
+  return list.length > 3 ? `${shown.join(", ")} and ${list.length - 3} more` : shown.join(", ")
+}
+
+/** Where a change lands in the project's code, as the CLI found it. */
+function impactOf(planned: PlannedChange | undefined): string | undefined {
+  const impact = planned?.impact
+  if (!impact) return undefined
+  if ("follow" in impact) {
+    const parts = [
+      impact.follow === 0
+        ? "No call site leaves it out."
+        : `${impact.follow} call site${impact.follow === 1 ? "" : "s"} in ${impact.followFiles} file${impact.followFiles === 1 ? "" : "s"} leave${impact.follow === 1 ? "s" : ""} it out and change${impact.follow === 1 ? "s" : ""}.`,
+    ]
+    if (impact.pinned.length) {
+      parts.push(
+        `${impact.pinned.length} pass${impact.pinned.length === 1 ? "es" : ""} a value of ${impact.pinned.length === 1 ? "its" : "their"} own and stay${impact.pinned.length === 1 ? "s" : ""}: ${places(impact.pinned)}.`,
+      )
+    }
+    if (impact.unknown.length) {
+      parts.push(
+        `${impact.unknown.length} may pass one as the app runs: ${places(impact.unknown)}.`,
+      )
+    }
+    return parts.join(" ")
+  }
+  if (impact.shadowed.length) {
+    return `${impact.shadowed.length} className override${impact.shadowed.length === 1 ? " replaces" : "s replace"} it: ${places(impact.shadowed)}.`
+  }
+  return undefined
+}
+
 /** One change as a row: what it is, its value now and proposed, and a way to keep it as it is. */
-function ChangeRow({ change, onKeep }: { change: Change; onKeep: () => void }) {
+function ChangeRow({
+  change,
+  impact,
+  onKeep,
+}: {
+  change: Change
+  impact?: string
+  onKeep: () => void
+}) {
   let label: string
   let detail: string
   let from: string
@@ -96,6 +147,9 @@ function ChangeRow({ change, onKeep }: { change: Change; onKeep: () => void }) {
         <Undo2Icon aria-hidden />
         Keep
       </Button>
+      {impact ? (
+        <p className="basis-full pb-1 text-xs text-pretty text-muted-foreground">{impact}</p>
+      ) : null}
     </li>
   )
 }
@@ -108,10 +162,18 @@ export function Changes({
   builder,
   setup,
   project,
+  cli,
+  adopted = false,
+  onApply,
 }: {
   builder: Builder
   setup: Setup
   project: SetupValues
+  /** The CLI that opened the page: it says where each change lands, and applies the proposal. */
+  cli?: Cli
+  /** Whether the project has no hokusai.json yet, so applying adopts it. */
+  adopted?: boolean
+  onApply: () => void
 }) {
   const proposal: SetupValues = {
     base: builder.base,
@@ -170,6 +232,25 @@ export function Changes({
     })
   const command = `${HOKUSAI} refresh --config ./${PROPOSAL_FILE}`
 
+  // Where each change lands, from the CLI that opened the page, for the proposal as it stands.
+  const [plan, setPlan] = useState<{ text: string; changes: Map<string, PlannedChange> }>()
+  useEffect(() => {
+    if (!cli) return
+    let live = true
+    const timer = window.setTimeout(() => {
+      cli.plan(JSON.parse(text) as HokusaiConfig).then(
+        (planned) =>
+          live && setPlan({ text, changes: new Map(planned.map((each) => [keyOf(each), each])) }),
+        () => live && setPlan(undefined),
+      )
+    }, 200)
+    return () => {
+      live = false
+      window.clearTimeout(timer)
+    }
+  }, [cli, text])
+  const planned = plan?.text === text ? plan.changes : undefined
+
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-10 px-5 pt-10 pb-20 sm:px-10">
       <div className="flex max-w-3xl flex-col gap-2">
@@ -178,7 +259,10 @@ export function Changes({
         <p className="text-[0.9375rem] text-pretty text-muted-foreground">
           {changes.length === 0
             ? "The proposal is what your hokusai.json already says. Go back to any step to change something."
-            : `${changes.length} change${changes.length === 1 ? "" : "s"} to your hokusai.json. Running the refresh shows where each one lands in your code before it writes anything.`}
+            : `${changes.length} change${changes.length === 1 ? "" : "s"} to your hokusai.json. ${cli ? "Each one says where it lands in your code." : "Running the refresh shows where each one lands in your code before it writes anything."}`}
+          {adopted
+            ? " Your project has no hokusai.json yet: applying writes one, read back from the project as it is."
+            : ""}
         </p>
       </div>
 
@@ -215,6 +299,7 @@ export function Changes({
                               : "preset"
                         }
                         change={change}
+                        impact={impactOf(planned?.get(keyOf(change)))}
                         onKeep={() => keep(change)}
                       />
                     ))}
@@ -261,21 +346,43 @@ export function Changes({
         <h2 id="changes-apply" className={heading}>
           Apply it
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">
-          Download the proposal into your project and run the refresh there. It lists every change
-          again with the call sites that follow it and the ones that keep their own value, and
-          writes hokusai.json, the stylesheet&apos;s tokens and the defaults module together only
-          when you say yes.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => download(text, PROPOSAL_FILE)} disabled={changes.length === 0}>
-            <DownloadIcon aria-hidden />
-            Download {PROPOSAL_FILE}
-          </Button>
-          <CopyButton text={command} label="Copy command" />
-        </div>
-        <pre className={pre}>{command}</pre>
-        <h3 className="mt-2 text-[0.8125rem] font-medium">{PROPOSAL_FILE}</h3>
+        {cli ? (
+          <>
+            <p className="text-sm text-pretty text-muted-foreground">
+              The Hokusai CLI that opened this page writes hokusai.json, the stylesheet&apos;s
+              tokens and the defaults module together, and lists them to commit. Call sites that
+              pass a value of their own keep it: review them after.
+            </p>
+            <Button
+              className="self-start"
+              onClick={onApply}
+              disabled={changes.length === 0 && !adopted}
+            >
+              <SendIcon aria-hidden />
+              Apply the changes
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-pretty text-muted-foreground">
+              Download the proposal into your project and run the refresh there. It lists every
+              change again with the call sites that follow it and the ones that keep their own
+              value, and writes hokusai.json, the stylesheet&apos;s tokens and the defaults module
+              together only when you say yes.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={() => download(text, PROPOSAL_FILE)} disabled={changes.length === 0}>
+                <DownloadIcon aria-hidden />
+                Download {PROPOSAL_FILE}
+              </Button>
+              <CopyButton text={command} label="Copy command" />
+            </div>
+            <pre className={pre}>{command}</pre>
+          </>
+        )}
+        <h3 className="mt-2 text-[0.8125rem] font-medium">
+          {cli ? "hokusai.json" : PROPOSAL_FILE}
+        </h3>
         <pre className={pre}>{text}</pre>
       </section>
     </div>

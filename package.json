@@ -48,6 +48,7 @@
     "tailwind-merge": "3.7.2"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.17",
     "@playwright/test": "1.65.2",
     "@tailwindcss/node": "4.3.5",
     "@tailwindcss/oxide": "4.3.5",

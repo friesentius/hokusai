@@ -337,12 +337,16 @@ export function Screen() {
   }
 
   /** The overrides a change to each token misses, as "line className", by token. */
-  function overridesByToken(planCatalogue: typeof catalogue) {
-    const dir = setUp(sumi, { "src/Screen.tsx": overrides })
+  function overridesByToken(
+    planCatalogue: typeof catalogue,
+    source: string = overrides,
+    proposal: Parameters<typeof mergeProposal>[1] = overrideProposal,
+  ) {
+    const dir = setUp(sumi, { "src/Screen.tsx": source })
     const files = projectFiles(dir, componentsJson)
     const from = resolveConfig(recommendedConfig(planCatalogue, "sumi"), planCatalogue)
     const to = resolveConfig(
-      mergeProposal(recommendedConfig(planCatalogue, "sumi"), overrideProposal, planCatalogue),
+      mergeProposal(recommendedConfig(planCatalogue, "sumi"), proposal, planCatalogue),
       planCatalogue,
     )
     const changes = planChanges(from, to, scanProject(dir, files, planCatalogue), planCatalogue)
@@ -371,6 +375,47 @@ export function Screen() {
     expect(shadowed("table-row-height")).toEqual(["45 h-6"])
     // Every Hokusai element reads the shared radius.
     expect(shadowed("radius")).toHaveLength(11)
+  })
+
+  it("follows a className passed on with the rest of a part's props", () => {
+    const shadowed = overridesByToken(
+      catalogue,
+      `import { CarouselNext } from "@/components/ui/carousel"
+import { Menu, MenuSub, MenuSubContent } from "@/components/ui/menu"
+import { TaskRows } from "@/components/ui/task-rows"
+
+export function Screen() {
+  return (
+    <>
+      <CarouselNext className="rounded-none" />
+      <Menu>
+        <MenuSub>
+          <MenuSubContent className="shadow-none">Items</MenuSubContent>
+        </MenuSub>
+      </Menu>
+      <TaskRows className="rounded-none" />
+    </>
+  )
+}
+`,
+      {
+        tokens: {
+          shared: { radius: "0" },
+          components: {
+            "button-radius": "0",
+            "popover-shadow": "none",
+            "accordion-radius": "0",
+            "slider-radius": "0",
+          },
+        },
+      },
+    )
+    // Each passes its className on to a Button, a MenuContent and an Accordion.
+    expect(shadowed("button-radius")).toEqual(["8 rounded-none"])
+    expect(shadowed("popover-shadow")).toEqual(["11 shadow-none"])
+    expect(shadowed("accordion-radius")).toEqual(["14 rounded-none"])
+    // No part's className joins the slider's radius, so the release names no readers for it.
+    expect(shadowed("slider-radius")).toEqual(shadowed("radius"))
   })
 
   it("lists a component token's overrides on every part when the release names no readers", () => {

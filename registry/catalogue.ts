@@ -35,7 +35,7 @@ export function buildCatalogue(readers: Record<string, string[]> = {}): Catalogu
     },
     tokenInfo: tokens.map((token) => ({
       ...token,
-      ...(token.name in readers ? { elements: readers[token.name] } : {}),
+      ...(readers[token.name]?.length ? { elements: readers[token.name] } : {}),
     })),
     fonts: typefaces.map(({ label, role, stack, font }) => ({
       label,

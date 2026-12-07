@@ -208,7 +208,29 @@ export function tokenReaders(root: string): Record<string, string[]> {
         locals.set(node.id.name, node.init)
       }
     }
+    const [param] = fn.params
+    const forwards = new Set<string>()
+    if (param?.type === "Identifier") forwards.add(param.name)
+    if (
+      param?.type === "ObjectPattern" &&
+      !param.properties.some((each: Node) => each.key?.name === "className")
+    ) {
+      const rest = param.properties.find((each: Node) => each.type === "RestElement")
+      if (rest?.argument.type === "Identifier") forwards.add(rest.argument.name)
+    }
     for (const node of nodes(fn.body)) {
+      if (
+        node.type === "JSXOpeningElement" &&
+        node.name.type === "JSXIdentifier" &&
+        node.attributes.some(
+          (each: Node) =>
+            each.type === "JSXSpreadAttribute" &&
+            each.argument.type === "Identifier" &&
+            forwards.has(each.argument.name),
+        )
+      ) {
+        for (const token of elementTokens(home, node.name.name)) out.add(token)
+      }
       const value =
         node.type === "JSXOpeningElement"
           ? node.attributes.find(

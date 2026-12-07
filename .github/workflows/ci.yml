@@ -2,14 +2,18 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
+  # The release workflow runs every check before it tags a release.
+  workflow_call:
 
 permissions:
   contents: read
 
+# Called by the release workflow, github.workflow is "Release", so the release's checks and the
+# CI run for the same push to main never cancel each other.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -1,15 +1,71 @@
 name: Release
 
+# A push to main releases the version in package.json, unless it is already released:
+# check, tag v<version>, check the release from its tag, publish the CLI to npm, and create the
+# GitHub release. scripts/release-plan.ts decides; run it by hand (workflow_dispatch) on main to
+# retry a run that stopped. A release tag is never moved or deleted: if the checks from the tag
+# fail, the fix ships as the next patch version.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  install:
-    name: Install the release from its tag with the shadcn CLI and the packed Hokusai CLI
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      version: ${{ steps.plan.outputs.version }}
+      published: ${{ steps.plan.outputs.published }}
+      released: ${{ steps.plan.outputs.released }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - id: plan
+        name: Plan the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release-plan.ts
+
+  # Every check CI runs, before anything is tagged.
+  check:
+    name: Check
+    needs: plan
+    if: needs.plan.outputs.mode == 'release'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  tag:
+    name: Tag the release
+    needs: [plan, check]
+    if: needs.plan.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: v${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      # Pushing fails if the tag appeared since the plan: it is never overwritten.
+      - run: |
+          git tag "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+
+  registry:
+    name: Install the release from its tag with the shadcn CLI
+    needs: [plan, tag]
+    if: ${{ !cancelled() && (needs.tag.result == 'success' || needs.plan.outputs.mode == 'resume') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,14 +74,79 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: The tag is the package version
-        run: |
-          expected="v$(node -p 'require("./package.json").version')"
-          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match the package version, $expected"
-            exit 1
-          fi
-      - run: npm run generate:check
       - run: npm run registry:e2e -- --release
+      - name: Report a failed release
+        if: failure()
+        run: |
+          message="v${{ needs.plan.outputs.version }} is tagged but failed this check from its tag, so it is not published. If the release itself is at fault, do not move or delete the tag: fix it and release the next patch version. If it is not (a network error, say), run this workflow on main to resume from the tag."
+          echo "::error::$message"
+          echo "$message" >>"$GITHUB_STEP_SUMMARY"
+
+  cli:
+    name: Run the packed Hokusai CLI against the release from its tag
+    needs: [plan, tag]
+    if: ${{ !cancelled() && (needs.tag.result == 'success' || needs.plan.outputs.mode == 'resume') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run cli:e2e -- --release
+      - name: Report a failed release
+        if: failure()
+        run: |
+          message="v${{ needs.plan.outputs.version }} is tagged but failed this check from its tag, so it is not published. If the release itself is at fault, do not move or delete the tag: fix it and release the next patch version. If it is not (a network error, say), run this workflow on main to resume from the tag."
+          echo "::error::$message"
+          echo "$message" >>"$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish the CLI to npm
+    needs: [plan, registry, cli]
+    if: ${{ !cancelled() && needs.registry.result == 'success' && needs.cli.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Trusted publishing: npm exchanges this job's OIDC token for a one-time publish token, so
+    # no npm token is stored anywhere. npmjs.com trusts friesentius/hokusai's release.yml, with no
+    # environment; see "Releasing" in the README.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      # No dependency cache here: the job that publishes installs only from the lockfile.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: npm supports trusted publishing (11.5.1 or later)
+        run: |
+          npm --version
+          node -e '
+            const [major, minor, patch] = process.argv[1].split(".").map(Number)
+            process.exit(major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))) ? 0 : 1)
+          ' "$(npm --version)"
+      # Packing runs the CLI's prepack, which needs the root dependencies to build the visual setup.
+      - run: npm ci
+      - if: needs.plan.outputs.published != 'true'
+        run: npm publish ./packages/cli
+      - name: Report a failed publish
+        if: failure()
+        run: |
+          message="v${{ needs.plan.outputs.version }} is tagged and passed its checks, but did not publish to npm. Fix the cause (for example the trusted publisher on npmjs.com), then rerun this workflow on main: it resumes from the tag."
+          echo "::error::$message"
+          echo "$message" >>"$GITHUB_STEP_SUMMARY"
+
+  github-release:
+    name: Create the GitHub release
+    needs: [plan, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.plan.outputs.released != 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v${{ needs.plan.outputs.version }}
+    steps:
+      - run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes

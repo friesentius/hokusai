@@ -31,7 +31,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { parseArgs } from "node:util"
 
-import { chromium, type Page } from "playwright"
+import { chromium, type Page } from "@playwright/test"
 
 import cli from "../packages/cli/package.json" with { type: "json" }
 import {

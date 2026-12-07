@@ -101,6 +101,38 @@ function scrollIntoView(element: HTMLButtonElement | null) {
   element?.scrollIntoView({ block: "nearest", inline: "nearest" })
 }
 
+/** How far a scrolling rail fades at an edge that has more steps beyond it: a step's scroll-mx-6. */
+const RAIL_FADE = "1.5rem"
+
+/**
+ * Which ends of a scrolling rail hide steps, kept current as it scrolls and resizes, so the rail
+ * fades there instead of cutting a step's label off at its edge.
+ */
+function useHiddenEnds() {
+  const [ends, setEnds] = useState({ start: false, end: false })
+  const ref = useCallback((rail: HTMLElement | null) => {
+    if (!rail) return
+    const measure = () => {
+      const start = rail.scrollLeft > 1
+      const end = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1
+      setEnds((was) => (was.start === start && was.end === end ? was : { start, end }))
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(rail)
+    if (rail.firstElementChild) observer.observe(rail.firstElementChild)
+    rail.addEventListener("scroll", measure, { passive: true })
+    return () => {
+      observer.disconnect()
+      rail.removeEventListener("scroll", measure)
+    }
+  }, [])
+  const mask =
+    ends.start || ends.end
+      ? `linear-gradient(to right, ${ends.start ? `transparent, #000 ${RAIL_FADE}` : "#000"}, ${ends.end ? `#000 calc(100% - ${RAIL_FADE}), transparent` : "#000"})`
+      : undefined
+  return { ref, style: mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined }
+}
+
 function StepRail({
   builder,
   setup,
@@ -111,8 +143,14 @@ function StepRail({
   project?: SetupValues
 }) {
   const current = stepIndex(setup.step)
+  const rail = useHiddenEnds()
   return (
-    <nav aria-label="Setup steps" className="min-w-0 flex-1 overflow-x-auto">
+    <nav
+      ref={rail.ref}
+      aria-label="Setup steps"
+      className="min-w-0 flex-1 overflow-x-auto"
+      style={rail.style}
+    >
       <ol className="flex w-max items-center gap-0.5 md:gap-1 md:px-1 lg:mx-auto">
         {steps.map((step, index) => {
           const done = index < current
@@ -133,7 +171,7 @@ function StepRail({
                 aria-current={index === current ? "step" : undefined}
                 onClick={() => setup.setStep(step.id)}
                 className={cn(
-                  "flex h-9 cursor-pointer items-center rounded-md px-1 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground focus-ring outline-none select-none md:px-2",
+                  "flex h-9 cursor-pointer scroll-mx-6 items-center rounded-md px-1 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground focus-ring outline-none select-none md:px-2",
                   "transition-[color,background-color] duration-fast ease-standard hover:bg-accent hover:text-accent-foreground",
                   "aria-[current=step]:bg-accent aria-[current=step]:text-foreground",
                 )}

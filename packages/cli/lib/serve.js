@@ -46,7 +46,7 @@ const SECURITY_HEADERS = {
 
 /**
  * @typedef {{ body: Buffer, type: string }} StaticFile
- * @typedef {{ files: Map<string, StaticFile>, release: string }} Bundle
+ * @typedef {{ files: Map<string, StaticFile> }} Bundle
  * @typedef {{ action: "finish", value: unknown } | { action: "cancel" } | { action: "interrupt" }} Outcome
  * @typedef {{
  *   session: object,
@@ -90,7 +90,7 @@ export function readBundle(dir = SETUP_DIR) {
   }
   const index = files.get("/index.html")
   if (index) files.set("/", index)
-  return { files, release: VERSION }
+  return { files }
 }
 
 /**
@@ -215,6 +215,8 @@ export async function serveSetup(bundle, handlers, page) {
         throw new HttpError(415, "Send JSON.")
       }
       const body = await readJson(request)
+      // Another answer may have arrived while this body was read: only the first one counts.
+      if (spent) throw new HttpError(410, "This session has ended. Run the command again.")
       if (url.pathname === "/api/plan" && handlers.plan) {
         json(200, handlers.plan(body))
         return

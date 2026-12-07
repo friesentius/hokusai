@@ -53,7 +53,7 @@ import {
 } from "./project.js"
 import { askSetup } from "./questions.js"
 import { adoptProject, driftOf, formatPlan, planChanges, scanProject } from "./refresh.js"
-import { openBrowser, readBundle, serveSetup, SETUP_DIR } from "./serve.js"
+import { openBrowser, readBundle, serveSetup } from "./serve.js"
 
 export const USAGE = `Usage: hokusai <command> [options]
 
@@ -262,6 +262,20 @@ function sentConfig(body) {
 }
 
 /**
+ * Whether this copy of the CLI can serve the visual setup: its page is built in, for this
+ * release. Only then is it offered at the terminal.
+ */
+function canServeSetup() {
+  try {
+    readBundle()
+    return true
+  } catch (error) {
+    if (error instanceof UsageError) return false
+    throw error
+  }
+}
+
+/**
  * Serves the visual setup, opens it in the browser and waits for the person to finish there.
  * @param {Parameters<typeof serveSetup>[1]} handlers
  * @param {string} page The page's address on the server, such as `/?setup`.
@@ -382,7 +396,7 @@ async function init(options) {
       const { io, close } = terminalIo()
       try {
         chosen = await askSetup(io, catalogue, named, {
-          visual: existsSync(path.join(SETUP_DIR, "index.html")),
+          visual: canServeSetup(),
         })
       } finally {
         close()

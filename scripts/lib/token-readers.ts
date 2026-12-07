@@ -30,6 +30,14 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 const names = (source: string, property: string) =>
   new RegExp(`${escape(property)}(?![\\w-])`).test(source)
 
+/**
+ * Whether a class list reads a custom property, as `var(--x)` or `(--x)` does. A class that sets
+ * it, such as Table's `[--table-row-height:...]` for its density, hands a value down to the
+ * parts that read it: a `className` on the setter does not replace the token there.
+ */
+const reads = (source: string, property: string) =>
+  new RegExp(`${escape(property)}(?![\\w-])(?!\\s*:)`).test(source)
+
 type Node = { type: string; start: number; end: number; [key: string]: any }
 
 /** Every node under `node`, itself included. */
@@ -128,7 +136,7 @@ export function tokenReaders(root: string): Record<string, string[]> {
   }
   const tokensIn = (text: string) => {
     const out = new Set<string>()
-    for (const token of componentTokens) if (names(text, `--${token}`)) out.add(token)
+    for (const token of componentTokens) if (reads(text, `--${token}`)) out.add(token)
     for (const { pattern, tokens } of utilities) {
       if (pattern.test(text)) for (const token of tokens) out.add(token)
     }

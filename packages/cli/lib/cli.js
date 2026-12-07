@@ -525,9 +525,9 @@ async function check(options) {
 const isPresetFile = (value) => /^\.{0,2}\//.test(value) || value.endsWith(".json")
 
 /**
- * The proposal a --preset value makes: a shipped preset by name (with or without the `preset-`
- * its registry item carries), or an exported preset file, read back into the shipped preset
- * nearest it and the values that differ, keeping the project's defaults.
+ * The proposal a --preset value makes: a shipped preset by its name, or an exported preset file,
+ * read back into the shipped preset nearest it and the values that differ, keeping the project's
+ * defaults.
  * @param {string} value
  * @param {HokusaiConfig} current
  * @param {Catalogue} catalogue
@@ -535,8 +535,14 @@ const isPresetFile = (value) => /^\.{0,2}\//.test(value) || value.endsWith(".jso
  */
 function presetProposal(value, current, catalogue) {
   if (!isPresetFile(value)) {
+    const named = value.replace(/^preset-/, "")
+    if (named !== value && catalogue.presets.some((each) => each.name === named)) {
+      throw new UsageError(
+        `--preset takes the preset's name, not its registry item: run ${COMMAND} refresh --preset ${named}.`,
+      )
+    }
     try {
-      return { preset: presetOf(catalogue, value.replace(/^preset-/, "")).name }
+      return { preset: presetOf(catalogue, value).name }
     } catch (error) {
       if (error instanceof ConfigError) throw new UsageError(error.message)
       throw error

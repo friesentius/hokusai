@@ -957,7 +957,6 @@
       "description": "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter, and at least eight tall. A table's `density` sets it for one table.",
       "fallback": "calc(var(--spacing) * 12)",
       "elements": [
-        "Table",
         "TableCell",
         "TableHead"
       ]
@@ -989,7 +988,6 @@
       "description": "Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table.",
       "fallback": "0",
       "elements": [
-        "Table",
         "TableRow"
       ]
     },
@@ -1002,8 +1000,7 @@
       "fallback": "normal",
       "elements": [
         "Skeleton",
-        "SkeletonAvatar",
-        "SkeletonText"
+        "SkeletonAvatar"
       ]
     },
     {
@@ -1094,10 +1091,7 @@
       "kind": "number",
       "perMode": false,
       "description": "Whether a calendar's days slide in from the direction of travel when its month changes: 0 instantly, 1 over the base duration. Reduced motion always swaps the month at once. A calendar's or date picker's `monthMotion` sets it for one.",
-      "fallback": "0",
-      "elements": [
-        "Calendar"
-      ]
+      "fallback": "0"
     },
     {
       "name": "calendar-month-motion-axis",
@@ -1105,10 +1099,7 @@
       "kind": "number",
       "perMode": false,
       "description": "Which way a calendar's days slide when a month change animates: 0 horizontally, in the direction of travel (mirrored under rtl); 1 vertically, always the same way regardless of rtl. A calendar's or date picker's `monthMotionAxis` sets it for one.",
-      "fallback": "0",
-      "elements": [
-        "Calendar"
-      ]
+      "fallback": "0"
     },
     {
       "name": "carousel-nav-hover-motion",

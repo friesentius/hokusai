@@ -310,7 +310,7 @@ export function Screen() {
       <Tooltip>
         <TooltipTrigger className="rounded-full">?</TooltipTrigger>
       </Tooltip>
-      <Table>
+      <Table className="h-64">
         <TableCaption className="h-4">Rows</TableCaption>
         <TableBody>
           <TableRow className="h-8 rounded-none">
@@ -371,7 +371,7 @@ export function Screen() {
     // The popups; not the triggers that open them.
     expect(shadowed("popover-radius")).toEqual(["27 rounded-sm"])
     expect(shadowed("popover-shadow")).toEqual(["27 shadow-none", "30 shadow-lg"])
-    // The cells a row height sizes; not the caption.
+    // The cells a row height sizes; not the caption, or the table that hands its density down.
     expect(shadowed("table-row-height")).toEqual(["45 h-6"])
     // Every Hokusai element reads the shared radius.
     expect(shadowed("radius")).toHaveLength(11)
@@ -595,5 +595,13 @@ describe("hokusai refresh", () => {
     expect(output()).toContain('"defaults.button.size" must be one of')
     expect(await main(["refresh", "--preset", "sepia", "--cwd", dir])).toBe(1)
     expect(output()).toContain("Unknown preset: sepia")
+  })
+
+  it("takes a shipped preset by its name only, naming it for the registry item's spelling", async () => {
+    const dir = setUp(sumi)
+    const before = readFileSync(path.join(dir, "hokusai.json"), "utf8")
+    expect(await main(["refresh", "--preset", "preset-ember", "--yes", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("refresh --preset ember.")
+    expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(before)
   })
 })

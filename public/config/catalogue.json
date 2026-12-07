@@ -495,7 +495,29 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of buttons, and of a table's sort buttons.",
-      "fallback": "calc(var(--radius) * 0.8)"
+      "fallback": "calc(var(--radius) * 0.8)",
+      "elements": [
+        "AlertClose",
+        "AlertDialogAction",
+        "AlertDialogCancel",
+        "Button",
+        "CarouselNext",
+        "CarouselPrevious",
+        "ComposerButton",
+        "ComposerSubmit",
+        "DatePicker",
+        "FileDropZoneIcon",
+        "InputGroupButton",
+        "InteractiveHoverButton",
+        "PaginationLink",
+        "PaginationNext",
+        "PaginationPrevious",
+        "RainbowButton",
+        "ShimmerButton",
+        "SidebarMenuButton",
+        "SidebarTrigger",
+        "StepperTrigger"
+      ]
     },
     {
       "name": "button-shadow",
@@ -503,7 +525,27 @@
       "kind": "shadow",
       "perMode": false,
       "description": "Resting shadow of filled and outline buttons.",
-      "fallback": "var(--elevation-control)"
+      "fallback": "var(--elevation-control)",
+      "elements": [
+        "AlertClose",
+        "AlertDialogAction",
+        "AlertDialogCancel",
+        "Button",
+        "CarouselNext",
+        "CarouselPrevious",
+        "ComposerButton",
+        "ComposerSubmit",
+        "DatePicker",
+        "InputGroupButton",
+        "InteractiveHoverButton",
+        "PaginationLink",
+        "PaginationNext",
+        "PaginationPrevious",
+        "RainbowButton",
+        "ShimmerButton",
+        "SidebarMenuButton",
+        "SidebarTrigger"
+      ]
     },
     {
       "name": "button-border",
@@ -511,7 +553,27 @@
       "kind": "color",
       "perMode": false,
       "description": "Border colour of filled buttons (primary, secondary, destructive).",
-      "fallback": "transparent"
+      "fallback": "transparent",
+      "elements": [
+        "AlertClose",
+        "AlertDialogAction",
+        "AlertDialogCancel",
+        "Button",
+        "CarouselNext",
+        "CarouselPrevious",
+        "ComposerButton",
+        "ComposerSubmit",
+        "DatePicker",
+        "InputGroupButton",
+        "InteractiveHoverButton",
+        "PaginationLink",
+        "PaginationNext",
+        "PaginationPrevious",
+        "RainbowButton",
+        "ShimmerButton",
+        "SidebarMenuButton",
+        "SidebarTrigger"
+      ]
     },
     {
       "name": "input-radius",
@@ -519,7 +581,19 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of text fields and select triggers: inputs, textareas, selects and comboboxes. A combobox's chips and buttons sit one spacing unit inside, with corners that much tighter.",
-      "fallback": "calc(var(--radius) * 0.8)"
+      "fallback": "calc(var(--radius) * 0.8)",
+      "elements": [
+        "ComboboxChip",
+        "ComboboxChips",
+        "ComboboxInput",
+        "Composer",
+        "Input",
+        "InputGroup",
+        "OneTimeCodeInputSlot",
+        "PromptBar",
+        "SelectTrigger",
+        "Textarea"
+      ]
     },
     {
       "name": "input-background",
@@ -527,7 +601,21 @@
       "kind": "color",
       "perMode": false,
       "description": "Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off.",
-      "fallback": "transparent"
+      "fallback": "transparent",
+      "elements": [
+        "Checkbox",
+        "ComboboxChips",
+        "ComboboxInput",
+        "Composer",
+        "Input",
+        "InputGroup",
+        "OneTimeCodeInputSlot",
+        "PromptBar",
+        "RadioGroupItem",
+        "SelectTrigger",
+        "Switch",
+        "Textarea"
+      ]
     },
     {
       "name": "input-shadow",
@@ -535,7 +623,21 @@
       "kind": "shadow",
       "perMode": false,
       "description": "Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches.",
-      "fallback": "var(--elevation-control)"
+      "fallback": "var(--elevation-control)",
+      "elements": [
+        "Checkbox",
+        "ComboboxChips",
+        "ComboboxInput",
+        "Composer",
+        "Input",
+        "InputGroup",
+        "OneTimeCodeInputSlot",
+        "PromptBar",
+        "RadioGroupItem",
+        "SelectTrigger",
+        "Switch",
+        "Textarea"
+      ]
     },
     {
       "name": "checkbox-radius",
@@ -543,7 +645,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio.",
-      "fallback": "min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))"
+      "fallback": "min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))",
+      "elements": [
+        "Checkbox"
+      ]
     },
     {
       "name": "radio-radius",
@@ -551,7 +656,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox.",
-      "fallback": "9999px"
+      "fallback": "9999px",
+      "elements": [
+        "RadioGroupItem"
+      ]
     },
     {
       "name": "switch-radius",
@@ -559,7 +667,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones.",
-      "fallback": "calc(var(--radius) * 9999)"
+      "fallback": "calc(var(--radius) * 9999)",
+      "elements": [
+        "Switch"
+      ]
     },
     {
       "name": "switch-press-thumb",
@@ -567,7 +678,10 @@
       "kind": "number",
       "perMode": false,
       "description": "Which part of a switch takes the press (motion-press-scale and -offset): 0 the track, like any pressable surface; 1 the thumb, while the track stays put.",
-      "fallback": "0"
+      "fallback": "0",
+      "elements": [
+        "Switch"
+      ]
     },
     {
       "name": "popover-radius",
@@ -575,7 +689,33 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list. Items inside sit one spacing unit in, with corners that much tighter.",
-      "fallback": "var(--radius)"
+      "fallback": "var(--radius)",
+      "elements": [
+        "ComboboxContent",
+        "ComboboxItem",
+        "CommandPaletteContent",
+        "CommandPaletteItem",
+        "ContextMenuContent",
+        "HoverCardContent",
+        "MenuCheckboxItem",
+        "MenuContent",
+        "MenuItem",
+        "MenuLinkItem",
+        "MenuRadioItem",
+        "MenuSubContent",
+        "MenuSubTrigger",
+        "Menubar",
+        "MenubarTrigger",
+        "NavigationMenuLink",
+        "NavigationMenuLinkTrigger",
+        "NavigationMenuPopup",
+        "NavigationMenuTrigger",
+        "PopoverContent",
+        "SelectContent",
+        "SelectItem",
+        "Toast",
+        "TooltipContent"
+      ]
     },
     {
       "name": "popover-shadow",
@@ -583,7 +723,20 @@
       "kind": "shadow",
       "perMode": false,
       "description": "Shadow of floating surfaces: popovers, menus, tooltips, toasts, the select list and the combobox list.",
-      "fallback": "var(--elevation-overlay)"
+      "fallback": "var(--elevation-overlay)",
+      "elements": [
+        "ComboboxContent",
+        "CommandPaletteContent",
+        "ContextMenuContent",
+        "HoverCardContent",
+        "MenuContent",
+        "MenuSubContent",
+        "NavigationMenuPopup",
+        "PopoverContent",
+        "SelectContent",
+        "Toast",
+        "TooltipContent"
+      ]
     },
     {
       "name": "select-radius",
@@ -591,7 +744,11 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of the select list alone. Its items sit one spacing unit inside, with corners that much tighter.",
-      "fallback": "var(--popover-radius, var(--radius))"
+      "fallback": "var(--popover-radius, var(--radius))",
+      "elements": [
+        "SelectContent",
+        "SelectItem"
+      ]
     },
     {
       "name": "select-shadow",
@@ -599,7 +756,10 @@
       "kind": "shadow",
       "perMode": false,
       "description": "Shadow of the select list alone.",
-      "fallback": "var(--popover-shadow, var(--elevation-overlay))"
+      "fallback": "var(--popover-shadow, var(--elevation-overlay))",
+      "elements": [
+        "SelectContent"
+      ]
     },
     {
       "name": "tabs-radius",
@@ -607,7 +767,13 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of the segmented tab list. Its tabs and the sliding indicator sit one spacing unit inside, with corners that much tighter.",
-      "fallback": "var(--radius)"
+      "fallback": "var(--radius)",
+      "elements": [
+        "TabsList",
+        "TabsTrigger",
+        "ToggleGroup",
+        "ToggleGroupItem"
+      ]
     },
     {
       "name": "dialog-radius",
@@ -615,7 +781,15 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of dialogs and alert dialogs. An alert dialog's icon tile is round in rounded presets and square in square ones.",
-      "fallback": "calc(var(--radius) * 1.4)"
+      "fallback": "calc(var(--radius) * 1.4)",
+      "elements": [
+        "AlertDialogContent",
+        "AlertDialogMedia",
+        "DialogContent",
+        "DrawerContent",
+        "SheetContent",
+        "Sidebar"
+      ]
     },
     {
       "name": "dialog-shadow",
@@ -623,7 +797,14 @@
       "kind": "shadow",
       "perMode": false,
       "description": "Shadow of dialogs and alert dialogs.",
-      "fallback": "var(--elevation-modal)"
+      "fallback": "var(--elevation-modal)",
+      "elements": [
+        "AlertDialogContent",
+        "DialogContent",
+        "DrawerContent",
+        "SheetContent",
+        "Sidebar"
+      ]
     },
     {
       "name": "dialog-width",
@@ -631,7 +812,12 @@
       "kind": "length",
       "perMode": false,
       "description": "Maximum width of the default dialog and of alert dialogs.",
-      "fallback": "28rem"
+      "fallback": "28rem",
+      "elements": [
+        "AlertDialogContent",
+        "DialogContent",
+        "DrawerContent"
+      ]
     },
     {
       "name": "sheet-width",
@@ -639,7 +825,11 @@
       "kind": "length",
       "perMode": false,
       "description": "Width of sheets at the inline start or end. On a narrow screen they leave twelve spacing units of the page showing; top and bottom sheets leave the same height.",
-      "fallback": "24rem"
+      "fallback": "24rem",
+      "elements": [
+        "SheetContent",
+        "Sidebar"
+      ]
     },
     {
       "name": "sheet-radius",
@@ -647,7 +837,12 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of sheets on the side facing the page. Unset, it follows the dialogs.",
-      "fallback": "var(--dialog-radius, calc(var(--radius) * 1.4))"
+      "fallback": "var(--dialog-radius, calc(var(--radius) * 1.4))",
+      "elements": [
+        "DrawerContent",
+        "SheetContent",
+        "Sidebar"
+      ]
     },
     {
       "name": "sheet-inset",
@@ -655,7 +850,11 @@
       "kind": "length",
       "perMode": false,
       "description": "Gap between a sheet and the edge of the screen. 0 sits flush, rounded only on the side facing the page; a gap floats the sheet with every corner rounded.",
-      "fallback": "0px"
+      "fallback": "0px",
+      "elements": [
+        "SheetContent",
+        "Sidebar"
+      ]
     },
     {
       "name": "card-radius",
@@ -663,7 +862,16 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of cards. A table at the top or foot of a card clips its rows to these corners.",
-      "fallback": "calc(var(--radius) * 1.4)"
+      "fallback": "calc(var(--radius) * 1.4)",
+      "elements": [
+        "ApprovalCard",
+        "BentoCard",
+        "BorderBeam",
+        "Card",
+        "EmptyState",
+        "FileDropZoneArea",
+        "MagicCard"
+      ]
     },
     {
       "name": "card-shadow",
@@ -671,7 +879,13 @@
       "kind": "shadow",
       "perMode": false,
       "description": "Resting shadow of cards. An interactive card takes the overlay shadow on hover.",
-      "fallback": "var(--elevation-raised)"
+      "fallback": "var(--elevation-raised)",
+      "elements": [
+        "ApprovalCard",
+        "BentoCard",
+        "Card",
+        "MagicCard"
+      ]
     },
     {
       "name": "badge-radius",
@@ -679,7 +893,14 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of badges: round in rounded presets, square in square ones.",
-      "fallback": "calc(var(--radius) * 9999)"
+      "fallback": "calc(var(--radius) * 9999)",
+      "elements": [
+        "Badge",
+        "CarouselNext",
+        "CarouselPrevious",
+        "Chip",
+        "ToolChip"
+      ]
     },
     {
       "name": "avatar-radius",
@@ -687,7 +908,13 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of avatars, the count that ends a group and skeleton avatars: round in rounded presets, square in square ones.",
-      "fallback": "calc(var(--radius) * 9999)"
+      "fallback": "calc(var(--radius) * 9999)",
+      "elements": [
+        "Avatar",
+        "AvatarGroupCount",
+        "EmptyStateMedia",
+        "SkeletonAvatar"
+      ]
     },
     {
       "name": "accordion-radius",
@@ -695,7 +922,12 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a contained accordion. Each heading's focus ring sits two spacing units inside, with corners that much tighter.",
-      "fallback": "calc(var(--radius) * 1.4)"
+      "fallback": "calc(var(--radius) * 1.4)",
+      "elements": [
+        "Accordion",
+        "AccordionTrigger",
+        "TaskRows"
+      ]
     },
     {
       "name": "slider-radius",
@@ -711,7 +943,11 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of toggle groups. Unset, it follows the segmented tab list, the same control. A segmented group's toggles sit one spacing unit inside, with corners that much tighter.",
-      "fallback": "var(--tabs-radius, var(--radius))"
+      "fallback": "var(--tabs-radius, var(--radius))",
+      "elements": [
+        "ToggleGroup",
+        "ToggleGroupItem"
+      ]
     },
     {
       "name": "table-row-height",
@@ -719,7 +955,11 @@
       "kind": "length",
       "perMode": false,
       "description": "Height of table rows: comfortable by default, `calc(var(--spacing) * 9)` for dense. The header row is two spacing units shorter, and at least eight tall. A table's `density` sets it for one table.",
-      "fallback": "calc(var(--spacing) * 12)"
+      "fallback": "calc(var(--spacing) * 12)",
+      "elements": [
+        "TableCell",
+        "TableHead"
+      ]
     },
     {
       "name": "progress-radius",
@@ -735,7 +975,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of skeleton lines and blocks. A skeleton avatar keeps the avatar's corners; a card placeholder is a Card.",
-      "fallback": "calc(var(--radius) * 0.6)"
+      "fallback": "calc(var(--radius) * 0.6)",
+      "elements": [
+        "Skeleton"
+      ]
     },
     {
       "name": "table-sort-motion",
@@ -743,7 +986,10 @@
       "kind": "number",
       "perMode": false,
       "description": "Whether table rows glide to their new places when a table is re-sorted: 0 instantly, 1 over the base duration. Reduced motion always re-orders instantly. A table's `sortMotion` sets it for one table.",
-      "fallback": "0"
+      "fallback": "0",
+      "elements": [
+        "TableRow"
+      ]
     },
     {
       "name": "skeleton-sweep",
@@ -751,7 +997,11 @@
       "kind": "keyword",
       "perMode": false,
       "description": "How a skeleton's band sweeps, as an animation direction: `normal` across from the inline start, again and again; `alternate` across and back, turning smoothly at each end. Reduced motion keeps it still. A skeleton's `sweep` sets it for one placeholder.",
-      "fallback": "normal"
+      "fallback": "normal",
+      "elements": [
+        "Skeleton",
+        "SkeletonAvatar"
+      ]
     },
     {
       "name": "kbd-radius",
@@ -759,7 +1009,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a Kbd key, a step squarer than a badge so it reads as a keycap.",
-      "fallback": "calc(var(--radius) * 0.5)"
+      "fallback": "calc(var(--radius) * 0.5)",
+      "elements": [
+        "Kbd"
+      ]
     },
     {
       "name": "scroll-area-radius",
@@ -767,7 +1020,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a scroll area's thumb: round in rounded presets, square in square ones.",
-      "fallback": "calc(var(--radius) * 9999)"
+      "fallback": "calc(var(--radius) * 9999)",
+      "elements": [
+        "ScrollAreaThumb"
+      ]
     },
     {
       "name": "drawer-radius",
@@ -775,7 +1031,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a drawer's top edge and of its drag handle. Unset, it follows the sheet, then the dialog.",
-      "fallback": "var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))"
+      "fallback": "var(--sheet-radius, var(--dialog-radius, calc(var(--radius) * 1.4)))",
+      "elements": [
+        "DrawerContent"
+      ]
     },
     {
       "name": "sidebar-width",
@@ -783,7 +1042,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Width of an expanded sidebar. Collapsed to icons it narrows to a fixed square.",
-      "fallback": "16rem"
+      "fallback": "16rem",
+      "elements": [
+        "Sidebar"
+      ]
     },
     {
       "name": "border-beam-radius",
@@ -791,7 +1053,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius a travelling border beam turns through. Unset, it follows the card. Set it to match some other container it decorates.",
-      "fallback": "var(--card-radius, calc(var(--radius) * 1.4))"
+      "fallback": "var(--card-radius, calc(var(--radius) * 1.4))",
+      "elements": [
+        "BorderBeam"
+      ]
     },
     {
       "name": "magic-card-size",
@@ -807,7 +1072,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Height each Bento Grid row grows to fill. A card spanning several rows (and gaps) grows with them.",
-      "fallback": "22rem"
+      "fallback": "22rem",
+      "elements": [
+        "BentoGrid"
+      ]
     },
     {
       "name": "loading-state-radius",
@@ -839,7 +1107,11 @@
       "kind": "keyword",
       "perMode": false,
       "description": "How CarouselPrevious and CarouselNext move while hovered: `none` (colour only), `lift`, `nudge` toward the slide they lead to, `arrow` (only the arrow leans ahead), `grow`, `glow` or `fill` (a primary fill wipes across in the arrow's direction). Reduced motion drops every distance and scale and keeps the colour. A nav button's own `hoverMotion` sets it for one.",
-      "fallback": "none"
+      "fallback": "none",
+      "elements": [
+        "CarouselNext",
+        "CarouselPrevious"
+      ]
     },
     {
       "name": "carousel-nav-press-motion",
@@ -847,7 +1119,11 @@
       "kind": "keyword",
       "perMode": false,
       "description": "How CarouselPrevious and CarouselNext move while pressed: `preset` (the preset's own press, as any Button), `none`, `squash`, `push` toward the slide they lead to, `sink`, `spring` (squash, then back on the enter curve over the slow duration), `kick` (the arrow shoots ahead) or `pulse` (a ring ripples out on each click). Reduced motion drops every distance and scale. A nav button's own `pressMotion` sets it for one.",
-      "fallback": "preset"
+      "fallback": "preset",
+      "elements": [
+        "CarouselNext",
+        "CarouselPrevious"
+      ]
     },
     {
       "name": "alert-radius",
@@ -855,7 +1131,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of an alert's box. Its tone disc keeps the badge's corners, a small status mark.",
-      "fallback": "var(--radius)"
+      "fallback": "var(--radius)",
+      "elements": [
+        "Alert"
+      ]
     },
     {
       "name": "stepper-radius",
@@ -863,7 +1142,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a stepper's step indicators: round in rounded presets, square in square ones.",
-      "fallback": "calc(var(--radius) * 9999)"
+      "fallback": "calc(var(--radius) * 9999)",
+      "elements": [
+        "StepperIndicator"
+      ]
     },
     {
       "name": "chip-radius",
@@ -871,7 +1153,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a chip. Unset, it follows the badge, a label of the same size. Its remove button sits one spacing unit inside, with corners that much tighter.",
-      "fallback": "var(--badge-radius, calc(var(--radius) * 9999))"
+      "fallback": "var(--badge-radius, calc(var(--radius) * 9999))",
+      "elements": [
+        "Chip"
+      ]
     },
     {
       "name": "file-drop-zone-radius",
@@ -879,7 +1164,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a file drop zone's dashed area. Unset, it follows the card, a box of the same size. Its icon tile keeps the button's corners.",
-      "fallback": "var(--card-radius, calc(var(--radius) * 1.4))"
+      "fallback": "var(--card-radius, calc(var(--radius) * 1.4))",
+      "elements": [
+        "FileDropZoneArea"
+      ]
     },
     {
       "name": "sortable-list-radius",
@@ -887,7 +1175,11 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a sortable list's items. Each handle sits two spacing units inside, with corners that much tighter.",
-      "fallback": "var(--radius)"
+      "fallback": "var(--radius)",
+      "elements": [
+        "SortableHandle",
+        "SortableItem"
+      ]
     },
     {
       "name": "composer-radius",
@@ -895,7 +1187,10 @@
       "kind": "length",
       "perMode": false,
       "description": "Corner radius of a message composer. Unset, it follows the Input, the field it is. Its buttons keep the button radius.",
-      "fallback": "var(--input-radius, calc(var(--radius) * 0.8))"
+      "fallback": "var(--input-radius, calc(var(--radius) * 0.8))",
+      "elements": [
+        "Composer"
+      ]
     },
     {
       "name": "chart-radius",

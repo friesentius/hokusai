@@ -44,6 +44,21 @@ describe("the call-site scan", () => {
     ])
   })
 
+  it("reads a .ts file as TypeScript, where <T> is a type and not an element", () => {
+    const source = `import { buttonVariants } from "@/components/ui/button"
+export const id = <T>(value: T) => value
+export const label = <string>"Save"
+export const classes = buttonVariants({ size: "sm" })
+`
+    expect(scanSource(source, catalogue, { filename: "helpers.ts" })).toEqual({
+      elements: [],
+      props: [],
+      classNames: [],
+    })
+    // The same text as TSX is not valid: the extension decides.
+    expect(() => scanSource(source, catalogue, { filename: "helpers.tsx" })).toThrow(SyntaxError)
+  })
+
   it("ignores elements that are not Hokusai's, and props that are not catalogued", () => {
     const source = `
       import { Button } from "some-other-kit"

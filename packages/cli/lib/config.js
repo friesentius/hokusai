@@ -68,6 +68,7 @@
  *   perMode: boolean,
  *   description: string,
  *   fallback?: string,
+ *   elements?: readonly string[],
  * }} CatalogueToken
  * @typedef {{
  *   version: string,
@@ -481,6 +482,139 @@ export function formatConfig(config) {
 }
 
 /**
+ * A token value as a stylesheet holds it, for comparing: whitespace collapsed, so a stylesheet
+ * a formatter rewrote still matches.
+ * @param {string} value
+ */
+export function sameValue(value) {
+  return value
+    .replace(/\s+/g, " ")
+    .replace(/\s*([(),/])\s*/g, "$1")
+    .trim()
+}
+
+/**
+ * @typedef {{ ":root": Record<string, string>, ".dark": Record<string, string> }} Declarations
+ */
+
+/**
+ * Copies the string values of an object into a set of declarations.
+ * @param {Record<string, string>} target
+ * @param {unknown} values
+ * @param {boolean} prefix Whether the names lack the leading `--`, as a theme item's cssVars do.
+ */
+function takeDeclarations(target, values, prefix) {
+  if (!isObject(values)) return
+  for (const [name, value] of Object.entries(values)) {
+    if (typeof value === "string") target[prefix ? `--${name}` : name] = value
+  }
+}
+
+/**
+ * Whether two token values are the same, however each is written; null is unset.
+ * @param {string | null | undefined} a
+ * @param {string | null | undefined} b
+ */
+function sameToken(a, b) {
+  if (a == null || b == null) return (a ?? null) === (b ?? null)
+  return sameValue(a) === sameValue(b)
+}
+
+/**
+ * The custom properties a `registry:theme` item (a shipped or exported preset) declares, as
+ * the stylesheet holds them once it is installed.
+ * @param {any} item
+ * @returns {Declarations}
+ */
+export function themeItemDeclarations(item) {
+  /** @type {Declarations} */
+  const out = { ":root": {}, ".dark": {} }
+  takeDeclarations(out[":root"], item?.cssVars?.light, true)
+  takeDeclarations(out[".dark"], item?.cssVars?.dark, true)
+  takeDeclarations(out[":root"], item?.css?.[":root"], false)
+  takeDeclarations(out[".dark"], item?.css?.[".dark"], false)
+  return out
+}
+
+/**
+ * The configuration whose tokens are these declarations: the preset that shares the most
+ * values with them (the release's default preset on a tie), and every other value as an
+ * override. A colour or shared token they leave out keeps the preset's value; a component
+ * token they leave out or set to `initial` is unset. So an untouched install of any preset
+ * comes back as that preset with no overrides.
+ * @param {Catalogue} catalogue
+ * @param {Declarations} declarations
+ * @param {Defaults} defaults
+ * @returns {{ config: HokusaiConfig, missing: string[] }} `missing` names the colour and shared
+ *   tokens the declarations leave out.
+ */
+export function configFromDeclarations(catalogue, declarations, defaults) {
+  /** @type {{ light: Record<string, string>, dark: Record<string, string>, shared: Record<string, string>, components: Record<string, string | null> }} */
+  const read = { light: {}, dark: {}, shared: {}, components: {} }
+  /** @type {string[]} */
+  const missing = []
+  const root = declarations[":root"]
+  const dark = declarations[".dark"]
+  for (const name of [...catalogue.tokens.color, ...catalogue.tokens.elevation]) {
+    const light = root[`--${name}`]
+    const night = dark[`--${name}`]
+    if (light === undefined) missing.push(`:root --${name}`)
+    else read.light[name] = light.trim()
+    if (night === undefined) missing.push(`.dark --${name}`)
+    else read.dark[name] = night.trim()
+  }
+  for (const name of catalogue.tokens.shared) {
+    const value = root[`--${name}`]
+    if (value === undefined) missing.push(`:root --${name}`)
+    else read.shared[name] = value.trim()
+  }
+  for (const name of catalogue.tokens.component) {
+    const value = root[`--${name}`]?.trim()
+    read.components[name] =
+      value === undefined || value === "" || value === "initial" ? null : value
+  }
+
+  const score = (/** @type {CataloguePreset} */ preset) => {
+    let count = 0
+    for (const mode of /** @type {const} */ (["light", "dark"])) {
+      for (const [name, value] of Object.entries(read[mode]))
+        if (sameToken(value, preset[mode][name])) count++
+    }
+    for (const [name, value] of Object.entries(read.shared))
+      if (sameToken(value, preset.shared[name])) count++
+    for (const [name, value] of Object.entries(read.components)) {
+      if (sameToken(value, preset.components[name])) count++
+    }
+    return count
+  }
+  const ranked = catalogue.presets.toSorted(
+    (a, b) =>
+      score(b) - score(a) ||
+      Number(b.name === catalogue.defaultPreset) - Number(a.name === catalogue.defaultPreset),
+  )
+  const preset = /** @type {CataloguePreset} */ (ranked[0])
+
+  // Values equal to the preset's but written differently are the preset's.
+  /** @type {Required<TokenOverrides>} */
+  const tokens = { light: {}, dark: {}, shared: {}, components: {} }
+  for (const mode of /** @type {const} */ (["light", "dark"])) {
+    for (const [name, value] of Object.entries(read[mode])) {
+      if (!sameToken(value, preset[mode][name])) tokens[mode][name] = value
+    }
+  }
+  for (const [name, value] of Object.entries(read.shared)) {
+    if (!sameToken(value, preset.shared[name])) tokens.shared[name] = value
+  }
+  for (const [name, value] of Object.entries(read.components)) {
+    if (!sameToken(value, preset.components[name])) tokens.components[name] = value
+  }
+  return {
+    config: { preset: preset.name, tokens, defaults: completeDefaults(catalogue, defaults) },
+    missing,
+  }
+}
+
+/**
  * Every change from one resolved configuration to another: the preset, each token value (per
  * mode where it has one) and each default.
  * @param {Resolved} from
@@ -560,14 +694,35 @@ export function applyChanges(from, changes, catalogue, schema) {
 }
 
 /**
- * A proposal over the current configuration: a full one replaces it, a partial one (any of
- * preset, tokens and defaults) changes only what it names. A new preset without its own tokens
- * drops the old token overrides, which belonged to the old preset.
+ * Whether a proposal is a whole configuration rather than a few changes: it names a preset and
+ * every catalogued default, as a hokusai.json the CLI or the showcase wrote does.
+ * @param {Partial<HokusaiConfig>} proposal
+ * @param {Catalogue} catalogue
+ */
+export function isCompleteConfig(proposal, catalogue) {
+  if (typeof proposal.preset !== "string") return false
+  return Object.entries(catalogue.components).every(([component, entry]) =>
+    Object.keys(entry.props).every((prop) => proposal.defaults?.[component]?.[prop] !== undefined),
+  )
+}
+
+/**
+ * A proposal over the current configuration: a complete one replaces it, tokens and all, and a
+ * partial one (any of preset, tokens and defaults) changes only what it names. A new preset
+ * without its own tokens drops the old token overrides, which belonged to the old preset.
  * @param {HokusaiConfig} current
  * @param {Partial<HokusaiConfig>} proposal
+ * @param {Catalogue} catalogue
  * @returns {HokusaiConfig}
  */
-export function mergeProposal(current, proposal) {
+export function mergeProposal(current, proposal, catalogue) {
+  if (isCompleteConfig(proposal, catalogue)) {
+    const { $schema: _ignored, ...whole } = /** @type {HokusaiConfig} */ (proposal)
+    return {
+      ...(current.$schema ? { $schema: current.$schema } : {}),
+      ...structuredClone(whole),
+    }
+  }
   const presetChanged = proposal.preset !== undefined && proposal.preset !== current.preset
   /** @type {TokenOverrides} */
   const tokens = presetChanged ? {} : structuredClone(current.tokens ?? {})

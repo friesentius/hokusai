@@ -247,10 +247,14 @@ describe("a change to the configuration", () => {
   const current: HokusaiConfig = recommendedConfig(catalogue, "ember")
 
   it("lists every token and default that changes, per mode", () => {
-    const proposal = mergeProposal(current, {
-      tokens: { light: { primary: "oklch(0.5 0.1 250)" } },
-      defaults: { button: { size: "sm" } },
-    })
+    const proposal = mergeProposal(
+      current,
+      {
+        tokens: { light: { primary: "oklch(0.5 0.1 250)" } },
+        defaults: { button: { size: "sm" } },
+      },
+      catalogue,
+    )
     const changes = diffResolved(
       resolveConfig(current, catalogue),
       resolveConfig(proposal, catalogue),
@@ -270,10 +274,14 @@ describe("a change to the configuration", () => {
 
   it("applies only the changes chosen", () => {
     const from = resolveConfig(current, catalogue)
-    const proposal = mergeProposal(current, {
-      tokens: { shared: { radius: "0.25rem" } },
-      defaults: { tabs: { variant: "line" }, toast: { timeout: 8000 } },
-    })
+    const proposal = mergeProposal(
+      current,
+      {
+        tokens: { shared: { radius: "0.25rem" } },
+        defaults: { tabs: { variant: "line" }, toast: { timeout: 8000 } },
+      },
+      catalogue,
+    )
     const changes = diffResolved(from, resolveConfig(proposal, catalogue), catalogue)
     expect(changes).toHaveLength(3)
     const chosen = changes.filter((change) => change.kind === "default")
@@ -285,8 +293,12 @@ describe("a change to the configuration", () => {
   })
 
   it("drops the old preset's token overrides when a proposal moves to another preset", () => {
-    const tinted = mergeProposal(current, { tokens: { light: { primary: "oklch(0.5 0.1 250)" } } })
-    const moved = mergeProposal(tinted, { preset: "ledger" })
+    const tinted = mergeProposal(
+      current,
+      { tokens: { light: { primary: "oklch(0.5 0.1 250)" } } },
+      catalogue,
+    )
+    const moved = mergeProposal(tinted, { preset: "ledger" }, catalogue)
     expect(moved.preset).toBe("ledger")
     expect(moved.tokens).toEqual({})
     expect(moved.defaults).toEqual(current.defaults)
@@ -301,10 +313,16 @@ describe("a change to the configuration", () => {
   })
 
   it("keeps a token the proposal keeps when it moves to another preset", () => {
-    const sumi = mergeProposal(recommendedConfig(catalogue, "sumi"), {
-      tokens: { light: { primary: "red" } },
-    })
-    const moved = mergeProposal(sumi, { preset: "ember", tokens: { light: { primary: "red" } } })
+    const sumi = mergeProposal(
+      recommendedConfig(catalogue, "sumi"),
+      { tokens: { light: { primary: "red" } } },
+      catalogue,
+    )
+    const moved = mergeProposal(
+      sumi,
+      { preset: "ember", tokens: { light: { primary: "red" } } },
+      catalogue,
+    )
     const from = resolveConfig(sumi, catalogue)
     const changes = diffResolved(from, resolveConfig(moved, catalogue), catalogue)
     const applied = applyChanges(from, changes, catalogue)
@@ -342,7 +360,7 @@ describe("a change to the configuration", () => {
     expect(() => parseAssignment("button", catalogue)).toThrow(/--set takes/)
     for (const assignment of ["toast.timeout=", "tooltip.delay= ", "calendar.weekStartsOn=one"]) {
       const proposal = parseAssignment(assignment, catalogue)
-      const config = mergeProposal(recommendedConfig(catalogue, "sumi"), proposal)
+      const config = mergeProposal(recommendedConfig(catalogue, "sumi"), proposal, catalogue)
       const [problem] = validateConfig(config, catalogue)
       expect(problem).toContain(JSON.stringify(assignment.split("=")[1]))
     }

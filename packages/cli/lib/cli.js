@@ -13,11 +13,17 @@ import { parseArgs } from "node:util"
 import { checkProject, formatReport } from "./check.js"
 import {
   CONFIG_FILE,
+  ConfigError,
+  configFromDeclarations,
+  mergeProposal,
   normalizeConfig,
+  parseAssignment,
+  presetOf,
   recommendedConfig,
   resolveConfig,
   schemaUrl,
   themeItem,
+  themeItemDeclarations,
 } from "./config.js"
 
 import {
@@ -46,6 +52,7 @@ import {
   writeConfigFile,
 } from "./project.js"
 import { askSetup } from "./questions.js"
+import { adoptProject, driftOf, formatPlan, planChanges, scanProject } from "./refresh.js"
 
 export const USAGE = `Usage: hokusai <command> [options]
 
@@ -54,15 +61,24 @@ Commands:
                      styles, cn(), a preset and the project's default props.
   add <items...>     Add Hokusai components, patterns or the agent skill by name.
   check              Check the project still matches hokusai.json.
+  refresh            Change the design system: show every change and where it lands, then
+                     write hokusai.json, the stylesheet's tokens and the defaults module.
+                     A project without hokusai.json is adopted first, as it is.
+  config             Print the project's design system: hokusai.json and what it resolves to.
 
 Options:
   -p, --preset <name>  init: the preset to start from: sumi (default), ember or ledger.
+                       refresh: move to this preset, or to an exported preset file.
   -y, --yes            init: take the preset's recommended setup without asking.
+                       refresh: apply without asking.
       --config <file>  init: set the project up from this hokusai.json.
+                       refresh: propose this hokusai.json, whole or in part.
+      --set <a=b>      refresh: propose one value, such as button.size=sm or
+                       light.primary=oklch(0.55 0.2 260). Repeat it for more.
   -f, --force          init: go ahead in a project that already has a shadcn or Hokusai setup.
   -o, --overwrite      add: replace existing files that differ from Hokusai's.
       --strict         check: fail on warnings too.
-      --json           check: print the report as JSON.
+      --json           check, refresh, config: print JSON. refresh --json never asks.
   -c, --cwd <dir>      The project directory. Defaults to the current directory.
   -v, --version        Print the version.
   -h, --help           Print this help.
@@ -71,7 +87,9 @@ Examples:
   ${COMMAND} init
   ${COMMAND} init --yes --preset ember
   ${COMMAND} add button dialog card
-  ${COMMAND} check`
+  ${COMMAND} check
+  ${COMMAND} refresh --set button.size=sm
+  ${COMMAND} refresh --preset ember --yes`
 
 /** Whether a person can answer prompts: the shadcn CLI's and this CLI's own. */
 const interactive = () => Boolean(process.stdin.isTTY)
@@ -157,6 +175,7 @@ async function confirm(question) {
  *   overwrite?: boolean,
  *   strict?: boolean,
  *   json?: boolean,
+ *   set?: string[],
  *   cwd?: string,
  * }} Options
  * @typedef {import("./config.js").Catalogue} Catalogue
@@ -187,8 +206,11 @@ async function applyTokens(cwd, config, catalogue) {
   try {
     const file = path.join(dir, "hokusai-project.json")
     writeFileSync(file, JSON.stringify(themeItem(resolveConfig(config, catalogue), catalogue)))
-    const { code } = await shadcn(["add", file, "--yes", "--cwd", cwd])
-    if (code !== 0) throw new UsageError("The shadcn CLI could not write the project's tokens.")
+    const { code, output } = await shadcn(["add", file, "--yes", "--cwd", cwd], { capture: true })
+    if (code !== 0) {
+      process.stderr.write(output)
+      throw new UsageError("The shadcn CLI could not write the project's tokens.")
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -497,6 +519,267 @@ async function check(options) {
 }
 
 /**
+ * Whether a --preset value names a file rather than a preset.
+ * @param {string} value
+ */
+const isPresetFile = (value) => /^\.{0,2}\//.test(value) || value.endsWith(".json")
+
+/**
+ * The proposal a --preset value makes: a shipped preset by its name, or an exported preset file,
+ * read back into the shipped preset nearest it and the values that differ, keeping the project's
+ * defaults.
+ * @param {string} value
+ * @param {HokusaiConfig} current
+ * @param {Catalogue} catalogue
+ * @returns {Partial<HokusaiConfig>}
+ */
+function presetProposal(value, current, catalogue) {
+  if (!isPresetFile(value)) {
+    const named = value.replace(/^preset-/, "")
+    if (named !== value && catalogue.presets.some((each) => each.name === named)) {
+      throw new UsageError(
+        `--preset takes the preset's name, not its registry item: run ${COMMAND} refresh --preset ${named}.`,
+      )
+    }
+    try {
+      return { preset: presetOf(catalogue, value).name }
+    } catch (error) {
+      if (error instanceof ConfigError) throw new UsageError(error.message)
+      throw error
+    }
+  }
+  const file = path.resolve(process.cwd(), value)
+  const item = /** @type {any} */ (readJsonFile(file))
+  if (item?.type !== "registry:theme") {
+    throw new UsageError(`${value} is not an exported preset (a registry:theme item).`)
+  }
+  const { config, missing } = configFromDeclarations(
+    catalogue,
+    themeItemDeclarations(item),
+    resolveConfig(current, catalogue).defaults,
+  )
+  if (missing.length) {
+    throw new UsageError(
+      `${value} leaves out ${missing.length} token${missing.length === 1 ? "" : "s"} a preset sets (${missing.slice(0, 3).join(", ")}${missing.length > 3 ? ", ..." : ""}), so it is not a whole preset. Export it again from the showcase.`,
+    )
+  }
+  return config
+}
+
+/**
+ * Changes the design system: works out a proposal's every change and where it lands, shows them,
+ * and writes hokusai.json, the stylesheet's tokens and the defaults module together, after a yes
+ * at the terminal or with --yes. Without either it changes nothing. A project set up before
+ * hokusai.json is adopted first, read back from its stylesheet and defaults module.
+ * @param {Options} options
+ */
+async function refresh(options) {
+  const cwd = path.resolve(options.cwd ?? ".")
+  const componentsJson = readComponentsJson(cwd)
+  const template = hokusaiRegistry(componentsJson)
+  if (!componentsJson || !template) {
+    throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
+  }
+  const catalogue = await fetchCatalogue(template, cwd)
+  const files = projectFiles(cwd, componentsJson)
+  const existing = readConfigFile(cwd)
+
+  /** @type {HokusaiConfig} */
+  let current
+  /** @type {Parameters<typeof formatPlan>[1]["adopted"]} */
+  let adopted
+  if (existing === undefined) {
+    const adoption = adoptProject(files, catalogue)
+    current = adoption.config
+    adopted = {
+      preset: current.preset,
+      overrides: Object.values(current.tokens ?? {}).reduce(
+        (count, group) => count + Object.keys(group ?? {}).length,
+        0,
+      ),
+      ignored: adoption.ignored,
+      missing: adoption.missing,
+    }
+  } else {
+    current = checkedConfig(existing, catalogue, path.join(cwd, CONFIG_FILE))
+  }
+
+  let next = current
+  if (options.config) {
+    const file = path.resolve(process.cwd(), options.config)
+    const proposal = readJsonFile(file)
+    if (typeof proposal !== "object" || proposal === null || Array.isArray(proposal)) {
+      throw new UsageError(`${options.config} must hold a hokusai.json object.`)
+    }
+    next = checkedConfig(
+      mergeProposal(next, /** @type {Partial<HokusaiConfig>} */ (proposal), catalogue),
+      catalogue,
+      options.config,
+    )
+  }
+  if (options.preset) {
+    next = mergeProposal(next, presetProposal(options.preset, next, catalogue), catalogue)
+  }
+  for (const assignment of options.set ?? []) {
+    try {
+      next = mergeProposal(next, parseAssignment(assignment, catalogue), catalogue)
+    } catch (error) {
+      if (error instanceof ConfigError) throw new UsageError(error.message)
+      throw error
+    }
+  }
+  next = normalizeConfig(
+    { ...checkedConfig(next, catalogue, "The proposal"), $schema: schemaUrl(template) },
+    catalogue,
+  )
+
+  const from = resolveConfig(current, catalogue)
+  const to = resolveConfig(next, catalogue)
+  if (!files.stylesheet || !existsSync(files.stylesheet)) {
+    throw new UsageError(
+      `components.json names no stylesheet Hokusai can find (tailwind.css${files.stylesheet ? `: ${path.relative(cwd, files.stylesheet)}` : ""}), so refresh cannot write the tokens. Nothing changed.`,
+    )
+  }
+  const changes = planChanges(from, to, scanProject(cwd, files, catalogue), catalogue)
+  const drift = adopted ? [] : driftOf(files, from, catalogue)
+  const schemaChanged = existing !== undefined && current.$schema !== next.$schema
+  const hints = []
+  const presetChange = changes.find((change) => change.kind === "preset")
+  if (presetChange?.kind === "preset") {
+    const recommended = recommendedConfig(catalogue, presetChange.to).defaults ?? {}
+    const differ = []
+    for (const [component, props] of Object.entries(recommended)) {
+      for (const [prop, value] of Object.entries(props)) {
+        if (to.defaults[component]?.[prop] !== value) differ.push(`${component}.${prop}=${value}`)
+      }
+    }
+    if (differ.length) {
+      hints.push(
+        `Defaults stay as they are. ${presetChange.to} recommends ${differ.join(", ")}; to take ${differ.length === 1 ? "it" : "them"}, add ${differ.map((each) => `--set ${each}`).join(" ")}.`,
+      )
+    }
+  }
+  const work = adopted !== undefined || changes.length > 0 || drift.length > 0 || schemaChanged
+  const written = [CONFIG_FILE, files.stylesheet, files.defaultsModule]
+    .filter((file) => file !== undefined)
+    .map((file) => path.relative(cwd, path.resolve(cwd, /** @type {string} */ (file))))
+
+  /** @param {boolean} applied */
+  const report = (applied) => ({
+    release: releaseOf(template) ?? template,
+    adopted: adopted !== undefined,
+    applied,
+    changes,
+    drift,
+    ...(applied ? { files: written } : {}),
+    config: next,
+  })
+
+  if (!work) {
+    if (options.json) console.log(JSON.stringify(report(false), null, 2))
+    else console.log(`hokusai.json already says this. Nothing changed.`)
+    return 0
+  }
+  if (!options.json) {
+    console.log(
+      formatPlan(changes, {
+        adopted,
+        drift,
+        hints,
+      }) ||
+        (current.$schema === undefined
+          ? `hokusai.json has no $schema; applying adds this release's, ${next.$schema}.`
+          : `hokusai.json's $schema is ${current.$schema}; applying points it at this release's, ${next.$schema}.`),
+    )
+  }
+
+  let apply = options.yes === true
+  if (!apply && !options.json && interactive()) {
+    apply = await confirm(adopted && !changes.length ? "\nAdopt?" : "\nApply?")
+  }
+  if (!apply) {
+    if (options.json) console.log(JSON.stringify(report(false), null, 2))
+    else {
+      console.log(
+        `\nNothing changed.${interactive() ? "" : ` To apply, run the same command with --yes, after the person who owns the design system has seen this.`}`,
+      )
+    }
+    return 0
+  }
+
+  if (driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module"))) {
+    await applyTokens(cwd, next, catalogue)
+  }
+  const module = defaultsModuleText(to, catalogue, files.typescript)
+  if (!existsSync(files.defaultsModule) || readFileSync(files.defaultsModule, "utf8") !== module) {
+    writeDefaultsModule(cwd, next, catalogue)
+  }
+  writeConfigFile(cwd, next, catalogue)
+  if (options.json) console.log(JSON.stringify(report(true), null, 2))
+  else {
+    console.log(
+      `\n${adopted ? "Adopted" : "Applied"}. Commit these together:\n` +
+        written.map((file) => `  ${file}`).join("\n"),
+    )
+  }
+  return 0
+}
+
+/**
+ * Prints the project's design system: the release, hokusai.json and what it resolves to, the
+ * tokens per mode and every default. With --json, for a script or an agent.
+ * @param {Options} options
+ */
+async function showConfig(options) {
+  const cwd = path.resolve(options.cwd ?? ".")
+  const componentsJson = readComponentsJson(cwd)
+  const template = hokusaiRegistry(componentsJson)
+  if (!componentsJson || !template) {
+    throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
+  }
+  const existing = readConfigFile(cwd)
+  if (existing === undefined) {
+    throw new UsageError(
+      `This project has no ${CONFIG_FILE}. Run ${COMMAND} refresh to adopt its current setup.`,
+    )
+  }
+  const catalogue = await fetchCatalogue(template, cwd)
+  const config = checkedConfig(existing, catalogue, path.join(cwd, CONFIG_FILE))
+  const { defaults, ...tokens } = resolveConfig(config, catalogue)
+  if (options.json) {
+    console.log(
+      JSON.stringify(
+        { release: releaseOf(template) ?? template, config, tokens, defaults },
+        null,
+        2,
+      ),
+    )
+    return 0
+  }
+  const overrides = Object.values(config.tokens ?? {}).reduce(
+    (count, group) => count + Object.keys(group ?? {}).length,
+    0,
+  )
+  const lines = [
+    `Hokusai v${releaseOf(template) ?? "?"}, the ${config.preset} preset with ${overrides} token value${overrides === 1 ? "" : "s"} of its own.`,
+    "",
+    "Defaults:",
+  ]
+  for (const [component, entry] of Object.entries(catalogue.components)) {
+    for (const [prop, spec] of Object.entries(entry.props)) {
+      const value = defaults[component]?.[prop]
+      const label =
+        spec.type === "enum"
+          ? (spec.labels[String(value)] ?? String(value))
+          : `${value}${spec.unit ?? ""}`
+      lines.push(`  ${component}.${prop}  ${label}`)
+    }
+  }
+  console.log(lines.join("\n"))
+  return 0
+}
+
+/**
  * Runs the CLI and returns its exit code.
  * @param {string[]} argv
  */
@@ -512,6 +795,7 @@ export async function main(argv) {
         force: { type: "boolean", short: "f" },
         strict: { type: "boolean" },
         json: { type: "boolean" },
+        set: { type: "string", multiple: true },
         overwrite: { type: "boolean", short: "o" },
         cwd: { type: "string", short: "c" },
         version: { type: "boolean", short: "v" },
@@ -536,6 +820,7 @@ export async function main(argv) {
         "overwrite",
         "strict",
         "json",
+        "set",
       ]).filter((option) => values[option] !== undefined && !allowed.includes(option))
       if (others.length) {
         throw new UsageError(
@@ -556,6 +841,20 @@ export async function main(argv) {
       if (rest.length) throw new UsageError("check takes no arguments.")
       only("check", ["strict", "json"])
       return await check(values)
+    }
+    if (command === "refresh") {
+      if (rest.length) {
+        throw new UsageError(
+          `refresh takes its proposal as options, such as --preset ${rest[0]} or --set ${rest[0]}. Run hokusai --help.`,
+        )
+      }
+      only("refresh", ["preset", "config", "set", "json", "yes"])
+      return await refresh(values)
+    }
+    if (command === "config") {
+      if (rest.length) throw new UsageError("config takes no arguments.")
+      only("config", ["json"])
+      return await showConfig(values)
     }
     throw new UsageError(`Unknown command: ${command}. Run hokusai --help.`)
   } catch (error) {

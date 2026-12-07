@@ -3,7 +3,7 @@
  * against, the generated defaults module and the stylesheet's token blocks.
  */
 import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { parse } from "postcss"
@@ -247,13 +247,27 @@ export function stylesheetTokens(css) {
   return found
 }
 
+/** Directories never scanned for call sites. */
+const SKIPPED = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"])
+
 /**
- * A token value as the stylesheet holds it, for comparing: whitespace collapsed.
- * @param {string} value
+ * The project's source files, outside build output, dependencies and the given directories.
+ * @param {string} cwd
+ * @param {string[]} skip Absolute directories to leave out.
  */
-export function sameValue(value) {
-  return value
-    .replace(/\s+/g, " ")
-    .replace(/\s*([(),/])\s*/g, "$1")
-    .trim()
+export function sourceFiles(cwd, skip) {
+  /** @type {string[]} */
+  const files = []
+  /** @param {string} dir */
+  const visit = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name)
+      if (SKIPPED.has(name) || skip.includes(full)) continue
+      const stat = statSync(full)
+      if (stat.isDirectory()) visit(full)
+      else if (/\.[jt]sx?$/.test(name) && !name.endsWith(".d.ts")) files.push(full)
+    }
+  }
+  visit(cwd)
+  return files
 }

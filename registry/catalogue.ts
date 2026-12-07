@@ -18,8 +18,11 @@ import {
 import { componentDefaults, stockDefaults } from "./defaults.ts"
 import { REPOSITORY, VERSION } from "./release.ts"
 
-/** The release's catalogue. */
-export function buildCatalogue(): Catalogue {
+/**
+ * The release's catalogue. `readers` names the elements that read each component token, which
+ * the build reads from the registry's sources (scripts/lib/token-readers.ts).
+ */
+export function buildCatalogue(readers: Record<string, string[]> = {}): Catalogue {
   const stock = stockDefaults() as Record<string, Record<string, string | number>>
   return {
     version: VERSION,
@@ -30,7 +33,10 @@ export function buildCatalogue(): Catalogue {
       shared: sharedTokens,
       component: componentTokens,
     },
-    tokenInfo: tokens.map((token) => ({ ...token })),
+    tokenInfo: tokens.map((token) => ({
+      ...token,
+      ...(readers[token.name]?.length ? { elements: readers[token.name] } : {}),
+    })),
     fonts: typefaces.map(({ label, role, stack, font }) => ({
       label,
       role,

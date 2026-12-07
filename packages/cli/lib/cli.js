@@ -396,10 +396,13 @@ async function add(names, options) {
     )
   }
 
+  const catalogue = project !== undefined ? await fetchCatalogue(template, cwd) : undefined
+  const config = catalogue && checkedConfig(project, catalogue, path.join(cwd, CONFIG_FILE))
+
   const flags = [...(options.overwrite ? ["--overwrite"] : []), "--cwd", cwd]
   const code = await addItems(items, flags, options)
   if (code !== 0) return code
-  if (project !== undefined) await keepDefaultsModule(cwd, template, project)
+  if (catalogue && config) keepDefaultsModule(cwd, config, catalogue)
   else if (presetArgs.length) {
     console.log(
       `\nThis project has no ${CONFIG_FILE}. Run ${COMMAND} refresh to adopt its current setup, so later changes come with a preview.`,
@@ -425,12 +428,10 @@ function isThemeFile(file) {
  * if it is missing, and never rewritten; a module that drifted is reported, for refresh or
  * init --force to fix.
  * @param {string} cwd
- * @param {string} template
- * @param {unknown} project
+ * @param {HokusaiConfig} config
+ * @param {Catalogue} catalogue
  */
-async function keepDefaultsModule(cwd, template, project) {
-  const catalogue = await fetchCatalogue(template, cwd)
-  const config = checkedConfig(project, catalogue, path.join(cwd, CONFIG_FILE))
+function keepDefaultsModule(cwd, config, catalogue) {
   const files = projectFiles(cwd, readComponentsJson(cwd) ?? {})
   const expected = defaultsModuleText(resolveConfig(config, catalogue), catalogue, files.typescript)
   const where = path.relative(cwd, files.defaultsModule)

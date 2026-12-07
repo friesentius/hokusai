@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
@@ -24,8 +24,10 @@ import { buildAll } from "../scripts/lib/build.ts"
 import { defaultPreset, presets } from "../tokens/presets/index.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
-const registryJson = buildAll({ root, baseUrl: RELEASE_BASE_URL }).get("public/r/registry.json")
-if (!registryJson) throw new Error("The build publishes no registry.json")
+const built = buildAll({ root, baseUrl: RELEASE_BASE_URL })
+const registryJson = built.get("public/r/registry.json")
+const catalogueJson = built.get("public/config/catalogue.json")
+if (!registryJson || !catalogueJson) throw new Error("The build publishes no registry or catalogue")
 const index = JSON.parse(registryJson)
 const template = registryTemplate(RELEASE_BASE_URL)
 
@@ -165,7 +167,10 @@ describe("the dry run report", () => {
 })
 
 describe("hokusai", () => {
-  const fetch = vi.fn(async () => new Response(registryJson, { status: 200 }))
+  const fetch = vi.fn(
+    async (url: string) =>
+      new Response(url.endsWith("/catalogue.json") ? catalogueJson : registryJson, { status: 200 }),
+  )
   let printed: string[]
 
   beforeEach(() => {
@@ -281,6 +286,16 @@ describe("hokusai", () => {
     expect(output()).toContain("Nothing changed.")
     // Only the release's item list was read: nothing ran.
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("adds nothing when the project's hokusai.json is not valid for its release", async () => {
+    const dir = project({ registries: { "@hokusai": template } })
+    const invalid = JSON.stringify({ preset: "sumi", defaults: { button: { size: "huge" } } })
+    writeFileSync(path.join(dir, "hokusai.json"), invalid)
+    expect(await main(["add", "dialog", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("is not a valid Hokusai configuration")
+    expect(readdirSync(dir).sort()).toEqual(["components.json", "hokusai.json"])
+    expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(invalid)
   })
 
   it("checks nothing where Hokusai is not set up", async () => {

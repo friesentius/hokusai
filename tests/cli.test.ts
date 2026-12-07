@@ -294,7 +294,7 @@ describe("hokusai", () => {
     writeFileSync(path.join(dir, "hokusai.json"), invalid)
     expect(await main(["add", "dialog", "--cwd", dir])).toBe(1)
     expect(output()).toContain("is not a valid Hokusai configuration")
-    expect(readdirSync(dir).sort()).toEqual(["components.json", "hokusai.json"])
+    expect(readdirSync(dir).toSorted()).toEqual(["components.json", "hokusai.json"])
     expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(invalid)
   })
 

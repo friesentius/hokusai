@@ -5,6 +5,7 @@ import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
 import type { VariantProps } from "class-variance-authority"
 
 import { avatarVariants, type AvatarSize } from "@/components/ui/avatar-variants"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
@@ -21,7 +22,7 @@ type AvatarProps = WithClassName<AvatarPrimitive.Root.Props> & VariantProps<type
  */
 function Avatar({ className, size, ...props }: AvatarProps) {
   const groupSize = React.useContext(GroupSize)
-  const resolved = size ?? groupSize ?? "default"
+  const resolved = size ?? groupSize ?? defaults.avatar.size
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -73,7 +74,7 @@ const groupClassName = [
 type AvatarGroupProps = React.ComponentProps<"div"> & { size?: AvatarSize }
 
 /** A row of overlapping avatars, all at one size. End it with an AvatarGroupCount for the rest. */
-function AvatarGroup({ className, size = "default", ...props }: AvatarGroupProps) {
+function AvatarGroup({ className, size = defaults.avatar.size, ...props }: AvatarGroupProps) {
   return (
     <GroupSize value={size}>
       <div
@@ -93,7 +94,7 @@ function AvatarGroup({ className, size = "default", ...props }: AvatarGroupProps
  * to right even on a right-to-left page, so the sign stays before the number.
  */
 function AvatarGroupCount({ className, ...props }: React.ComponentProps<"span">) {
-  const size = React.useContext(GroupSize) ?? "default"
+  const size = React.useContext(GroupSize) ?? defaults.avatar.size
   return (
     <span
       data-slot="avatar-group-count"

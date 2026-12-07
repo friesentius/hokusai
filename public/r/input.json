@@ -3,17 +3,18 @@
   "name": "input",
   "type": "registry:ui",
   "title": "Input",
-  "description": "Base UI text field with token-driven fill, border, focus and invalid states.",
+  "description": "Base UI text field in three sizes, with token-driven fill, border, focus and invalid states.",
   "author": "Hokusai (https://github.com/friesentius/hokusai)",
   "files": [
     {
       "path": "registry/hokusai/ui/input.tsx",
       "type": "registry:ui",
-      "content": "import { Input as InputPrimitive } from \"@base-ui/react/input\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype InputProps = Omit<InputPrimitive.Props, \"className\"> & { className?: string }\n\nfunction Input({ className, type = \"text\", ...props }: InputProps) {\n  return (\n    <InputPrimitive\n      type={type}\n      data-slot=\"input\"\n      className={cn(\n        \"h-9 w-full min-w-0 rounded-input border border-input bg-input-background px-3 py-1 text-base text-foreground shadow-input outline-none md:text-sm\",\n        \"transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard\",\n        \"focus-ring placeholder:text-muted-foreground\",\n        \"file:me-3 file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground\",\n        \"disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60 data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:opacity-60\",\n        \"aria-invalid:border-destructive aria-invalid:[--ring:var(--destructive)] data-invalid:border-destructive data-invalid:[--ring:var(--destructive)]\",\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Input, type InputProps }\n"
+      "content": "import { Input as InputPrimitive } from \"@base-ui/react/input\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { defaults } from \"@/lib/hokusai-defaults\"\nimport { cn } from \"@/lib/utils\"\n\nconst inputVariants = cva(\n  [\n    \"w-full min-w-0 rounded-input border border-input bg-input-background py-1 text-base text-foreground shadow-input outline-none md:text-sm\",\n    \"transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard\",\n    \"focus-ring placeholder:text-muted-foreground\",\n    \"file:me-3 file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground\",\n    \"disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60 data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:opacity-60\",\n    \"aria-invalid:border-destructive aria-invalid:[--ring:var(--destructive)] data-invalid:border-destructive data-invalid:[--ring:var(--destructive)]\",\n  ],\n  {\n    variants: {\n      /** Matches the Button and Select sizes, so a field and its action line up. */\n      size: {\n        sm: \"h-8 px-2.5 file:h-6 md:text-[0.8125rem]\",\n        default: \"h-9 px-3 file:h-7\",\n        lg: \"h-10 px-3.5 file:h-8\",\n      },\n    },\n    defaultVariants: defaults.input,\n  },\n)\n\n/** The HTML `size` attribute (a width in characters) gives way to the size variant. */\ntype InputProps = Omit<InputPrimitive.Props, \"className\" | \"size\"> &\n  VariantProps<typeof inputVariants> & { className?: string }\n\nfunction Input({ className, type = \"text\", size = defaults.input.size, ...props }: InputProps) {\n  return (\n    <InputPrimitive\n      type={type}\n      data-slot=\"input\"\n      data-size={size}\n      className={cn(inputVariants({ size }), className)}\n      {...props}\n    />\n  )\n}\n\nexport { Input, inputVariants, type InputProps }\n"
     }
   ],
   "dependencies": [
-    "@base-ui/react"
+    "@base-ui/react",
+    "class-variance-authority"
   ],
   "registryDependencies": [
     "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.1.0/public/r/utils.json"

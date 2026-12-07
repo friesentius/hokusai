@@ -1,5 +1,7 @@
 import { cva } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
+
 const chipVariants = cva(
   [
     "inline-flex max-w-full shrink-0 items-center gap-1 rounded-chip border font-medium whitespace-nowrap",
@@ -22,7 +24,7 @@ const chipVariants = cva(
           "h-7 ps-2.5 text-[0.8125rem] not-has-data-[slot=chip-remove]:pe-2.5 has-data-[slot=chip-remove]:pe-1 [&>svg]:size-3.5",
       },
     },
-    defaultVariants: { variant: "secondary", size: "default" },
+    defaultVariants: defaults.chip,
   },
 )
 

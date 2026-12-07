@@ -1,5 +1,7 @@
 import { cva } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
+
 /*
  * Status colours are solid fills with their own foreground, which every preset
  * holds to 4.5:1. A badge rendered as a link darkens a little on hover and
@@ -25,7 +27,7 @@ const badgeVariants = cva(
         warning: "border-transparent bg-warning text-warning-foreground [a&]:hover:bg-warning/90",
       },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: defaults.badge,
   },
 )
 

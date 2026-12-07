@@ -230,7 +230,10 @@ function itemsInstalled(baseUrl: string, names: string[]): Map<string, Published
  * from every file, as the CLI fixes shadcn to, never from some files and not others.
  */
 function assertHokusaiFile(app: string, file: string) {
-  const sources: Record<string, string> = { "src/lib/utils.ts": "lib/utils.ts" }
+  const sources: Record<string, string> = {
+    "src/lib/utils.ts": "lib/utils.ts",
+    "src/lib/hokusai-defaults.ts": "lib/hokusai-defaults.ts",
+  }
   const ui = /^src\/components\/ui\/(.+\.tsx?)$/.exec(file)?.[1]
   const source = sources[file] ?? (ui && `ui/${ui}`)
   assert(source, `${file} is a file Hokusai installs`)
@@ -260,6 +263,7 @@ try {
     "package/LICENSE",
     "package/README.md",
     "package/bin/hokusai.js",
+    "package/lib/callsites.js",
     "package/lib/cli.js",
     "package/lib/config.js",
     "package/lib/hokusai.js",
@@ -299,6 +303,7 @@ try {
     "src/components/ui/card.tsx",
     "src/components/ui/dialog.tsx",
     "src/index.css",
+    "src/lib/hokusai-defaults.ts",
     "src/lib/utils.ts",
   ]
   assert(
@@ -412,6 +417,7 @@ try {
   assert(merged.registries?.["@hokusai"] === template, "records the release")
   assert(read(buttonFile) === customButton, "init keeps the changed button")
   assertHokusaiFile(existing, "src/lib/utils.ts")
+  assertHokusaiFile(existing, "src/lib/hokusai-defaults.ts")
   commit(existing, "Set Hokusai up")
 
   const conflict = await hokusai(existing, ["add", ...added], env)

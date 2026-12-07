@@ -126,6 +126,9 @@ describe.each(
         ...each.files.map((file) => path.basename(file.path).replace(/\.[^.]+$/, "")),
       ]),
     )
+    // The project defaults module comes with the base item every project is set up from, and
+    // the CLI then writes the project's own. No item lists it, so an add never overwrites it.
+    names.add("hokusai-defaults")
     for (const source of sources) {
       const { module, errors } = parseSync(source, readFileSync(path.join(root, source), "utf8"))
       expect(errors, source).toEqual([])

@@ -1,5 +1,7 @@
 import { cva } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
+
 const cardVariants = cva(
   [
     "group/card relative flex flex-col gap-6 rounded-card border bg-card py-6 text-start text-card-foreground shadow-card",
@@ -26,7 +28,7 @@ const cardVariants = cva(
         sm: "",
       },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    defaultVariants: { variant: "default", ...defaults.card },
   },
 )
 

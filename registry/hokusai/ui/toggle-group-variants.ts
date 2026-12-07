@@ -1,5 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
+
 const toggleGroupVariants = cva(
   "group/toggle-group inline-flex w-fit max-w-full items-center data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
   {
@@ -12,7 +14,7 @@ const toggleGroupVariants = cva(
           "rounded-toggle-group shadow-control data-[orientation=vertical]:rounded-toggle-group-column",
       },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: defaults["toggle-group"],
   },
 )
 
@@ -56,7 +58,7 @@ const toggleGroupItemVariants = cva(
       { variant: "outline", size: "default", className: "h-9 min-w-9 px-3" },
       { variant: "outline", size: "lg", className: "h-10 min-w-10 px-4" },
     ],
-    defaultVariants: { variant: "default", size: "default" },
+    defaultVariants: defaults["toggle-group"],
   },
 )
 

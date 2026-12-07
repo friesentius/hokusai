@@ -5,7 +5,9 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
+import { generateDefaultsModule } from "../../packages/cli/lib/config.js"
 import { buildCatalogue, configSchema } from "../../registry/catalogue.ts"
+import { stockDefaults } from "../../registry/defaults.ts"
 import { sourceItems, type SourceItem } from "../../registry/items.ts"
 import { HOKUSAI, REPOSITORY } from "../../registry/release.ts"
 import type { Preset } from "../../tokens/preset.ts"
@@ -21,6 +23,8 @@ const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json"
 const TOKEN_LAYER = "registry/hokusai/styles/hokusai.css"
 const TOKEN_REFERENCE = "skills/hokusai/references/tokens.md"
 const PATTERN_REFERENCE = "skills/hokusai/references/patterns.md"
+/** The stock defaults module: what a project's components read until it has a hokusai.json. */
+export const DEFAULTS_MODULE = "registry/hokusai/lib/hokusai-defaults.ts"
 export const CATALOGUE = "public/config/catalogue.json"
 export const CONFIG_SCHEMA = "public/config/hokusai.schema.json"
 
@@ -70,6 +74,10 @@ export function buildAll({ root, baseUrl }: BuildOptions): Outputs {
   const catalogue = buildCatalogue()
   outputs.set(TOKEN_REFERENCE, tokenReference(presets))
   outputs.set(PATTERN_REFERENCE, patternReference(sourceItems, read))
+  outputs.set(
+    DEFAULTS_MODULE,
+    generateDefaultsModule(stockDefaults(), catalogue, { header: false }),
+  )
   outputs.set(CATALOGUE, json(catalogue))
   outputs.set(CONFIG_SCHEMA, json(configSchema()))
 
@@ -130,7 +138,10 @@ function baseItem(
       tailwind: { baseColor: "neutral", cssVariables: true },
       registries: { "@hokusai": url("{name}") },
     },
-    files: [],
+    // The stock defaults module, so components installed by any means find it. The Hokusai CLI
+    // then writes the project's own from hokusai.json; no component item lists it, so a later
+    // add never overwrites it.
+    files: [{ path: DEFAULTS_MODULE, type: "registry:lib" }],
     cssVars: { theme: layer.theme, ...values.cssVars },
     css: { ...values.css, ...layer.css },
     docs: `Hokusai is set up with the ${preset.label} preset. Add components with "${HOKUSAI} add button", switch presets with "${HOKUSAI} add preset-<name>", and give your agent the skill with "${HOKUSAI} add skill".`,

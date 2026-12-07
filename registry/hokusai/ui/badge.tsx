@@ -6,6 +6,7 @@ import { useRender } from "@base-ui/react/use-render"
 import type { VariantProps } from "class-variance-authority"
 
 import { badgeVariants } from "@/components/ui/badge-variants"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type BadgeProps = Omit<useRender.ComponentProps<"span">, "className"> &
@@ -16,7 +17,7 @@ type BadgeProps = Omit<useRender.ComponentProps<"span">, "className"> &
  * and `destructive` carry status; `secondary` and `outline` are neutral
  * tags. Render it as a link with `render={<a href="…" />}`.
  */
-function Badge({ className, variant = "default", render, ...props }: BadgeProps) {
+function Badge({ className, variant = defaults.badge.variant, render, ...props }: BadgeProps) {
   return useRender({
     defaultTagName: "span",
     render,

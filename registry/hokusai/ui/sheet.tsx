@@ -8,6 +8,7 @@ import { XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { sheetVariants } from "@/components/ui/sheet-variants"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
@@ -58,7 +59,7 @@ type SheetContentProps = WithClassName<SheetPrimitive.Popup.Props> & {
 function SheetContent({
   className,
   children,
-  side = "inline-end",
+  side = defaults.sheet.side,
   showCloseButton = true,
   container,
   ...props

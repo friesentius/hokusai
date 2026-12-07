@@ -1,5 +1,7 @@
 import { cva } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
+
 /*
  * The sheet travels in from its edge at duration-slow on the enter curve and
  * leaves one step faster on the exit curve; these are transitions, so a sheet
@@ -37,7 +39,7 @@ const sheetVariants = cva(
         ],
       },
     },
-    defaultVariants: { side: "inline-end" },
+    defaultVariants: defaults.sheet,
   },
 )
 

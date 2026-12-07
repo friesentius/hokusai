@@ -6,6 +6,7 @@ import { useRender } from "@base-ui/react/use-render"
 import type { VariantProps } from "class-variance-authority"
 
 import { cardVariants } from "@/components/ui/card-variants"
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type CardProps = Omit<useRender.ComponentProps<"div">, "className"> &
@@ -17,7 +18,13 @@ type CardProps = Omit<useRender.ComponentProps<"div">, "className"> &
  * the card's own inline padding. `variant="interactive"` makes the whole card
  * one target: render it as a link or button with `render={<a href="…" />}`.
  */
-function Card({ className, variant = "default", size = "default", render, ...props }: CardProps) {
+function Card({
+  className,
+  variant = "default",
+  size = defaults.card.size,
+  render,
+  ...props
+}: CardProps) {
   return useRender({
     defaultTagName: "div",
     render,

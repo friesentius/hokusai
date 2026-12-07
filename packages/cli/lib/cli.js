@@ -150,7 +150,7 @@ async function init(options) {
         `${on} is already set up in ${cwd}. Nothing changed.\n` +
           `Add components with ${COMMAND} add <name>, or switch preset with ${COMMAND} add preset-<name>.` +
           (current === template
-            ? `\nTo set Hokusai up again, which resets your stylesheet's tokens to the default preset (or the one --preset names) and replaces cn(), run ${COMMAND} init --force.`
+            ? `\nTo set Hokusai up again, which resets your stylesheet's tokens to the default preset (or the one --preset names), replaces cn() and writes the stock default props to src/lib/hokusai-defaults.ts, run ${COMMAND} init --force.`
             : ""),
       )
       return 0
@@ -169,7 +169,7 @@ async function init(options) {
 
   if (config && !options.force) {
     const change = current
-      ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${preset} preset and replaces cn() with Hokusai's.`
+      ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${preset} preset, replaces cn() with Hokusai's and writes the stock default props to src/lib/hokusai-defaults.ts.`
       : `This project already has a shadcn/ui setup. Setting Hokusai up points components.json at Hokusai's style and adds the @hokusai registry, keeping your other registries; replaces cn() with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens.`
     const keep = "Your components stay as they are."
     if (!interactive()) {

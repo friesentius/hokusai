@@ -2,6 +2,7 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { cva, type VariantProps } from "class-variance-authority"
 import { ChevronDownIcon } from "lucide-react"
 
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
@@ -15,7 +16,7 @@ const accordionVariants = cva("group/accordion flex w-full flex-col", {
       contained: "rounded-accordion border bg-card text-card-foreground",
     },
   },
-  defaultVariants: { variant: "default" },
+  defaultVariants: defaults.accordion,
 })
 
 type AccordionProps = WithClassName<AccordionPrimitive.Root.Props> &
@@ -26,7 +27,7 @@ type AccordionProps = WithClassName<AccordionPrimitive.Root.Props> &
  * at a time by default; `multiple` lets several stay open. Tab moves between
  * the headings, and Enter or Space opens or closes one.
  */
-function Accordion({ className, variant = "default", ...props }: AccordionProps) {
+function Accordion({ className, variant = defaults.accordion.variant, ...props }: AccordionProps) {
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"

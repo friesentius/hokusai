@@ -1,6 +1,7 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 const switchVariants = cva(
@@ -28,7 +29,7 @@ const switchVariants = cva(
         default: "h-3.5 w-7",
       },
     },
-    defaultVariants: { size: "default" },
+    defaultVariants: defaults.switch,
   },
 )
 
@@ -42,7 +43,7 @@ type SwitchProps = Omit<SwitchPrimitive.Root.Props, "className"> &
  * The press squashes (and sinks) the track, or with `--switch-press-thumb: 1`
  * the thumb while the track stays put.
  */
-function Switch({ className, size = "default", ...props }: SwitchProps) {
+function Switch({ className, size = defaults.switch.size, ...props }: SwitchProps) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"

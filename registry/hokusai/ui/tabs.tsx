@@ -1,6 +1,7 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { defaults } from "@/lib/hokusai-defaults"
 import { cn } from "@/lib/utils"
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string }
@@ -37,7 +38,7 @@ const tabsListVariants = cva(
         line: "gap-1 border-b data-[orientation=vertical]:border-e data-[orientation=vertical]:border-b-0",
       },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: defaults.tabs,
   },
 )
 
@@ -64,14 +65,19 @@ const indicatorVariants = cva(
         ],
       },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: defaults.tabs,
   },
 )
 
 type TabsListProps = WithClassName<TabsPrimitive.List.Props> & VariantProps<typeof tabsListVariants>
 
 /** The tabs, with the indicator that slides to the open one. */
-function TabsList({ className, variant = "default", children, ...props }: TabsListProps) {
+function TabsList({
+  className,
+  variant = defaults.tabs.variant,
+  children,
+  ...props
+}: TabsListProps) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"

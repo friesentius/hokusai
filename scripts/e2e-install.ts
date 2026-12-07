@@ -24,6 +24,8 @@ import { parseArgs } from "node:util"
 
 import { parse } from "postcss"
 
+import { completeDefaults, generateDefaultsModule } from "../packages/cli/lib/config.js"
+import { buildCatalogue } from "../registry/catalogue.ts"
 import { sourceItems } from "../registry/items.ts"
 import { typefaces } from "../tokens/fonts.ts"
 import { definePreset } from "../tokens/preset.ts"
@@ -423,6 +425,26 @@ try {
     config.registries?.["@hokusai"] === `${baseUrl}/{name}.json`,
     "components.json gains the @hokusai registry",
   )
+  const defaultsModule = path.join(app, "src/lib/hokusai-defaults.ts")
+  assert(
+    readFileSync(defaultsModule, "utf8") ===
+      readFileSync(path.join(repo, "registry/hokusai/lib/hokusai-defaults.ts"), "utf8"),
+    "shadcn init installs the stock defaults module, src/lib/hokusai-defaults.ts",
+  )
+  // The project's own defaults, as the Hokusai CLI writes them from hokusai.json. No add below
+  // may rewrite them, even with --overwrite, and every component must build against them.
+  const catalogue = buildCatalogue()
+  const projectDefaults = generateDefaultsModule(
+    completeDefaults(catalogue, {
+      button: { size: "sm" },
+      input: { size: "sm" },
+      tabs: { variant: "line" },
+      badge: { variant: "secondary" },
+      calendar: { weekStartsOn: 1 },
+    }),
+    catalogue,
+  )
+  writeFileSync(defaultsModule, projectDefaults)
 
   step(`shadcn add ${components.map((name) => `@hokusai/${name}`).join(" ")}`)
   await run(shadcn, ["add", ...components.map((name) => `@hokusai/${name}`), "--yes"], app)
@@ -492,6 +514,11 @@ try {
     assert(installed === source, `.claude/skills/hokusai/${file} is the Hokusai skill`)
   }
 
+  assert(
+    readFileSync(defaultsModule, "utf8") === projectDefaults,
+    "no add rewrote the project's defaults module",
+  )
+
   step("Build the app with the installed components")
   writeFileSync(path.join(app, "src/App.tsx"), APP_TSX)
   await run("npm", ["run", "build"], app)
@@ -533,6 +560,10 @@ try {
   assert(
     readFileSync(path.join(app, "package.json"), "utf8").includes('"@fontsource/ibm-plex-mono"'),
     "the exported preset installed its mono font package",
+  )
+  assert(
+    readFileSync(defaultsModule, "utf8") === projectDefaults,
+    "switching preset left the project's defaults module alone",
   )
   await run("npm", ["run", "build"], app)
 

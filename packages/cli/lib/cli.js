@@ -701,7 +701,6 @@ async function refresh(options) {
     return 0
   }
 
-  writeConfigFile(cwd, next, catalogue)
   if (driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module"))) {
     await applyTokens(cwd, next, catalogue)
   }
@@ -709,6 +708,7 @@ async function refresh(options) {
   if (!existsSync(files.defaultsModule) || readFileSync(files.defaultsModule, "utf8") !== module) {
     writeDefaultsModule(cwd, next, catalogue)
   }
+  writeConfigFile(cwd, next, catalogue)
   if (options.json) console.log(JSON.stringify(report(true), null, 2))
   else {
     console.log(

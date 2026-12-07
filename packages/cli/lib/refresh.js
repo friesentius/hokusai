@@ -217,21 +217,6 @@ const SHADOWING = [
 ]
 
 /**
- * The Hokusai element a component token is named after (`card-radius` is Card's), or undefined
- * for a token every component reads.
- * @param {string} name
- * @param {Catalogue} catalogue
- */
-function elementOfToken(name, catalogue) {
-  if (!catalogue.tokens.component.includes(name)) return undefined
-  return name
-    .replace(/-[a-z]+$/, "")
-    .split("-")
-    .map((word) => (word[0] ?? "").toUpperCase() + word.slice(1))
-    .join("")
-}
-
-/**
  * Where a default change lands: the call sites that leave the prop out follow it, the ones that
  * pass a value of their own stay. Values the release marks as semantic (an icon button's size)
  * are a different thing, not a pinned default, so they are not listed.
@@ -280,13 +265,11 @@ function defaultImpact(change, scanned, catalogue) {
 function tokenImpact(change, scanned, catalogue) {
   const description = catalogue.tokenInfo.find((each) => each.name === change.name)?.description
   const rule = SHADOWING.find((each) => each.token(change.name))
-  const element = elementOfToken(change.name, catalogue)
   /** @type {TokenImpact["shadowed"]} */
   const shadowed = []
   if (rule) {
     for (const file of scanned) {
       for (const site of file.classNames) {
-        if (element && site.element !== element) continue
         for (const utility of site.className.split(/\s+/)) {
           if (rule.utility.test(utility)) {
             shadowed.push({ file: file.file, line: site.line, className: utility })

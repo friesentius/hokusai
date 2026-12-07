@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { spawn as spawnType } from "node:child_process"
 import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
@@ -39,6 +40,17 @@ import {
   template,
   viteTsconfigs,
 } from "./support/cli-project.ts"
+
+/** When set, the shadcn CLI the refresh runs exits with a failure, as an offline font install does. */
+const shadcnFails = vi.hoisted(() => ({ on: false }))
+vi.mock("node:child_process", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:child_process")>()
+  const spawn = (...args: Parameters<typeof spawnType>) =>
+    shadcnFails.on
+      ? actual.spawn(process.execPath, ["-e", "process.exit(1)"], { stdio: "pipe" })
+      : actual.spawn(...args)
+  return { ...actual, spawn }
+})
 
 /** The defaults module every registry:base item installs: what a legacy project holds. */
 const stockModule = readFileSync(
@@ -257,6 +269,53 @@ export function Toolbar(props: { size: "sm" | "lg" }) {
     })
   })
 
+  it("lists the className overrides on every part that reads a component token", () => {
+    const dir = setUp(sumi, {
+      "src/Popups.tsx": `import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Menu, MenuContent } from "@/components/ui/menu"
+import { Combobox, ComboboxContent } from "@/components/ui/combobox"
+
+export function Popups() {
+  return (
+    <>
+      <Dialog>
+        <DialogContent className="rounded-none">Hi</DialogContent>
+      </Dialog>
+      <Menu>
+        <MenuContent className="shadow-none">Items</MenuContent>
+      </Menu>
+      <Combobox>
+        <ComboboxContent className="shadow-lg">Options</ComboboxContent>
+      </Combobox>
+    </>
+  )
+}
+`,
+    })
+    const files = projectFiles(dir, componentsJson)
+    const from = resolveConfig(recommendedConfig(catalogue, "sumi"), catalogue)
+    const to = resolveConfig(
+      mergeProposal(
+        recommendedConfig(catalogue, "sumi"),
+        { tokens: { components: { "dialog-radius": "0", "popover-shadow": "none" } } },
+        catalogue,
+      ),
+      catalogue,
+    )
+    const changes = planChanges(from, to, scanProject(dir, files, catalogue), catalogue)
+    const token = (name: string) =>
+      changes.find((change) => change.kind === "token" && change.name === name)
+    expect(token("dialog-radius")?.impact).toMatchObject({
+      shadowed: [{ file: "src/Popups.tsx", line: 9, className: "rounded-none" }],
+    })
+    expect(token("popover-shadow")?.impact).toMatchObject({
+      shadowed: [
+        { file: "src/Popups.tsx", line: 12, className: "shadow-none" },
+        { file: "src/Popups.tsx", line: 15, className: "shadow-lg" },
+      ],
+    })
+  })
+
   it("names the generated files that no longer match hokusai.json", () => {
     const dir = setUp(sumi, {
       "src/index.css": presetStylesheet(sumi, (root) => {
@@ -383,6 +442,19 @@ describe("hokusai refresh", () => {
     expect(await main(["refresh", "--preset", "ember", "--yes", "--cwd", dir])).toBe(1)
     expect(output()).toContain("cannot write the tokens. Nothing changed.")
     expect(read(dir, "hokusai.json")).toBe(before)
+  })
+
+  it("leaves hokusai.json and the defaults module as they were when the tokens cannot be written", async () => {
+    const dir = setUp(sumi)
+    const before = generated(dir)
+    shadcnFails.on = true
+    try {
+      expect(await main(["refresh", "--preset", "ember", "--yes", "--cwd", dir])).toBe(1)
+    } finally {
+      shadcnFails.on = false
+    }
+    expect(output()).toContain("The shadcn CLI could not write the project's tokens.")
+    expect(generated(dir)).toEqual(before)
   })
 
   it("adds the release's $schema to a hokusai.json written without one", async () => {

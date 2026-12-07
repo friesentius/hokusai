@@ -47,7 +47,7 @@ jobs:
       contents: read
 
   tag:
-    name: Tag v${{ needs.plan.outputs.version }}
+    name: Tag the release
     needs: [plan, check]
     if: needs.plan.outputs.mode == 'release'
     runs-on: ubuntu-latest
@@ -104,7 +104,7 @@ jobs:
           echo "$message" >>"$GITHUB_STEP_SUMMARY"
 
   publish:
-    name: Publish hokusai-ui@${{ needs.plan.outputs.version }} to npm
+    name: Publish the CLI to npm
     needs: [plan, registry, cli]
     if: ${{ !cancelled() && needs.registry.result == 'success' && needs.cli.result == 'success' }}
     runs-on: ubuntu-latest

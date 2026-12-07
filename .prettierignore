@@ -4,6 +4,7 @@ public/config
 registry.json
 skills/hokusai/references/tokens.md
 skills/hokusai/references/patterns.md
+skills/hokusai/references/defaults.md
 
 dist
 package-lock.json

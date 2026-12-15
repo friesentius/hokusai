@@ -851,6 +851,21 @@ export const sourceItems: SourceItem[] = [
         type: "registry:file",
         target: "~/.claude/skills/hokusai/references/defaults.md",
       },
+      {
+        path: "skills/hokusai/references/components.md",
+        type: "registry:file",
+        target: "~/.claude/skills/hokusai/references/components.md",
+      },
+      {
+        path: "skills/hokusai/references/setup.md",
+        type: "registry:file",
+        target: "~/.claude/skills/hokusai/references/setup.md",
+      },
+      {
+        path: "skills/hokusai/references/customising.md",
+        type: "registry:file",
+        target: "~/.claude/skills/hokusai/references/customising.md",
+      },
     ],
     docs: "The Hokusai skill is in .claude/skills/hokusai. Other agents: copy that folder to wherever your agent reads skills.",
   },

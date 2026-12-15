@@ -104,6 +104,9 @@ try {
     "references/tokens.md",
     "references/patterns.md",
     "references/defaults.md",
+    "references/components.md",
+    "references/setup.md",
+    "references/customising.md",
   ]) {
     const installed = readFileSync(path.join(app, ".claude/skills/hokusai", file), "utf8")
     const source = readFileSync(path.join(repo, "skills/hokusai", file), "utf8")

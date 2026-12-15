@@ -169,6 +169,9 @@ function Sidebar({
   }
 
   const collapsed = !open
+  // The server cannot read the viewport and renders this branch. max-md:hidden
+  // keeps a phone's first paint from showing the open rail before hydration
+  // swaps it for the Sheet; it matches MOBILE_QUERY's 767px edge.
   return (
     <aside
       data-slot="sidebar"
@@ -177,7 +180,7 @@ function Sidebar({
       data-collapsed={collapsed ? "" : undefined}
       inert={collapsed && collapsible === "offcanvas" ? true : undefined}
       className={cn(
-        "group/sidebar sticky top-0 h-svh overflow-hidden bg-card text-card-foreground",
+        "group/sidebar sticky top-0 h-svh overflow-hidden bg-card text-card-foreground max-md:hidden",
         "transition-[width] duration-base ease-standard in-data-[motion=reduced]:transition-none motion-reduce:transition-none",
         side === "inline-start" && "border-e",
         side === "inline-end" && "order-last border-s",

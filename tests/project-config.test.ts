@@ -163,6 +163,19 @@ export const Day = () => <Button size="sm" />
     expect(warnings[0]?.message).toContain("Could not be parsed")
   })
 
+  it("leaves generated folders unscanned, whatever framework wrote them", () => {
+    const source = `import { Button } from "@/components/ui/button"\nexport const A = () => <Button size="sm" />\n`
+    const dir = setUp(sumi, {
+      "src/App.tsx": source,
+      ".next/server/page.tsx": source,
+      ".output/server/chunk.tsx": source,
+      ".svelte-kit/generated/root.tsx": source,
+      "storybook-static/main.tsx": source,
+    })
+    const { warnings } = checkProject(dir, componentsJson, template, catalogue)
+    expect(warnings.map((each) => each.file)).toEqual(["src/App.tsx"])
+  })
+
   it("asks for a hokusai.json in a project without one", () => {
     const dir = project({ "components.json": JSON.stringify(componentsJson) })
     const { errors } = checkProject(dir, componentsJson, template, catalogue)

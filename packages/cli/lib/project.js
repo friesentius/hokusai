@@ -247,8 +247,12 @@ export function stylesheetTokens(css) {
   return found
 }
 
-/** Directories never scanned for call sites. */
-const SKIPPED = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"])
+/**
+ * Directories never scanned for call sites: dependencies and build output. Any dot-directory is
+ * skipped as well (.next, .nuxt, .output, .svelte-kit, .turbo, .vercel, .astro, caches), since
+ * frameworks keep generated code there.
+ */
+const SKIPPED = new Set(["node_modules", "dist", "build", "out", "coverage", "storybook-static"])
 
 /**
  * The project's source files, outside build output, dependencies and the given directories.
@@ -262,7 +266,7 @@ export function sourceFiles(cwd, skip) {
   const visit = (dir) => {
     for (const name of readdirSync(dir)) {
       const full = path.join(dir, name)
-      if (SKIPPED.has(name) || skip.includes(full)) continue
+      if (SKIPPED.has(name) || name.startsWith(".") || skip.includes(full)) continue
       const stat = statSync(full)
       if (stat.isDirectory()) visit(full)
       else if (/\.[jt]sx?$/.test(name) && !name.endsWith(".d.ts")) files.push(full)

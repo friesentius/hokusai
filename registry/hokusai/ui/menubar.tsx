@@ -28,7 +28,7 @@ function MenubarTrigger({ className, ...props }: WithClassName<MenuPrimitive.Tri
     <MenuPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
-        "flex cursor-default items-center gap-1 rounded-popover-item px-3 py-1.5 text-sm outline-none select-none",
+        "flex cursor-pointer items-center gap-1 rounded-popover-item px-3 py-1.5 text-sm focus-ring outline-none select-none",
         "transition-colors duration-fast ease-standard",
         "hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground",
         "data-disabled:pointer-events-none data-disabled:opacity-50",

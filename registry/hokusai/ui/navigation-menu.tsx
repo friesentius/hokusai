@@ -42,7 +42,7 @@ function NavigationMenuItem(props: NavigationMenuPrimitive.Item.Props) {
 }
 
 const triggerClassName = [
-  "flex h-9 cursor-default items-center gap-1.5 rounded-popover-item px-3 text-sm outline-none select-none",
+  "focus-ring flex h-9 cursor-pointer items-center gap-1.5 rounded-popover-item px-3 text-sm outline-none select-none",
   "transition-colors duration-fast ease-standard",
   "data-popup-open:bg-accent data-popup-open:text-accent-foreground hover:bg-accent hover:text-accent-foreground",
   "data-disabled:pointer-events-none data-disabled:opacity-50",

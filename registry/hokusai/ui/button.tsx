@@ -36,7 +36,7 @@ const buttonVariants = cva(
         "icon-lg": "size-10",
       },
     },
-    compoundVariants: [{ variant: "link", className: "h-auto px-0 has-[>svg]:px-0" }],
+    compoundVariants: [{ variant: "link", className: "h-auto min-h-6 px-0 has-[>svg]:px-0" }],
     defaultVariants: { variant: "default", ...defaults.button },
   },
 )

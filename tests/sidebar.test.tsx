@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import { renderToString } from "react-dom/server"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -95,6 +96,12 @@ describe("Sidebar", () => {
 
     await user.click(trigger)
     expect(trigger).toHaveAttribute("aria-expanded", "true")
+  })
+
+  it("hides the server-rendered rail below the mobile breakpoint, which the server cannot read", () => {
+    const html = renderToString(<Nav />)
+    const aside = new DOMParser().parseFromString(html, "text/html").querySelector("aside")
+    expect(aside?.classList.contains("max-md:hidden")).toBe(true)
   })
 
   it("renders in a Sheet, closed until its trigger is clicked, below the mobile breakpoint", async () => {

@@ -78,8 +78,11 @@ export const componentsJson = {
   aliases: { ui: "@/components/ui", lib: "@/lib", components: "@/components" },
 }
 
-/** The hokusai-lock.json init writes in a Vite app, on the release `registry` names. */
-export const lockFile = (base = registry) =>
+/**
+ * The hokusai-lock.json init writes in a Vite app, on the release `registry` names; structure
+ * only with `values: "external"`.
+ */
+export const lockFile = (base = registry, { values }: { values?: "external" } = {}) =>
   JSON.stringify({
     lockfileVersion: 1,
     release: /\/v([^/]+)\//.exec(base)?.[1] ?? VERSION,
@@ -96,6 +99,7 @@ export const lockFile = (base = registry) =>
         utils: "@/lib/utils",
         hooks: "@/hooks",
       },
+      ...(values ? { values } : {}),
     },
     items: { hokusai: { requested: true }, utils: { requested: false } },
     files: {},
@@ -126,3 +130,27 @@ export function setUp(preset: Preset, files: Record<string, string> = {}) {
     ...files,
   })
 }
+
+/**
+ * A structure-only project, as init --no-values leaves it: its stylesheet holds the token layer's
+ * structure and no value of Hokusai's, which its own CSS sets.
+ */
+export function setUpStructureOnly(preset: Preset, files: Record<string, string> = {}) {
+  return setUp(preset, {
+    "hokusai-lock.json": lockFile(registry, { values: "external" }),
+    "src/index.css": STRUCTURE_ONLY_STYLESHEET,
+    ...files,
+  })
+}
+
+/** A stylesheet with Hokusai's token mapping and none of its values. */
+export const STRUCTURE_ONLY_STYLESHEET = `@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+}
+`
+
+/** The project settings the CLI reads from a structure-only project's lock. */
+export const structureOnlyJson = { ...componentsJson, values: "external" }

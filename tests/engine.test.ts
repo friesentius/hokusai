@@ -594,3 +594,191 @@ describe("the reader of Hokusai's shadcn releases", () => {
     }
   })
 })
+
+/** A literal colour, as a stylesheet that keeps colours in a theme file of its own forbids. */
+const LITERAL_COLOUR =
+  /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*[\d.#-]/i
+
+describe("a structure-only install", () => {
+  it("writes the token mapping, motion and utilities, and no value a preset sets", async () => {
+    const dir = viteApp()
+    const init = await setUp(
+      dir,
+      { registry: H, base: "hokusai-ember" },
+      { ...quiet, values: "external" },
+    )
+    expect(readLock(dir)?.project.values).toBe("external")
+    const css = read(dir, "src/index.css")
+    expect(css).toContain("--color-background: var(--background);")
+    expect(css).toContain("--ease-standard: var(--motion-ease-standard);")
+    expect(css).toContain("@utility motion-fade")
+    expect(css).toContain("@layer base")
+    // Reduced motion is structure: it turns travel off whatever the values are.
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)")
+    expect(css).not.toMatch(LITERAL_COLOUR)
+    expect(css).not.toMatch(/^(:root|\.dark) \{/m)
+    // A preset's typefaces are values too: no font imports and no font packages.
+    expect(css).not.toContain("@fontsource")
+    expect(init.packages.filter((spec) => spec.startsWith("@fontsource"))).toEqual([])
+
+    await addItems(dir, ["button", "progress", "card"], quiet)
+    const added = read(dir, "src/index.css")
+    expect(added).toContain("--radius-button:")
+    expect(added).not.toMatch(LITERAL_COLOUR)
+    expect((await verifyProject(dir)).missingCss).toEqual([])
+    // Running init and add again changes nothing, with or without the flag.
+    expect((await addItems(dir, ["button", "progress", "card"], quiet)).cssChanged).toBe(false)
+    for (const options of [quiet, { ...quiet, values: "external" as const }]) {
+      expect(await setUp(dir, { registry: H, base: "hokusai-ember" }, options)).toMatchObject({
+        created: [],
+        replaced: [],
+        cssChanged: false,
+      })
+    }
+    expect(read(dir, "src/index.css")).toBe(added)
+  })
+
+  it("adds no preset, and never turns a project with Hokusai's values structure-only", async () => {
+    const external = viteApp()
+    await setUp(external, { registry: H, base: "hokusai" }, { ...quiet, values: "external" })
+    const css = read(external, "src/index.css")
+    await expect(addItems(external, ["preset-ember"], quiet)).rejects.toThrow(
+      "Hokusai writes no preset's values: preset-ember. Nothing changed.",
+    )
+    expect(read(external, "src/index.css")).toBe(css)
+
+    const managed = viteApp()
+    await setUp(managed, { registry: H, base: "hokusai" }, quiet)
+    const lock = read(managed, "hokusai-lock.json")
+    await expect(
+      setUp(
+        managed,
+        { registry: H, base: "hokusai" },
+        { ...quiet, values: "external", force: true },
+      ),
+    ).rejects.toThrow("is chosen only at a project's first init")
+    expect(read(managed, "hokusai-lock.json")).toBe(lock)
+  })
+
+  it("updates the structure three ways and still writes no value", async () => {
+    // An older release whose base maps one more colour role and sets other values.
+    const old = temp("old-structure")
+    cpSync(H, old, { recursive: true })
+    const item = JSON.parse(readFileSync(path.join(old, "hokusai.json"), "utf8"))
+    item.css = item.css
+      .replace(
+        "--color-background: var(--background);",
+        "--color-background: var(--background);\n  --color-legacy: var(--legacy);",
+      )
+      .replace(/--background: oklch\([^)]*\);/, "--background: #fff;")
+    writeFileSync(path.join(old, "hokusai.json"), JSON.stringify(item))
+    const index = JSON.parse(readFileSync(path.join(old, "index.json"), "utf8"))
+    index.version = "0.1.9"
+    index.items.find((each: { name: string }) => each.name === "hokusai").css = sha(item.css)
+    writeFileSync(path.join(old, "index.json"), JSON.stringify(index))
+
+    const dir = viteApp()
+    await setUp(dir, { registry: old, base: "hokusai" }, { ...quiet, values: "external" })
+    expect(read(dir, "src/index.css")).toContain("--color-legacy: var(--legacy);")
+    const summary = await updateProject(dir, H, { ...quiet, yes: true })
+    expect(summary.css.changed).toBe(true)
+    expect(summary.packages.filter((spec) => spec.startsWith("@fontsource"))).toEqual([])
+    const css = read(dir, "src/index.css")
+    expect(css).not.toContain("--color-legacy")
+    expect(css).not.toMatch(LITERAL_COLOUR)
+    expect(readLock(dir)?.project.values).toBe("external")
+  })
+})
+
+/** A fresh Astro app with its React and Tailwind integrations and the @ alias. */
+function astroApp(change: Record<string, string | null> = {}) {
+  const dir = temp("astro")
+  const files: Record<string, string | null> = {
+    "package.json": JSON.stringify({
+      name: "site",
+      dependencies: { astro: "^7.5.2", "@astrojs/react": "^7.1.10", react: "^19.3.1" },
+    }),
+    "astro.config.mjs":
+      'import { defineConfig } from "astro/config"\nimport react from "@astrojs/react"\n\nexport default defineConfig({ integrations: [react()] })\n',
+    "tsconfig.json": `{
+  // As create-astro and astro add react leave it, with the alias added.
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "paths": { "@/*": ["./src/*"] },
+  },
+}`,
+    "src/styles/global.css": '@import "tailwindcss";\n',
+    "src/pages/index.astro": "---\nimport '../styles/global.css'\n---\n<h1>Hi</h1>\n",
+    ...change,
+  }
+  for (const [file, content] of Object.entries(files)) {
+    if (content === null) continue
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
+    writeFileSync(path.join(dir, file), content)
+  }
+  return dir
+}
+
+describe("an Astro project", () => {
+  it("installs into its global stylesheet and alias, without the use client directive", async () => {
+    const dir = astroApp()
+    await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+    expect(readLock(dir)?.project).toMatchObject({
+      framework: "astro",
+      rsc: false,
+      stylesheet: "src/styles/global.css",
+    })
+    expect(read(dir, "src/styles/global.css")).toContain("@utility motion-fade")
+    // Astro hydrates islands through its client directives: the directive marks nothing there.
+    const avatar = JSON.parse(readFileSync(path.join(H, "avatar.json"), "utf8"))
+    expect(avatar.files[0].content).toMatch(/^"use client"/)
+    await addItems(dir, ["avatar"], quiet)
+    expect(read(dir, "src/components/ui/avatar.tsx")).toMatch(/^import /)
+  })
+
+  it("refuses an Astro project without its React integration, or the alias, and changes nothing", async () => {
+    const cases: [Record<string, string | null>, string][] = [
+      [
+        { "package.json": JSON.stringify({ dependencies: { astro: "^7.5.2" } }) },
+        "an Astro project without its React integration (@astrojs/react)",
+      ],
+      [
+        {
+          "astro.config.mjs":
+            'import { defineConfig } from "astro/config"\nexport default defineConfig({})\n',
+        },
+        "astro.config.mjs does not use the React integration",
+      ],
+      [
+        { "tsconfig.json": '{ "extends": "astro/tsconfigs/strict" }' },
+        'Add "paths": { "@/*": ["./src/*"] } to its compilerOptions: Astro resolves the alias from there too.',
+      ],
+    ]
+    for (const [change, message] of cases) {
+      const dir = astroApp(change)
+      await expect(setUp(dir, { registry: H, base: "hokusai" }, quiet)).rejects.toThrow(message)
+      expect(readLock(dir)).toBeUndefined()
+      expect(read(dir, "src/styles/global.css")).toBe('@import "tailwindcss";\n')
+    }
+    await expect(
+      setUp(
+        astroApp({
+          "astro.config.mjs": null,
+          "package.json": JSON.stringify({ dependencies: { astro: "^7.5.2" } }),
+        }),
+        { registry: H, base: "hokusai" },
+        quiet,
+      ),
+    ).rejects.toThrow("npx astro add react")
+  })
+
+  it("installs structure only into an Astro site whose colours live in a theme file of its own", async () => {
+    const dir = astroApp({ "public/themes/site.css": ":root {\n  --background: #10151c;\n}\n" })
+    await setUp(dir, { registry: H, base: "hokusai" }, { ...quiet, values: "external" })
+    await addItems(dir, ["button", "switch", "tooltip"], quiet)
+    expect(read(dir, "src/styles/global.css")).not.toMatch(LITERAL_COLOUR)
+    expect(read(dir, "public/themes/site.css")).toBe(":root {\n  --background: #10151c;\n}\n")
+  })
+})

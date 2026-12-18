@@ -86,8 +86,16 @@ export function checkProject(cwd, componentsJson, registry, catalogue) {
   const files = projectFiles(cwd, componentsJson)
   const relative = (/** @type {string} */ file) => path.relative(cwd, file)
 
-  // The stylesheet's tokens.
-  if (!files.stylesheet || !existsSync(files.stylesheet)) {
+  // The stylesheet's tokens. A structure-only project's own CSS holds them, so there is nothing
+  // of Hokusai's to compare, and hokusai.json records none.
+  if (files.externalValues) {
+    if (Object.values(valid.tokens ?? {}).some((group) => Object.keys(group ?? {}).length)) {
+      report.errors.push({
+        file: CONFIG_FILE,
+        message: `${CONFIG_FILE} sets token values ("tokens"), which a structure-only install never writes. Set them in your own CSS, and take "tokens" out of ${CONFIG_FILE}.`,
+      })
+    }
+  } else if (!files.stylesheet || !existsSync(files.stylesheet)) {
     report.errors.push({
       file: "hokusai-lock.json",
       message: `hokusai-lock.json names no stylesheet Hokusai can read (project.stylesheet).`,

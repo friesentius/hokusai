@@ -15,9 +15,15 @@ export const LOCK_FILE = "hokusai-lock.json"
 export const LOCK_VERSION = 1
 
 /**
+ * A lock's `project.values` in a structure-only install: the project's token values live in its
+ * own CSS, so Hokusai writes the token mapping, motion and utilities and never a value.
+ */
+export const EXTERNAL = "external"
+
+/**
  * @typedef {import("./transform.js").Aliases} Aliases
  * @typedef {{ framework: "next" | "vite" | "astro" | "react", rsc: boolean, tsx: boolean,
- *   stylesheet: string, aliases: Aliases }} ProjectSettings
+ *   stylesheet: string, aliases: Aliases, values?: typeof EXTERNAL }} ProjectSettings
  * @typedef {{ lockfileVersion: number, release: string, registry: string,
  *   project: ProjectSettings,
  *   items: Record<string, { requested: boolean }>,
@@ -120,6 +126,30 @@ function findStylesheet(cwd) {
   return found
 }
 
+/** The names an Astro project's configuration file can have. */
+const ASTRO_CONFIGS = ["mjs", "js", "ts", "mts", "cjs", "cts"].map((ext) => `astro.config.${ext}`)
+
+/**
+ * Refuses an Astro project that cannot render Hokusai's components: they are React components,
+ * which Astro renders only through its React integration, installed and registered in its config.
+ * @param {string} cwd
+ * @param {Record<string, string>} deps
+ */
+function assertAstroReact(cwd, deps) {
+  const add = `Nothing changed. Add it with npx astro add react, then run init again.`
+  if (!deps["@astrojs/react"]) {
+    throw new UsageError(
+      `${cwd} is an Astro project without its React integration (@astrojs/react), and Hokusai's components are React components. ${add}`,
+    )
+  }
+  const config = ASTRO_CONFIGS.map((file) => path.join(cwd, file)).find((file) => existsSync(file))
+  if (config && !readFileSync(config, "utf8").includes("@astrojs/react")) {
+    throw new UsageError(
+      `${path.basename(config)} does not use the React integration (@astrojs/react), so Astro cannot render Hokusai's components, which are React components. ${add}`,
+    )
+  }
+}
+
 /**
  * What a project is, read from its files: the settings a lock records at init.
  * @param {string} cwd
@@ -131,16 +161,21 @@ export function detectProject(cwd) {
   const appRouter = existsSync(path.join(cwd, "src/app")) || existsSync(path.join(cwd, "app"))
   /** @type {ProjectSettings["framework"]} */
   const framework = deps.next ? "next" : deps.astro ? "astro" : deps.vite ? "vite" : "react"
+  if (framework === "astro") assertAstroReact(cwd, deps)
   const stylesheet = findStylesheet(cwd)
   if (!stylesheet) {
     throw new UsageError(
-      `Found no stylesheet that imports tailwindcss in ${cwd}. Hokusai needs Tailwind CSS v4: add @import "tailwindcss"; to your main stylesheet.`,
+      `Found no stylesheet that imports tailwindcss in ${cwd}. Hokusai needs Tailwind CSS v4: add @import "tailwindcss"; to your main stylesheet.` +
+        (framework === "astro" ? " In an Astro project, npx astro add tailwind sets it up." : ""),
     )
   }
   const prefix = aliasPrefix(cwd)
   if (!prefix) {
     throw new UsageError(
-      `Found no import alias such as "@/*": ["./src/*"] in ${cwd}'s tsconfig.json. Hokusai's components import each other through one.`,
+      `Found no import alias such as "@/*": ["./src/*"] in ${cwd}'s tsconfig.json. Hokusai's components import each other through one.` +
+        (framework === "astro"
+          ? ` Add "paths": { "@/*": ["./src/*"] } to its compilerOptions: Astro resolves the alias from there too.`
+          : ""),
     )
   }
   return {

@@ -317,6 +317,34 @@ describe("hokusai", () => {
     expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(invalid)
   })
 
+  it("chooses a structure-only install at the first init only, and never with --open", async () => {
+    const dir = locked()
+    const lock = readFileSync(path.join(dir, "hokusai-lock.json"), "utf8")
+    expect(await main(["init", "--no-values", "--force", "--cwd", dir])).toBe(1)
+    expect(output()).toContain(
+      "a structure-only install (--no-values) is chosen only at a project's first init",
+    )
+    expect(readFileSync(path.join(dir, "hokusai-lock.json"), "utf8")).toBe(lock)
+    expect(await main(["init", "--no-values", "--open", "--cwd", project()])).toBe(1)
+    expect(output()).toContain("a structure-only install leaves every value to your own CSS")
+    expect(await main(["add", "button", "--no-values", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("add does not take --no-values")
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("refuses to add a preset to a structure-only project", async () => {
+    const dir = locked()
+    const file = path.join(dir, "hokusai-lock.json")
+    const lock = JSON.parse(readFileSync(file, "utf8"))
+    writeFileSync(
+      file,
+      JSON.stringify({ ...lock, project: { ...lock.project, values: "external" } }),
+    )
+    expect(await main(["add", "preset-ember", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("Hokusai writes no preset's values: preset-ember. Nothing changed.")
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   it("checks nothing where Hokusai is not set up", async () => {
     expect(await main(["check", "--cwd", project({ registries: {} })])).toBe(1)
     expect(output()).toContain("Hokusai is not set up")

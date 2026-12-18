@@ -28,6 +28,7 @@ import { releaseOf, UsageError } from "./hokusai.js"
  *   tailwind?: { css?: string },
  *   aliases?: { ui?: string, lib?: string, utils?: string, components?: string },
  *   registries?: Record<string, string | { url?: string }>,
+ *   values?: string,
  * }} ComponentsJson
  */
 
@@ -216,6 +217,8 @@ export function projectFiles(cwd, componentsJson) {
   return {
     defaultsModule: path.join(aliasDirectory(cwd, lib), `${DEFAULTS_MODULE}.${extension}`),
     stylesheet: css ? path.resolve(cwd, css) : undefined,
+    /** Whether the project's own CSS holds its token values: a structure-only install. */
+    externalValues: componentsJson.values === "external",
     typescript: extension === "ts",
     /** The import alias of the ui components, which call sites import them from. */
     ui,

@@ -53,7 +53,29 @@ Only style and behaviour props are configurable: a button's size, a tab list's s
 - **The stylesheet's token blocks**, `:root` and `.dark` in the stylesheet `hokusai-lock.json` names: the preset's values with `tokens` over them.
 - **`src/lib/hokusai-defaults.ts`**, the defaults module. Every Hokusai component imports it as `@/lib/hokusai-defaults` and reads its default props from it: through its parameter defaults, and through `defaultVariants` for the variant helpers, so `badgeVariants()` in a Server Component takes the project's neutral badge style too. A project set up before `hokusai.json` has the stock module, which matches the components' shipped defaults.
 
-Edit neither by hand. `npx hokusai-ui check` fails when either differs from what `hokusai.json` generates, and `init --force` writes both again.
+Edit neither by hand. `npx hokusai-ui check` fails when either differs from what `hokusai.json` generates, and `init --force` writes both again. A [structure-only install](#structure-only-installs) generates the defaults module alone.
+
+## Structure-only installs
+
+`npx hokusai-ui init --no-values` sets a project up whose token values live in CSS of its own: a site that keeps its colours in a theme file, for one, and checks that no other file holds a literal colour. The stylesheet gets Hokusai's structure and no value:
+
+- **Written:** the token mapping in `@theme inline` (`--color-primary: var(--primary)`, the radius scale, typefaces, elevation and motion curves, and each component's mapping as you add it), the `dark` variant, the duration, motion, focus and heading utilities, the reduced-motion rules and the base styles.
+- **Never written:** the `:root` and `.dark` token blocks a preset sets, the preset's font imports and font packages. `add preset-<name>` and `add ./preset-x.json` are refused.
+
+Your CSS defines what the mapping reads, every token on `:root` and, for a dark mode, the colours and elevations on `.dark`, and loads the typefaces `--typeface-sans`, `--typeface-heading` and `--typeface-mono` name. Every token and its purpose is in [the token reference](../skills/hokusai/references/tokens.md): the colour roles, `radius`, `spacing`, the typefaces, `heading-weight` and `heading-tracking`, the `motion-*` durations, curves and distances, `focus-width` and `focus-offset`, the four `elevation-*` shadows, and the optional component tokens, which a component reads only when set. A token you leave undefined leaves the utilities that read it without a value.
+
+`hokusai-lock.json` records the choice as `"values": "external"` under `project`, so every later command keeps to it:
+
+| Command   | In a structure-only project                                                                                                                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init`    | Running it again, with or without `--no-values`, keeps the project structure only. `--open` is refused, as is a `hokusai.json` or `--config` file that sets `tokens`.                   |
+| `add`     | Installs components, patterns and the skill with their token mapping. Presets are refused.                                                                                              |
+| `update`  | Merges the new release's structure value by value, keeping what you changed, and writes no value.                                                                                       |
+| `refresh` | Changes defaults (`--set button.size=sm`) and writes `hokusai.json` and the defaults module. A preset, a token value and `--open` are refused. Adopting reads the preset from the lock. |
+| `check`   | Compares no token value. It fails if `hokusai.json` sets `tokens`, and checks the defaults module and your call sites as usual.                                                         |
+| `config`  | Prints `"values": "external"` in place of the token values.                                                                                                                             |
+
+`hokusai.json` keeps its `preset`, which sets the recommended defaults, and every default; its `tokens` stay empty. The choice is made at the first `init`: `init --no-values` in a project Hokusai already writes values into is refused, so its stylesheet never ends up half Hokusai's.
 
 ## What the CLI never overwrites
 
@@ -68,7 +90,7 @@ Edit neither by hand. `npx hokusai-ui check` fails when either differs from what
 
 ## Checking a project
 
-`npx hokusai-ui check` compares the project with `hokusai.json`. Errors, which fail it: `hokusai.json` is invalid for its release, names another release than `hokusai-lock.json`, or the stylesheet's tokens or the defaults module differ from what it generates. Warnings, which `--strict` turns into failures: a call site that restates a default (`<Button size="default">` where `default` is the project's size), one that overrides a configurable default, or a `className` on a Hokusai component that replaces its corners, shadow or height (`rounded-*`, `shadow-*`, `h-*`). Hokusai's own files in `components/ui` and `components/blocks` are not scanned. `--json` prints the report. It reads the release's catalogue once and works offline after.
+`npx hokusai-ui check` compares the project with `hokusai.json`. Errors, which fail it: `hokusai.json` is invalid for its release, names another release than `hokusai-lock.json`, or the stylesheet's tokens or the defaults module differ from what it generates (in a [structure-only install](#structure-only-installs), the defaults module alone). Warnings, which `--strict` turns into failures: a call site that restates a default (`<Button size="default">` where `default` is the project's size), one that overrides a configurable default, or a `className` on a Hokusai component that replaces its corners, shadow or height (`rounded-*`, `shadow-*`, `h-*`). Hokusai's own files in `components/ui` and `components/blocks` are not scanned, nor are `.astro` templates: in an Astro project, the React files are. `--json` prints the report. It reads the release's catalogue once and works offline after.
 
 ## Changing the system: refresh
 

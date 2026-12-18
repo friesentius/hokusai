@@ -1,10 +1,10 @@
 /**
- * What the CLI knows about Hokusai's registry: where a release is served, how a project records
- * the release it is on, and how bare item names map to that release's items.
+ * What the CLI knows about Hokusai's registry: where a release is served, how a project installed
+ * through the shadcn CLI recorded the release it is on, and how bare item names map to that
+ * release's items.
  */
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
-import { stripVTControlCharacters } from "node:util"
 
 /** @type {{ name: string, version: string }} */
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"))
@@ -24,28 +24,12 @@ export const VERSION = pkg.version
 export const ORIGIN = "https://raw.githubusercontent.com"
 
 /**
- * Where a release's registry is served: its `public/r` files at the release's git tag.
+ * Where a release's registry is served: its `public/h` files at the release's git tag.
  * @param {string} version
  * @param {string} [origin]
  */
 export function releaseBaseUrl(version, origin = ORIGIN) {
-  return `${origin.replace(/\/$/, "")}/${REPOSITORY}/refs/tags/v${version}/public/r`
-}
-
-/**
- * The `@hokusai` entry components.json records for a release.
- * @param {string} baseUrl
- */
-export function registryTemplate(baseUrl) {
-  return `${baseUrl}/{name}.json`
-}
-
-/**
- * The release's item list, which sits next to its items.
- * @param {string} template
- */
-export function indexUrl(template) {
-  return template.replace("{name}", "registry")
+  return `${origin.replace(/\/$/, "")}/${REPOSITORY}/refs/tags/v${version}/public/h`
 }
 
 /**
@@ -63,7 +47,7 @@ export function releaseOf(url) {
  */
 
 /**
- * The project's components.json, or undefined when it has none.
+ * The components.json of a project set up through the shadcn CLI, or undefined when it has none.
  * @param {string} cwd
  * @returns {ComponentsJson | undefined}
  */
@@ -83,12 +67,14 @@ export function readComponentsJson(cwd) {
 }
 
 /**
- * The URL template of the `@hokusai` registry a project is set up with, if any.
+ * The registry a project installed through the shadcn CLI is set up with, if any: the base of the
+ * `@hokusai` URL template its components.json records, a release's `public/r`.
  * @param {ComponentsJson | undefined} config
  */
 export function hokusaiRegistry(config) {
   const entry = config?.registries?.["@hokusai"]
-  return typeof entry === "string" ? entry : entry?.url
+  const template = typeof entry === "string" ? entry : entry?.url
+  return template?.replace(/\/\{name\}\.json$/, "")
 }
 
 /**
@@ -191,22 +177,4 @@ function editDistance(a, b) {
     previous = current
   }
   return previous[b.length] ?? 0
-}
-
-/**
- * The existing files a `shadcn add --dry-run` report says the add would overwrite. Throws when
- * the output is not a report it can read, so a change in the report never reads as "no conflicts".
- * @param {string} output
- */
-export function dryRunOverwrites(output) {
-  const text = stripVTControlCharacters(output)
-  if (!text.includes("(dry run)") || !text.includes("Run without --dry-run to apply.")) {
-    throw new UsageError("Could not read the shadcn CLI's dry run report.")
-  }
-  const files = [...text.matchAll(/^\W*~\s+(.+?)\s+overwrite\s*$/gm)].map((match) => match[1] ?? "")
-  const counted = Number(/(\d+) files? will be overwritten/.exec(text)?.[1] ?? 0)
-  if (files.length !== counted) {
-    throw new UsageError("Could not read the shadcn CLI's dry run report.")
-  }
-  return files
 }

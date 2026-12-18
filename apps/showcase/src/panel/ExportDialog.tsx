@@ -83,7 +83,7 @@ export function ExportDialog({ builder }: { builder: Builder }) {
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[0.8125rem] font-medium">Registry item</h3>
+            <h3 className="text-[0.8125rem] font-medium">Preset file</h3>
             <Button variant="outline" size="sm" onClick={() => download(item, file)}>
               <DownloadIcon aria-hidden />
               Download {file}

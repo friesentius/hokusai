@@ -1,0 +1,3176 @@
+{
+  "format": 1,
+  "name": "hokusai",
+  "version": "0.3.0",
+  "items": [
+    {
+      "name": "hokusai",
+      "type": "base",
+      "title": "Hokusai",
+      "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
+      "dependencies": [
+        "@fontsource-variable/geist",
+        "@fontsource-variable/geist-mono"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "docs": "Hokusai is set up with the Sumi preset. Add components with \"npx hokusai-ui add button\", change the preset or any default with \"npx hokusai-ui refresh\", which shows every change first, and give your agent the skill with \"npx hokusai-ui add skill\".",
+      "files": [
+        {
+          "root": "lib",
+          "path": "hokusai-defaults.ts",
+          "sha": "3adf3398a4592714"
+        }
+      ],
+      "css": "00b6b4d1764128b7"
+    },
+    {
+      "name": "hokusai-ember",
+      "type": "base",
+      "title": "Hokusai: Ember",
+      "description": "Hokusai's token layer, motion system and base styles with the Ember preset. Warm paper and terracotta. Serif headings, pill buttons, soft springy motion.",
+      "dependencies": [
+        "@fontsource-variable/instrument-sans",
+        "@fontsource-variable/fraunces",
+        "@fontsource-variable/jetbrains-mono"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "docs": "Hokusai is set up with the Ember preset. Add components with \"npx hokusai-ui add button\", change the preset or any default with \"npx hokusai-ui refresh\", which shows every change first, and give your agent the skill with \"npx hokusai-ui add skill\".",
+      "files": [
+        {
+          "root": "lib",
+          "path": "hokusai-defaults.ts",
+          "sha": "3adf3398a4592714"
+        }
+      ],
+      "css": "84352d4ebf3048a1"
+    },
+    {
+      "name": "hokusai-ledger",
+      "type": "base",
+      "title": "Hokusai: Ledger",
+      "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
+      "dependencies": [
+        "@fontsource/ibm-plex-sans",
+        "@fontsource-variable/space-grotesk",
+        "@fontsource/ibm-plex-mono"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "docs": "Hokusai is set up with the Ledger preset. Add components with \"npx hokusai-ui add button\", change the preset or any default with \"npx hokusai-ui refresh\", which shows every change first, and give your agent the skill with \"npx hokusai-ui add skill\".",
+      "files": [
+        {
+          "root": "lib",
+          "path": "hokusai-defaults.ts",
+          "sha": "3adf3398a4592714"
+        }
+      ],
+      "css": "9385fb3f2388151b"
+    },
+    {
+      "name": "preset-sumi",
+      "type": "theme",
+      "title": "Sumi preset",
+      "description": "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
+      "dependencies": [
+        "@fontsource-variable/geist",
+        "@fontsource-variable/geist-mono"
+      ],
+      "files": [],
+      "css": "624717899c9c4a93"
+    },
+    {
+      "name": "preset-ember",
+      "type": "theme",
+      "title": "Ember preset",
+      "description": "Warm paper and terracotta. Serif headings, pill buttons, soft springy motion.",
+      "dependencies": [
+        "@fontsource-variable/instrument-sans",
+        "@fontsource-variable/fraunces",
+        "@fontsource-variable/jetbrains-mono"
+      ],
+      "files": [],
+      "css": "c96deed2c9620fb6"
+    },
+    {
+      "name": "preset-ledger",
+      "type": "theme",
+      "title": "Ledger preset",
+      "description": "Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
+      "dependencies": [
+        "@fontsource/ibm-plex-sans",
+        "@fontsource-variable/space-grotesk",
+        "@fontsource/ibm-plex-mono"
+      ],
+      "files": [],
+      "css": "781ab995dd0c8da8"
+    },
+    {
+      "name": "utils",
+      "type": "lib",
+      "title": "Utilities",
+      "description": "cn(): clsx plus a tailwind-merge that knows Hokusai's token utilities.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "root": "lib",
+          "path": "utils.ts",
+          "sha": "1869268298e849e2"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "ui",
+      "title": "Button",
+      "description": "Base UI button in six variants and six sizes, with token-driven press and focus.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "button.tsx",
+          "sha": "00b9ce17947ff98e"
+        }
+      ],
+      "css": "ccd4d4ede2c1ad8a"
+    },
+    {
+      "name": "input",
+      "type": "ui",
+      "title": "Input",
+      "description": "Base UI text field in three sizes, with token-driven fill, border, focus and invalid states.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "input.tsx",
+          "sha": "abae2c74ac63102b"
+        }
+      ],
+      "css": "c1283afbb8066e50"
+    },
+    {
+      "name": "textarea",
+      "type": "ui",
+      "title": "Textarea",
+      "description": "Multi-line Base UI field control that grows with its content and shares the Input's tokens.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "textarea.tsx",
+          "sha": "1d50372e12cee97e"
+        }
+      ],
+      "css": "1a073292ee69afd8"
+    },
+    {
+      "name": "checkbox",
+      "type": "ui",
+      "title": "Checkbox",
+      "description": "Base UI checkbox and checkbox group with ticked, mixed, disabled and invalid states from tokens.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "checkbox.tsx",
+          "sha": "f7741e89b36dcc2b"
+        }
+      ],
+      "css": "6e28cc030a00db7d"
+    },
+    {
+      "name": "radio-group",
+      "type": "ui",
+      "title": "Radio group",
+      "description": "Base UI radio group with arrow-key navigation and round, token-driven radios that fill when chosen.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "radio-group.tsx",
+          "sha": "e9e609834edcfef4"
+        }
+      ],
+      "css": "a329f8682d4daa5e"
+    },
+    {
+      "name": "switch",
+      "type": "ui",
+      "title": "Switch",
+      "description": "Base UI switch in two sizes: a field-like track when off, primary when on, with an RTL-aware thumb.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "switch.tsx",
+          "sha": "a7e0a8418aa33402"
+        }
+      ],
+      "css": "c7b4166fd8a16fbb"
+    },
+    {
+      "name": "select",
+      "type": "ui",
+      "title": "Select",
+      "description": "Base UI select: a field-like trigger and a token-driven list that opens over the value, with keyboard and typeahead.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "select.tsx",
+          "sha": "a0a6983e889daa6b"
+        }
+      ],
+      "css": "4697257ab227b59b"
+    },
+    {
+      "name": "combobox",
+      "type": "ui",
+      "title": "Combobox",
+      "description": "Base UI combobox: a field you type in to filter a list, with an empty state, one value or several as chips.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "combobox.tsx",
+          "sha": "deb0e4c3069af71b"
+        }
+      ],
+      "css": "09f3df4f9a0d774e"
+    },
+    {
+      "name": "field",
+      "type": "ui",
+      "title": "Field",
+      "description": "Base UI field and fieldset: label, description and error wired to any Hokusai control, with validation.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "field.tsx",
+          "sha": "acf7f059f06ee239"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "ui",
+      "title": "Dialog",
+      "description": "Base UI modal dialog with the shared pop and fade motion and a token-driven surface.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "dialog.tsx",
+          "sha": "7e4986bdf5e3d0bc"
+        }
+      ],
+      "css": "ea2941d455cf4d27"
+    },
+    {
+      "name": "alert-dialog",
+      "type": "ui",
+      "title": "Alert dialog",
+      "description": "Base UI alert dialog on the Dialog's surface and motion: a question with a cancel and an action, plain or destructive.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "alert-dialog.tsx",
+          "sha": "b922b3af32fc871a"
+        }
+      ],
+      "css": "091393df5c11c4a9"
+    },
+    {
+      "name": "sheet",
+      "type": "ui",
+      "title": "Sheet",
+      "description": "Base UI dialog that slides in from any edge, with header, scrolling body and footer, flush or floating.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "sheet.tsx",
+          "sha": "96fd7a9c7f95d6c2"
+        },
+        {
+          "root": "ui",
+          "path": "sheet-variants.ts",
+          "sha": "a4e81b6bf763b6d6"
+        }
+      ],
+      "css": "112499c964b55788"
+    },
+    {
+      "name": "popover",
+      "type": "ui",
+      "title": "Popover",
+      "description": "Base UI popover on Hokusai's shared floating surface: anchored, focus-managed, and grown from its trigger.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "popover.tsx",
+          "sha": "486e510055f76a9c"
+        }
+      ],
+      "css": "2fc890190ee2ff5e"
+    },
+    {
+      "name": "tooltip",
+      "type": "ui",
+      "title": "Tooltip",
+      "description": "Base UI tooltip on the shared floating surface: a short label on hover and focus, grouped so neighbours open at once.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "tooltip.tsx",
+          "sha": "0fe338fb72696161"
+        }
+      ],
+      "css": "d45ac05ca603175a"
+    },
+    {
+      "name": "menu",
+      "type": "ui",
+      "title": "Menu",
+      "description": "Base UI dropdown menu on the shared floating surface: items, groups, checkbox and radio items, submenus and shortcuts.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "menu.tsx",
+          "sha": "a42be01a6de8b2b7"
+        }
+      ],
+      "css": "0cbc8008df4f2ec9"
+    },
+    {
+      "name": "tabs",
+      "type": "ui",
+      "title": "Tabs",
+      "description": "Base UI tabs, segmented or over a rule, with an indicator that slides to the open tab and panels that fade in.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "tabs.tsx",
+          "sha": "a4291a0041b2607e"
+        }
+      ],
+      "css": "996a9be59456512d"
+    },
+    {
+      "name": "toast",
+      "type": "ui",
+      "title": "Toast",
+      "description": "Base UI toasts on the shared floating surface: a stack that fans out on hover, with token-driven enter, exit and swipe.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "toast.tsx",
+          "sha": "5c3e991e4b2470a8"
+        }
+      ],
+      "css": "47f37a0db34689ab"
+    },
+    {
+      "name": "card",
+      "type": "ui",
+      "title": "Card",
+      "description": "A raised surface with header, title, description, action, content and footer slots, and an interactive variant that lifts and presses.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "card.tsx",
+          "sha": "fd9e5534f46b8c4f"
+        },
+        {
+          "root": "ui",
+          "path": "card-variants.ts",
+          "sha": "05ef092900871a09"
+        }
+      ],
+      "css": "4fe79f8fc07cbee2"
+    },
+    {
+      "name": "badge",
+      "type": "ui",
+      "title": "Badge",
+      "description": "A short label for status, counts and categories: solid status colours, neutral tags, and links.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "badge.tsx",
+          "sha": "ec64014e93a57a0f"
+        },
+        {
+          "root": "ui",
+          "path": "badge-variants.ts",
+          "sha": "d94d4897d8a206da"
+        }
+      ],
+      "css": "31860f14059b6798"
+    },
+    {
+      "name": "avatar",
+      "type": "ui",
+      "title": "Avatar",
+      "description": "Base UI avatar: an image that fades in, initials while it loads or fails, and overlapping groups with a count.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "avatar.tsx",
+          "sha": "ce0c889e23a41ab8"
+        },
+        {
+          "root": "ui",
+          "path": "avatar-variants.ts",
+          "sha": "2a3799b60867aa86"
+        }
+      ],
+      "css": "f948961b67607aa4"
+    },
+    {
+      "name": "accordion",
+      "type": "ui",
+      "title": "Accordion",
+      "description": "Base UI accordion, single or multiple, divided by rules or contained, with panels that open to their height and fade.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "accordion.tsx",
+          "sha": "a49648c48165c4dd"
+        }
+      ],
+      "css": "97568da051aeebd8"
+    },
+    {
+      "name": "slider",
+      "type": "ui",
+      "title": "Slider",
+      "description": "Base UI slider for one value or a range, with a label and value row, a control-outlined rail and a token-driven press.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "slider.tsx",
+          "sha": "d601614dda7ed769"
+        }
+      ],
+      "css": "9de57aa8f20b531b"
+    },
+    {
+      "name": "toggle-group",
+      "type": "ui",
+      "title": "Toggle group",
+      "description": "Base UI toggle group, single or multiple, segmented like the tabs or as joined outlined buttons, for text and icons.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "toggle-group.tsx",
+          "sha": "62706c176ab3834d"
+        },
+        {
+          "root": "ui",
+          "path": "toggle-group-variants.ts",
+          "sha": "f727b8a6f0f633ea"
+        }
+      ],
+      "css": "1eacdaaf4c3c6aa6"
+    },
+    {
+      "name": "table",
+      "type": "ui",
+      "title": "Table",
+      "description": "A data table with sortable headings, selected rows, comfortable or dense rows in spacing units, and sideways scroll on narrow screens.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "table.tsx",
+          "sha": "302a296b40e2ca31"
+        }
+      ],
+      "css": "0a06e71fd2f281a4"
+    },
+    {
+      "name": "progress",
+      "type": "ui",
+      "title": "Progress",
+      "description": "A progress bar for a task that takes a while, with a label and a value: determinate, or a sweeping indeterminate bar that fades in place under reduced motion.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "progress.tsx",
+          "sha": "d0756e8a6fefd795"
+        }
+      ],
+      "css": "887bb94a62106158"
+    },
+    {
+      "name": "skeleton",
+      "type": "ui",
+      "title": "Skeleton",
+      "description": "Placeholders for text, avatars and cards while content loads, with a sweeping band that stops under reduced motion.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "skeleton.tsx",
+          "sha": "0f790c7013a3ebc1"
+        }
+      ],
+      "css": "0839b22663307836"
+    },
+    {
+      "name": "separator",
+      "type": "ui",
+      "title": "Separator",
+      "description": "A Base UI hairline that divides unrelated content, in the border colour.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "separator.tsx",
+          "sha": "8cb1497875783567"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "ui",
+      "title": "Aspect ratio",
+      "description": "Holds a shape for an image, a video or an embed while it loads.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "aspect-ratio.tsx",
+          "sha": "63a1e3def2e279c6"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "ui",
+      "title": "Breadcrumb",
+      "description": "A trail of the page's ancestors, with an ellipsis for a long one collapsed.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "breadcrumb.tsx",
+          "sha": "07ee965c6a74ccc9"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "ui",
+      "title": "Context menu",
+      "description": "A Base UI context menu: a list of actions at the pointer, opened by a right click, sharing Menu's popup and items.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils",
+        "menu"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "context-menu.tsx",
+          "sha": "acf77ad0640452f7"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "ui",
+      "title": "Hover card",
+      "description": "A Base UI preview card: a preview that opens on hover or keyboard focus of a link, on the popover surface.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "hover-card.tsx",
+          "sha": "936df1ac3708fd7e"
+        }
+      ],
+      "css": "09224d7b510dedf2"
+    },
+    {
+      "name": "menubar",
+      "type": "ui",
+      "title": "Menubar",
+      "description": "A Base UI menubar: a row of menus, like an application's File, Edit, View, sharing Menu's popup and items.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils",
+        "menu"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "menubar.tsx",
+          "sha": "465446beca066f56"
+        }
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "ui",
+      "title": "Navigation menu",
+      "description": "A Base UI navigation menu: a row of links and menus for a site's own navigation, with one shared popup that resizes and cross-fades between items.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "navigation-menu.tsx",
+          "sha": "9089c308069884ac"
+        }
+      ],
+      "css": "35c8e8383c1bcc7e"
+    },
+    {
+      "name": "one-time-code-input",
+      "type": "ui",
+      "title": "One-time code input",
+      "description": "A Base UI OTP field: one box per digit of a code sent by text or email, reading the Input's tokens.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "one-time-code-input.tsx",
+          "sha": "09978d66d1850bde"
+        }
+      ],
+      "css": "d3582994c2be5f25"
+    },
+    {
+      "name": "drawer",
+      "type": "ui",
+      "title": "Drawer",
+      "description": "Base UI drawer that rises from the bottom and drags back down to dismiss, for a short task or a menu on a touch screen.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "drawer.tsx",
+          "sha": "22cbaf208eb07b15"
+        }
+      ],
+      "css": "862dc1de50627430"
+    },
+    {
+      "name": "calendar",
+      "type": "ui",
+      "title": "Calendar",
+      "description": "A month grid for choosing one date, its own keyboard navigation and pure date arithmetic, reading the Button's variants.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "calendar.tsx",
+          "sha": "205a86d2d5baa02b"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "ui",
+      "title": "Date picker",
+      "description": "A Button that opens a Calendar in a Popover, closing on a pick, with a hidden input for a plain form.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button",
+        "calendar",
+        "popover"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "date-picker.tsx",
+          "sha": "df81d5241e6b7198"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "ui",
+      "title": "Command palette",
+      "description": "A Dialog whose body is an always-open, inline Combobox: a floating list the reader filters by typing, for commands and search across a whole app.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "command-palette.tsx",
+          "sha": "0f2db9acf2dffff2"
+        }
+      ],
+      "css": "0bb890dfdd792dba"
+    },
+    {
+      "name": "sidebar",
+      "type": "ui",
+      "title": "Sidebar",
+      "description": "A column of navigation beside the page, collapsible to icons or off the canvas, opening as a Sheet below the mobile breakpoint.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button",
+        "sheet"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "sidebar.tsx",
+          "sha": "ef12978554bcf1a5"
+        }
+      ],
+      "css": "60a1b2dceff8aaaf"
+    },
+    {
+      "name": "pagination",
+      "type": "ui",
+      "title": "Pagination",
+      "description": "Page links for a run too long for one screen, in Button's own classes.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "pagination.tsx",
+          "sha": "c1e0e81fec10f6bb"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "ui",
+      "title": "Collapsible",
+      "description": "A Base UI collapsible: one section a reader opens and closes by itself, with the same measured-height motion as an accordion panel.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "collapsible.tsx",
+          "sha": "7fb241d5d03d55e9"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "ui",
+      "title": "Empty state",
+      "description": "A placeholder for a list, table or search with nothing in it: an icon, a title, a description and the action that fills it.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "empty-state.tsx",
+          "sha": "67dd9eff6ca7324e"
+        }
+      ],
+      "css": "c990cf67216c3de3"
+    },
+    {
+      "name": "scroll-area",
+      "type": "ui",
+      "title": "Scroll area",
+      "description": "A Base UI scroll area: a region that scrolls under a thin overlaid scrollbar instead of the browser's own.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "scroll-area.tsx",
+          "sha": "8dfb73d8c7077f47"
+        }
+      ],
+      "css": "fe011836ba49ab98"
+    },
+    {
+      "name": "resizable",
+      "type": "ui",
+      "title": "Resizable",
+      "description": "Panels side by side or stacked that trade space on a dragged or keyboard-moved handle between them.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "resizable.tsx",
+          "sha": "18dfe5fdb6025770"
+        }
+      ],
+      "css": "9ae55e275e5d25ef"
+    },
+    {
+      "name": "carousel",
+      "type": "ui",
+      "title": "Carousel",
+      "description": "A region of slides the reader scrolls or steps through one at a time, with no autoplay.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "carousel.tsx",
+          "sha": "2b1f02c3679b0979"
+        }
+      ],
+      "css": "9453c281dc9b4f41"
+    },
+    {
+      "name": "spinner",
+      "type": "ui",
+      "title": "Spinner",
+      "description": "A turning ring for a wait too short to measure, timed from the motion tokens and fading in place under reduced motion.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "spinner.tsx",
+          "sha": "5590af0edba082d5"
+        }
+      ],
+      "css": "0f1bedfbd1bee0c9"
+    },
+    {
+      "name": "kbd",
+      "type": "ui",
+      "title": "Kbd",
+      "description": "A keyboard key or shortcut, in the mono typeface on a raised keycap.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "kbd.tsx",
+          "sha": "2b5a9d5254c84b6d"
+        }
+      ],
+      "css": "b4c3bb3bfcfedb4a"
+    },
+    {
+      "name": "marquee",
+      "type": "ui",
+      "title": "Marquee",
+      "description": "A row or column of content that scrolls past without end, for logos, short testimonials or a ticker.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "marquee.tsx",
+          "sha": "73dc079e5e8fc08f"
+        }
+      ],
+      "css": "fa5f50d6abe55f87"
+    },
+    {
+      "name": "border-beam",
+      "type": "ui",
+      "title": "Border beam",
+      "description": "A point of light that travels the border of whatever it sits in, at a constant speed.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "border-beam.tsx",
+          "sha": "5d599e41f0fb506e"
+        }
+      ],
+      "css": "ba7bd936e95bd1d1"
+    },
+    {
+      "name": "shimmer-button",
+      "type": "ui",
+      "title": "Shimmer button",
+      "description": "A Button with a light panning across its border ring on a loop, for a primary call to action.",
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "shimmer-button.tsx",
+          "sha": "9f8dff182fbce52a"
+        }
+      ],
+      "css": "6d8cee458cf230d2"
+    },
+    {
+      "name": "rainbow-button",
+      "type": "ui",
+      "title": "Rainbow button",
+      "description": "A Button with a multi-hue band panning across its border on a loop, for a primary call to action.",
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "rainbow-button.tsx",
+          "sha": "e1a1cad6d6735bee"
+        }
+      ],
+      "css": "8b001354058778fb"
+    },
+    {
+      "name": "aurora-text",
+      "type": "ui",
+      "title": "Aurora text",
+      "description": "Text coloured by a slow-moving aurora of hue, for a headline accent.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "aurora-text.tsx",
+          "sha": "c303387740d0f93e"
+        }
+      ],
+      "css": "cf4f39354f00d71b"
+    },
+    {
+      "name": "retro-grid",
+      "type": "ui",
+      "title": "Retro grid",
+      "description": "A grid of lines tilted into the distance, scrolling forward on a loop, for a hero backdrop.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "retro-grid.tsx",
+          "sha": "7135958114b2199d"
+        }
+      ],
+      "css": "97f9ff0a2cfdd27d"
+    },
+    {
+      "name": "animated-grid-pattern",
+      "type": "ui",
+      "title": "Animated grid pattern",
+      "description": "A skewed grid of lines fading to its edges, a few of its squares gently fading in and out at a time, for a hero backdrop.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "animated-grid-pattern.tsx",
+          "sha": "b5197193270100d5"
+        }
+      ]
+    },
+    {
+      "name": "interactive-hover-button",
+      "type": "ui",
+      "title": "Interactive hover button",
+      "description": "A Button whose surface fills with the accent colour in a growing circle on hover or focus.",
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "interactive-hover-button.tsx",
+          "sha": "ea33004786b45fdf"
+        }
+      ]
+    },
+    {
+      "name": "text-animate",
+      "type": "ui",
+      "title": "Text animate",
+      "description": "Text that animates in word by word, each word rising and fading into place with a staggered delay.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "text-animate.tsx",
+          "sha": "c93f1c5229a8847d"
+        }
+      ],
+      "css": "793565964eb12181"
+    },
+    {
+      "name": "number-ticker",
+      "type": "ui",
+      "title": "Number ticker",
+      "description": "A number that counts up to its value once scrolled into view, instead of appearing already at rest.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "number-ticker.tsx",
+          "sha": "f0146ae25432c2b5"
+        }
+      ]
+    },
+    {
+      "name": "streaming-text",
+      "type": "ui",
+      "title": "Streaming text",
+      "description": "Text that reveals grapheme by grapheme as it arrives, for a response streaming in from a model.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "streaming-text.tsx",
+          "sha": "d484613e9159c4ed"
+        }
+      ]
+    },
+    {
+      "name": "magic-card",
+      "type": "ui",
+      "title": "Magic card",
+      "description": "A Card with a glow that traces its border near the pointer.",
+      "requires": [
+        "utils",
+        "card"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "magic-card.tsx",
+          "sha": "4ca19a9e099d1e84"
+        }
+      ]
+    },
+    {
+      "name": "tool-chips",
+      "type": "ui",
+      "title": "Tool chips",
+      "description": "A row of small pills naming an agent's tool calls, status-first.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "badge",
+        "spinner"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "tool-chips.tsx",
+          "sha": "4bd9bcf49a2d515d"
+        }
+      ]
+    },
+    {
+      "name": "bento-grid",
+      "type": "ui",
+      "title": "Bento grid",
+      "description": "A grid of feature tiles built on Card, each lifting its content and revealing a cta on hover or focus-within.",
+      "requires": [
+        "utils",
+        "card"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "bento-grid.tsx",
+          "sha": "f0810c30c225ca32"
+        }
+      ]
+    },
+    {
+      "name": "loading-state",
+      "type": "ui",
+      "title": "Loading state",
+      "description": "A status for work with no progress to measure: nine dots pulse in a wavefront beside a shimmering label and a live elapsed timer.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "loading-state.tsx",
+          "sha": "d3f5d19aa0a88baf"
+        }
+      ],
+      "css": "4b34c338ddcf7850"
+    },
+    {
+      "name": "thinking-state",
+      "type": "ui",
+      "title": "Thinking state",
+      "description": "An agent's reasoning trace: a header naming what it is doing, expandable into the steps behind it.",
+      "requires": [
+        "utils",
+        "collapsible",
+        "spinner"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "thinking-state.tsx",
+          "sha": "a76f45160bb5a96d"
+        }
+      ],
+      "css": "4290e2e6d7ed19c3"
+    },
+    {
+      "name": "task-rows",
+      "type": "ui",
+      "title": "Task rows",
+      "description": "A bordered list of task rows, each with a status badge and an expandable detail panel.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "accordion",
+        "badge",
+        "spinner"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "task-rows.tsx",
+          "sha": "af828cf2621a0a2c"
+        }
+      ]
+    },
+    {
+      "name": "approval-card",
+      "type": "ui",
+      "title": "Approval card",
+      "description": "One human-in-the-loop question at a time, built on Fieldset with a radio or checkbox group.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "card",
+        "badge",
+        "button",
+        "field",
+        "radio-group",
+        "checkbox"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "approval-card.tsx",
+          "sha": "935a07270032012e"
+        }
+      ]
+    },
+    {
+      "name": "prompt-bar",
+      "type": "ui",
+      "title": "Prompt bar",
+      "description": "A message composer: a textarea that grows with its content and a Send button.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button",
+        "kbd"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "prompt-bar.tsx",
+          "sha": "b69f8a1458a3edd7"
+        }
+      ],
+      "css": "1241df9eca2bc88d"
+    },
+    {
+      "name": "alert",
+      "type": "ui",
+      "title": "Alert",
+      "description": "An inline message about the page or a form: a tone disc, a title, a detail, an action and a dismiss.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "alert.tsx",
+          "sha": "b66f05130c4c3e94"
+        }
+      ],
+      "css": "cf0bd47c969d77ea"
+    },
+    {
+      "name": "input-group",
+      "type": "ui",
+      "title": "Input group",
+      "description": "One text field with addons inside its border: an icon, a prefix or suffix, a button or a keyboard hint.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "requires": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "input-group.tsx",
+          "sha": "7598a21250a95379"
+        }
+      ],
+      "css": "9bb1aea6fd9c4d40"
+    },
+    {
+      "name": "stepper",
+      "type": "ui",
+      "title": "Stepper",
+      "description": "Where a multi-step flow is: numbered steps joined by a line, done ones ticked, the current one ringed.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "stepper.tsx",
+          "sha": "a12681e2f5df1105"
+        }
+      ],
+      "css": "879f39f9cac4f7c3"
+    },
+    {
+      "name": "chip",
+      "type": "ui",
+      "title": "Chip",
+      "description": "A removable chip for an applied filter, a recipient, a tag or an attachment, popping in and out.",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "chip.tsx",
+          "sha": "523af78d044289a0"
+        },
+        {
+          "root": "ui",
+          "path": "chip-variants.ts",
+          "sha": "8e9046ac8af9c7a9"
+        }
+      ],
+      "css": "ffa8711ef8b8fa0f"
+    },
+    {
+      "name": "file-drop-zone",
+      "type": "ui",
+      "title": "File drop zone",
+      "description": "A place to drop files or click to browse, checking type, size and count, with drag and error states.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "file-drop-zone.tsx",
+          "sha": "14fd7e385bc927e9"
+        }
+      ],
+      "css": "806d4e9de39d08ff"
+    },
+    {
+      "name": "sortable-list",
+      "type": "ui",
+      "title": "Sortable list",
+      "description": "A list people put in their own order, by dragging a handle or by keyboard, with every step announced.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "sortable-list.tsx",
+          "sha": "5e0384820314c52b"
+        }
+      ],
+      "css": "7be790d8b4545221"
+    },
+    {
+      "name": "composer",
+      "type": "ui",
+      "title": "Composer",
+      "description": "A message composer for a chat or an agent: a growing field, attachments, a footer of tools, and Send that turns into Stop.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button",
+        "chip"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "composer.tsx",
+          "sha": "f39f41422584e60c"
+        }
+      ],
+      "css": "4f17cff526bc8c62"
+    },
+    {
+      "name": "chart",
+      "type": "ui",
+      "title": "Chart",
+      "description": "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+      "dependencies": [
+        "@base-ui/react",
+        "recharts@^3.10.1",
+        "react-is"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "chart.tsx",
+          "sha": "ec490dbc8077ddbc"
+        }
+      ],
+      "css": "7ff6d990b77aa813"
+    },
+    {
+      "name": "skill",
+      "type": "item",
+      "title": "Hokusai agent skill",
+      "description": "Teaches coding agents to build with Hokusai's tokens, motion and components.",
+      "docs": "The Hokusai skill is in .claude/skills/hokusai. Other agents: copy that folder to wherever your agent reads skills.",
+      "files": [
+        {
+          "root": "project",
+          "path": ".claude/skills/hokusai/SKILL.md",
+          "sha": "1a50bd1922007436"
+        },
+        {
+          "root": "project",
+          "path": ".claude/skills/hokusai/references/tokens.md",
+          "sha": "84b6d8c5812238f7"
+        },
+        {
+          "root": "project",
+          "path": ".claude/skills/hokusai/references/patterns.md",
+          "sha": "cb108702fb27ad77"
+        },
+        {
+          "root": "project",
+          "path": ".claude/skills/hokusai/references/defaults.md",
+          "sha": "62247ffecd9ebdea"
+        }
+      ]
+    },
+    {
+      "name": "use-media-query",
+      "type": "hook",
+      "title": "useMediaQuery",
+      "description": "A hook that reads whether a media query matches, live, for layouts that change shape rather than only style.",
+      "files": [
+        {
+          "root": "hooks",
+          "path": "use-media-query.ts",
+          "sha": "4631dbd8142bd7cd"
+        }
+      ]
+    },
+    {
+      "name": "sample-data",
+      "type": "block",
+      "title": "Sample data",
+      "description": "Sample content for the blocks: a print studio's people, runs and formatting helpers. Replace it with your own.",
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/sample-data.ts",
+          "sha": "34f345461fbf7c6a"
+        }
+      ]
+    },
+    {
+      "name": "brand-mark",
+      "type": "block",
+      "title": "Brand mark",
+      "description": "The product's mark as initials on the primary fill, a stand-in for your logo in shells and sign-in pages.",
+      "requires": [
+        "avatar",
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/brand-mark.tsx",
+          "sha": "4e34c3ea2d2c7deb"
+        }
+      ]
+    },
+    {
+      "name": "system-page",
+      "type": "block",
+      "title": "System page",
+      "description": "The frame for pages outside the app: the mark, a code or icon, a title, next steps and actions.",
+      "requires": [
+        "brand-mark"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/system-page.tsx",
+          "sha": "1abf1cc46f60ecac"
+        }
+      ]
+    },
+    {
+      "name": "auth-layout",
+      "type": "block",
+      "title": "Auth layout",
+      "description": "The frame for sign-in pages: the form on the start side and a quote panel from the large breakpoint.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "brand-mark",
+        "separator",
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/auth-layout.tsx",
+          "sha": "e23ba5090e54712a"
+        }
+      ]
+    },
+    {
+      "name": "save-bar",
+      "type": "block",
+      "title": "Save bar",
+      "description": "A bar that sticks to the foot of a form while it has unsaved changes, with discard and save.",
+      "requires": [
+        "button",
+        "spinner",
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/save-bar.tsx",
+          "sha": "0f05b682fc41ec36"
+        }
+      ]
+    },
+    {
+      "name": "marketing-layout",
+      "type": "block",
+      "title": "Marketing layout",
+      "description": "The container and section intro (eyebrow, title, lede) that marketing sections share.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/marketing-layout.tsx",
+          "sha": "6689d44c91f28daa"
+        }
+      ]
+    },
+    {
+      "name": "artwork",
+      "type": "block",
+      "title": "Artwork",
+      "description": "Generated placeholder artwork in the theme's colours, for galleries, covers and avatars.",
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/artwork.tsx",
+          "sha": "e0061417c2f67ce1"
+        }
+      ]
+    },
+    {
+      "name": "app-shell",
+      "type": "block",
+      "title": "App shell",
+      "description": "Sidebar of destinations, a header bar with the trail, search and notifications, and the page beside it. The rail collapses to icons on tablets and becomes a sheet on phones.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "avatar",
+        "brand-mark",
+        "breadcrumb",
+        "button",
+        "command-search",
+        "kbd",
+        "menu",
+        "page-header",
+        "sample-data",
+        "separator",
+        "sidebar",
+        "utils"
+      ],
+      "categories": [
+        "shell"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/app-shell.tsx",
+          "sha": "4e742e81a9d1745c"
+        }
+      ]
+    },
+    {
+      "name": "page-header",
+      "type": "block",
+      "title": "Page header",
+      "description": "Title, status, facts and the page's actions at the end, with line tabs for a record's sections. Actions wrap under the title on narrow screens.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "badge",
+        "button",
+        "menu",
+        "tabs",
+        "utils"
+      ],
+      "categories": [
+        "shell"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/page-header.tsx",
+          "sha": "5e52036e3968afed"
+        }
+      ]
+    },
+    {
+      "name": "site-header",
+      "type": "block",
+      "title": "Site header",
+      "description": "A product site's top bar: the mark, navigation with a dropdown, sign in and sign up. Below the medium breakpoint the navigation folds into a sheet.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "brand-mark",
+        "button",
+        "marketing-layout",
+        "navigation-menu",
+        "separator",
+        "sheet"
+      ],
+      "categories": [
+        "shell"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/site-header.tsx",
+          "sha": "da18c391dfea2b13"
+        }
+      ]
+    },
+    {
+      "name": "command-search",
+      "type": "block",
+      "title": "Command search",
+      "description": "A search button in the header that shows its shortcut and opens a palette of actions and records, grouped by kind. Cmd or Ctrl+K opens it anywhere.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "brand-mark",
+        "button",
+        "command-palette",
+        "kbd",
+        "toast"
+      ],
+      "categories": [
+        "shell"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/command-search.tsx",
+          "sha": "c3538cd2c86e4e8c"
+        }
+      ]
+    },
+    {
+      "name": "sign-in",
+      "type": "block",
+      "title": "Sign in",
+      "description": "Email and password with forgot password beside the label, keep me signed in, single sign-on, and a switch to sign up. The shared auth layout adds a customer quote from the large breakpoint.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "alert",
+        "auth-layout",
+        "button",
+        "checkbox",
+        "field",
+        "input"
+      ],
+      "categories": [
+        "auth"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/sign-in.tsx",
+          "sha": "b289f890c65e9266"
+        }
+      ]
+    },
+    {
+      "name": "sign-up",
+      "type": "block",
+      "title": "Sign up",
+      "description": "Name and studio side by side, email, password with its rule as a hint, and the terms, with inline errors in place of the hints.",
+      "requires": [
+        "auth-layout",
+        "button",
+        "checkbox",
+        "field",
+        "input"
+      ],
+      "categories": [
+        "auth"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/sign-up.tsx",
+          "sha": "ecbc478b1eb1456e"
+        }
+      ]
+    },
+    {
+      "name": "reset-password",
+      "type": "block",
+      "title": "Reset password",
+      "description": "The three steps of a reset: ask for the email, check your inbox, choose a new password.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "auth-layout",
+        "button",
+        "field",
+        "input"
+      ],
+      "categories": [
+        "auth"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/reset-password.tsx",
+          "sha": "661a62aa268bd656"
+        }
+      ]
+    },
+    {
+      "name": "verify-code",
+      "type": "block",
+      "title": "Verify code",
+      "description": "A six-digit code in two groups, with a resend countdown and an inline error.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "auth-layout",
+        "button",
+        "field",
+        "one-time-code-input"
+      ],
+      "categories": [
+        "auth"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/verify-code.tsx",
+          "sha": "1a9ceb25212d8f7e"
+        }
+      ]
+    },
+    {
+      "name": "form-section",
+      "type": "block",
+      "title": "Form section",
+      "description": "The building block of every form: one Card per group of fields, short fields paired from the small breakpoint, with an optional footer that saves just this section.",
+      "requires": [
+        "button",
+        "card",
+        "field",
+        "input"
+      ],
+      "categories": [
+        "forms"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/form-section.tsx",
+          "sha": "f11b68c61ea70589"
+        }
+      ]
+    },
+    {
+      "name": "sectioned-form",
+      "type": "block",
+      "title": "Edit form with save bar",
+      "description": "A long single-column form built from form sections, with inline validation, an error summary at the top, and a save bar that rises at the foot while there are unsaved changes.",
+      "requires": [
+        "alert",
+        "app-shell",
+        "badge",
+        "checkbox",
+        "date-picker",
+        "field",
+        "form-section",
+        "input",
+        "page-header",
+        "radio-group",
+        "save-bar",
+        "select",
+        "switch",
+        "textarea",
+        "toast"
+      ],
+      "categories": [
+        "forms"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/sectioned-form.tsx",
+          "sha": "a322d0aaa4523f38"
+        }
+      ]
+    },
+    {
+      "name": "stepper-wizard",
+      "type": "block",
+      "title": "Stepper wizard",
+      "description": "A focused setup flow without app chrome: a stepper (a progress bar on phones), one step per card, back and continue at its foot, and a done step.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "brand-mark",
+        "button",
+        "card",
+        "field",
+        "input",
+        "radio-group",
+        "select",
+        "stepper",
+        "utils"
+      ],
+      "categories": [
+        "forms"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/stepper-wizard.tsx",
+          "sha": "9edf689107a3c975"
+        }
+      ]
+    },
+    {
+      "name": "onboarding-checklist",
+      "type": "block",
+      "title": "Onboarding checklist",
+      "description": "A get-started card with progress, done steps ticked and the next one's action made primary.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "badge",
+        "button",
+        "card",
+        "progress",
+        "utils"
+      ],
+      "categories": [
+        "forms"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/onboarding-checklist.tsx",
+          "sha": "eba9f025c1cf6dcf"
+        }
+      ]
+    },
+    {
+      "name": "confirm-flows",
+      "type": "block",
+      "title": "Confirmation flows",
+      "description": "How sure to make someone: an undoable archive gets a toast with Undo, leaving unsaved work an alert dialog, an irreversible delete a type-the-name dialog.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "alert-dialog",
+        "button",
+        "card",
+        "dialog",
+        "field",
+        "input",
+        "toast"
+      ],
+      "categories": [
+        "forms"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/confirm-flows.tsx",
+          "sha": "f9abb8e1fa81473d"
+        }
+      ]
+    },
+    {
+      "name": "filters-panel",
+      "type": "block",
+      "title": "Filters panel",
+      "description": "Filters in a column beside the results from the large breakpoint and in a sheet below it, with the filters in force as removable chips.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "badge",
+        "button",
+        "checkbox",
+        "chip",
+        "date-picker",
+        "field",
+        "sample-data",
+        "select",
+        "separator",
+        "sheet",
+        "slider"
+      ],
+      "categories": [
+        "forms"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/filters-panel.tsx",
+          "sha": "5ddc19ea184227a2"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "block",
+      "title": "Data table page",
+      "description": "Search, a status filter and column options above the table; selection swaps the toolbar for bulk actions; sortable headings, row menus and pagination. Secondary columns drop away on narrow screens.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "alert",
+        "app-shell",
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "checkbox",
+        "empty-state",
+        "input-group",
+        "menu",
+        "page-header",
+        "pagination",
+        "sample-data",
+        "select",
+        "skeleton",
+        "table",
+        "toast",
+        "utils"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/data-table.tsx",
+          "sha": "68866a2661555b3d"
+        }
+      ]
+    },
+    {
+      "name": "list-detail",
+      "type": "block",
+      "title": "List and detail",
+      "description": "A searchable master list beside the selected record's detail from the medium breakpoint; on phones the list fills the screen and the detail opens in a drawer.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "avatar",
+        "badge",
+        "button",
+        "description-list",
+        "drawer",
+        "input-group",
+        "sample-data",
+        "tabs",
+        "timeline",
+        "use-media-query",
+        "utils"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/list-detail.tsx",
+          "sha": "997d4ae8bf17feef"
+        }
+      ]
+    },
+    {
+      "name": "search-results",
+      "type": "block",
+      "title": "Search results",
+      "description": "A large search field, counts by type as tabs, a sort, and results that say where they live with the match highlighted.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "badge",
+        "button",
+        "empty-state",
+        "input-group",
+        "kbd",
+        "pagination",
+        "select",
+        "tabs"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/search-results.tsx",
+          "sha": "b4f0a6692546efa6"
+        }
+      ]
+    },
+    {
+      "name": "kanban",
+      "type": "block",
+      "title": "Kanban board",
+      "description": "A column per stage with counts; cards reorder within a column by their handle and move to another stage from their menu. Columns scroll sideways and snap on phones.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "avatar",
+        "badge",
+        "button",
+        "menu",
+        "page-header",
+        "sample-data",
+        "sortable-list",
+        "toggle-group"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/kanban.tsx",
+          "sha": "55c4aad5ac73b445"
+        }
+      ]
+    },
+    {
+      "name": "schedule",
+      "type": "block",
+      "title": "Schedule",
+      "description": "A week of bookings with a now line, back, today and forward. Phones get an agenda list instead; extra-large screens add a month calendar and totals beside it.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "badge",
+        "button",
+        "calendar",
+        "card",
+        "toggle-group",
+        "use-media-query",
+        "utils"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/schedule.tsx",
+          "sha": "0ba4d6eb5c3a9686"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "block",
+      "title": "Timeline",
+      "description": "Events joined by a rule, done steps filled: an order's history, a run's progress, an audit trail.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "card",
+        "utils"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/timeline.tsx",
+          "sha": "fc49be1d67e446bd"
+        }
+      ]
+    },
+    {
+      "name": "stacked-list",
+      "type": "block",
+      "title": "Stacked list",
+      "description": "Rows of people or things read one at a time: avatar, two lines, a status and a menu; or the whole row as one link.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "menu",
+        "sample-data"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/stacked-list.tsx",
+          "sha": "1a690881a1559f32"
+        }
+      ]
+    },
+    {
+      "name": "description-list",
+      "type": "block",
+      "title": "Description list",
+      "description": "Facts as term and value pairs, in rows or two columns, for a record's details.",
+      "requires": [
+        "badge",
+        "button",
+        "card",
+        "utils"
+      ],
+      "categories": [
+        "data"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/description-list.tsx",
+          "sha": "3342984d3d64a258"
+        }
+      ]
+    },
+    {
+      "name": "dashboard",
+      "type": "block",
+      "title": "Dashboard",
+      "description": "A greeting with the period and the primary action, stat cards, a chart beside recent activity, and what is due this week.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "activity-feed",
+        "app-shell",
+        "badge",
+        "button",
+        "card",
+        "chart-card",
+        "page-header",
+        "sample-data",
+        "select",
+        "stat-cards"
+      ],
+      "categories": [
+        "dashboards"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/dashboard.tsx",
+          "sha": "8326b82e8c14ac5e"
+        }
+      ]
+    },
+    {
+      "name": "stat-cards",
+      "type": "block",
+      "title": "Stat cards",
+      "description": "Key figures with the change and what it is measured against. Four across, two on tablets, one on phones.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "card",
+        "utils"
+      ],
+      "categories": [
+        "dashboards"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/stat-cards.tsx",
+          "sha": "71692324b6f48d07"
+        }
+      ]
+    },
+    {
+      "name": "chart-card",
+      "type": "block",
+      "title": "Chart card",
+      "description": "A chart in a card with the headline figure and a range switch.",
+      "requires": [
+        "card",
+        "chart",
+        "sample-data",
+        "toggle-group"
+      ],
+      "categories": [
+        "dashboards"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/chart-card.tsx",
+          "sha": "cc1fcdf0c4a91a4d"
+        }
+      ]
+    },
+    {
+      "name": "activity-feed",
+      "type": "block",
+      "title": "Activity feed",
+      "description": "Who did what, grouped by day, with a quoted comment where there is one.",
+      "requires": [
+        "avatar",
+        "button",
+        "card",
+        "sample-data"
+      ],
+      "categories": [
+        "dashboards"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/activity-feed.tsx",
+          "sha": "920042bb0d87ea70"
+        }
+      ]
+    },
+    {
+      "name": "notifications",
+      "type": "block",
+      "title": "Notifications",
+      "description": "The bell with its count, a popover with all, unread and mentions, mark all read, and a link to the full list.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "button",
+        "popover",
+        "tabs",
+        "utils"
+      ],
+      "categories": [
+        "dashboards"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/notifications.tsx",
+          "sha": "88a2d278f5dd3c10"
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "type": "block",
+      "title": "Messaging",
+      "description": "Conversations beside the open thread; on phones the list and the thread take turns. Bubbles, a file message, read marks and a composer at the foot. With nothing open, wide screens show a prompt to pick a conversation.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "avatar",
+        "badge",
+        "button",
+        "composer",
+        "empty-state",
+        "input-group",
+        "sample-data",
+        "separator",
+        "use-media-query",
+        "utils"
+      ],
+      "categories": [
+        "communication"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/chat.tsx",
+          "sha": "03a275b5cfaba9ec"
+        }
+      ]
+    },
+    {
+      "name": "comment-thread",
+      "type": "block",
+      "title": "Comment thread",
+      "description": "Comments with one level of replies, resolve, and a composer, for discussion beside the thing discussed.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "composer",
+        "sample-data",
+        "utils"
+      ],
+      "categories": [
+        "communication"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/comment-thread.tsx",
+          "sha": "8126c604e8ab0c64"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "block",
+      "title": "File upload",
+      "description": "A drop zone that is also the file picker's button, and each file's progress, success or error with retry.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "button",
+        "card",
+        "file-drop-zone",
+        "progress",
+        "utils"
+      ],
+      "categories": [
+        "files"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/file-upload.tsx",
+          "sha": "b6b68574570b1c4a"
+        }
+      ]
+    },
+    {
+      "name": "media-gallery",
+      "type": "block",
+      "title": "Media gallery",
+      "description": "A grid of images with selection for bulk download and a lightbox with previous and next.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "artwork",
+        "aspect-ratio",
+        "button",
+        "card",
+        "checkbox",
+        "dialog",
+        "toggle-group",
+        "utils"
+      ],
+      "categories": [
+        "files"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/media-gallery.tsx",
+          "sha": "3703d8ca76bdd665"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "block",
+      "title": "Settings page",
+      "description": "Section nav beside grouped settings (a scrolling row on narrow screens). Switches and the theme save at once with a toast; fields wait for the save bar with save and discard.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "field",
+        "input",
+        "page-header",
+        "sample-data",
+        "save-bar",
+        "select",
+        "switch",
+        "toast",
+        "toggle-group",
+        "utils"
+      ],
+      "categories": [
+        "account"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/settings.tsx",
+          "sha": "f36f4cd9985b2a2e"
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "type": "block",
+      "title": "Profile",
+      "description": "A person's page: banner, overlapping avatar, facts and actions, key numbers, and tabs for about and activity.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "activity-feed",
+        "app-shell",
+        "artwork",
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "description-list",
+        "sample-data",
+        "tabs"
+      ],
+      "categories": [
+        "account"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/profile.tsx",
+          "sha": "b91dfc755afcb180"
+        }
+      ]
+    },
+    {
+      "name": "team-members",
+      "type": "block",
+      "title": "Team members",
+      "description": "Seats used, members with a role picker per row, pending invites with resend and revoke, and an invite dialog.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "avatar",
+        "button",
+        "card",
+        "dialog",
+        "field",
+        "menu",
+        "progress",
+        "sample-data",
+        "select",
+        "tabs",
+        "textarea",
+        "toast",
+        "utils"
+      ],
+      "categories": [
+        "account"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/team-members.tsx",
+          "sha": "d47e8a8d439a1c24"
+        }
+      ]
+    },
+    {
+      "name": "plan-picker",
+      "type": "block",
+      "title": "Plan picker",
+      "description": "Changing plan inside the app: plans as radio cards, the current one marked, monthly or yearly, and what the change costs.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "badge",
+        "button",
+        "card",
+        "field",
+        "radio-group",
+        "sample-data",
+        "toggle-group",
+        "utils"
+      ],
+      "categories": [
+        "account"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/plan-picker.tsx",
+          "sha": "96f18e1ae910a58f"
+        }
+      ]
+    },
+    {
+      "name": "billing",
+      "type": "block",
+      "title": "Billing",
+      "description": "The plan with usage against its limits, the payment method, and invoices to download.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "badge",
+        "button",
+        "card",
+        "page-header",
+        "progress",
+        "sample-data",
+        "table"
+      ],
+      "categories": [
+        "account"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/billing.tsx",
+          "sha": "686ac6513e48a816"
+        }
+      ]
+    },
+    {
+      "name": "checkout",
+      "type": "block",
+      "title": "Checkout",
+      "description": "Contact, delivery, delivery speed as radio cards and payment beside the order summary; on phones the summary folds into a bar at the top.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "brand-mark",
+        "button",
+        "checkbox",
+        "collapsible",
+        "field",
+        "input",
+        "input-group",
+        "radio-group",
+        "sample-data",
+        "select",
+        "separator",
+        "utils"
+      ],
+      "categories": [
+        "account"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/checkout.tsx",
+          "sha": "2ffe39ad8a2c9872"
+        }
+      ]
+    },
+    {
+      "name": "hero",
+      "type": "block",
+      "title": "Hero",
+      "description": "An announcement, the promise, two actions and the product in view.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "artwork",
+        "badge",
+        "button",
+        "card",
+        "marketing-layout",
+        "stat-cards"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/hero.tsx",
+          "sha": "a72c1652e5bfc420"
+        }
+      ]
+    },
+    {
+      "name": "feature-grid",
+      "type": "block",
+      "title": "Feature grid",
+      "description": "Six features with an icon, a title and a sentence each; three, two then one across.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "marketing-layout"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/feature-grid.tsx",
+          "sha": "e71ffb9bba38f670"
+        }
+      ]
+    },
+    {
+      "name": "pricing",
+      "type": "block",
+      "title": "Pricing",
+      "description": "Public plans with a monthly or yearly toggle, the recommended plan raised.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "badge",
+        "button",
+        "card",
+        "marketing-layout",
+        "plan-picker",
+        "utils"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/pricing.tsx",
+          "sha": "03e9d047b3cad612"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "type": "block",
+      "title": "Testimonials",
+      "description": "Customers in their own words, each with a face, a name and a role: three in a grid, or a longer list in two marquee rows that pause under the pointer and hold still for reduced motion.",
+      "requires": [
+        "avatar",
+        "card",
+        "marketing-layout",
+        "marquee",
+        "sample-data",
+        "utils"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/testimonials.tsx",
+          "sha": "a548814284e0a499"
+        }
+      ]
+    },
+    {
+      "name": "faq",
+      "type": "block",
+      "title": "FAQ",
+      "description": "Common questions in an accordion beside the heading, stacked on narrow screens.",
+      "requires": [
+        "accordion",
+        "marketing-layout"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/faq.tsx",
+          "sha": "f345cbc19b0bd738"
+        }
+      ]
+    },
+    {
+      "name": "cta-band",
+      "type": "block",
+      "title": "Call to action",
+      "description": "The closing ask on the primary fill: one line, one sentence and the primary action.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "button",
+        "marketing-layout"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/cta-band.tsx",
+          "sha": "c85273e441014801"
+        }
+      ]
+    },
+    {
+      "name": "site-footer",
+      "type": "block",
+      "title": "Site footer",
+      "description": "Link columns, a newsletter sign-up and the legal line.",
+      "requires": [
+        "brand-mark",
+        "field",
+        "input-group",
+        "marketing-layout"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/site-footer.tsx",
+          "sha": "eedc1abfcfcc01b3"
+        }
+      ]
+    },
+    {
+      "name": "landing-page",
+      "type": "block",
+      "title": "Landing page",
+      "description": "The sections above composed into one product page: header, hero, features, testimonials, pricing, questions, the closing ask and the footer.",
+      "requires": [
+        "cta-band",
+        "faq",
+        "feature-grid",
+        "hero",
+        "pricing",
+        "site-footer",
+        "site-header",
+        "testimonials"
+      ],
+      "categories": [
+        "marketing"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/landing-page.tsx",
+          "sha": "eefd96187f6e1d9b"
+        }
+      ]
+    },
+    {
+      "name": "empty-states",
+      "type": "block",
+      "title": "Empty states",
+      "description": "Nothing yet (teach and offer the first action), nothing matches (say why, offer to widen) and nothing left (a quiet well done).",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "button",
+        "empty-state",
+        "input-group"
+      ],
+      "categories": [
+        "states"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/empty-states.tsx",
+          "sha": "edb0fea047b70af0"
+        }
+      ]
+    },
+    {
+      "name": "loading",
+      "type": "block",
+      "title": "Loading",
+      "description": "Skeletons in the shape of the page that is coming, or a spinner for a short wait inside a region or a button.",
+      "requires": [
+        "badge",
+        "button",
+        "card",
+        "skeleton",
+        "spinner"
+      ],
+      "categories": [
+        "states"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/loading.tsx",
+          "sha": "2b14c96906ec4cf1"
+        }
+      ]
+    },
+    {
+      "name": "error-states",
+      "type": "block",
+      "title": "Error states",
+      "description": "A failed save and a warning above a form, and a section that could not load with what is safe and a retry.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "alert",
+        "button",
+        "card",
+        "empty-state",
+        "spinner"
+      ],
+      "categories": [
+        "states"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/error-states.tsx",
+          "sha": "03196620fffb4894"
+        }
+      ]
+    },
+    {
+      "name": "no-permission",
+      "type": "block",
+      "title": "No permission",
+      "description": "Somewhere the person may not go, inside the app: whose call it is, and a button to ask them.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "app-shell",
+        "button",
+        "empty-state"
+      ],
+      "categories": [
+        "states"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/no-permission.tsx",
+          "sha": "acae72293ea1140c"
+        }
+      ]
+    },
+    {
+      "name": "not-found",
+      "type": "block",
+      "title": "404 page",
+      "description": "A page that does not exist: said plainly, with the way back and a search.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "button",
+        "system-page"
+      ],
+      "categories": [
+        "states"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/not-found.tsx",
+          "sha": "8cfe1e78000633cb"
+        }
+      ]
+    },
+    {
+      "name": "server-error",
+      "type": "block",
+      "title": "Error and maintenance pages",
+      "description": "A server error with a reference to quote, and planned maintenance with the time it ends.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "button",
+        "system-page"
+      ],
+      "categories": [
+        "states"
+      ],
+      "files": [
+        {
+          "root": "components",
+          "path": "blocks/server-error.tsx",
+          "sha": "ee1f9c9ace2d9316"
+        }
+      ]
+    }
+  ]
+}

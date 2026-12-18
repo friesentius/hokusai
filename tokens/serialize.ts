@@ -1,15 +1,14 @@
 /**
- * Turns a preset into the forms it ships in: a shadcn registry theme item and
- * a plain stylesheet. Shared by the registry build and the showcase export, so
- * an exported preset installs exactly like a shipped one.
+ * Turns a preset into the forms it ships in: its token values, an exported
+ * preset file and a plain stylesheet. Shared by the registry build and the
+ * showcase export, so an exported preset installs exactly like a shipped one.
  */
 import type { Preset } from "./preset.ts"
 import { colorTokens, componentTokens, elevationTokens } from "./schema.ts"
 
 export type CssObject = { [key: string]: string | CssObject }
 
-export const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json"
-export const AUTHOR = "Hokusai (https://github.com/friesentius/hokusai)"
+const AUTHOR = "Hokusai (https://github.com/friesentius/hokusai)"
 
 export interface PresetCss {
   dependencies: string[]
@@ -44,11 +43,13 @@ export function presetCss(preset: Preset): PresetCss {
   }
 }
 
-/** A registry:theme item that `npx shadcn add` installs over any Hokusai project. */
+/**
+ * An exported preset file: a `registry:theme` item, colours in cssVars and every other token in
+ * css, that `npx hokusai-ui refresh --preset ./preset-<name>.json` moves a project to.
+ */
 export function presetThemeItem(preset: Preset) {
   const values = presetCss(preset)
   return {
-    $schema: ITEM_SCHEMA,
     name: `preset-${preset.name}`,
     type: "registry:theme",
     title: `${preset.label} preset`,

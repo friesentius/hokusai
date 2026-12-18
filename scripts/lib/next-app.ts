@@ -1,6 +1,6 @@
 /**
  * A fresh Next.js App Router app, and the Server Component page the Next.js install tests build:
- * shared by the shadcn install test and the Hokusai CLI test.
+ * shared by the CLI, engine and migrate tests.
  */
 import { writeFileSync } from "node:fs"
 import path from "node:path"

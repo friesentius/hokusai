@@ -9,16 +9,16 @@ import path from "node:path"
 import { afterAll } from "vitest"
 
 import { recommendedConfig, resolveConfig, schemaUrl } from "../../packages/cli/lib/config.js"
-import { registryTemplate } from "../../packages/cli/lib/hokusai.js"
 import { defaultsModuleText } from "../../packages/cli/lib/project.js"
 import { buildCatalogue } from "../../registry/catalogue.ts"
-import { RELEASE_BASE_URL } from "../../registry/release.ts"
+import { RELEASE_BASE_URL, VERSION } from "../../registry/release.ts"
 import { tokenReaders } from "../../scripts/lib/token-readers.ts"
 import type { Preset } from "../../tokens/preset.ts"
 import { presetCss } from "../../tokens/serialize.ts"
 
 export const catalogue = buildCatalogue(tokenReaders(path.resolve(import.meta.dirname, "../..")))
-export const template = registryTemplate(RELEASE_BASE_URL)
+/** The release's registry, as hokusai-lock.json records it. */
+export const registry = RELEASE_BASE_URL
 
 const dirs: string[] = []
 afterAll(() => {
@@ -71,12 +71,35 @@ export function presetStylesheet(
   return `@import "tailwindcss";\n\n${block(":root", root)}\n${block(".dark", dark)}`
 }
 
+/** The project settings the CLI reads from the lock, in the shape its project commands take. */
 export const componentsJson = {
   tsx: true,
   tailwind: { css: "src/index.css" },
   aliases: { ui: "@/components/ui", lib: "@/lib", components: "@/components" },
-  registries: { "@hokusai": template },
 }
+
+/** The hokusai-lock.json init writes in a Vite app, on the release `registry` names. */
+export const lockFile = (base = registry) =>
+  JSON.stringify({
+    lockfileVersion: 1,
+    release: /\/v([^/]+)\//.exec(base)?.[1] ?? VERSION,
+    registry: base,
+    project: {
+      framework: "vite",
+      rsc: false,
+      tsx: true,
+      stylesheet: "src/index.css",
+      aliases: {
+        components: "@/components",
+        ui: "@/components/ui",
+        lib: "@/lib",
+        utils: "@/lib/utils",
+        hooks: "@/hooks",
+      },
+    },
+    items: { hokusai: { requested: true }, utils: { requested: false } },
+    files: {},
+  })
 
 export const viteTsconfigs = {
   "tsconfig.json": `{
@@ -89,10 +112,10 @@ export const viteTsconfigs = {
 
 /** A project set up on a preset's recommended configuration, as init leaves it. */
 export function setUp(preset: Preset, files: Record<string, string> = {}) {
-  const config = { $schema: schemaUrl(template), ...recommendedConfig(catalogue, preset.name) }
+  const config = { $schema: schemaUrl(registry), ...recommendedConfig(catalogue, preset.name) }
   return project({
     ...viteTsconfigs,
-    "components.json": JSON.stringify(componentsJson),
+    "hokusai-lock.json": lockFile(),
     "hokusai.json": JSON.stringify(config),
     "src/index.css": presetStylesheet(preset),
     "src/lib/hokusai-defaults.ts": defaultsModuleText(

@@ -1,31 +1,28 @@
 /**
- * Writes every generated file: registry.json, public/r/*.json, the release's
+ * Writes every generated file: Hokusai's registry in public/h, the release's
  * configuration catalogue and schema in public/config, the stock defaults
- * module and the skill's token and pattern references.
+ * module and the skill's token, pattern and defaults references.
  *
  *   node scripts/generate.ts                 write the files
  *   node scripts/generate.ts --check         fail if any generated file is stale
- *   node scripts/generate.ts --base-url <u> --out <dir>
- *                                            build a copy for another host (used by the install test)
+ *   node scripts/generate.ts --out <dir>     write them under another directory
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { parseArgs } from "node:util"
 
-import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { buildAll } from "./lib/build.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
 const { values } = parseArgs({
   options: {
     check: { type: "boolean", default: false },
-    "base-url": { type: "string", default: RELEASE_BASE_URL },
     out: { type: "string" },
   },
 })
 
 const outDir = values.out ? path.resolve(values.out) : root
-const outputs = buildAll({ root, baseUrl: values["base-url"] })
+const outputs = buildAll({ root })
 
 if (values.check) {
   const stale: string[] = []
@@ -33,7 +30,7 @@ if (values.check) {
     const target = path.join(outDir, file)
     if (!existsSync(target) || readFileSync(target, "utf8") !== content) stale.push(file)
   }
-  for (const dir of ["public/r", "public/config"]) {
+  for (const dir of ["public/h", "public/config"]) {
     const publishedDir = path.join(outDir, dir)
     if (!existsSync(publishedDir)) continue
     for (const file of readdirSync(publishedDir)) {
@@ -48,8 +45,8 @@ if (values.check) {
   }
   console.log(`All ${outputs.size} generated files are up to date.`)
 } else {
-  rmSync(path.join(outDir, "public/r"), { recursive: true, force: true })
   rmSync(path.join(outDir, "public/config"), { recursive: true, force: true })
+  rmSync(path.join(outDir, "public/h"), { recursive: true, force: true })
   for (const [file, content] of outputs) {
     const target = path.join(outDir, file)
     mkdirSync(path.dirname(target), { recursive: true })

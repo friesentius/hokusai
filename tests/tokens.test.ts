@@ -14,10 +14,20 @@ import {
   uiContrastPairs,
   type ColorToken,
 } from "../tokens/schema.ts"
-import { cssToRegistry } from "../scripts/lib/css-to-registry.ts"
 import { compileFor, components, fallbacksOf, parseCss, root } from "./support/tailwind.ts"
 
 const squash = (value: string) => value.replace(/\s+/g, "")
+
+/** The custom properties a component's CSS sets in its `@theme inline`, by name without `--`. */
+function themeOf(source: string): Record<string, string> {
+  const theme: Record<string, string> = {}
+  parseCss(source).walkAtRules("theme", (rule) => {
+    rule.each((node) => {
+      if (node.type === "decl") theme[node.prop.slice(2)] = node.value
+    })
+  })
+  return theme
+}
 
 /** The value of every declaration in CSS Tailwind compiled for the given files. */
 async function emittedValues(files: readonly string[]): Promise<string[]> {
@@ -114,7 +124,7 @@ describe("token contract", () => {
     const mappings = new Map<string, Map<string, string>>()
     for (const { css } of components) {
       if (!css) continue
-      const { theme } = cssToRegistry(readFileSync(path.join(root, css), "utf8"), css)
+      const theme = themeOf(readFileSync(path.join(root, css), "utf8"))
       for (const [name, value] of Object.entries(theme)) {
         const seen = mappings.get(name) ?? new Map<string, string>()
         seen.set(css, value)

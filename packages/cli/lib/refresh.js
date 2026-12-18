@@ -18,7 +18,6 @@ import {
   describeChange,
   diffResolved,
   expectedDeclarations,
-  normalizeConfig,
   sameValue,
   stockDefaults,
 } from "./config.js"
@@ -141,16 +140,13 @@ export function readDefaultsModule(text, catalogue) {
 
 /**
  * The hokusai.json that describes a project set up before there was one, read back from its
- * stylesheet and defaults module. Only what the project already does is recorded. A
- * structure-only project's stylesheet holds no values of Hokusai's, so it records the preset the
- * project was set up on and no token values.
+ * stylesheet and defaults module. Only what the project already does is recorded.
  * @param {ProjectFiles} files
  * @param {Catalogue} catalogue
- * @param {{ preset?: string }} [installed] The preset the project was set up on.
  * @returns {{ config: HokusaiConfig, ignored: string[], missing: string[] }}
  */
-export function adoptProject(files, catalogue, installed = {}) {
-  if (!files.externalValues && (!files.stylesheet || !existsSync(files.stylesheet))) {
+export function adoptProject(files, catalogue) {
+  if (!files.stylesheet || !existsSync(files.stylesheet)) {
     throw new UsageError(
       "components.json names no stylesheet Hokusai can read (tailwind.css), so there are no tokens to adopt.",
     )
@@ -170,10 +166,6 @@ export function adoptProject(files, catalogue, installed = {}) {
         `${error.message} Adopting would replace it, so nothing changed. Restore the module Hokusai installed, or delete it to adopt the stock defaults.`,
       )
     }
-  }
-  if (files.externalValues || !files.stylesheet) {
-    const preset = installed.preset ?? catalogue.defaultPreset
-    return { config: normalizeConfig({ preset, defaults }, catalogue), ignored, missing: [] }
   }
   const declarations = stylesheetTokens(readFileSync(files.stylesheet, "utf8"))
   const { config, missing } = configFromDeclarations(catalogue, declarations, defaults)

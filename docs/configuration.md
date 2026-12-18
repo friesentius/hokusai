@@ -71,7 +71,7 @@ Your CSS defines what the mapping reads, every token on `:root` and, for a dark 
 | `init`    | Running it again, with or without `--no-values`, keeps the project structure only. `--open` is refused, as is a `hokusai.json` or `--config` file that sets `tokens`.                   |
 | `add`     | Installs components, patterns and the skill with their token mapping. Presets are refused.                                                                                              |
 | `update`  | Merges the new release's structure value by value, keeping what you changed, and writes no value.                                                                                       |
-| `refresh` | Changes defaults (`--set button.size=sm`) and writes `hokusai.json` and the defaults module. A preset, a token value and `--open` are refused. Adopting reads the preset from the lock. |
+| `refresh` | Changes defaults (`--set button.size=sm`) and writes `hokusai.json` and the defaults module. A preset, a token value and `--open` are refused. Without `hokusai.json` it is refused: run `init --force` to write it again. |
 | `check`   | Compares no token value. It fails if `hokusai.json` sets `tokens`, and checks the defaults module and your call sites as usual.                                                         |
 | `config`  | Prints `"values": "external"` in place of the token values.                                                                                                                             |
 

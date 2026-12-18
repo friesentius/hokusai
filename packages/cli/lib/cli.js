@@ -409,7 +409,9 @@ async function init(options) {
 
   if ((current || config) && !options.force) {
     const change = current
-      ? existing === undefined
+      ? external
+        ? `Hokusai v${VERSION} is already set up here, structure only. Setting it up again writes the structure to your stylesheet, replaces cn() with Hokusai's, writes the defaults ${existing === undefined ? "you choose" : `from ${CONFIG_FILE}`} to the defaults module${existing === undefined ? ` and writes ${CONFIG_FILE}` : ""}. Your token values stay as they are.`
+        : existing === undefined
         ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${named} preset, replaces cn() with Hokusai's, writes the defaults you choose to the defaults module and writes ${CONFIG_FILE}.`
         : `Hokusai v${VERSION} is already set up here. Setting it up again writes your stylesheet's tokens and the defaults module from ${CONFIG_FILE}, and replaces cn() with Hokusai's.`
       : `This project already has a shadcn/ui setup. Setting Hokusai up leaves components.json and your other registries as they are; replaces cn() with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens.`
@@ -440,7 +442,7 @@ async function init(options) {
       const { io, close } = terminalIo()
       try {
         chosen = await askSetup(io, catalogue, named, {
-          visual: canServeSetup(),
+          visual: canServeSetup() && !external,
         })
       } finally {
         close()
@@ -899,9 +901,12 @@ async function refresh(options) {
   /** @type {Parameters<typeof formatPlan>[1]["adopted"]} */
   let adopted
   if (existing === undefined) {
-    const adoption = adoptProject(files, catalogue, {
-      preset: lock && installedPreset(lock, catalogue),
-    })
+    if (external) {
+      throw new UsageError(
+        `This project is a structure-only install with no ${CONFIG_FILE}, so refresh has no preset or defaults to start from. Run ${COMMAND} init --force to write ${CONFIG_FILE} again. Nothing changed.`,
+      )
+    }
+    const adoption = adoptProject(files, catalogue)
     current = adoption.config
     adopted = {
       preset: current.preset,
@@ -1083,19 +1088,6 @@ async function refresh(options) {
     )
   }
   return 0
-}
-
-/**
- * The preset a project was set up on, from the base item its lock records: `hokusai-<preset>`,
- * or `hokusai` for the release's default preset.
- * @param {import("./engine/project.js").Lock} lock
- * @param {Catalogue} catalogue
- */
-function installedPreset(lock, catalogue) {
-  return (
-    catalogue.presets.find((preset) => `hokusai-${preset.name}` in lock.items)?.name ??
-    catalogue.defaultPreset
-  )
 }
 
 /**

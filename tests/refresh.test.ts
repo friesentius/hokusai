@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { spawnSync as spawnSyncType } from "node:child_process"
-import { readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -611,22 +611,18 @@ describe("hokusai refresh", () => {
     expect(shown).not.toHaveProperty("tokens")
   })
 
-  it("adopts a structure-only project from the preset its lock installed, writing no value", async () => {
+  it("refuses a structure-only project without hokusai.json, naming init --force, and changes nothing", async () => {
     const dir = project({
       ...viteTsconfigs,
-      "hokusai-lock.json": lockFile(registry, { values: "external" }).replace(
-        '"hokusai":',
-        '"hokusai-ember":',
-      ),
+      "hokusai-lock.json": lockFile(registry, { values: "external" }),
       "src/index.css": STRUCTURE_ONLY_STYLESHEET,
       "src/lib/hokusai-defaults.ts": stockModule,
     })
-    expect(await main(["refresh", "--yes", "--cwd", dir])).toBe(0)
-    const config = JSON.parse(read(dir, "hokusai.json"))
-    expect(config.preset).toBe("ember")
-    expect(overrideCount(config)).toBe(0)
+    expect(await main(["refresh", "--yes", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui init --force")
+    expect(existsSync(path.join(dir, "hokusai.json"))).toBe(false)
     expect(read(dir, "src/index.css")).toBe(STRUCTURE_ONLY_STYLESHEET)
-    expect(await main(["check", "--cwd", dir])).toBe(0)
+    expect(read(dir, "src/lib/hokusai-defaults.ts")).toBe(stockModule)
   })
 
   it("rejects what is not a proposal, before it reads anything", async () => {

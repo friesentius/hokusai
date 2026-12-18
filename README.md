@@ -56,7 +56,7 @@ Hokusai 0.2.0 and earlier installed through the shadcn CLI, which recorded the r
 npx hokusai-ui migrate
 ```
 
-`migrate` records every Hokusai file it finds in `hokusai-lock.json`, against the release `components.json` names, and records the files you changed as your changes, so a later `update` merges into them. It makes the `"use client"` lines consistent where the shadcn CLI kept them in some files and dropped them from others, takes Hokusai's entry out of `components.json` (deleting the file when Hokusai was all it served), and uninstalls the `shadcn` package. Your components and stylesheet stay as they are. `--dry-run` shows what it would do and changes nothing. Then `npx hokusai-ui update` moves the project to this release. Until you migrate, `init`, `add` and `update` stop and tell you to run it.
+`migrate` records every Hokusai file it finds in `hokusai-lock.json`, against the release `components.json` names, and records the files you changed as your changes, so a later `update` merges into them. It makes the `"use client"` lines consistent where the shadcn CLI kept them in some files and dropped them from others, and takes Hokusai's entry out of `components.json`. When Hokusai was all shadcn served, it deletes `components.json` and uninstalls the `shadcn` package; when the project still uses shadcn (another registry in `components.json`, an import from the `shadcn` package, or files in the ui directory that are not Hokusai's), it keeps both and says why. Your components and stylesheet stay as they are. `--dry-run` shows what it would do and changes nothing. Then `npx hokusai-ui update` moves the project to this release. Until you migrate, `init`, `add` and `update` stop and tell you to run it.
 
 ## Project configuration
 

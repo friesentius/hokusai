@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
@@ -288,6 +288,23 @@ describe("hokusai", () => {
     expect(output()).toContain("Nothing changed.")
     // Only the release's item list was read: nothing ran.
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("writes no preset's tokens on add --dry-run", async () => {
+    const dir = locked()
+    const sheet = '@import "tailwindcss";\n'
+    mkdirSync(path.join(dir, "src"))
+    writeFileSync(path.join(dir, "src/index.css"), sheet)
+    const preset = path.join(dir, "preset-mine.json")
+    const item = {
+      name: "preset-mine",
+      type: "registry:theme",
+      cssVars: { light: { brand: "red" } },
+    }
+    writeFileSync(preset, JSON.stringify(item))
+    expect(await main(["add", preset, "--dry-run", "--cwd", dir])).toBe(0)
+    expect(output()).toContain("Would write")
+    expect(readFileSync(path.join(dir, "src/index.css"), "utf8")).toBe(sheet)
   })
 
   it("adds nothing when the project's hokusai.json is not valid for its release", async () => {

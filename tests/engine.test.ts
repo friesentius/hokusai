@@ -32,7 +32,7 @@ import {
 } from "../packages/cli/lib/engine/install.js"
 import { readLock } from "../packages/cli/lib/engine/project.js"
 import { sha } from "../packages/cli/lib/engine/registry.js"
-import { cssOf } from "../packages/cli/lib/engine/shadcn-format.js"
+import { cssOf, fromShadcnIndex, fromShadcnItem } from "../packages/cli/lib/engine/shadcn-format.js"
 import { transformSource } from "../packages/cli/lib/engine/transform.js"
 import { VERSION } from "../registry/release.ts"
 import { buildAll } from "../scripts/lib/build.ts"
@@ -102,6 +102,15 @@ function shadcnInstall(): string {
   const componentsJson = JSON.parse(read(dir, "components.json"))
   componentsJson.registries["@hokusai"] = `${registry}/{name}.json`
   writeFileSync(path.join(dir, "components.json"), JSON.stringify(componentsJson))
+  return dir
+}
+
+/** The v0.2.0 shadcn install with shadcn declared, as `npx shadcn init` leaves package.json. */
+function shadcnInstallDeclared(): string {
+  const dir = shadcnInstall()
+  const pkg = JSON.parse(read(dir, "package.json"))
+  pkg.devDependencies = { ...pkg.devDependencies, shadcn: "^4.23.1" }
+  writeFileSync(path.join(dir, "package.json"), JSON.stringify(pkg, null, 2))
   return dir
 }
 
@@ -450,5 +459,129 @@ describe("the install engine", () => {
     const again = await addItems(dir, ["button"], quiet)
     expect(again.created).toEqual([])
     expect(again.cssChanged).toBe(false)
+  })
+
+  it("plans an add over a file the person changed without asking or writing, on --dry-run", async () => {
+    const dir = viteApp()
+    await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+    const mine = "export const Badge = () => null\n"
+    mkdirSync(path.join(dir, "src/components/ui"), { recursive: true })
+    writeFileSync(path.join(dir, "src/components/ui/badge.tsx"), mine)
+    const lockBefore = read(dir, "hokusai-lock.json")
+    let asked = 0
+    const ask = async () => {
+      asked += 1
+      return true
+    }
+    for (const options of [
+      { ...quiet, dryRun: true },
+      { ...quiet, dryRun: true, ask },
+    ]) {
+      const summary = await addItems(dir, ["badge"], options)
+      expect(summary.undecided).toEqual(["src/components/ui/badge.tsx"])
+    }
+    expect(asked).toBe(0)
+    expect(read(dir, "src/components/ui/badge.tsx")).toBe(mine)
+    expect(read(dir, "hokusai-lock.json")).toBe(lockBefore)
+  })
+
+  it("removes components.json and the shadcn package when Hokusai was all shadcn served", async () => {
+    const dir = shadcnInstallDeclared()
+    const summary = await migrateProject(dir, quiet)
+    expect(summary).toMatchObject({ shadcnPackage: "removed", shadcnKept: [] })
+    expect(existsSync(path.join(dir, "components.json"))).toBe(false)
+    expect(JSON.parse(read(dir, "package.json")).devDependencies.shadcn).toBeUndefined()
+  })
+
+  it.each([
+    {
+      use: "another registry in components.json",
+      change: (dir: string) => {
+        const json = JSON.parse(read(dir, "components.json"))
+        json.registries["@acme"] = "https://acme.example/r/{name}.json"
+        writeFileSync(path.join(dir, "components.json"), JSON.stringify(json))
+      },
+      reason: "components.json lists @acme",
+    },
+    {
+      use: "a stylesheet importing from the shadcn package",
+      change: (dir: string) =>
+        writeFileSync(
+          path.join(dir, "src/index.css"),
+          `@import "shadcn/tailwind.css";\n${read(dir, "src/index.css")}`,
+        ),
+      reason: "src/index.css import from the shadcn package",
+    },
+    {
+      use: "a source file importing from the shadcn package",
+      change: (dir: string) =>
+        writeFileSync(path.join(dir, "src/registry.ts"), 'export { x } from "shadcn/schema"\n'),
+      reason: "src/registry.ts import from the shadcn package",
+    },
+    {
+      use: "a shadcn/ui component of the person's own in the ui directory",
+      change: (dir: string) =>
+        writeFileSync(
+          path.join(dir, "src/components/ui/dropdown-menu.tsx"),
+          "export const DropdownMenu = () => null\n",
+        ),
+      reason:
+        "src/components/ui holds files that are not Hokusai's: src/components/ui/dropdown-menu.tsx",
+    },
+  ])("keeps components.json and the shadcn package for $use", async ({ change, reason }) => {
+    const dir = shadcnInstallDeclared()
+    change(dir)
+    const summary = await migrateProject(dir, quiet)
+    expect(summary).toMatchObject({ shadcnPackage: "kept", shadcnKept: [reason] })
+    const componentsJson = JSON.parse(read(dir, "components.json"))
+    expect(componentsJson.registries["@hokusai"]).toBeUndefined()
+    expect(JSON.parse(read(dir, "package.json")).devDependencies.shadcn).toBe("^4.23.1")
+    expect(readLock(dir)?.items.button).toBeDefined()
+  })
+})
+
+describe("the reader of Hokusai's shadcn releases", () => {
+  /** The item lists of v0.1.0 and v0.2.0 as their tags published them in public/r/registry.json. */
+  const releases = JSON.parse(
+    readFileSync(path.join(root, "tests/fixtures/shadcn-releases.json"), "utf8"),
+  ).releases as Record<string, { name: string; items: Parameters<typeof fromShadcnItem>[0][] }>
+
+  it.each(Object.entries(releases))(
+    "reads every item of v%s where the shadcn CLI put it",
+    (version, registry) => {
+      const index = fromShadcnIndex(registry, version)
+      expect(index.items).toHaveLength(141)
+      const items = registry.items.map((each) => fromShadcnItem(each))
+      const where = (name: string) =>
+        items
+          .find((each) => each.name === name)
+          ?.files.map((file) => ({ root: file.root, path: file.path }))
+      // Where shadcn 4.23.1 writes them: ui files under the ui alias, blocks under the components
+      // alias at their target, skill files at their path from the project root.
+      expect(where("button")).toEqual([{ root: "ui", path: "button.tsx" }])
+      expect(where("hero")).toEqual([{ root: "components", path: "blocks/hero.tsx" }])
+      expect(where("use-media-query")).toEqual([{ root: "hooks", path: "use-media-query.ts" }])
+      expect(where("skill")).toContainEqual({
+        root: "project",
+        path: ".claude/skills/hokusai/SKILL.md",
+      })
+      expect(items.find((each) => each.name === "hokusai")?.css).toContain("--motion-base")
+    },
+  )
+
+  it("refuses an item type or file target no Hokusai release published", () => {
+    const item = { name: "x", type: "registry:ui", files: [] }
+    expect(() => fromShadcnItem({ ...item, type: "registry:style" })).toThrow(
+      "which no Hokusai release published",
+    )
+    for (const file of [
+      { path: "x.tsx", type: "registry:component" },
+      { path: "x.tsx", type: "registry:file", target: "src/x.tsx" },
+      { path: "x.tsx", type: "registry:ui", target: "~/src/x.tsx" },
+    ]) {
+      expect(() => fromShadcnItem({ ...item, files: [file] })).toThrow(
+        "which no Hokusai release published",
+      )
+    }
   })
 })

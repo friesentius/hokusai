@@ -108,6 +108,23 @@ function cssPlan(css, items) {
 }
 
 /**
+ * Runs the project's package manager, its report on stderr so stdout carries only Hokusai's own
+ * output, and returns whether it succeeded. On Windows the managers are .cmd shims, which only a
+ * shell runs.
+ * @param {string} cwd
+ * @param {string} manager
+ * @param {string[]} args
+ */
+function runManager(cwd, manager, args) {
+  const run = spawnSync(manager, args, {
+    cwd,
+    stdio: ["inherit", 2, "inherit"],
+    shell: process.platform === "win32",
+  })
+  return run.status === 0
+}
+
+/**
  * Installs packages with the project's package manager.
  * @param {string} cwd
  * @param {string[]} specs
@@ -127,13 +144,7 @@ function installPackages(cwd, specs, options) {
     bun: ["add", ...specs],
   }[manager]
   options.log?.(`Installing ${specs.join(", ")} with ${manager}.`)
-  // The package manager's report goes to stderr, so stdout carries only Hokusai's own output.
-  const run = spawnSync(manager, args, {
-    cwd,
-    stdio: ["inherit", 2, "inherit"],
-    shell: process.platform === "win32",
-  })
-  if (run.status !== 0) {
+  if (!runManager(cwd, manager, args)) {
     throw new UsageError(
       `${manager} ${args.join(" ")} failed, so Hokusai could not install ${specs.join(", ")}.`,
     )
@@ -182,6 +193,17 @@ function missingPackages(cwd, items) {
 }
 
 /**
+ * Shows a plan's changes to files, as diffs.
+ * @param {FileStep[]} steps
+ * @param {Options} options
+ */
+function showChanges(steps, options) {
+  for (const step of steps) {
+    options.log?.(unifiedDiff(step.before ?? "", step.after ?? "", step.path).trimEnd())
+  }
+}
+
+/**
  * Shows a plan's changes to files the person changed, and returns whether to go ahead with
  * them: yes with --overwrite (or --yes for an update's clean merges), an answer at a terminal,
  * or no.
@@ -191,9 +213,7 @@ function missingPackages(cwd, items) {
  */
 async function consent(steps, options, question) {
   if (!steps.length) return true
-  for (const step of steps) {
-    options.log?.(unifiedDiff(step.before ?? "", step.after ?? "", step.path).trimEnd())
-  }
+  showChanges(steps, options)
   if (options.overwrite || options.force) return true
   if (options.ask) return options.ask(question)
   return false
@@ -347,7 +367,8 @@ async function applyInstall(cwd, lock, plan, requested, options) {
     options.log?.(
       `These files differ from Hokusai's, and ${options.dryRun ? "this would replace" : "going ahead replaces"} them:`,
     )
-    if (await consent(asked, options, "Replace them?")) {
+    if (options.dryRun) showChanges(asked, options)
+    else if (await consent(asked, options, "Replace them?")) {
       for (const step of conflicts) step.action = "replace"
     } else if (options.ask) {
       // A "no" at the terminal keeps the person's files and values; the rest installs.
@@ -375,6 +396,7 @@ async function applyInstall(cwd, lock, plan, requested, options) {
     css: { added: css.added.length, replaced: css.replaced.length, kept: css.kept.length },
     cssChanged: css.css !== cssBefore,
     packages,
+    undecided: options.dryRun ? asked.map((step) => step.path) : [],
   }
   if (options.dryRun) return summary
   writeSteps(cwd, plan.steps)
@@ -399,6 +421,11 @@ export function describeInstall(summary, stylesheet) {
   if (summary.kept.length) {
     lines.push(
       `Kept ${summary.kept.length} you changed: ${summary.kept.join(", ")} (${COMMAND} update merges Hokusai's changes into them; add --overwrite replaces them)`,
+    )
+  }
+  if (summary.undecided.length) {
+    lines.push(
+      `Would ask before replacing ${summary.undecided.length} you changed: ${summary.undecided.join(", ")} (add --overwrite replaces them)`,
     )
   }
   if (summary.cssChanged) {
@@ -1048,9 +1075,10 @@ export async function migrateProject(cwd, options = {}) {
     )
     lock.items[name] = { requested: !neededByOther }
   }
-  const others = Object.keys(componentsJson.registries ?? {}).filter((key) => key !== "@hokusai")
+  const shadcnUses = shadcnStillUsed(cwd, componentsJson, project, lock)
   const pkg = packageJson(cwd)
   const shadcnDeclared = Boolean(pkg.dependencies?.shadcn || pkg.devDependencies?.shadcn)
+  const removeShadcn = !shadcnUses.length
   const summary = {
     release: lock.release,
     format: registry.format,
@@ -1058,20 +1086,13 @@ export async function migrateProject(cwd, options = {}) {
     normalized: normalized.map((step) => step.path),
     edited,
     partial,
-    componentsJson: others.length ? `kept for ${others.join(", ")}` : "deleted",
-    shadcnPackage: shadcnDeclared ? "removed" : "not declared",
+    componentsJson: removeShadcn ? "deleted" : "kept, without its @hokusai entry",
+    shadcnPackage: !shadcnDeclared ? "not declared" : removeShadcn ? "removed" : "kept",
+    shadcnKept: shadcnUses,
   }
   if (options.dryRun) return summary
-  writeSteps(cwd, normalized)
-  writeLock(cwd, lock)
-  if (others.length) {
-    delete componentsJson.registries["@hokusai"]
-    writeFileSync(path.join(cwd, "components.json"), `${JSON.stringify(componentsJson, null, 2)}\n`)
-  } else {
-    rmSync(path.join(cwd, "components.json"))
-  }
-  if (shadcnDeclared) {
-    const manager = packageManager(cwd)
+  // The uninstall goes first: if it fails, nothing has changed and migrate can run again.
+  if (shadcnDeclared && removeShadcn) {
     if (options.install === false) {
       const file = path.join(cwd, "package.json")
       const json = JSON.parse(readFileSync(file, "utf8"))
@@ -1079,16 +1100,71 @@ export async function migrateProject(cwd, options = {}) {
       delete json.devDependencies?.shadcn
       writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`)
     } else {
-      const run = spawnSync(manager, [manager === "npm" ? "uninstall" : "remove", "shadcn"], {
-        cwd,
-        stdio: "inherit",
-      })
-      if (run.status !== 0)
-        throw new UsageError(`${manager} could not remove shadcn; remove it yourself.`)
+      const manager = packageManager(cwd)
+      if (!runManager(cwd, manager, [manager === "npm" ? "uninstall" : "remove", "shadcn"])) {
+        throw new UsageError(
+          `${manager} could not remove shadcn, so nothing changed. Remove it yourself, then run ${COMMAND} migrate again.`,
+        )
+      }
     }
+  }
+  writeSteps(cwd, normalized)
+  writeLock(cwd, lock)
+  if (removeShadcn) {
+    rmSync(path.join(cwd, "components.json"))
+  } else {
+    delete componentsJson.registries["@hokusai"]
+    writeFileSync(path.join(cwd, "components.json"), `${JSON.stringify(componentsJson, null, 2)}\n`)
   }
   return summary
 }
+
+/**
+ * What in a project still uses shadcn once Hokusai no longer does: other registries in
+ * components.json, imports from the shadcn package, and files in the ui directory that are not
+ * Hokusai's. Empty when components.json and the shadcn package can go.
+ * @param {string} cwd
+ * @param {any} componentsJson
+ * @param {ProjectSettings} project
+ * @param {Lock} lock
+ */
+function shadcnStillUsed(cwd, componentsJson, project, lock) {
+  const reasons = []
+  const others = Object.keys(componentsJson.registries ?? {}).filter((key) => key !== "@hokusai")
+  if (others.length) reasons.push(`components.json lists ${others.join(", ")}`)
+  const importsShadcn =
+    /(?:\bfrom\s*|\bimport\s*\(?\s*|@import\s+(?:url\(\s*)?|\brequire\s*\(\s*)["']shadcn(?:\/[^"']*)?["']/
+  const importers = projectFiles(cwd)
+    .filter((file) => /\.(?:css|[cm]?[jt]sx?)$/.test(file))
+    .filter((file) => importsShadcn.test(readFileSync(path.join(cwd, file), "utf8")))
+  if (importers.length) reasons.push(`${importers.join(", ")} import from the shadcn package`)
+  const ui = rootDirectories(cwd, project).ui
+  const foreign = projectFiles(cwd, ui).filter((file) => !(file in lock.files))
+  if (foreign.length) {
+    reasons.push(
+      `${posix(path.relative(cwd, ui))} holds files that are not Hokusai's: ${foreign.join(", ")}`,
+    )
+  }
+  return reasons
+}
+
+/**
+ * The files under a directory of the project, relative to the project, outside dependencies and
+ * build output.
+ * @param {string} cwd
+ * @param {string} [dir]
+ * @returns {string[]}
+ */
+function projectFiles(cwd, dir = cwd) {
+  return readdirSafe(dir).flatMap((entry) => {
+    if (SKIPPED.has(entry.name)) return []
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) return projectFiles(cwd, full)
+    return entry.isFile() ? [posix(path.relative(cwd, full))] : []
+  })
+}
+
+const SKIPPED = new Set(["node_modules", ".git", ".next", "dist", "build", "out", ".astro"])
 
 /**
  * Stylesheets that hold a copy of Hokusai's token layer someone put in by hand: its mapping of
@@ -1096,28 +1172,15 @@ export async function migrateProject(cwd, options = {}) {
  * @param {string} cwd
  */
 export function vendoredLayers(cwd) {
-  const skip = new Set(["node_modules", ".git", ".next", "dist", "build", "out", ".astro"])
-  /** @type {string[]} */
-  const found = []
-  /** @param {string} dir */
-  const visit = (dir) => {
-    for (const entry of readdirSafe(dir)) {
-      if (skip.has(entry.name)) continue
-      const full = path.join(dir, entry.name)
-      if (entry.isDirectory()) visit(full)
-      else if (entry.name.endsWith(".css")) {
-        const text = readFileSync(full, "utf8")
-        if (
-          /--ease-standard:\s*var\(--motion-ease-standard\)/.test(text) &&
-          /@utility\s+motion-fade/.test(text)
-        ) {
-          found.push(posix(path.relative(cwd, full)))
-        }
-      }
-    }
-  }
-  visit(cwd)
-  return found
+  return projectFiles(cwd)
+    .filter((file) => file.endsWith(".css"))
+    .filter((file) => {
+      const text = readFileSync(path.join(cwd, file), "utf8")
+      return (
+        /--ease-standard:\s*var\(--motion-ease-standard\)/.test(text) &&
+        /@utility\s+motion-fade/.test(text)
+      )
+    })
 }
 
 /**

@@ -15,37 +15,54 @@
  *   css?: Record<string, any>, docs?: string }} ShadcnItem
  */
 
-/** @type {Record<string, import("./registry.js").ItemKind>} */
+/**
+ * The item types Hokusai's shadcn releases (v0.1.0 and v0.2.0) published, and nothing else.
+ * @type {Record<string, import("./registry.js").ItemKind>}
+ */
 const KINDS = {
   "registry:base": "base",
-  "registry:style": "base",
   "registry:theme": "theme",
   "registry:lib": "lib",
   "registry:ui": "ui",
   "registry:block": "block",
-  "registry:component": "block",
   "registry:hook": "hook",
   "registry:item": "item",
-  "registry:file": "item",
+}
+
+/**
+ * An item's kind, for the item types Hokusai published.
+ * @param {ShadcnItem} item
+ */
+function kindOf(item) {
+  const kind = KINDS[item.type]
+  if (!kind) {
+    throw new Error(`${item.name} has type ${item.type}, which no Hokusai release published`)
+  }
+  return kind
 }
 
 /**
  * Where a shadcn registry file lands, as one of the project's roots and a path under it: what
- * the shadcn CLI does for the targets and types Hokusai uses.
+ * the shadcn CLI does for the targets and types Hokusai's releases published, and nothing else.
  * @param {{ path: string, type: string, target?: string }} file
  * @returns {{ root: import("./registry.js").FileRoot, path: string }}
  */
 export function fileTarget(file) {
   const base = file.path.split("/").pop() ?? file.path
-  if (file.target?.startsWith("@components/")) {
+  if (file.type === "registry:component" && file.target?.startsWith("@components/")) {
     return { root: "components", path: file.target.slice("@components/".length) }
   }
-  if (file.target?.startsWith("~/")) return { root: "project", path: file.target.slice(2) }
-  if (file.target) return { root: "project", path: file.target }
-  if (file.type === "registry:ui") return { root: "ui", path: base }
-  if (file.type === "registry:lib") return { root: "lib", path: base }
-  if (file.type === "registry:hook") return { root: "hooks", path: base }
-  return { root: "components", path: base }
+  if (file.type === "registry:file" && file.target?.startsWith("~/")) {
+    return { root: "project", path: file.target.slice(2) }
+  }
+  if (!file.target) {
+    if (file.type === "registry:ui") return { root: "ui", path: base }
+    if (file.type === "registry:lib") return { root: "lib", path: base }
+    if (file.type === "registry:hook") return { root: "hooks", path: base }
+  }
+  throw new Error(
+    `${file.path} is a ${file.type} file${file.target ? ` with target ${file.target}` : ""}, which no Hokusai release published`,
+  )
 }
 
 /** @param {string} dependency */
@@ -125,8 +142,7 @@ export function cssOf(item) {
  * @returns {Item}
  */
 export function fromShadcnItem(item) {
-  const kind = KINDS[item.type]
-  if (!kind) throw new Error(`Unknown item type ${item.type}`)
+  const kind = kindOf(item)
   /** @type {Item} */
   const out = {
     format: 1,
@@ -158,7 +174,7 @@ export function fromShadcnIndex(registry, version) {
     version,
     items: registry.items.map((item) => ({
       name: item.name,
-      type: KINDS[item.type] ?? "item",
+      type: kindOf(item),
       title: item.title ?? item.name,
       description: item.description ?? "",
       ...(item.dependencies?.length ? { dependencies: item.dependencies } : {}),

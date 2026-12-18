@@ -541,6 +541,10 @@ async function add(names, options) {
         `${file} is not an exported preset (a registry:theme item). Nothing changed.`,
       )
     }
+    if (options.dryRun) {
+      console.log(`Would write ${file}'s tokens to ${lock.project.stylesheet}.`)
+      continue
+    }
     writeTheme(cwd, item)
     console.log(`Wrote ${file}'s tokens to ${lock.project.stylesheet}.`)
   }
@@ -552,8 +556,8 @@ async function add(names, options) {
       ask: interactive() ? confirm : undefined,
     })
     console.log(describeInstall(summary, lock.project.stylesheet))
-    if (options.dryRun) return 0
   }
+  if (options.dryRun) return 0
   if (catalogue && config) keepDefaultsModule(cwd, config, catalogue)
   else if (presetArgs.length) {
     console.log(
@@ -604,7 +608,7 @@ function keepDefaultsModule(cwd, config, catalogue) {
 async function update(options) {
   const cwd = path.resolve(options.cwd ?? ".")
   const lock = requireLock(cwd)
-  const target = process.env.HOKUSAI_UPDATE_REGISTRY || ownRegistry()
+  const target = ownRegistry()
   const tokensOwned = readConfigFile(cwd) !== undefined
   const summary = await updateProject(cwd, target, {
     yes: options.yes,
@@ -639,6 +643,12 @@ async function update(options) {
   }
   if (summary.deleted.length)
     lines.push(`  removed (Hokusai no longer ships them): ${summary.deleted.join(", ")}`)
+  if (summary.gone.length)
+    lines.push(`  items the release no longer has: ${summary.gone.join(", ")}`)
+  if (summary.keptDropped.length)
+    lines.push(
+      `  kept, as you changed them, though Hokusai no longer ships them: ${summary.keptDropped.join(", ")}`,
+    )
   if (summary.keptDeleted.length)
     lines.push(`  you deleted, so stay deleted: ${summary.keptDeleted.join(", ")}`)
   if (summary.css.changed) lines.push(`  ${lock.project.stylesheet}: merged`)
@@ -723,6 +733,11 @@ async function migrate(options) {
     )
   lines.push(`  components.json: ${options.dryRun ? "would be " : ""}${summary.componentsJson}`)
   lines.push(`  the shadcn package: ${summary.shadcnPackage}`)
+  if (summary.shadcnKept.length) {
+    lines.push(
+      `  shadcn stays, as this project still uses it beyond Hokusai:\n${summary.shadcnKept.map((why) => `    - ${why}`).join("\n")}`,
+    )
+  }
   console.log(lines.join("\n"))
   if (options.dryRun) return 0
   const verified = await verifyProject(cwd)

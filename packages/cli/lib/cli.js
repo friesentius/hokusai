@@ -412,8 +412,8 @@ async function init(options) {
       ? external
         ? `Hokusai v${VERSION} is already set up here, structure only. Setting it up again writes the structure to your stylesheet, replaces cn() with Hokusai's, writes the defaults ${existing === undefined ? "you choose" : `from ${CONFIG_FILE}`} to the defaults module${existing === undefined ? ` and writes ${CONFIG_FILE}` : ""}. Your token values stay as they are.`
         : existing === undefined
-        ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${named} preset, replaces cn() with Hokusai's, writes the defaults you choose to the defaults module and writes ${CONFIG_FILE}.`
-        : `Hokusai v${VERSION} is already set up here. Setting it up again writes your stylesheet's tokens and the defaults module from ${CONFIG_FILE}, and replaces cn() with Hokusai's.`
+          ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${named} preset, replaces cn() with Hokusai's, writes the defaults you choose to the defaults module and writes ${CONFIG_FILE}.`
+          : `Hokusai v${VERSION} is already set up here. Setting it up again writes your stylesheet's tokens and the defaults module from ${CONFIG_FILE}, and replaces cn() with Hokusai's.`
       : `This project already has a shadcn/ui setup. Setting Hokusai up leaves components.json and your other registries as they are; replaces cn() with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens.`
     const keep = "Your components stay as they are."
     if (!interactive()) {

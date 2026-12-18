@@ -50,13 +50,15 @@ import {
   describeInstall,
   ensurePackages,
   migrateProject,
+  noPresetValues,
   removeItems,
   requireLock,
   setUp,
+  structureOnlyAtFirstInit,
   updateProject,
   verifyProject,
 } from "./engine/install.js"
-import { LOCK_FILE, readLock } from "./engine/project.js"
+import { EXTERNAL, LOCK_FILE, readLock } from "./engine/project.js"
 import { openRegistry, registryBase } from "./engine/registry.js"
 import { cssOf } from "./engine/shadcn-format.js"
 import { askSetup } from "./questions.js"
@@ -84,6 +86,9 @@ Commands:
 Options:
   -p, --preset <name>  init: the preset to start from: sumi (default), ember or ledger.
                        refresh: move to this preset, or to an exported preset file.
+      --no-values      init: install structure only: the token mapping, motion and
+                       utilities, and no token values, which your own CSS defines.
+                       hokusai-lock.json records it, and every later command keeps to it.
   -y, --yes            init: take the preset's recommended setup without asking.
                        refresh, update: apply without asking.
       --config <file>  init: set the project up from this hokusai.json.
@@ -108,6 +113,7 @@ Options:
 Examples:
   ${COMMAND} init
   ${COMMAND} init --yes --preset ember
+  ${COMMAND} init --yes --no-values
   ${COMMAND} add button dialog card
   ${COMMAND} update
   ${COMMAND} check
@@ -150,6 +156,7 @@ function setupOf(cwd) {
         tsx: lock.project.tsx,
         tailwind: { css: lock.project.stylesheet },
         aliases: lock.project.aliases,
+        values: lock.project.values,
       },
     }
   }
@@ -193,6 +200,7 @@ async function confirm(question) {
  *   set?: string[],
  *   open?: boolean,
  *   dryRun?: boolean,
+ *   noValues?: boolean,
  *   cwd?: string,
  * }} Options
  * @typedef {import("./config.js").Catalogue} Catalogue
@@ -331,6 +339,16 @@ async function init(options) {
   const current = lock?.registry
   const existing = readConfigFile(cwd)
 
+  if (options.noValues && lock && lock.project.values !== EXTERNAL) {
+    throw new UsageError(structureOnlyAtFirstInit)
+  }
+  // A structure-only install: chosen now, or recorded by the init that set the project up.
+  const external = options.noValues === true || lock?.project.values === EXTERNAL
+  if (external && options.open) {
+    throw new UsageError(
+      `The visual setup (--open) chooses token values, and a structure-only install leaves every value to your own CSS. Run init without --open.`,
+    )
+  }
   if (existing !== undefined && (options.preset || options.config)) {
     throw new UsageError(
       `This project's design system is set in ${CONFIG_FILE}, so init applies it as it is. To change it, run ${COMMAND} refresh ${options.preset ? `--preset ${options.preset}` : `--config ${options.config}`}.`,
@@ -391,9 +409,11 @@ async function init(options) {
 
   if ((current || config) && !options.force) {
     const change = current
-      ? existing === undefined
-        ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${named} preset, replaces cn() with Hokusai's, writes the defaults you choose to the defaults module and writes ${CONFIG_FILE}.`
-        : `Hokusai v${VERSION} is already set up here. Setting it up again writes your stylesheet's tokens and the defaults module from ${CONFIG_FILE}, and replaces cn() with Hokusai's.`
+      ? external
+        ? `Hokusai v${VERSION} is already set up here, structure only. Setting it up again writes the structure to your stylesheet, replaces cn() with Hokusai's, writes the defaults ${existing === undefined ? "you choose" : `from ${CONFIG_FILE}`} to the defaults module${existing === undefined ? ` and writes ${CONFIG_FILE}` : ""}. Your token values stay as they are.`
+        : existing === undefined
+          ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${named} preset, replaces cn() with Hokusai's, writes the defaults you choose to the defaults module and writes ${CONFIG_FILE}.`
+          : `Hokusai v${VERSION} is already set up here. Setting it up again writes your stylesheet's tokens and the defaults module from ${CONFIG_FILE}, and replaces cn() with Hokusai's.`
       : `This project already has a shadcn/ui setup. Setting Hokusai up leaves components.json and your other registries as they are; replaces cn() with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens.`
     const keep = "Your components stay as they are."
     if (!interactive()) {
@@ -422,7 +442,7 @@ async function init(options) {
       const { io, close } = terminalIo()
       try {
         chosen = await askSetup(io, catalogue, named, {
-          visual: canServeSetup(),
+          visual: canServeSetup() && !external,
         })
       } finally {
         close()
@@ -453,31 +473,47 @@ async function init(options) {
   project = { ...project, $schema: schemaUrl(registryUrl) }
   const item = presets.get(project.preset)
   if (!item) throw new UsageError(`Unknown preset in ${CONFIG_FILE}: ${project.preset}.`)
+  if (external && overridesTokens(project, catalogue)) {
+    throw new UsageError(
+      `${options.config ?? CONFIG_FILE} sets token values ("tokens"), and a structure-only install leaves every value to your own CSS. Nothing changed. Set those values in your CSS, and take "tokens" out of ${options.config ?? CONFIG_FILE}.`,
+    )
+  }
 
   const installed = await setUp(
     cwd,
     { registry: registryUrl, base: item },
     {
       force: Boolean(options.force || current || config),
+      values: external ? EXTERNAL : undefined,
       log: (text) => console.log(text),
       ask: interactive() ? confirm : undefined,
     },
   )
   console.log(describeInstall(installed, componentsOf(cwd)))
-  if (overridesTokens(project, catalogue)) await applyTokens(cwd, project, catalogue)
+  if (!external && overridesTokens(project, catalogue)) await applyTokens(cwd, project, catalogue)
   const files = writeDefaultsModule(cwd, project, catalogue)
   writeConfigFile(cwd, project, catalogue)
 
   const written = [CONFIG_FILE, files.stylesheet, files.defaultsModule]
     .filter((file) => file !== undefined)
     .map((file) => path.relative(cwd, path.resolve(cwd, file)))
+  // A structure-only project's stylesheet holds no value hokusai.json gives.
+  const generated = written.slice(external ? 2 : 1)
   console.log(
-    `\nHokusai is set up on the ${project.preset} preset${existing === undefined ? "" : `, as ${CONFIG_FILE} says`}.\n` +
-      `${CONFIG_FILE} is your design system's source of truth; ${written.slice(1).join(" and ")} are generated from it. ${LOCK_FILE} records what Hokusai installed. Commit them together:\n` +
+    `\nHokusai is set up on the ${project.preset} preset${external ? ", structure only" : ""}${existing === undefined ? "" : `, as ${CONFIG_FILE} says`}.\n` +
+      `${CONFIG_FILE} is your design system's source of truth; ${generated.join(" and ")} ${generated.length === 1 ? "is" : "are"} generated from it. ${LOCK_FILE} records what Hokusai installed. Commit them together:\n` +
       [...written, LOCK_FILE].map((file) => `  ${file}`).join("\n"),
   )
+  if (external) console.log(`\n${structureOnlyNote(componentsOf(cwd))}`)
   return 0
 }
+
+/**
+ * What a structure-only project's own CSS has to do, after init.
+ * @param {string} stylesheet
+ */
+const structureOnlyNote = (stylesheet) =>
+  `${stylesheet} has Hokusai's token mapping, motion and utilities, and no token values: your own CSS defines them, every custom property a preset sets on :root (and .dark, for a dark mode), and loads the typefaces they name. ${COMMAND} check leaves them to you. The tokens are listed at https://github.com/${REPOSITORY}/blob/v${VERSION}/docs/configuration.md#structure-only-installs`
 
 /**
  * The stylesheet a project's lock names, for messages.
@@ -519,6 +555,9 @@ async function add(names, options) {
         isThemeFile(path.resolve(process.cwd(), name)),
     ),
   ]
+  if (lock.project.values === EXTERNAL && presetArgs.length) {
+    throw new UsageError(noPresetValues(presetArgs))
+  }
   if (project !== undefined && presetArgs.length) {
     const [shipped] = shippedPresets
     const change = shipped
@@ -556,6 +595,9 @@ async function add(names, options) {
       ask: interactive() ? confirm : undefined,
     })
     console.log(describeInstall(summary, lock.project.stylesheet))
+    if (lock.project.framework === "astro" && summary.created.length && !options.dryRun) {
+      console.log(`\n${ASTRO_ISLANDS}`)
+    }
   }
   if (options.dryRun) return 0
   if (catalogue && config) keepDefaultsModule(cwd, config, catalogue)
@@ -566,6 +608,10 @@ async function add(names, options) {
   }
   return 0
 }
+
+/** How an Astro project renders Hokusai's components, said after an add. */
+const ASTRO_ISLANDS =
+  "In an .astro file these render as static HTML. Give an interactive one a client directive, such as <Switch client:load />, so it hydrates. Each component an .astro file renders is its own island, so compose compound components (a Dialog and its parts, Tabs, a Select) inside a React component and render that one with the directive."
 
 /**
  * Whether a local registry item file is a theme: an exported preset.
@@ -661,10 +707,12 @@ async function update(options) {
     return 0
   }
   if (tokensOwned) {
-    // The release's presets may have moved: write the tokens hokusai.json resolves to now.
+    // The release's presets may have moved: write the tokens hokusai.json resolves to now,
+    // unless the project's own CSS holds its values.
     const catalogue = await fetchCatalogue(target, cwd)
     const config = checkedConfig(readConfigFile(cwd), catalogue, path.join(cwd, CONFIG_FILE))
-    await applyTokens(cwd, { ...config, $schema: schemaUrl(target) }, catalogue)
+    if (lock.project.values !== EXTERNAL)
+      await applyTokens(cwd, { ...config, $schema: schemaUrl(target) }, catalogue)
     writeDefaultsModule(cwd, config, catalogue)
     writeConfigFile(cwd, { ...config, $schema: schemaUrl(target) }, catalogue)
   }
@@ -821,7 +869,13 @@ function presetProposal(value, current, catalogue) {
  */
 async function refresh(options) {
   const cwd = path.resolve(options.cwd ?? ".")
-  const { componentsJson, registry } = requireSetup(cwd)
+  const { componentsJson, registry, lock } = requireSetup(cwd)
+  const external = lock?.project.values === EXTERNAL
+  if (external && options.open) {
+    throw new UsageError(
+      `The visual review (--open) changes token values, and this project keeps them in its own CSS (a structure-only install). Change its defaults with --set, such as --set button.size=sm.`,
+    )
+  }
   if (options.open) {
     if (options.json || options.yes) {
       throw new UsageError(
@@ -847,6 +901,11 @@ async function refresh(options) {
   /** @type {Parameters<typeof formatPlan>[1]["adopted"]} */
   let adopted
   if (existing === undefined) {
+    if (external) {
+      throw new UsageError(
+        `This project is a structure-only install with no ${CONFIG_FILE}, so refresh has no preset or defaults to start from. Run ${COMMAND} init --force to write ${CONFIG_FILE} again. Nothing changed.`,
+      )
+    }
     const adoption = adoptProject(files, catalogue)
     current = adoption.config
     adopted = {
@@ -893,6 +952,11 @@ async function refresh(options) {
       catalogue,
     )
   next = finished(next)
+  if (external && (next.preset !== current.preset || overridesTokens(next, catalogue))) {
+    throw new UsageError(
+      `This project keeps its token values in its own CSS (a structure-only install, "values": "external" in ${LOCK_FILE}), so refresh changes its defaults only: a preset and token values are yours to set there. Nothing changed.`,
+    )
+  }
 
   if (!files.stylesheet || !existsSync(files.stylesheet)) {
     throw new UsageError(
@@ -950,7 +1014,7 @@ async function refresh(options) {
     }
   }
   const work = adopted !== undefined || changes.length > 0 || drift.length > 0 || schemaChanged
-  const written = [CONFIG_FILE, files.stylesheet, files.defaultsModule]
+  const written = [CONFIG_FILE, ...(external ? [] : [files.stylesheet]), files.defaultsModule]
     .filter((file) => file !== undefined)
     .map((file) => path.relative(cwd, path.resolve(cwd, /** @type {string} */ (file))))
 
@@ -1005,7 +1069,10 @@ async function refresh(options) {
     return 0
   }
 
-  if (driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module"))) {
+  if (
+    !external &&
+    driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module"))
+  ) {
     await applyTokens(cwd, next, catalogue)
   }
   const module = defaultsModuleText(to, catalogue, files.typescript)
@@ -1030,7 +1097,8 @@ async function refresh(options) {
  */
 async function showConfig(options) {
   const cwd = path.resolve(options.cwd ?? ".")
-  const { registry } = requireSetup(cwd)
+  const { registry, lock } = requireSetup(cwd)
+  const external = lock?.project.values === EXTERNAL
   const existing = readConfigFile(cwd)
   if (existing === undefined) {
     throw new UsageError(
@@ -1041,9 +1109,11 @@ async function showConfig(options) {
   const config = checkedConfig(existing, catalogue, path.join(cwd, CONFIG_FILE))
   const { defaults, ...tokens } = resolveConfig(config, catalogue)
   if (options.json) {
+    // A structure-only project's token values are its own CSS's, not the preset's.
+    const values = external ? { values: EXTERNAL } : { tokens }
     console.log(
       JSON.stringify(
-        { release: releaseOf(registry) ?? registry, config, tokens, defaults },
+        { release: releaseOf(registry) ?? registry, config, ...values, defaults },
         null,
         2,
       ),
@@ -1055,7 +1125,9 @@ async function showConfig(options) {
     0,
   )
   const lines = [
-    `Hokusai v${releaseOf(registry) ?? "?"}, the ${config.preset} preset with ${overrides} token value${overrides === 1 ? "" : "s"} of its own.`,
+    external
+      ? `Hokusai v${releaseOf(registry) ?? "?"}, structure only: the project's own CSS sets every token value.`
+      : `Hokusai v${releaseOf(registry) ?? "?"}, the ${config.preset} preset with ${overrides} token value${overrides === 1 ? "" : "s"} of its own.`,
     "",
     "Defaults:",
   ]
@@ -1093,6 +1165,7 @@ export async function main(argv) {
         open: { type: "boolean" },
         overwrite: { type: "boolean", short: "o" },
         "dry-run": { type: "boolean" },
+        "no-values": { type: "boolean" },
         cwd: { type: "string", short: "c" },
         version: { type: "boolean", short: "v" },
         help: { type: "boolean", short: "h" },
@@ -1119,6 +1192,7 @@ export async function main(argv) {
         "set",
         "open",
         "dry-run",
+        "no-values",
       ]).filter((option) => values[option] !== undefined && !allowed.includes(option))
       if (others.length) {
         throw new UsageError(
@@ -1128,8 +1202,8 @@ export async function main(argv) {
     }
     if (command === "init") {
       if (rest.length) throw new UsageError(`init takes no items. To add some, run ${COMMAND} add.`)
-      only("init", ["preset", "yes", "config", "force", "open"])
-      return await init(values)
+      only("init", ["preset", "yes", "config", "force", "open", "no-values"])
+      return await init({ ...values, noValues: values["no-values"] })
     }
     const options = { ...values, dryRun: values["dry-run"] }
     if (command === "add") {

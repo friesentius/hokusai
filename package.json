@@ -18,6 +18,7 @@
     "generate:check": "node scripts/generate.ts --check",
     "cli:e2e": "node scripts/e2e-cli.ts",
     "engine:e2e": "node scripts/e2e-engine.ts",
+    "astro:e2e": "node scripts/e2e-engine.ts --apps astro,astro-structure",
     "migrate:e2e": "node scripts/e2e-migrate.ts",
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",

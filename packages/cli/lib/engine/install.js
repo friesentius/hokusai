@@ -20,6 +20,7 @@ import { cssDifferences, installCss, leaves, mergeCss, policyFor, removeCss } fr
 import { merge3, unifiedDiff } from "./diff.js"
 import {
   detectProject,
+  EXTERNAL,
   LOCK_FILE,
   packageJson,
   packageManager,
@@ -36,7 +37,8 @@ import { transformSource } from "./transform.js"
  * @typedef {import("./registry.js").Registry} Registry
  * @typedef {import("./registry.js").Item} Item
  * @typedef {{ log?: (text: string) => void, ask?: (question: string) => Promise<boolean>,
- *   install?: boolean, overwrite?: boolean, force?: boolean, yes?: boolean, dryRun?: boolean }} Options
+ *   install?: boolean, overwrite?: boolean, force?: boolean, yes?: boolean, dryRun?: boolean,
+ *   values?: typeof EXTERNAL }} Options
  * @typedef {{ path: string, item: string, action: "create" | "replace" | "merge" | "conflict" |
  *   "keep" | "same" | "delete" | "missing", before?: string, after?: string, base?: string,
  *   generated?: boolean, note?: string }} FileStep
@@ -443,11 +445,62 @@ export function describeInstall(summary, stylesheet) {
 }
 
 /**
+ * The scoped or bare package name an import specifier such as `@fontsource/ibm-plex-sans/400.css`
+ * reaches.
+ * @param {string} specifier
+ */
+const importedPackage = (specifier) =>
+  specifier
+    .split("/")
+    .slice(0, specifier.startsWith("@") ? 2 : 1)
+    .join("/")
+
+/**
+ * An item as a structure-only project gets it: a base or a preset without the values a preset
+ * sets, which are the token values in :root and .dark and its typefaces (the fonts it imports,
+ * and their packages). What stays is structure: the token mapping, motion, utilities and base
+ * styles, every one of them reading a token the project defines itself.
+ * @param {Item} item
+ * @returns {Item}
+ */
+export function withoutValues(item) {
+  if ((item.type !== "base" && item.type !== "theme") || !item.css) return item
+  const root = parse(item.css)
+  const fonts = new Set()
+  for (const [id, leaf] of leaves(root)) {
+    if (tokenLeaf(id)) leaf.node.remove()
+    else if (!leaf.path.length && leaf.node.type === "atrule" && leaf.node.name === "import") {
+      fonts.add(importedPackage(leaf.node.params.trim().replace(/^["']|["']$/g, "")))
+      leaf.node.remove()
+    }
+  }
+  root.walkRules((rule) => {
+    if (!rule.nodes.length) rule.remove()
+  })
+  const css = root.toString().trim()
+  const dependencies = item.dependencies?.filter((spec) => !fonts.has(packageName(spec)))
+  return { ...item, css: css ? `${css}\n` : undefined, dependencies }
+}
+
+/**
+ * A registry as a project reads it: in a structure-only project (`values: "external"` in its
+ * lock), every item comes without the values a preset sets.
+ * @param {Registry} registry
+ * @param {ProjectSettings} project
+ * @returns {Registry}
+ */
+function forProject(registry, project) {
+  if (project.values !== EXTERNAL) return registry
+  return { ...registry, item: async (name) => withoutValues(await registry.item(name)) }
+}
+
+/**
  * Opens the registry a project's lock installs from.
  * @param {string} cwd
  * @param {Lock} lock
  */
-const lockRegistry = (cwd, lock) => openRegistry(lock.registry, { cacheDir: cacheDirOf(cwd) })
+const lockRegistry = async (cwd, lock) =>
+  forProject(await openRegistry(lock.registry, { cacheDir: cacheDirOf(cwd) }), lock.project)
 
 /**
  * Why a JavaScript-only project is refused: Hokusai's components are TypeScript, and the engine
@@ -461,7 +514,9 @@ const javaScriptOnly = (cwd, why) =>
 /**
  * Sets Hokusai up in a project: the base item (token layer, base styles, cn(), the defaults
  * module) from a release, and the lock. A project already set up from the same release keeps
- * what it has; `force` installs the base again over it, as init --force does.
+ * what it has; `force` installs the base again over it, as init --force does. `values: "external"`
+ * sets a new project up structure-only, its token values left to its own CSS, and the lock
+ * records it so every later command does the same.
  * @param {string} cwd
  * @param {{ registry: string, base: string }} source the release's registry and its base item
  * @param {Options} options
@@ -474,9 +529,18 @@ export async function setUp(cwd, source, options = {}) {
       `This project carries its own copy of Hokusai's token layer (${copies.join(", ")}). Setting Hokusai up would add a second one beside it. Nothing changed. Remove the copy first, or pass --force to install beside it.`,
     )
   }
-  const registry = await openRegistry(source.registry, { cacheDir: cacheDirOf(cwd) })
-  const project = existing?.project ?? detectProject(cwd)
+  if (existing && options.values === EXTERNAL && existing.project.values !== EXTERNAL) {
+    throw new UsageError(structureOnlyAtFirstInit)
+  }
+  const project = existing?.project ?? {
+    ...detectProject(cwd),
+    ...(options.values === EXTERNAL ? { values: EXTERNAL } : {}),
+  }
   if (!project.tsx) throw new UsageError(javaScriptOnly(cwd, "it has no tsconfig.json"))
+  const registry = forProject(
+    await openRegistry(source.registry, { cacheDir: cacheDirOf(cwd) }),
+    project,
+  )
   /** @type {Lock} */
   const lock = existing ?? {
     lockfileVersion: 1,
@@ -509,6 +573,16 @@ export async function setUp(cwd, source, options = {}) {
   })
 }
 
+/** Why a project Hokusai writes token values into does not become structure-only. */
+export const structureOnlyAtFirstInit = `This project was set up with Hokusai's token values, as ${LOCK_FILE} records, and a structure-only install (--no-values) is chosen only at a project's first init. Nothing changed.`
+
+/**
+ * Why a structure-only project gets no preset: a preset is nothing but values.
+ * @param {string[]} names
+ */
+export const noPresetValues = (names) =>
+  `This project keeps its token values in its own CSS (a structure-only install, "values": "external" in ${LOCK_FILE}), so Hokusai writes no preset's values: ${names.join(", ")}. Nothing changed. Set the values in your own CSS.`
+
 /**
  * Adds items by name, with every item they require.
  * @param {string} cwd
@@ -522,6 +596,10 @@ export async function addItems(cwd, names, options = {}) {
     if (!registry.entries.has(name)) {
       throw new UsageError(`Unknown Hokusai item: ${name}. Nothing changed.`)
     }
+  }
+  const presets = names.filter((name) => registry.entries.get(name)?.type === "theme")
+  if (lock.project.values === EXTERNAL && presets.length) {
+    throw new UsageError(noPresetValues(presets))
   }
   const plan = await planInstall(cwd, lock, registry, names, { requested: names })
   if (options.overwrite)
@@ -554,7 +632,7 @@ export function requireLock(cwd) {
 async function lockedItem(cwd, lock, registries, item, base = lock.registry) {
   let registry = registries.get(base)
   if (!registry) {
-    registry = await openRegistry(base, { cacheDir: cacheDirOf(cwd) })
+    registry = forProject(await openRegistry(base, { cacheDir: cacheDirOf(cwd) }), lock.project)
     registries.set(base, registry)
   }
   return registry.entries.has(item) ? registry.item(item) : undefined
@@ -592,7 +670,7 @@ function withoutTokens(css) {
  */
 export async function updateProject(cwd, target, options = {}) {
   const lock = requireLock(cwd)
-  const next = await openRegistry(target, { cacheDir: cacheDirOf(cwd) })
+  const next = forProject(await openRegistry(target, { cacheDir: cacheDirOf(cwd) }), lock.project)
   /** @type {Map<string, Registry>} */
   const registries = new Map()
   const installed = Object.keys(lock.items)

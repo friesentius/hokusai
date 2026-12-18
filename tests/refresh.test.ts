@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { spawnSync as spawnSyncType } from "node:child_process"
-import { readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -36,6 +36,8 @@ import {
   presetStylesheet,
   project,
   setUp,
+  setUpStructureOnly,
+  STRUCTURE_ONLY_STYLESHEET,
   lockFile,
   registry,
   viteTsconfigs,
@@ -582,6 +584,45 @@ describe("hokusai refresh", () => {
     expect(shown.config.preset).toBe("ember")
     expect(shown.tokens.light.primary).toBe(ember.light.primary)
     expect(shown.defaults.accordion).toEqual(ember.defaults?.accordion ?? { variant: "default" })
+  })
+
+  it("changes a structure-only project's defaults, and never a preset or a token value", async () => {
+    const dir = setUpStructureOnly(sumi)
+    const before = generated(dir)
+    for (const proposal of [
+      ["--preset", "ember"],
+      ["--set", "light.primary=oklch(0.5 0.2 260)"],
+      ["--set", "radius=1rem"],
+    ]) {
+      expect(await main(["refresh", ...proposal, "--yes", "--cwd", dir])).toBe(1)
+      expect(output()).toContain("so refresh changes its defaults only")
+      expect(generated(dir)).toEqual(before)
+    }
+    expect(await main(["refresh", "--open", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("Change its defaults with --set")
+    expect(await main(["refresh", "--set", "button.size=sm", "--yes", "--cwd", dir])).toBe(0)
+    expect(read(dir, "src/lib/hokusai-defaults.ts")).toContain('button: { size: "sm" }')
+    expect(read(dir, "src/index.css")).toBe(STRUCTURE_ONLY_STYLESHEET)
+    expect(output()).not.toContain("  src/index.css")
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+    expect(await main(["config", "--json", "--cwd", dir])).toBe(0)
+    const shown = JSON.parse(output().slice(output().lastIndexOf('{\n  "release"')))
+    expect(shown.values).toBe("external")
+    expect(shown).not.toHaveProperty("tokens")
+  })
+
+  it("refuses a structure-only project without hokusai.json, naming init --force, and changes nothing", async () => {
+    const dir = project({
+      ...viteTsconfigs,
+      "hokusai-lock.json": lockFile(registry, { values: "external" }),
+      "src/index.css": STRUCTURE_ONLY_STYLESHEET,
+      "src/lib/hokusai-defaults.ts": stockModule,
+    })
+    expect(await main(["refresh", "--yes", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui init --force")
+    expect(existsSync(path.join(dir, "hokusai.json"))).toBe(false)
+    expect(read(dir, "src/index.css")).toBe(STRUCTURE_ONLY_STYLESHEET)
+    expect(read(dir, "src/lib/hokusai-defaults.ts")).toBe(stockModule)
   })
 
   it("rejects what is not a proposal, before it reads anything", async () => {

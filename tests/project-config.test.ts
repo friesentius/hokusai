@@ -18,7 +18,9 @@ import {
   presetStylesheet,
   project,
   setUp,
+  setUpStructureOnly,
   registry,
+  structureOnlyJson,
   viteTsconfigs,
 } from "./support/cli-project.ts"
 
@@ -162,6 +164,24 @@ export const Day = () => <Button size="sm" />
     expect(errors).toEqual([])
     expect(warnings.map((each) => each.file)).toEqual(["src/Broken.tsx"])
     expect(warnings[0]?.message).toContain("Could not be parsed")
+  })
+
+  it("leaves a structure-only project's values to its own CSS, and fails on values in hokusai.json", () => {
+    const dir = setUpStructureOnly(sumi)
+    expect(checkProject(dir, structureOnlyJson, registry, catalogue)).toEqual({
+      errors: [],
+      warnings: [],
+    })
+    // The same stylesheet in a project Hokusai writes the values into is missing every one.
+    expect(checkProject(dir, componentsJson, registry, catalogue).errors.length).toBeGreaterThan(50)
+    const config = JSON.parse(readFileSync(path.join(dir, "hokusai.json"), "utf8"))
+    config.tokens = { shared: { radius: "1rem" } }
+    writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify(config))
+    expect(
+      checkProject(dir, structureOnlyJson, registry, catalogue).errors.map((each) => each.message),
+    ).toEqual([
+      'hokusai.json sets token values ("tokens"), which a structure-only install never writes. Set them in your own CSS, and take "tokens" out of hokusai.json.',
+    ])
   })
 
   it("asks for a hokusai.json in a project without one", () => {

@@ -112,18 +112,20 @@ const MAX_VALUE = 400
 
 /**
  * Where a release's configuration files are served: beside its registry, in `public/config`.
- * @param {string} registryTemplate The `@hokusai` URL template components.json records.
+ * @param {string} registry The release's registry: the `public/h` base hokusai-lock.json records,
+ *   or, for a project still installed through the shadcn CLI, the `public/r` URL template its
+ *   components.json records.
  */
-export function configBaseUrl(registryTemplate) {
-  return registryTemplate.replace(/\/r\/\{name\}\.json$/, "/config")
+export function configBaseUrl(registry) {
+  return registry.replace(/\/[hr](?:\/\{name\}\.json)?\/?$/, "/config")
 }
 
 /**
  * The `$schema` a project's hokusai.json points at, for its release.
- * @param {string} registryTemplate
+ * @param {string} registry
  */
-export function schemaUrl(registryTemplate) {
-  return `${configBaseUrl(registryTemplate)}/hokusai.schema.json`
+export function schemaUrl(registry) {
+  return `${configBaseUrl(registry)}/hokusai.schema.json`
 }
 
 /**
@@ -820,7 +822,7 @@ export function fontsOf(catalogue, shared) {
 }
 
 /**
- * The project's tokens as a shadcn `registry:theme` item, in the form a shipped preset takes:
+ * The project's tokens as a `registry:theme` item, in the form an exported preset takes:
  * colours in cssVars, everything else in :root and .dark, every component token written (unset
  * ones as `initial`), and the fonts' packages and imports.
  * @param {Resolved} resolved
@@ -846,7 +848,6 @@ export function themeItem(resolved, catalogue) {
   for (const font of fonts)
     for (const entry of font.imports ?? []) imports[`@import "${entry}"`] = {}
   return {
-    $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: `hokusai-project-${resolved.preset}`,
     type: "registry:theme",
     title: "Project tokens",

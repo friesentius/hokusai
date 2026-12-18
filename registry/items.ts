@@ -1,7 +1,7 @@
 /**
  * Hokusai's hand-written registry items. The token base and the presets are
- * generated from tokens/ by scripts/generate.ts, which also turns each item's
- * `css` source into the cssVars/css fields of the published JSON.
+ * generated from tokens/ by scripts/generate.ts, which publishes every item in
+ * public/h with its files' content and its `css` source.
  */
 
 import { blockItems } from "./blocks.ts"
@@ -22,12 +22,12 @@ export interface SourceItem {
   title: string
   description: string
   dependencies?: string[]
-  /** Other Hokusai items, by name. Published as full URLs so they never resolve to shadcn/ui. */
+  /** Other Hokusai items, by name: an install brings them too. Published as `requires`. */
   registryDependencies?: string[]
   /** A pattern block's category, such as "auth" or "forms"; the showcase groups patterns by it. */
   categories?: string[]
   files: SourceFile[]
-  /** CSS source whose `@theme inline` becomes the item's component tokens. */
+  /** CSS source: `@theme inline` blocks of component tokens and `hokusai-*` keyframes alone. */
   css?: string
   docs?: string
 }

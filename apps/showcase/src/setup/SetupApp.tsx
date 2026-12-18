@@ -345,7 +345,7 @@ function FinishDialog({
           <DialogDescription>
             {project
               ? `Download ${file} into your project and run the refresh there. It shows every change and where it lands, and writes nothing until you say yes.`
-              : `Download ${file} to your project's root, beside components.json, and run init there. It sets the project up from the file and lists what to commit.`}
+              : `Download ${file} to your project's root, beside package.json, and run init there. It sets the project up from the file and lists what to commit.`}
           </DialogDescription>
         </DialogHeader>
         <pre className="rounded-lg border bg-muted px-3.5 py-3 font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap text-foreground">

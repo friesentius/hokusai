@@ -62,26 +62,6 @@ jobs:
           git tag "$TAG" "$GITHUB_SHA"
           git push origin "refs/tags/$TAG"
 
-  registry:
-    name: Install the release from its tag with the shadcn CLI
-    needs: [plan, tag]
-    if: ${{ !cancelled() && (needs.tag.result == 'success' || needs.plan.outputs.mode == 'resume') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run registry:e2e -- --release
-      - name: Report a failed release
-        if: failure()
-        run: |
-          message="v${{ needs.plan.outputs.version }} is tagged but failed this check from its tag, so it is not published. If the release itself is at fault, do not move or delete the tag: fix it and release the next patch version. If it is not (a network error, say), run this workflow on main to resume from the tag."
-          echo "::error::$message"
-          echo "$message" >>"$GITHUB_STEP_SUMMARY"
-
   cli:
     name: Run the packed Hokusai CLI against the release from its tag
     needs: [plan, tag]
@@ -105,8 +85,8 @@ jobs:
 
   publish:
     name: Publish the CLI to npm
-    needs: [plan, registry, cli]
-    if: ${{ !cancelled() && needs.registry.result == 'success' && needs.cli.result == 'success' }}
+    needs: [plan, cli]
+    if: ${{ !cancelled() && needs.cli.result == 'success' }}
     runs-on: ubuntu-latest
     # Trusted publishing: npm exchanges this job's OIDC token for a one-time publish token, so
     # no npm token is stored anywhere. npmjs.com trusts friesentius/hokusai's release.yml, with no
@@ -149,4 +129,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: v${{ needs.plan.outputs.version }}
     steps:
-      - run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes
+      - uses: actions/checkout@v7
+      # The release's own note (docs/releases/v<version>.md), where it has one, leads; GitHub's
+      # generated list of changes follows it.
+      - run: |
+          notes="docs/releases/$TAG.md"
+          if [ -f "$notes" ]; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file "$notes" --generate-notes
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes
+          fi

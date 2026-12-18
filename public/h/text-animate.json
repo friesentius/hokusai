@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "name": "text-animate",
+  "type": "ui",
+  "title": "Text animate",
+  "description": "Text that animates in word by word, each word rising and fading into place with a staggered delay.",
+  "files": [
+    {
+      "root": "ui",
+      "path": "text-animate.tsx",
+      "content": "import type { ComponentProps } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\ntype TextAnimateProps = Omit<ComponentProps<\"span\">, \"className\" | \"children\"> & {\n  className?: string\n  /** The text to animate in. Split on whitespace; spacing is preserved exactly. */\n  children: string\n}\n\n/**\n * Text that animates in word by word, each word rising and fading into\n * place with a staggered delay, for a headline or intro line worth a second\n * look on first paint. Splits its string children on whitespace; each word\n * is its own inline-block span so the rise transform applies to it alone.\n * Runs once on mount, reusing the shared enter curve and rise distance\n * (`--motion-distance`, the same token Popover/Dialog/Sheet's own rise\n * pattern uses) rather than a one-off value, so it already follows whatever\n * rise distance the preset or a project sets. Reduced motion skips straight\n * to the finished, fully visible state.\n */\nfunction TextAnimate({ className, children, ...props }: TextAnimateProps) {\n  const parts = children.split(/(\\s+)/).filter(Boolean)\n  const tokens = parts.map((text, index) => ({\n    text,\n    space: /^\\s+$/.test(text),\n    order: parts.slice(0, index).filter((part) => !/^\\s+$/.test(part)).length,\n  }))\n  return (\n    <span data-slot=\"text-animate\" className={cn(\"inline\", className)} {...props}>\n      {tokens.map((token, index) =>\n        token.space ? (\n          // The words are positional and never reorder.\n          // oxlint-disable-next-line react/no-array-index-key\n          <span key={index}>{token.text}</span>\n        ) : (\n          <span\n            // oxlint-disable-next-line react/no-array-index-key\n            key={index}\n            style={{ animationDelay: `calc(var(--motion-fast) * ${token.order})` }}\n            className={cn(\n              \"inline-block\",\n              \"animate-[hokusai-text-animate-rise_calc(var(--motion-base)*1)_var(--motion-ease-enter)_both]\",\n              \"in-data-[motion=reduced]:animate-none motion-reduce:animate-none\",\n            )}\n          >\n            {token.text}\n          </span>\n        ),\n      )}\n    </span>\n  )\n}\n\nexport { TextAnimate, type TextAnimateProps }\n"
+    }
+  ],
+  "requires": [
+    "utils"
+  ],
+  "css": "/*\n * Text animate component tokens. Each word rises and fades in from\n * --motion-distance (the same shared rise token Popover/Dialog/Sheet's own\n * enter pattern reads), using the shared enter curve - a one-shot entrance,\n * not a loop, so unlike the batch's continuous effects it needs no linear\n * `from`-step override: that override exists only to avoid a lurch at a\n * repeating loop's wraparound, which a single play-through never reaches.\n * Reduced motion drops straight to the finished, fully visible state via\n * animate-none, since nothing else sets a static starting opacity for it to\n * fall back to.\n */\n@theme inline {\n  @keyframes hokusai-text-animate-rise {\n    from {\n      opacity: 0;\n      translate: 0 var(--motion-distance);\n    }\n    to {\n      opacity: 1;\n      translate: 0 0;\n    }\n  }\n}\n"
+}

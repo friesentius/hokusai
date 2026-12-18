@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "name": "brand-mark",
+  "type": "block",
+  "title": "Brand mark",
+  "description": "The product's mark as initials on the primary fill, a stand-in for your logo in shells and sign-in pages.",
+  "files": [
+    {
+      "root": "components",
+      "path": "blocks/brand-mark.tsx",
+      "content": "import { cn } from \"@/lib/utils\"\n\n/**\n * The product's mark: initials on the primary fill, at the avatar's radius. A stand-in for your\n * logo, sized like an avatar so it sits in a sidebar, a header or above a sign-in form.\n */\nexport function BrandMark({\n  initials = \"TP\",\n  className,\n}: {\n  initials?: string\n  className?: string\n}) {\n  return (\n    <span\n      aria-hidden\n      className={cn(\n        \"flex size-8 shrink-0 items-center justify-center rounded-avatar bg-primary text-[0.8125rem] font-semibold text-primary-foreground\",\n        className,\n      )}\n    >\n      {initials}\n    </span>\n  )\n}\n"
+    }
+  ],
+  "requires": [
+    "avatar",
+    "utils"
+  ]
+}

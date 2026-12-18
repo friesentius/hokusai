@@ -26,7 +26,7 @@ import type { ComponentToken } from "../../../../tokens/schema.ts"
 export const catalogue = buildCatalogue()
 
 /** The `$schema` a hokusai.json from this release points at. */
-export const schema = schemaUrl(`${RELEASE_BASE_URL}/{name}.json`)
+export const schema = schemaUrl(RELEASE_BASE_URL)
 
 /** A project's tokens and defaults, as the setup holds them. */
 export interface SetupValues {

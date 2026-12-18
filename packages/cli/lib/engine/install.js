@@ -1,0 +1,1166 @@
+/**
+ * Hokusai's install engine: init, add, update, remove and migrate, with no shadcn anywhere.
+ *
+ * Every command works out its whole plan first, shows what it would change in a file the
+ * person changed, and writes nothing unless the plan stands: a file the person changed is
+ * replaced only with consent, and an update merges three ways (the release the project has,
+ * the person's file, the release it moves to), so the person's edits stay. Running a command
+ * again changes nothing. `hokusai-lock.json` records what is installed, from which release, and
+ * each file as Hokusai wrote it.
+ */
+import { spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import path from "node:path"
+
+import { parse } from "postcss"
+
+import { DEFAULTS_MODULE } from "../config.js"
+import { COMMAND, hokusaiRegistry, readComponentsJson, releaseOf, UsageError } from "../hokusai.js"
+import { cssDifferences, installCss, leaves, mergeCss, policyFor, removeCss } from "./css.js"
+import { merge3, unifiedDiff } from "./diff.js"
+import {
+  detectProject,
+  LOCK_FILE,
+  packageJson,
+  packageManager,
+  readLock,
+  rootDirectories,
+  writeLock,
+} from "./project.js"
+import { openRegistry, openRelease, sha } from "./registry.js"
+import { transformSource } from "./transform.js"
+
+/**
+ * @typedef {import("./project.js").Lock} Lock
+ * @typedef {import("./project.js").ProjectSettings} ProjectSettings
+ * @typedef {import("./registry.js").Registry} Registry
+ * @typedef {import("./registry.js").Item} Item
+ * @typedef {{ log?: (text: string) => void, ask?: (question: string) => Promise<boolean>,
+ *   install?: boolean, overwrite?: boolean, force?: boolean, yes?: boolean, dryRun?: boolean }} Options
+ * @typedef {{ path: string, item: string, action: "create" | "replace" | "merge" | "conflict" |
+ *   "keep" | "same" | "delete" | "missing", before?: string, after?: string, base?: string,
+ *   generated?: boolean, note?: string }} FileStep
+ */
+
+const posix = (/** @type {string} */ file) => file.split(path.sep).join("/")
+
+/** @param {string} cwd */
+const cacheDirOf = (cwd) => path.join(cwd, "node_modules/.cache/hokusai/registry")
+
+/** @param {string} file */
+const readIfAny = (file) => (existsSync(file) ? readFileSync(file, "utf8") : undefined)
+
+/**
+ * The package name of a dependency spec such as `recharts@^3.10.1` or `@base-ui/react`.
+ * @param {string} spec
+ */
+export const packageName = (spec) => /^(@?[^@]+)/.exec(spec)?.[1] ?? spec
+
+/**
+ * Whether a file is the defaults module, which hokusai.json generates: the engine creates it
+ * when it is missing and otherwise leaves it to `refresh`.
+ * @param {string} file
+ */
+const isGenerated = (file) => path.basename(file).startsWith(`${DEFAULTS_MODULE}.`)
+
+/**
+ * An item's files as the project gets them: where each lands and its text with the project's
+ * aliases.
+ * @param {Item} item
+ * @param {string} cwd
+ * @param {ProjectSettings} project
+ */
+export function renderItem(item, cwd, project) {
+  const roots = rootDirectories(cwd, project)
+  return item.files.map((file) => ({
+    path: posix(path.relative(cwd, path.join(roots[file.root], file.path))),
+    content: transformSource(file.content, {
+      filename: file.path,
+      aliases: project.aliases,
+      rsc: project.rsc,
+    }),
+  }))
+}
+
+/** @param {string} kind */
+const policyKind = (kind) => (kind === "base" || kind === "theme" ? "theme" : "component")
+
+/**
+ * The CSS a stylesheet gets from a list of items, each over the last.
+ * @param {string} css
+ * @param {{ item: Item, keepAll?: boolean }[]} items
+ */
+function cssPlan(css, items) {
+  let out = css
+  const added = []
+  const replaced = []
+  const kept = []
+  for (const { item, keepAll } of items) {
+    if (!item.css) continue
+    const policy = keepAll ? () => /** @type {const} */ ("keep") : policyFor(policyKind(item.type))
+    const result = installCss(out, item.css, policy)
+    out = result.css
+    added.push(...result.added.map((id) => `${item.name}: ${id}`))
+    replaced.push(...result.replaced.map((id) => ({ item: item.name, id, kind: item.type })))
+    kept.push(...result.kept.map((id) => `${item.name}: ${id}`))
+  }
+  return { css: out, added, replaced, kept }
+}
+
+/**
+ * Installs packages with the project's package manager.
+ * @param {string} cwd
+ * @param {string[]} specs
+ * @param {Options} options
+ */
+function installPackages(cwd, specs, options) {
+  if (!specs.length || options.install === false) return
+  if (!existsSync(path.join(cwd, "package.json"))) {
+    options.log?.(`${cwd} has no package.json: install ${specs.join(", ")} yourself.`)
+    return
+  }
+  const manager = packageManager(cwd)
+  const args = {
+    npm: ["install", "--no-audit", "--no-fund", ...specs],
+    pnpm: ["add", ...specs],
+    yarn: ["add", ...specs],
+    bun: ["add", ...specs],
+  }[manager]
+  options.log?.(`Installing ${specs.join(", ")} with ${manager}.`)
+  // The package manager's report goes to stderr, so stdout carries only Hokusai's own output.
+  const run = spawnSync(manager, args, {
+    cwd,
+    stdio: ["inherit", 2, "inherit"],
+    shell: process.platform === "win32",
+  })
+  if (run.status !== 0) {
+    throw new UsageError(
+      `${manager} ${args.join(" ")} failed, so Hokusai could not install ${specs.join(", ")}.`,
+    )
+  }
+}
+
+/**
+ * Installs the packages of a list of specs that package.json does not declare yet.
+ * @param {string} cwd
+ * @param {string[]} specs
+ * @param {Options} options
+ */
+export function ensurePackages(cwd, specs, options = {}) {
+  const missing = missingPackages(cwd, [
+    {
+      dependencies: specs,
+      name: "",
+      type: "item",
+      files: [],
+      format: 1,
+      title: "",
+      description: "",
+    },
+  ])
+  installPackages(cwd, missing, options)
+  return missing
+}
+
+/**
+ * The packages a set of items needs that package.json does not declare.
+ * @param {string} cwd
+ * @param {Item[]} items
+ */
+function missingPackages(cwd, items) {
+  const pkg = packageJson(cwd)
+  const declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies }
+  /** @type {Map<string, string>} */
+  const wanted = new Map()
+  for (const item of items) {
+    for (const spec of item.dependencies ?? []) {
+      const name = packageName(spec)
+      if (!(name in declared)) wanted.set(name, spec)
+    }
+  }
+  return [...wanted.values()]
+}
+
+/**
+ * Shows a plan's changes to files the person changed, and returns whether to go ahead with
+ * them: yes with --overwrite (or --yes for an update's clean merges), an answer at a terminal,
+ * or no.
+ * @param {FileStep[]} steps
+ * @param {Options} options
+ * @param {string} question
+ */
+async function consent(steps, options, question) {
+  if (!steps.length) return true
+  for (const step of steps) {
+    options.log?.(unifiedDiff(step.before ?? "", step.after ?? "", step.path).trimEnd())
+  }
+  if (options.overwrite || options.force) return true
+  if (options.ask) return options.ask(question)
+  return false
+}
+
+/**
+ * Writes a plan's file steps.
+ * @param {string} cwd
+ * @param {FileStep[]} steps
+ */
+function writeSteps(cwd, steps) {
+  for (const step of steps) {
+    const file = path.join(cwd, step.path)
+    if (step.action === "delete") rmSync(file, { force: true })
+    else if (
+      (step.action === "create" || step.action === "replace" || step.action === "merge") &&
+      step.after !== undefined
+    ) {
+      mkdirSync(path.dirname(file), { recursive: true })
+      writeFileSync(file, step.after)
+    }
+  }
+}
+
+/**
+ * The plan for installing items: their files, CSS and packages. An item already installed
+ * gets back only what is missing: its files and CSS leaves the project lacks.
+ * @param {string} cwd
+ * @param {Lock} lock
+ * @param {Registry} registry
+ * @param {string[]} names
+ * @param {{ requested: string[], keepCss?: boolean }} how
+ */
+async function planInstall(cwd, lock, registry, names, how) {
+  const order = registry.closure(names)
+  /** @type {FileStep[]} */
+  const steps = []
+  /** @type {{ item: Item, keepAll?: boolean }[]} */
+  const cssItems = []
+  /** @type {Item[]} */
+  const items = []
+  /** @type {string[]} */
+  const twins = []
+  for (const name of order) {
+    const installed = name in lock.items
+    if (installed && !how.requested.includes(name)) continue
+    const item = await registry.item(name)
+    items.push(item)
+    if (item.type !== "theme") cssItems.push({ item, keepAll: installed || how.keepCss })
+    else cssItems.push({ item })
+    for (const file of renderItem(item, cwd, lock.project)) {
+      const twin = caseTwin(cwd, file.path)
+      if (twin) twins.push(`${twin} (Hokusai's is ${file.path})`)
+      const current = readIfAny(path.join(cwd, file.path))
+      const generated = item.type === "base" && isGenerated(file.path)
+      /** @type {FileStep} */
+      const step = {
+        path: file.path,
+        item: name,
+        before: current,
+        after: file.content,
+        generated,
+        action: "same",
+      }
+      if (current === undefined) step.action = "create"
+      else if (current === file.content || generated) step.action = "same"
+      else if (lock.files[file.path]?.sha === sha(current) && lock.files[file.path]?.item !== name)
+        step.action = "replace"
+      else step.action = installed ? "keep" : "conflict"
+      steps.push(step)
+    }
+  }
+  if (twins.length) {
+    throw new UsageError(
+      `These files differ from Hokusai's only in the case of their names: ${twins.join(", ")}. On macOS and Windows one would overwrite the other, and TypeScript refuses both in one program. Nothing changed. Rename yours first.`,
+    )
+  }
+  return { order, steps, cssItems, items }
+}
+
+/**
+ * The file in `file`'s directory whose name differs from it only in case, if there is one.
+ * @param {string} cwd
+ * @param {string} file
+ */
+function caseTwin(cwd, file) {
+  const dir = path.dirname(path.join(cwd, file))
+  const name = path.basename(file)
+  const names = readdirSafe(dir).map((entry) => entry.name)
+  if (names.includes(name)) return undefined
+  const twin = names.find((each) => each.toLowerCase() === name.toLowerCase())
+  return twin && posix(path.relative(cwd, path.join(dir, twin)))
+}
+
+/**
+ * Records installed items and their files in the lock.
+ * @param {Lock} lock
+ * @param {Item[]} items
+ * @param {FileStep[]} steps
+ * @param {string[]} requested
+ */
+function recordInstall(lock, items, steps, requested) {
+  for (const item of items) {
+    if (item.type === "theme") continue
+    lock.items[item.name] = {
+      requested: lock.items[item.name]?.requested === true || requested.includes(item.name),
+    }
+  }
+  for (const step of steps) {
+    if (step.action === "missing") continue
+    lock.files[step.path] = step.generated
+      ? { item: step.item, sha: "", generated: true }
+      : { item: step.item, sha: sha(step.after ?? "") }
+  }
+}
+
+/**
+ * Applies an install plan: asks before replacing what the person changed, then writes the
+ * files, the stylesheet, the packages and the lock.
+ * @param {string} cwd
+ * @param {Lock} lock
+ * @param {Awaited<ReturnType<typeof planInstall>>} plan
+ * @param {string[]} requested
+ * @param {Options & { replaceCssNeedsConsent?: boolean }} options
+ */
+async function applyInstall(cwd, lock, plan, requested, options) {
+  const stylesheet = path.join(cwd, lock.project.stylesheet)
+  const cssBefore = readFileSync(stylesheet, "utf8")
+  let css = cssPlan(cssBefore, plan.cssItems)
+  const conflicts = plan.steps.filter((step) => step.action === "conflict")
+  // Replacing a value the person set in their stylesheet needs consent too, unless the person
+  // asked for exactly that by naming a preset.
+  const cssConsent = css.replaced.filter(
+    (each) => each.kind !== "theme" && (options.replaceCssNeedsConsent ?? true),
+  )
+  const asked = [
+    ...conflicts,
+    ...(cssConsent.length
+      ? [
+          {
+            path: lock.project.stylesheet,
+            item: "",
+            action: /** @type {const} */ ("replace"),
+            before: cssBefore,
+            after: css.css,
+          },
+        ]
+      : []),
+  ]
+  if (asked.length) {
+    options.log?.(
+      `These files differ from Hokusai's, and ${options.dryRun ? "this would replace" : "going ahead replaces"} them:`,
+    )
+    if (await consent(asked, options, "Replace them?")) {
+      for (const step of conflicts) step.action = "replace"
+    } else if (options.ask) {
+      // A "no" at the terminal keeps the person's files and values; the rest installs.
+      for (const step of conflicts) step.action = "keep"
+      if (cssConsent.length) {
+        css = cssPlan(
+          cssBefore,
+          plan.cssItems.map((each) =>
+            each.item.type === "theme" ? each : { ...each, keepAll: true },
+          ),
+        )
+      }
+    } else {
+      throw new UsageError(
+        `${asked.map((step) => `  - ${step.path}`).join("\n")}\ndiffer from Hokusai's. Nothing changed. Run the command at a terminal to choose, or add --overwrite to replace them.`,
+      )
+    }
+  }
+  const packages = missingPackages(cwd, plan.items)
+  const summary = {
+    created: plan.steps.filter((step) => step.action === "create").map((step) => step.path),
+    replaced: plan.steps.filter((step) => step.action === "replace").map((step) => step.path),
+    kept: plan.steps.filter((step) => step.action === "keep").map((step) => step.path),
+    unchanged: plan.steps.filter((step) => step.action === "same").length,
+    css: { added: css.added.length, replaced: css.replaced.length, kept: css.kept.length },
+    cssChanged: css.css !== cssBefore,
+    packages,
+  }
+  if (options.dryRun) return summary
+  writeSteps(cwd, plan.steps)
+  if (css.css !== cssBefore) writeFileSync(stylesheet, css.css)
+  recordInstall(lock, plan.items, plan.steps, requested)
+  writeLock(cwd, lock)
+  installPackages(cwd, packages, options)
+  return summary
+}
+
+/**
+ * The summary a person reads after an install.
+ * @param {Awaited<ReturnType<typeof applyInstall>>} summary
+ * @param {string} stylesheet
+ */
+export function describeInstall(summary, stylesheet) {
+  const lines = []
+  if (summary.created.length)
+    lines.push(`Created ${summary.created.length}: ${summary.created.join(", ")}`)
+  if (summary.replaced.length)
+    lines.push(`Replaced ${summary.replaced.length}: ${summary.replaced.join(", ")}`)
+  if (summary.kept.length) {
+    lines.push(
+      `Kept ${summary.kept.length} you changed: ${summary.kept.join(", ")} (${COMMAND} update merges Hokusai's changes into them; add --overwrite replaces them)`,
+    )
+  }
+  if (summary.cssChanged) {
+    lines.push(
+      `Updated ${stylesheet}: ${summary.css.added} added, ${summary.css.replaced} replaced${summary.css.kept ? `, ${summary.css.kept} of your values kept` : ""}`,
+    )
+  }
+  if (summary.packages.length) lines.push(`Packages: ${summary.packages.join(", ")}`)
+  if (!lines.length) lines.push("Nothing to change: it is all installed.")
+  return lines.join("\n")
+}
+
+/**
+ * Opens the registry a project's lock installs from.
+ * @param {string} cwd
+ * @param {Lock} lock
+ */
+const lockRegistry = (cwd, lock) => openRegistry(lock.registry, { cacheDir: cacheDirOf(cwd) })
+
+/**
+ * Why a JavaScript-only project is refused: Hokusai's components are TypeScript, and the engine
+ * installs them as they are rather than transpile them.
+ * @param {string} cwd
+ * @param {string} why what shows it is JavaScript
+ */
+const javaScriptOnly = (cwd, why) =>
+  `${cwd} is a JavaScript project (${why}), and Hokusai installs into TypeScript projects only: its components are .tsx files. Nothing changed. Set the project up with TypeScript first, as Vite's react-ts template and create-next-app do, with an "@/*" import alias.`
+
+/**
+ * Sets Hokusai up in a project: the base item (token layer, base styles, cn(), the defaults
+ * module) from a release, and the lock. A project already set up from the same release keeps
+ * what it has; `force` installs the base again over it, as init --force does.
+ * @param {string} cwd
+ * @param {{ registry: string, base: string }} source the release's registry and its base item
+ * @param {Options} options
+ */
+export async function setUp(cwd, source, options = {}) {
+  const existing = readLock(cwd)
+  const copies = existing ? [] : vendoredLayers(cwd)
+  if (copies.length && !options.force) {
+    throw new UsageError(
+      `This project carries its own copy of Hokusai's token layer (${copies.join(", ")}). Setting Hokusai up would add a second one beside it. Nothing changed. Remove the copy first, or pass --force to install beside it.`,
+    )
+  }
+  const registry = await openRegistry(source.registry, { cacheDir: cacheDirOf(cwd) })
+  const project = existing?.project ?? detectProject(cwd)
+  if (!project.tsx) throw new UsageError(javaScriptOnly(cwd, "it has no tsconfig.json"))
+  /** @type {Lock} */
+  const lock = existing ?? {
+    lockfileVersion: 1,
+    release: registry.index.version,
+    registry: registry.base,
+    project,
+    items: {},
+    files: {},
+  }
+  if (existing && existing.release !== registry.index.version) {
+    throw new UsageError(
+      `This project is on Hokusai v${existing.release}. To move it to v${registry.index.version}, run ${COMMAND} update.`,
+    )
+  }
+  const bases = Object.keys(lock.items).filter(
+    (name) => registry.entries.get(name)?.type === "base",
+  )
+  // Moving to another base (another preset's) replaces the old one in the lock.
+  for (const name of bases) if (name !== source.base && options.force) delete lock.items[name]
+  const plan = await planInstall(cwd, lock, registry, [source.base], {
+    requested: options.force ? [source.base, ...registry.closure([source.base])] : [source.base],
+  })
+  if (options.force) {
+    for (const step of plan.steps) if (step.action === "keep") step.action = "conflict"
+    for (const entry of plan.cssItems) entry.keepAll = false
+  }
+  return applyInstall(cwd, lock, plan, [source.base], {
+    ...options,
+    replaceCssNeedsConsent: !options.force,
+  })
+}
+
+/**
+ * Adds items by name, with every item they require.
+ * @param {string} cwd
+ * @param {string[]} names
+ * @param {Options} options
+ */
+export async function addItems(cwd, names, options = {}) {
+  const lock = requireLock(cwd)
+  const registry = await lockRegistry(cwd, lock)
+  for (const name of names) {
+    if (!registry.entries.has(name)) {
+      throw new UsageError(`Unknown Hokusai item: ${name}. Nothing changed.`)
+    }
+  }
+  const plan = await planInstall(cwd, lock, registry, names, { requested: names })
+  if (options.overwrite)
+    for (const step of plan.steps) if (step.action === "keep") step.action = "conflict"
+  return applyInstall(cwd, lock, plan, names, options)
+}
+
+/**
+ * The project's lock, or a usage error that says how to get one.
+ * @param {string} cwd
+ */
+export function requireLock(cwd) {
+  const lock = readLock(cwd)
+  if (lock) return lock
+  if (hokusaiRegistry(readComponentsJson(cwd))) {
+    throw new UsageError(
+      `This project was set up through the shadcn CLI (components.json). Run ${COMMAND} migrate once to move it to Hokusai's own install.`,
+    )
+  }
+  throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
+}
+
+/**
+ * The base content of a locked file: Hokusai's text as the project installed it.
+ * @param {string} cwd
+ * @param {Lock} lock
+ * @param {Map<string, Registry>} registries
+ * @param {string} item
+ */
+async function lockedItem(cwd, lock, registries, item, base = lock.registry) {
+  let registry = registries.get(base)
+  if (!registry) {
+    registry = await openRegistry(base, { cacheDir: cacheDirOf(cwd) })
+    registries.set(base, registry)
+  }
+  return registry.entries.has(item) ? registry.item(item) : undefined
+}
+
+/**
+ * Leaves of a base or theme item that hokusai.json owns: the token values in :root and .dark,
+ * which refresh writes. An update leaves them to it.
+ * @param {string} id
+ */
+const tokenLeaf = (id) => /^(:root|\.dark) > --/.test(id)
+
+/**
+ * An item's CSS without the token values hokusai.json owns.
+ * @param {string | undefined} css
+ */
+function withoutTokens(css) {
+  if (!css) return ""
+  const root = parse(css)
+  for (const [id, leaf] of leaves(root)) if (tokenLeaf(id)) leaf.node.remove()
+  root.walkRules((rule) => {
+    if (!rule.nodes.length) rule.remove()
+  })
+  return root.toString()
+}
+
+/**
+ * Moves a project to another release: every file Hokusai installed, and the stylesheet, merged
+ * three ways so the person's edits stay. Files the person did not change take the new release's
+ * text; files they changed get it merged in and are shown first; where both changed the same
+ * lines, the person's file stays as it is and the conflict is shown.
+ * @param {string} cwd
+ * @param {string} target the registry of the release to move to
+ * @param {Options & { tokensOwned?: boolean }} options
+ */
+export async function updateProject(cwd, target, options = {}) {
+  const lock = requireLock(cwd)
+  const next = await openRegistry(target, { cacheDir: cacheDirOf(cwd) })
+  /** @type {Map<string, Registry>} */
+  const registries = new Map()
+  const installed = Object.keys(lock.items)
+  const gone = installed.filter((name) => !next.entries.has(name))
+  const requested = installed.filter(
+    (name) => lock.items[name]?.requested && next.entries.has(name),
+  )
+  const order = next.closure([
+    ...new Set([...installed.filter((name) => next.entries.has(name)), ...requested]),
+  ])
+  /** @type {FileStep[]} */
+  const steps = []
+  /** @type {{ base: string, theirs: string, item: string }[]} */
+  const cssMerges = []
+  /** @type {Item[]} */
+  const newItems = []
+  /** @type {Item[]} */
+  const nextItems = []
+  for (const name of order) {
+    const theirs = await next.item(name)
+    nextItems.push(theirs)
+    const was = name in lock.items
+    const before = was ? await lockedItem(cwd, lock, registries, name) : undefined
+    if (!was) newItems.push(theirs)
+    const baseFiles = new Map(
+      before ? renderItem(before, cwd, lock.project).map((file) => [file.path, file.content]) : [],
+    )
+    const theirFiles = new Map(
+      renderItem(theirs, cwd, lock.project).map((file) => [file.path, file.content]),
+    )
+    for (const file of new Set([...baseFiles.keys(), ...theirFiles.keys()])) {
+      const locked = lock.files[file]
+      let base = baseFiles.get(file)
+      if (locked?.registry && locked.registry !== lock.registry) {
+        const older = await lockedItem(cwd, lock, registries, name, locked.registry)
+        base =
+          older && renderItem(older, cwd, lock.project).find((each) => each.path === file)?.content
+      }
+      const after = theirFiles.get(file)
+      const ours = readIfAny(path.join(cwd, file))
+      /** @type {FileStep} */
+      const step = { path: file, item: name, before: ours, after, base, action: "same" }
+      if ((theirs.type === "base" && isGenerated(file)) || locked?.generated) {
+        step.action = ours === undefined ? "create" : "same"
+        step.generated = true
+        step.after = ours ?? after
+      } else if (after === undefined) {
+        step.action = ours === undefined ? "same" : ours === base ? "delete" : "keep"
+        step.note = "Hokusai no longer ships it"
+      } else if (ours === undefined) {
+        step.action = base === undefined ? "create" : "missing"
+      } else if (ours === after || (base !== undefined && after === base)) {
+        // Hokusai did not change it, or it already reads as the new release: the file stays.
+        step.action = "same"
+        step.after = ours
+      } else if (base !== undefined && ours === base) step.action = "replace"
+      else if (base === undefined) step.action = "conflict"
+      else {
+        const merged = merge3(base, ours, after, {
+          ours: "yours",
+          theirs: `hokusai v${next.index.version}`,
+        })
+        step.after = merged.text
+        step.action = merged.conflicts ? "conflict" : "merge"
+        step.note = merged.conflicts
+          ? `${merged.conflicts} conflicting change${merged.conflicts === 1 ? "" : "s"}`
+          : undefined
+      }
+      steps.push(step)
+    }
+    if (before?.css || theirs.css) {
+      const tokens = options.tokensOwned && (theirs.type === "base" || theirs.type === "theme")
+      cssMerges.push({
+        item: name,
+        base: tokens ? withoutTokens(before?.css) : (before?.css ?? ""),
+        theirs: tokens ? withoutTokens(theirs.css) : (theirs.css ?? ""),
+      })
+    }
+  }
+
+  const stylesheet = path.join(cwd, lock.project.stylesheet)
+  const cssBefore = readFileSync(stylesheet, "utf8")
+  let css = cssBefore
+  const cssConflicts = []
+  for (const merge of cssMerges) {
+    const result = mergeCss(css, merge.base, merge.theirs)
+    css = result.css
+    cssConflicts.push(...result.conflicts.map((conflict) => ({ item: merge.item, ...conflict })))
+  }
+  const packages = missingPackages(cwd, nextItems)
+
+  const changed = steps.filter((step) => step.action !== "same")
+  const merges = steps.filter((step) => step.action === "merge")
+  const conflicts = steps.filter((step) => step.action === "conflict")
+  const summary = {
+    from: lock.release,
+    to: next.index.version,
+    replaced: steps.filter((step) => step.action === "replace").map((step) => step.path),
+    created: steps.filter((step) => step.action === "create").map((step) => step.path),
+    merged: merges.map((step) => step.path),
+    conflicts: conflicts.map((step) => ({ path: step.path, note: step.note })),
+    deleted: steps.filter((step) => step.action === "delete").map((step) => step.path),
+    keptDeleted: steps.filter((step) => step.action === "missing").map((step) => step.path),
+    keptDropped: steps.filter((step) => step.action === "keep").map((step) => step.path),
+    css: { changed: css !== cssBefore, conflicts: cssConflicts },
+    newItems: newItems.map((item) => item.name),
+    gone,
+    packages,
+  }
+  if (
+    !changed.length &&
+    css === cssBefore &&
+    lock.release === next.index.version &&
+    lock.registry === next.base
+  ) {
+    return { ...summary, applied: false, nothing: true }
+  }
+  if (merges.length || conflicts.length) {
+    options.log?.("Your changes, merged with Hokusai's (the person's edits stay):")
+    for (const step of [...merges, ...conflicts]) {
+      options.log?.(unifiedDiff(step.before ?? "", step.after ?? "", step.path).trimEnd())
+    }
+  }
+  if (cssConflicts.length) {
+    options.log?.(
+      `In ${lock.project.stylesheet} you changed values Hokusai changes too; yours stay:\n` +
+        cssConflicts
+          .map(
+            (each) =>
+              `  ${each.id}: yours ${each.ours ?? "(removed)"}, Hokusai's ${each.base ?? "(none)"} -> ${each.theirs ?? "(removed)"}`,
+          )
+          .join("\n"),
+    )
+  }
+  let go = options.yes === true
+  if (!go && options.ask && !options.dryRun) go = await options.ask("Apply the update?")
+  if (!go || options.dryRun) return { ...summary, applied: false, nothing: false }
+
+  for (const step of conflicts) {
+    // A conflict is never written with markers: the person's file stays, and the lock keeps the
+    // release it was based on, so the next update merges from there. --overwrite takes Hokusai's.
+    if (options.overwrite && step.after !== undefined) {
+      step.after = /** @type {string} */ (
+        renderItemFile(nextItems, step.item, cwd, lock.project, step.path)
+      )
+      step.action = "replace"
+    }
+  }
+  writeSteps(cwd, steps)
+  if (css !== cssBefore) writeFileSync(stylesheet, css)
+  const previous = { release: lock.release, registry: lock.registry, files: lock.files }
+  lock.release = next.index.version
+  lock.registry = next.base
+  lock.files = {}
+  for (const name of gone) delete lock.items[name]
+  recordInstall(lock, nextItems, [], requested)
+  for (const step of steps) {
+    if (step.action === "delete") continue
+    if (step.generated) {
+      lock.files[step.path] = { item: step.item, sha: "", generated: true }
+      continue
+    }
+    if (step.action === "conflict" || step.action === "keep") {
+      const old = previous.files[step.path]
+      if (old) lock.files[step.path] = { ...old, registry: old.registry ?? previous.registry }
+      continue
+    }
+    const content = renderItemFile(nextItems, step.item, cwd, lock.project, step.path)
+    if (content !== undefined) lock.files[step.path] = { item: step.item, sha: sha(content) }
+  }
+  writeLock(cwd, lock)
+  installPackages(cwd, packages, options)
+  return { ...summary, applied: true, nothing: false }
+}
+
+/**
+ * One rendered file of an item in a list.
+ * @param {Item[]} items
+ * @param {string} name
+ * @param {string} cwd
+ * @param {ProjectSettings} project
+ * @param {string} file
+ */
+function renderItemFile(items, name, cwd, project, file) {
+  const item = items.find((each) => each.name === name)
+  return item && renderItem(item, cwd, project).find((each) => each.path === file)?.content
+}
+
+/**
+ * Removes items: their files the person did not change, their CSS no other item shares, and
+ * the items only they required. Refuses while another item or the project's own code imports
+ * one of them.
+ * @param {string} cwd
+ * @param {string[]} names
+ * @param {Options} options
+ */
+export async function removeItems(cwd, names, options = {}) {
+  const lock = requireLock(cwd)
+  const registry = await lockRegistry(cwd, lock)
+  for (const name of names) {
+    if (!(name in lock.items)) throw new UsageError(`${name} is not installed. Nothing changed.`)
+    if (registry.entries.get(name)?.type === "base") {
+      throw new UsageError(
+        `${name} is Hokusai's base: it stays while Hokusai is set up. Nothing changed.`,
+      )
+    }
+  }
+  // What stays: every requested item not being removed, with what it requires.
+  const keepRequested = Object.keys(lock.items).filter(
+    (name) => lock.items[name]?.requested && !names.includes(name),
+  )
+  const keep = new Set(registry.closure(keepRequested.filter((name) => registry.entries.has(name))))
+  const blocked = names.filter((name) => keep.has(name))
+  if (blocked.length) {
+    const needs = blocked.map((name) => {
+      const by = keepRequested.filter(
+        (each) => registry.closure([each]).includes(name) && each !== name,
+      )
+      return `${name} (needed by ${by.join(", ")})`
+    })
+    throw new UsageError(`${needs.join("; ")}. Remove those too, or keep it. Nothing changed.`)
+  }
+  const removing = Object.keys(lock.items).filter((name) => !keep.has(name))
+  const removedFiles = Object.entries(lock.files).filter(([, entry]) =>
+    removing.includes(entry.item),
+  )
+
+  // The project's own code must not import what goes.
+  const importers = []
+  const gone = new Set(removedFiles.map(([file]) => file.replace(/\.(tsx?|jsx?)$/, "")))
+  for (const file of projectSources(cwd)) {
+    if (lock.files[file] && !removing.includes(lock.files[file].item)) continue
+    if (removedFiles.some(([each]) => each === file)) continue
+    const text = readFileSync(path.join(cwd, file), "utf8")
+    for (const target of gone) {
+      const specifier = aliasSpecifier(cwd, lock.project, target)
+      if (specifier && new RegExp(`["']${escape(specifier)}["']`).test(text))
+        importers.push(`${file} imports ${specifier}`)
+    }
+  }
+  if (importers.length && !options.force) {
+    throw new UsageError(
+      `${importers.join("\n")}\nRemove those imports first, or pass --force. Nothing changed.`,
+    )
+  }
+
+  /** @type {FileStep[]} */
+  const steps = []
+  for (const [file, entry] of removedFiles) {
+    const ours = readIfAny(path.join(cwd, file))
+    if (ours === undefined) continue
+    const changed = entry.generated || sha(ours) !== entry.sha
+    steps.push({
+      path: file,
+      item: entry.item,
+      before: ours,
+      action: changed && !options.force ? "keep" : "delete",
+    })
+  }
+  const stylesheet = path.join(cwd, lock.project.stylesheet)
+  const cssBefore = readFileSync(stylesheet, "utf8")
+  const others = []
+  for (const name of keep) {
+    const item = await registry.item(name)
+    if (item.css) others.push(item.css)
+  }
+  let css = cssBefore
+  const cssKept = []
+  for (const name of removing) {
+    const item = registry.entries.has(name) ? await registry.item(name) : undefined
+    if (!item?.css) continue
+    const result = removeCss(css, item.css, others)
+    css = result.css
+    cssKept.push(...result.kept)
+  }
+  const stillNeeded = new Set()
+  for (const name of keep) {
+    for (const spec of (await registry.item(name)).dependencies ?? [])
+      stillNeeded.add(packageName(spec))
+  }
+  const unused = new Set()
+  for (const name of removing) {
+    if (!registry.entries.has(name)) continue
+    for (const spec of (await registry.item(name)).dependencies ?? []) {
+      if (!stillNeeded.has(packageName(spec))) unused.add(packageName(spec))
+    }
+  }
+  const summary = {
+    items: removing,
+    deleted: steps.filter((step) => step.action === "delete").map((step) => step.path),
+    kept: steps.filter((step) => step.action === "keep").map((step) => step.path),
+    cssChanged: css !== cssBefore,
+    cssKept,
+    unusedPackages: [...unused],
+  }
+  if (options.dryRun) return summary
+  writeSteps(cwd, steps)
+  if (css !== cssBefore) writeFileSync(stylesheet, css)
+  for (const name of removing) delete lock.items[name]
+  for (const [file] of removedFiles) delete lock.files[file]
+  writeLock(cwd, lock)
+  return summary
+}
+
+/** @param {string} text */
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/**
+ * The import specifier that reaches a project file through the project's aliases.
+ * @param {string} cwd
+ * @param {ProjectSettings} project
+ * @param {string} file without extension
+ */
+function aliasSpecifier(cwd, project, file) {
+  const roots = rootDirectories(cwd, project)
+  const absolute = path.join(cwd, file)
+  for (const [root, alias] of /** @type {const} */ ([
+    ["ui", project.aliases.ui],
+    ["hooks", project.aliases.hooks],
+    ["lib", project.aliases.lib],
+    ["components", project.aliases.components],
+  ])) {
+    const relative = path.relative(roots[root], absolute)
+    if (!relative.startsWith("..") && !path.isAbsolute(relative))
+      return `${alias}/${posix(relative)}`
+  }
+  return undefined
+}
+
+/**
+ * The project's source files, outside dependencies and build output.
+ * @param {string} cwd
+ */
+function projectSources(cwd) {
+  const skip = new Set([
+    "node_modules",
+    ".git",
+    ".next",
+    "dist",
+    "build",
+    "out",
+    ".astro",
+    ".claude",
+  ])
+  /** @type {string[]} */
+  const found = []
+  /** @param {string} dir */
+  const visit = (dir) => {
+    for (const entry of readdirSafe(dir)) {
+      if (skip.has(entry.name)) continue
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) visit(full)
+      else if (/\.(tsx?|jsx?|mdx|astro|vue|svelte)$/.test(entry.name))
+        found.push(posix(path.relative(cwd, full)))
+    }
+  }
+  visit(cwd)
+  return found
+}
+
+/** @param {string} dir */
+function readdirSafe(dir) {
+  try {
+    return readdirSync(dir, { withFileTypes: true })
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Moves a project Hokusai was installed in through the shadcn CLI to Hokusai's own install:
+ * records every Hokusai file it finds against the release it came from (so a later update tells
+ * the person's edits from Hokusai's), makes the "use client" directives consistent where the
+ * shadcn CLI left them half stripped, and takes Hokusai out of components.json, deleting it when
+ * Hokusai was all it served, and the shadcn package out of package.json.
+ * @param {string} cwd
+ * @param {Options & { preset?: string }} options
+ */
+export async function migrateProject(cwd, options = {}) {
+  if (readLock(cwd)) {
+    return { already: true }
+  }
+  const componentsJson = /** @type {any} */ (readComponentsJson(cwd))
+  if (!componentsJson) {
+    const copies = vendoredLayers(cwd)
+    throw new UsageError(
+      `${cwd} has no components.json, so it was not installed through the shadcn CLI and there is nothing to migrate.` +
+        (copies.length
+          ? ` It carries its own copy of Hokusai's token layer (${copies.join(", ")}), which ${COMMAND} does not manage: it stays as it is.`
+          : ` To install Hokusai here, run ${COMMAND} init.`) +
+        " Nothing changed.",
+    )
+  }
+  const rBase = hokusaiRegistry(componentsJson)
+  if (!rBase) {
+    throw new UsageError(
+      `components.json has no @hokusai registry, so Hokusai is not installed through it. Nothing changed.`,
+    )
+  }
+  if (componentsJson.tsx === false) {
+    throw new UsageError(javaScriptOnly(cwd, 'its components.json sets "tsx": false'))
+  }
+  const registry = await openRelease(rBase, { cacheDir: cacheDirOf(cwd) })
+  const detected = (() => {
+    try {
+      return detectProject(cwd)
+    } catch {
+      return undefined
+    }
+  })()
+  const aliases = componentsJson.aliases ?? {}
+  /** @type {ProjectSettings} */
+  const project = {
+    framework: detected?.framework ?? "react",
+    rsc: componentsJson.rsc === true,
+    tsx: componentsJson.tsx !== false,
+    stylesheet: componentsJson.tailwind?.css ?? detected?.stylesheet ?? "",
+    aliases: {
+      components: aliases.components ?? "@/components",
+      ui: aliases.ui ?? `${aliases.components ?? "@/components"}/ui`,
+      lib: aliases.lib ?? "@/lib",
+      utils: aliases.utils ?? `${aliases.lib ?? "@/lib"}/utils`,
+      hooks: aliases.hooks ?? "@/hooks",
+    },
+  }
+  if (!project.stylesheet || !existsSync(path.join(cwd, project.stylesheet))) {
+    throw new UsageError(
+      `components.json names no stylesheet Hokusai can find (tailwind.css). Nothing changed.`,
+    )
+  }
+  /** @type {Lock} */
+  const lock = {
+    lockfileVersion: 1,
+    release: registry.index.version,
+    registry: registry.base,
+    project,
+    items: {},
+    files: {},
+  }
+  const preset = options.preset ?? readPreset(cwd)
+  const baseName =
+    [...registry.entries.values()].find(
+      (entry) => entry.type === "base" && entry.name === `hokusai-${preset}`,
+    )?.name ?? "hokusai"
+  /** @type {FileStep[]} */
+  const normalized = []
+  const edited = []
+  const partial = []
+  for (const entry of registry.entries.values()) {
+    if (entry.type === "theme") continue
+    if (entry.type === "base" && entry.name !== baseName) continue
+    const item = await registry.item(entry.name)
+    const files = renderItem(item, cwd, project)
+    const present = files.filter((file) => existsSync(path.join(cwd, file.path)))
+    if (entry.type !== "base" && (!files.length || !present.length)) continue
+    if (present.length < files.length) partial.push(entry.name)
+    lock.items[entry.name] = { requested: false }
+    for (const file of present) {
+      const current = readFileSync(path.join(cwd, file.path), "utf8")
+      const generated = item.type === "base" && isGenerated(file.path)
+      lock.files[file.path] = generated
+        ? { item: entry.name, sha: "", generated: true }
+        : { item: entry.name, sha: sha(file.content) }
+      if (generated || current === file.content) continue
+      const kept = transformSource(
+        item.files.find((each) => file.path.endsWith(each.path))?.content ?? "",
+        { filename: file.path, aliases: project.aliases, rsc: true },
+      )
+      if (!project.rsc && current === kept) {
+        normalized.push({
+          path: file.path,
+          item: entry.name,
+          action: "replace",
+          before: current,
+          after: file.content,
+        })
+      } else edited.push(file.path)
+    }
+  }
+  const installed = Object.keys(lock.items)
+  for (const name of installed) {
+    const neededByOther = installed.some(
+      (other) => other !== name && registry.closure([other]).includes(name),
+    )
+    lock.items[name] = { requested: !neededByOther }
+  }
+  const others = Object.keys(componentsJson.registries ?? {}).filter((key) => key !== "@hokusai")
+  const pkg = packageJson(cwd)
+  const shadcnDeclared = Boolean(pkg.dependencies?.shadcn || pkg.devDependencies?.shadcn)
+  const summary = {
+    release: lock.release,
+    format: registry.format,
+    items: installed,
+    normalized: normalized.map((step) => step.path),
+    edited,
+    partial,
+    componentsJson: others.length ? `kept for ${others.join(", ")}` : "deleted",
+    shadcnPackage: shadcnDeclared ? "removed" : "not declared",
+  }
+  if (options.dryRun) return summary
+  writeSteps(cwd, normalized)
+  writeLock(cwd, lock)
+  if (others.length) {
+    delete componentsJson.registries["@hokusai"]
+    writeFileSync(path.join(cwd, "components.json"), `${JSON.stringify(componentsJson, null, 2)}\n`)
+  } else {
+    rmSync(path.join(cwd, "components.json"))
+  }
+  if (shadcnDeclared) {
+    const manager = packageManager(cwd)
+    if (options.install === false) {
+      const file = path.join(cwd, "package.json")
+      const json = JSON.parse(readFileSync(file, "utf8"))
+      delete json.dependencies?.shadcn
+      delete json.devDependencies?.shadcn
+      writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`)
+    } else {
+      const run = spawnSync(manager, [manager === "npm" ? "uninstall" : "remove", "shadcn"], {
+        cwd,
+        stdio: "inherit",
+      })
+      if (run.status !== 0)
+        throw new UsageError(`${manager} could not remove shadcn; remove it yourself.`)
+    }
+  }
+  return summary
+}
+
+/**
+ * Stylesheets that hold a copy of Hokusai's token layer someone put in by hand: its mapping of
+ * the motion tokens and its motion utilities, outside dependencies and build output.
+ * @param {string} cwd
+ */
+export function vendoredLayers(cwd) {
+  const skip = new Set(["node_modules", ".git", ".next", "dist", "build", "out", ".astro"])
+  /** @type {string[]} */
+  const found = []
+  /** @param {string} dir */
+  const visit = (dir) => {
+    for (const entry of readdirSafe(dir)) {
+      if (skip.has(entry.name)) continue
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) visit(full)
+      else if (entry.name.endsWith(".css")) {
+        const text = readFileSync(full, "utf8")
+        if (
+          /--ease-standard:\s*var\(--motion-ease-standard\)/.test(text) &&
+          /@utility\s+motion-fade/.test(text)
+        ) {
+          found.push(posix(path.relative(cwd, full)))
+        }
+      }
+    }
+  }
+  visit(cwd)
+  return found
+}
+
+/**
+ * The preset hokusai.json names, if the project has one.
+ * @param {string} cwd
+ */
+function readPreset(cwd) {
+  const text = readIfAny(path.join(cwd, "hokusai.json"))
+  if (!text) return undefined
+  try {
+    return JSON.parse(text).preset
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * What a project's Hokusai install differs in from a fresh install of the same items: for
+ * `verify`, and for the migration's proof.
+ * @param {string} cwd
+ */
+export async function verifyProject(cwd) {
+  const lock = requireLock(cwd)
+  const registry = await lockRegistry(cwd, lock)
+  const files = []
+  for (const [file, entry] of Object.entries(lock.files)) {
+    if (entry.generated) continue
+    const current = readIfAny(path.join(cwd, file))
+    if (current === undefined) files.push({ path: file, state: "missing" })
+    else if (sha(current) !== entry.sha) files.push({ path: file, state: "changed" })
+  }
+  const css = readFileSync(path.join(cwd, lock.project.stylesheet), "utf8")
+  const missingCss = []
+  for (const name of Object.keys(lock.items)) {
+    const item = registry.entries.has(name) ? await registry.item(name) : undefined
+    if (!item?.css) continue
+    const present = leaves(parse(css))
+    for (const id of leaves(parse(item.css)).keys()) {
+      if (!present.has(id) && !(item.type === "base" && tokenLeaf(id)))
+        missingCss.push(`${name}: ${id}`)
+    }
+  }
+  return { release: lock.release, items: Object.keys(lock.items).length, files, missingCss }
+}
+
+export { cssDifferences, LOCK_FILE, releaseOf }

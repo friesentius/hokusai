@@ -36,30 +36,6 @@ jobs:
       - run: npm run generate:check
       - run: npm run showcase:build
 
-  install:
-    name: Registry install in a fresh Vite app
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run registry:e2e
-
-  install-next:
-    name: Registry install in a fresh Next.js app
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run registry:e2e:next
-
   cli:
     name: Packed Hokusai CLI in fresh, existing and Next.js apps
     runs-on: ubuntu-latest
@@ -72,3 +48,31 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run cli:e2e
+
+  engine:
+    name: Hokusai's own install from the packed CLI, every item, Vite and Next.js, no shadcn
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run engine:e2e
+
+  migrate:
+    name: Migrate v0.2.0 shadcn-installed Vite and Next.js apps, then update them
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The test installs v0.2.0 from its git tag.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run migrate:e2e

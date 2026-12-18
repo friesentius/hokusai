@@ -28,7 +28,7 @@
       }
     ]
   },
-  "ignorePatterns": ["dist", "public/r", "node_modules"],
+  "ignorePatterns": ["dist", "public/h", "node_modules"],
   "overrides": [
     {
       "files": ["registry/**/*.tsx"],

@@ -1,14 +1,18 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 
+import { parse } from "postcss"
 import { parseSync } from "rolldown/utils"
-import { registryItemSchema, registrySchema } from "shadcn/schema"
 import { describe, expect, it } from "vitest"
 
 import { sourceItems, type SourceItem } from "../registry/items.ts"
-import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { buildAll } from "../scripts/lib/build.ts"
-import { cssToRegistry } from "../scripts/lib/css-to-registry.ts"
+import {
+  componentCss,
+  sha,
+  type HokusaiIndex,
+  type HokusaiItem,
+} from "../scripts/lib/hokusai-registry.ts"
 import { presets } from "../tokens/presets/index.ts"
 import { componentTokens } from "../tokens/schema.ts"
 import {
@@ -20,11 +24,21 @@ import {
 } from "./support/tailwind.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
-const outputs = buildAll({ root, baseUrl: RELEASE_BASE_URL })
+const outputs = buildAll({ root })
+const index = JSON.parse(outputs.get("public/h/index.json") ?? "{}") as HokusaiIndex
 const items = [...outputs]
-  .filter(([file]) => file.startsWith("public/r/") && file !== "public/r/registry.json")
-  .map(([file, content]) => [file, JSON.parse(content)] as const)
+  .filter(([file]) => file.startsWith("public/h/") && file !== "public/h/index.json")
+  .map(([file, content]) => [file, JSON.parse(content) as HokusaiItem] as const)
 const item = (name: string) => items.find(([, value]) => value.name === name)?.[1]
+
+/** The custom properties a rule of an item's CSS sets, by selector. */
+function declarations(css: string | undefined, selector: string): string[] {
+  const names: string[] = []
+  parse(css ?? "").walkRules(selector, (rule) => {
+    rule.each((node) => void (node.type === "decl" && names.push(node.prop)))
+  })
+  return names
+}
 
 describe("generated registry", () => {
   it("is committed and up to date", () => {
@@ -35,62 +49,59 @@ describe("generated registry", () => {
     }
   })
 
-  it("matches the shadcn registry schema", () => {
-    const manifest = JSON.parse(outputs.get("registry.json") ?? "{}")
-    expect(registrySchema.safeParse(manifest).error).toBeUndefined()
-    for (const [file, value] of items) {
-      expect(registryItemSchema.safeParse(value).error, file).toBeUndefined()
+  it("publishes every item its index lists, with the hashes the index gives", () => {
+    expect(index.items.map((entry) => entry.name)).toEqual(items.map(([, value]) => value.name))
+    for (const entry of index.items) {
+      const published = item(entry.name)
+      expect(published, entry.name).toBeDefined()
+      expect(entry.files.map((file) => file.sha)).toEqual(
+        published?.files.map((file) => sha(file.content)),
+      )
+      expect(entry.css).toBe(published?.css ? sha(published.css) : undefined)
     }
   })
 
-  it("links Hokusai items by URL, so a dependency never resolves to shadcn/ui", () => {
+  it("links Hokusai items by name, each one the release publishes", () => {
+    const names = new Set(index.items.map((entry) => entry.name))
     for (const [file, value] of items) {
-      for (const dependency of value.registryDependencies ?? []) {
-        expect(dependency.startsWith(`${RELEASE_BASE_URL}/`), `${file}: ${dependency}`).toBe(true)
-        expect(dependency.slice(RELEASE_BASE_URL.length), file).toMatch(/^\/[a-z-]+\.json$/)
+      for (const name of value.requires ?? []) {
+        expect(names.has(name), `${file} requires ${name}`).toBe(true)
       }
     }
   })
 
   it("lists source files that exist and inlines their content", () => {
-    for (const [file, value] of items) {
-      for (const source of value.files) {
-        expect(existsSync(path.join(root, source.path)), `${file}: ${source.path}`).toBe(true)
-        expect(source.content, `${file}: ${source.path}`).toBeTruthy()
+    for (const source of sourceItems) {
+      for (const file of source.files) {
+        expect(existsSync(path.join(root, file.path)), `${source.name}: ${file.path}`).toBe(true)
       }
+    }
+    for (const [file, value] of items) {
+      for (const each of value.files) expect(each.content, `${file}: ${each.path}`).toBeTruthy()
     }
   })
 
-  it("ships a base item per preset that configures the @hokusai namespace", () => {
+  it("ships a base item per preset: the token layer, reduced motion and cn()", () => {
     const bases = ["hokusai", ...presets.slice(1).map((preset) => `hokusai-${preset.name}`)]
     for (const name of bases) {
       const base = item(name)
-      expect(base?.type, name).toBe("registry:base")
-      expect(base?.config.registries["@hokusai"]).toBe(`${RELEASE_BASE_URL}/{name}.json`)
-      expect(Object.keys(base?.css ?? {})).toContain("@media (prefers-reduced-motion: reduce)")
+      expect(base?.type, name).toBe("base")
+      expect(base?.requires, name).toEqual(["utils"])
+      expect(base?.css, name).toContain("@media (prefers-reduced-motion: reduce)")
     }
   })
 
   it("writes every component token in every preset, so switching never leaves one behind", () => {
     for (const preset of presets) {
       const theme = item(`preset-${preset.name}`)
-      expect(theme?.type).toBe("registry:theme")
-      for (const name of componentTokens) expect(theme?.css[":root"]).toHaveProperty(`--${name}`)
-    }
-  })
-
-  it("keeps every colour in cssVars and nothing else there", () => {
-    // The shadcn CLI maps each cssVars key into @theme; a non-colour key would map onto itself.
-    const value = item("preset-sumi")
-    for (const mode of ["light", "dark"] as const) {
-      for (const entry of Object.values<string>(value?.cssVars[mode] ?? {})) {
-        expect(entry).toMatch(/^(oklch|#|rgb|hsl)/)
-      }
+      expect(theme?.type).toBe("theme")
+      const written = declarations(theme?.css, ":root")
+      for (const name of componentTokens) expect(written).toContain(`--${name}`)
     }
   })
 })
 
-/** An item and every Hokusai item it pulls in, as `shadcn add` installs them. */
+/** An item and every Hokusai item it pulls in, as `add` installs them. */
 function installedWith(source: SourceItem): SourceItem[] {
   const found = new Map<string, SourceItem>()
   const visit = (name: string) => {
@@ -228,49 +239,30 @@ describe("the slider item in a project whose tokens predate the control colour",
   })
 })
 
-describe("cssToRegistry", () => {
-  it("splits @theme inline from the rest and keeps nesting", () => {
-    const { theme, css } = cssToRegistry(
-      `@custom-variant dark (&:is(.dark *));
-@theme inline { --color-card: var(--card); }
-@utility motion-fade {
-  opacity: 1;
-  &[data-starting-style],
-  &[data-ending-style] { opacity: 0; }
-}
-@layer base { body { color: var(--foreground); } }`,
-      "test.css",
-    )
-    expect(theme).toEqual({ "color-card": "var(--card)" })
-    expect(css).toEqual({
-      "@custom-variant dark (&:is(.dark *))": {},
-      "@utility motion-fade": {
-        opacity: "1",
-        "&[data-starting-style], &[data-ending-style]": { opacity: "0" },
-      },
-      "@layer base": { body: { color: "var(--foreground)" } },
-    })
-  })
-
-  it("lifts keyframes out of @theme inline into css, where the shadcn CLI puts them back", () => {
-    const { theme, css } = cssToRegistry(
-      `@theme inline {
+describe("component CSS", () => {
+  it("holds @theme inline blocks of tokens and hokusai-* keyframes", () => {
+    const css = `@theme inline {
   --radius-progress: var(--progress-radius);
   @keyframes hokusai-fade { 50% { opacity: 0.35; } }
-}`,
-      "test.css",
-    )
-    expect(theme).toEqual({ "radius-progress": "var(--progress-radius)" })
-    expect(css).toEqual({ "@keyframes hokusai-fade": { "50%": { opacity: "0.35" } } })
+}`
+    expect(componentCss(css, "test.css")).toBe(css)
   })
 
   it("rejects anything else in @theme inline", () => {
-    expect(() => cssToRegistry("@theme inline { .a { color: red; } }", "test.css")).toThrow(
-      /custom properties and keyframes/,
+    expect(() => componentCss("@theme inline { .a { color: red; } }", "test.css")).toThrow(
+      /test\.css:1: @theme inline may only hold custom properties and keyframes/,
     )
   })
 
-  it("rejects a rule that appears twice, which a JSON object cannot hold", () => {
-    expect(() => cssToRegistry(":root { --a: 1; } :root { --b: 2; }", "test.css")).toThrow(/twice/)
+  it("rejects keyframes not named hokusai-*, which could clash with the project's", () => {
+    expect(() =>
+      componentCss("@theme inline { @keyframes fade { to { opacity: 0; } } }", "test.css"),
+    ).toThrow(/named hokusai-\*, not fade/)
+  })
+
+  it("rejects a rule or another at-rule outside @theme inline", () => {
+    for (const css of [":root { --a: 1; }", "@theme { --a: 1; }", "@utility x { opacity: 1; }"]) {
+      expect(() => componentCss(css, "test.css"), css).toThrow(/only hold @theme inline blocks/)
+    }
   })
 })

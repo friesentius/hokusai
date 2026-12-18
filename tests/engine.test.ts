@@ -480,6 +480,15 @@ describe("the install engine", () => {
       const summary = await addItems(dir, ["badge"], options)
       expect(summary.undecided).toEqual(["src/components/ui/badge.tsx"])
     }
+    // With --overwrite the real run replaces it without asking, and the plan says so.
+    const overwriting = await addItems(dir, ["badge"], {
+      ...quiet,
+      dryRun: true,
+      overwrite: true,
+      ask,
+    })
+    expect(overwriting.undecided).toEqual([])
+    expect(overwriting.replaced).toEqual(["src/components/ui/badge.tsx"])
     expect(asked).toBe(0)
     expect(read(dir, "src/components/ui/badge.tsx")).toBe(mine)
     expect(read(dir, "hokusai-lock.json")).toBe(lockBefore)

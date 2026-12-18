@@ -363,12 +363,16 @@ async function applyInstall(cwd, lock, plan, requested, options) {
         ]
       : []),
   ]
+  /** @type {string[]} */
+  let undecided = []
   if (asked.length) {
     options.log?.(
       `These files differ from Hokusai's, and ${options.dryRun ? "this would replace" : "going ahead replaces"} them:`,
     )
-    if (options.dryRun) showChanges(asked, options)
-    else if (await consent(asked, options, "Replace them?")) {
+    if (options.dryRun && !options.overwrite && !options.force) {
+      showChanges(asked, options)
+      undecided = asked.map((step) => step.path)
+    } else if (await consent(asked, options, "Replace them?")) {
       for (const step of conflicts) step.action = "replace"
     } else if (options.ask) {
       // A "no" at the terminal keeps the person's files and values; the rest installs.
@@ -396,7 +400,7 @@ async function applyInstall(cwd, lock, plan, requested, options) {
     css: { added: css.added.length, replaced: css.replaced.length, kept: css.kept.length },
     cssChanged: css.css !== cssBefore,
     packages,
-    undecided: options.dryRun ? asked.map((step) => step.path) : [],
+    undecided,
   }
   if (options.dryRun) return summary
   writeSteps(cwd, plan.steps)
@@ -923,30 +927,7 @@ function aliasSpecifier(cwd, project, file) {
  * @param {string} cwd
  */
 function projectSources(cwd) {
-  const skip = new Set([
-    "node_modules",
-    ".git",
-    ".next",
-    "dist",
-    "build",
-    "out",
-    ".astro",
-    ".claude",
-  ])
-  /** @type {string[]} */
-  const found = []
-  /** @param {string} dir */
-  const visit = (dir) => {
-    for (const entry of readdirSafe(dir)) {
-      if (skip.has(entry.name)) continue
-      const full = path.join(dir, entry.name)
-      if (entry.isDirectory()) visit(full)
-      else if (/\.(tsx?|jsx?|mdx|astro|vue|svelte)$/.test(entry.name))
-        found.push(posix(path.relative(cwd, full)))
-    }
-  }
-  visit(cwd)
-  return found
+  return projectFiles(cwd).filter((file) => /\.(tsx?|jsx?|mdx|astro|vue|svelte)$/.test(file))
 }
 
 /** @param {string} dir */
@@ -1164,7 +1145,16 @@ function projectFiles(cwd, dir = cwd) {
   })
 }
 
-const SKIPPED = new Set(["node_modules", ".git", ".next", "dist", "build", "out", ".astro"])
+const SKIPPED = new Set([
+  "node_modules",
+  ".git",
+  ".next",
+  "dist",
+  "build",
+  "out",
+  ".astro",
+  ".claude",
+])
 
 /**
  * Stylesheets that hold a copy of Hokusai's token layer someone put in by hand: its mapping of

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { checkProject } from "../packages/cli/lib/check.js"
 import { recommendedConfig, schemaUrl } from "../packages/cli/lib/config.js"
-import { registryTemplate, releaseBaseUrl } from "../packages/cli/lib/hokusai.js"
+import { releaseBaseUrl } from "../packages/cli/lib/hokusai.js"
 import { aliasDirectory, fetchCatalogue } from "../packages/cli/lib/project.js"
 import { askSetup } from "../packages/cli/lib/questions.js"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
@@ -14,10 +14,13 @@ import { ember, sumi } from "../tokens/presets/index.ts"
 import {
   catalogue,
   componentsJson,
+  lockFile,
   presetStylesheet,
   project,
   setUp,
-  template,
+  setUpStructureOnly,
+  registry,
+  structureOnlyJson,
   viteTsconfigs,
 } from "./support/cli-project.ts"
 
@@ -50,20 +53,20 @@ describe("the release's catalogue", () => {
     const dir = project({ "node_modules/.keep": "" })
     const cacheDir = path.join(dir, "node_modules/.cache/hokusai")
 
-    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
-    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
+    expect(await fetchCatalogue(registry, dir)).toEqual(catalogue)
+    expect(await fetchCatalogue(registry, dir)).toEqual(catalogue)
     expect(fetch).toHaveBeenCalledTimes(1)
 
     for (const file of readdirSync(cacheDir)) {
       writeFileSync(path.join(cacheDir, file), JSON.stringify({ components: {} }))
     }
-    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
+    expect(await fetchCatalogue(registry, dir)).toEqual(catalogue)
     expect(fetch).toHaveBeenCalledTimes(2)
 
-    const local = registryTemplate(releaseBaseUrl(catalogue.version, "http://127.0.0.1:4000"))
+    const local = releaseBaseUrl(catalogue.version, "http://127.0.0.1:4000")
     expect((await fetchCatalogue(local, dir)).version).toBe("local")
     expect(fetch).toHaveBeenCalledTimes(3)
-    expect(await fetchCatalogue(template, dir)).toEqual(catalogue)
+    expect(await fetchCatalogue(registry, dir)).toEqual(catalogue)
     expect(fetch).toHaveBeenCalledTimes(3)
   })
 })
@@ -71,7 +74,7 @@ describe("the release's catalogue", () => {
 describe("hokusai check", () => {
   it("passes a project as init leaves it", () => {
     for (const preset of [sumi, ember]) {
-      const report = checkProject(setUp(preset), componentsJson, template, catalogue)
+      const report = checkProject(setUp(preset), componentsJson, registry, catalogue)
       expect(report, preset.name).toEqual({ errors: [], warnings: [] })
     }
   })
@@ -82,7 +85,7 @@ describe("hokusai check", () => {
         root["--radius"] = "1rem"
       }),
     })
-    const { errors } = checkProject(dir, componentsJson, template, catalogue)
+    const { errors } = checkProject(dir, componentsJson, registry, catalogue)
     expect(errors.map((each) => each.message)).toEqual([
       `:root --radius is 1rem, but hokusai.json gives it ${sumi.shared.radius}.`,
     ])
@@ -92,10 +95,10 @@ describe("hokusai check", () => {
     const edited = setUp(sumi)
     const module = path.join(edited, "src/lib/hokusai-defaults.ts")
     writeFileSync(module, readFileSync(module, "utf8").replace('size: "default"', 'size: "sm"'))
-    expect(checkProject(edited, componentsJson, template, catalogue).errors).toHaveLength(1)
+    expect(checkProject(edited, componentsJson, registry, catalogue).errors).toHaveLength(1)
     const missing = setUp(sumi)
     rmSync(path.join(missing, "src/lib/hokusai-defaults.ts"))
-    expect(checkProject(missing, componentsJson, template, catalogue).errors[0]?.message).toContain(
+    expect(checkProject(missing, componentsJson, registry, catalogue).errors[0]?.message).toContain(
       "missing",
     )
   })
@@ -104,16 +107,16 @@ describe("hokusai check", () => {
     const invalid = setUp(sumi, {
       "hokusai.json": JSON.stringify({ preset: "sepia", defaults: { button: { size: "xl" } } }),
     })
-    const { errors } = checkProject(invalid, componentsJson, template, catalogue)
+    const { errors } = checkProject(invalid, componentsJson, registry, catalogue)
     expect(errors.map((each) => each.message).join("\n")).toMatch(/preset[\s\S]*button\.size/)
 
     const other = setUp(sumi, {
       "hokusai.json": JSON.stringify({
         ...recommendedConfig(catalogue, "sumi"),
-        $schema: schemaUrl(registryTemplate(RELEASE_BASE_URL.replace(/v[\d.]+/, "v0.0.9"))),
+        $schema: schemaUrl(RELEASE_BASE_URL.replace(/v[\d.]+/, "v0.0.9")),
       }),
     })
-    const [schema] = checkProject(other, componentsJson, template, catalogue).errors
+    const [schema] = checkProject(other, componentsJson, registry, catalogue).errors
     expect(schema?.message).toContain("release v0.0.9's")
   })
 
@@ -138,7 +141,7 @@ export function App() {
 export const Day = () => <Button size="sm" />
 `,
     })
-    const { errors, warnings } = checkProject(dir, componentsJson, template, catalogue)
+    const { errors, warnings } = checkProject(dir, componentsJson, registry, catalogue)
     expect(errors).toEqual([])
     expect(
       warnings.map(
@@ -157,15 +160,33 @@ export const Day = () => <Button size="sm" />
       "src/helpers.ts": `import { buttonVariants } from "@/components/ui/button"\nexport const id = <T>(value: T) => value\n`,
       "src/Broken.tsx": `import { Button } from "@/components/ui/button"\nexport const A = () => <Button size="sm">\n`,
     })
-    const { errors, warnings } = checkProject(dir, componentsJson, template, catalogue)
+    const { errors, warnings } = checkProject(dir, componentsJson, registry, catalogue)
     expect(errors).toEqual([])
     expect(warnings.map((each) => each.file)).toEqual(["src/Broken.tsx"])
     expect(warnings[0]?.message).toContain("Could not be parsed")
   })
 
+  it("leaves a structure-only project's values to its own CSS, and fails on values in hokusai.json", () => {
+    const dir = setUpStructureOnly(sumi)
+    expect(checkProject(dir, structureOnlyJson, registry, catalogue)).toEqual({
+      errors: [],
+      warnings: [],
+    })
+    // The same stylesheet in a project Hokusai writes the values into is missing every one.
+    expect(checkProject(dir, componentsJson, registry, catalogue).errors.length).toBeGreaterThan(50)
+    const config = JSON.parse(readFileSync(path.join(dir, "hokusai.json"), "utf8"))
+    config.tokens = { shared: { radius: "1rem" } }
+    writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify(config))
+    expect(
+      checkProject(dir, structureOnlyJson, registry, catalogue).errors.map((each) => each.message),
+    ).toEqual([
+      'hokusai.json sets token values ("tokens"), which a structure-only install never writes. Set them in your own CSS, and take "tokens" out of hokusai.json.',
+    ])
+  })
+
   it("asks for a hokusai.json in a project without one", () => {
-    const dir = project({ "components.json": JSON.stringify(componentsJson) })
-    const { errors } = checkProject(dir, componentsJson, template, catalogue)
+    const dir = project({ "hokusai-lock.json": lockFile() })
+    const { errors } = checkProject(dir, componentsJson, registry, catalogue)
     expect(errors[0]?.message).toContain("There is no hokusai.json")
   })
 })

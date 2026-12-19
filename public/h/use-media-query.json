@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "use-media-query",
+  "type": "hook",
+  "title": "useMediaQuery",
+  "description": "A hook that reads whether a media query matches, live, for layouts that change shape rather than only style.",
+  "files": [
+    {
+      "root": "hooks",
+      "path": "use-media-query.ts",
+      "content": "\"use client\"\n\nimport { useCallback, useSyncExternalStore } from \"react\"\n\n/**\n * Whether a media query matches, read live. Renders as not matching on the server.\n *\n *   const narrow = useMediaQuery(\"(max-width: 767px)\")\n */\nexport function useMediaQuery(query: string): boolean {\n  const subscribe = useCallback(\n    (onChange: () => void) => {\n      const media = window.matchMedia(query)\n      media.addEventListener(\"change\", onChange)\n      return () => media.removeEventListener(\"change\", onChange)\n    },\n    [query],\n  )\n  return useSyncExternalStore(\n    subscribe,\n    () => window.matchMedia(query).matches,\n    () => false,\n  )\n}\n"
+    }
+  ]
+}

@@ -4,13 +4,42 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
-import { aliases } from "../../config/aliases.ts"
+import { aliases, installed } from "../../config/aliases.ts"
 
 export default defineConfig({
   root: import.meta.dirname,
   base: "./",
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    // On an installed project's components, Tailwind reads their classes from there too.
+    ...(installed
+      ? [
+          {
+            name: "hokusai-installed-sources",
+            enforce: "pre" as const,
+            transform(code: string, id: string) {
+              if (!id.endsWith(path.join("apps/showcase/src/index.css"))) return undefined
+              return `${code}\n@source "${path.join(installed ?? "", "src")}";\n`
+            },
+          },
+        ]
+      : []),
+  ],
   resolve: {
+    // Installed components import their packages from the showcase's own copies: one React.
+    dedupe: installed
+      ? [
+          "react",
+          "react-dom",
+          "@base-ui/react",
+          "lucide-react",
+          "recharts",
+          "class-variance-authority",
+          "clsx",
+          "tailwind-merge",
+        ]
+      : [],
     alias: [
       // Components read their default props from the project's defaults module. Here that is a
       // store the guided setup changes as you choose, so its preview shows a default the way a

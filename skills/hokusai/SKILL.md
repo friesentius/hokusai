@@ -1,6 +1,6 @@
 ---
 name: hokusai
-description: Build React + Tailwind interfaces with Hokusai's tokens, presets, motion system, Base UI components and page patterns so agent-made UI looks coherent and hand-crafted. Use when creating, restyling or reviewing UI in a project that uses Hokusai (components.json lists an @hokusai registry, or the stylesheet defines --motion-base and --typeface-sans), when setting Hokusai up in a React + Tailwind project, or when choosing or creating a Hokusai preset.
+description: Build React + Tailwind interfaces with Hokusai's tokens, presets, motion system, Base UI components and page patterns so agent-made UI looks coherent and hand-crafted. Use when creating, restyling or reviewing UI in a project that uses Hokusai (it has a hokusai-lock.json, or the stylesheet defines --motion-base and --typeface-sans), when setting Hokusai up in a React + Tailwind project, or when choosing or creating a Hokusai preset.
 ---
 
 # Hokusai
@@ -26,9 +26,9 @@ The look belongs to the preset. Your job is to compose with the utilities so a p
 
 ## Set up
 
-Check first: `components.json` with an `@hokusai` entry under `registries`, or `--motion-base` in the main stylesheet, means Hokusai is installed. Do not install it twice.
+Check first: a `hokusai-lock.json` at the project root, or `--motion-base` in the main stylesheet, means Hokusai is installed. Do not install it twice. A `components.json` with an `@hokusai` entry under `registries` means it was installed through the shadcn CLI, as Hokusai 0.2.0 and earlier were: run `npx hokusai-ui migrate` once, before `add` or `update`: it moves the project to `hokusai-lock.json` and keeps the user's components and stylesheet as they are.
 
-A new project needs React, Tailwind CSS v4 and an `@/*` import alias (the shadcn/ui Vite or Next.js App Router setup). Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and records the Hokusai release in `components.json`:
+A new project needs a Vite + React, Next.js App Router or Astro + React app with TypeScript, Tailwind CSS v4 and an `@/*` import alias. Then one command installs the tokens, motion system, base styles, `cn()` and the default preset, and records the Hokusai release and every file it installed in `hokusai-lock.json` (commit it; never edit it by hand):
 
 ```sh
 npx hokusai-ui init
@@ -42,10 +42,12 @@ npx hokusai-ui add button input textarea checkbox radio-group switch select comb
 
 - Names are Hokusai's, with no prefix. An unknown name fails with a suggestion; it never installs shadcn/ui's component of that name.
 - Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`.
-- `add` installs from the release `components.json` records, so the project stays on one release. A project set up with the shadcn CLI works the same way.
-- When `add` stops and lists files that differ from Hokusai's, they hold the user's edits or another library's component of the same name. Leave them, or ask the user before you rerun with `--overwrite`.
+- `add` installs from the release `hokusai-lock.json` records, so the project stays on one release. `npx hokusai-ui update` moves it to the CLI's release: it merges Hokusai's changes into files the user changed and keeps their changes, and it shows what it will change; run it without `--yes` first and show the user. `npx hokusai-ui remove <name>` takes an item out again.
+- When `add` stops and shows files that differ from Hokusai's, they hold the user's edits or another library's component of the same name. Leave them, or ask the user before you rerun with `--overwrite`.
 - In a project that already has a shadcn/ui setup, `init` stops unless you pass `--force`. It keeps the other registries and the components, but replaces `cn()` and the stylesheet's theme variables, so ask the user first.
 - Where `hokusai.json` exists, `init` sets a new project up from it without asking for a preset, changes nothing in a project already set up (`init --force` writes the generated files again from it), and `add` refuses a preset. Do not work around that: changing the design system is the user's decision.
+- **Astro:** `init` needs the React integration (`npx astro add react`) and the `@/*` alias in `tsconfig.json`; it stops, changing nothing, until both are there. Components install without `"use client"`. In an `.astro` file a component renders as static HTML unless you give it a client directive: `<Switch client:load />`, or `client:visible` below the fold. Each component an `.astro` file renders is its own island, so a Dialog, Tabs, Select or Menu written there in parts would not share state: compose them in a React component (`.tsx`) and render that one with the directive. `check` scans `.tsx` files, not `.astro` templates, so apply the defaults rules to `.astro` files yourself.
+- **Structure only:** `"values": "external"` under `project` in `hokusai-lock.json` (set up with `init --no-values`) means the project's own CSS sets every token value, often in a theme file of its own. Hokusai wrote the token mapping, motion and utilities, and no `:root` or `.dark` value. Use the same utilities and roles, and set or change a value only in the project's own CSS, where its other values are; `add` refuses presets and `refresh` changes defaults only. Install it that way only when the user asks for it, or the project already keeps its token values elsewhere.
 - **Next.js App Router:** interactive components and blocks carry `"use client"`, so a default Server Component page can import and render them. That makes every other export of those files client-only, including `fieldVariants`: calling it from a Server Component throws "Attempted to call fieldVariants() from the server". Call it from a Client Component, or render the component itself. `badgeVariants`, `avatarVariants`, `cardVariants`, `chipVariants`, `sheetVariants`, `toggleGroupVariants` and `toggleGroupItemVariants` have no such limit: each lives in its own server-safe module, `@/components/ui/<name>-variants`. In a Server Component, import it from there, as in `import { badgeVariants } from "@/components/ui/badge-variants"`, and `<Link className={badgeVariants({ variant: "outline" })}>` works. The component file still re-exports it for Client Components and existing imports, but that path stays client-only.
 
 ## Presets
@@ -64,7 +66,7 @@ npx hokusai-ui refresh --preset ember
 
 **Create a preset** when the project has its own brand:
 
-- Prefer the showcase's preset builder: change tokens live, then export the registry item or the CSS.
+- Prefer the showcase's preset builder: change tokens live, then export the preset file or the CSS.
 - By hand: copy the `:root` and `.dark` blocks of the closest preset and change values. Keep every token.
 - Colours are OKLCH. Every text pair must reach 4.5:1, for example `foreground` on `background` and `primary-foreground` on `primary`. `ring` must reach 3:1 against `background`, `card` and `popover`, and `control` against those and `muted`. The chart colours `chart-1` to `chart-5` reach 3:1 against `background`, `card` and `popover` too, and each keeps apart from its neighbours with colour vision deficiency, so keep both when you change one.
 - Change the character, not just the hue: radius, density, typefaces, heading weight, elevation and motion are what make a preset feel designed.

@@ -53,11 +53,11 @@ const SIZED = new Set([
  * Checks a project against its hokusai.json.
  * @param {string} cwd
  * @param {ComponentsJson} componentsJson
- * @param {string} template The `@hokusai` URL template components.json records.
+ * @param {string} registry The release's registry the project installs from.
  * @param {Catalogue} catalogue The catalogue of that release.
  * @returns {Report}
  */
-export function checkProject(cwd, componentsJson, template, catalogue) {
+export function checkProject(cwd, componentsJson, registry, catalogue) {
   /** @type {Report} */
   const report = { errors: [], warnings: [] }
   const config = readConfigFile(cwd)
@@ -73,12 +73,12 @@ export function checkProject(cwd, componentsJson, template, catalogue) {
   if (problems.length) return report
   const valid = /** @type {import("./config.js").HokusaiConfig} */ (config)
 
-  const expectedSchema = schemaUrl(template)
+  const expectedSchema = schemaUrl(registry)
   if (valid.$schema !== undefined && valid.$schema !== expectedSchema) {
     const theirs = releaseOf(valid.$schema)
     report.errors.push({
       file: CONFIG_FILE,
-      message: `"$schema" is ${theirs ? `release v${theirs}'s` : valid.$schema}, but components.json installs from ${releaseOf(template) ? `v${releaseOf(template)}` : template}. Point it at ${expectedSchema}.`,
+      message: `"$schema" is ${theirs ? `release v${theirs}'s` : valid.$schema}, but the project installs from ${releaseOf(registry) ? `v${releaseOf(registry)}` : registry}. Point it at ${expectedSchema}.`,
     })
   }
 
@@ -86,11 +86,19 @@ export function checkProject(cwd, componentsJson, template, catalogue) {
   const files = projectFiles(cwd, componentsJson)
   const relative = (/** @type {string} */ file) => path.relative(cwd, file)
 
-  // The stylesheet's tokens.
-  if (!files.stylesheet || !existsSync(files.stylesheet)) {
+  // The stylesheet's tokens. A structure-only project's own CSS holds them, so there is nothing
+  // of Hokusai's to compare, and hokusai.json records none.
+  if (files.externalValues) {
+    if (Object.values(valid.tokens ?? {}).some((group) => Object.keys(group ?? {}).length)) {
+      report.errors.push({
+        file: CONFIG_FILE,
+        message: `${CONFIG_FILE} sets token values ("tokens"), which a structure-only install never writes. Set them in your own CSS, and take "tokens" out of ${CONFIG_FILE}.`,
+      })
+    }
+  } else if (!files.stylesheet || !existsSync(files.stylesheet)) {
     report.errors.push({
-      file: "components.json",
-      message: `components.json names no stylesheet Hokusai can read (tailwind.css).`,
+      file: "hokusai-lock.json",
+      message: `hokusai-lock.json names no stylesheet Hokusai can read (project.stylesheet).`,
     })
   } else {
     const actual = stylesheetTokens(readFileSync(files.stylesheet, "utf8"))

@@ -1,18 +1,21 @@
 /**
  * End-to-end test of the Hokusai CLI as npm would publish it: the release check for the CLI.
  *
- * 1. Serve the release build of this registry at the release's own path on a local origin, as
- *    the shadcn install test does, and point the CLI at it with HOKUSAI_REGISTRY_ORIGIN.
- * 2. Pack packages/cli into the tarball npm would publish, with its bundled shadcn CLI.
+ * 1. Serve the release build of this registry at the release's own path on a local origin, and
+ *    point the CLI at it with HOKUSAI_REGISTRY_ORIGIN.
+ * 2. Pack packages/cli into the tarball npm would publish: Hokusai's own install engine, no
+ *    shadcn CLI.
  * 3. In a fresh Vite app with Tailwind CSS v4: install the tarball, run the documented
  *    `npx hokusai-ui init` and `npx hokusai-ui add button dialog card`, check every file they
  *    change, check every item and npm dependency came from the release, and build the app.
  * 4. Run init and add again, and add unknown names: nothing changes. Hold init, add and check to
  *    the rules for hokusai.json, change the design system with refresh (a default, then a
  *    preset), and adopt a project set up before hokusai.json, nothing visible changing.
- * 5. In an app with a shadcn/ui setup, another registry and a changed button: init and add
- *    change nothing without consent; init --force keeps the registry and the button; a "no" at
- *    add's prompt keeps the button while the rest installs; --overwrite replaces it. Build it.
+ * 5. In an app with a shadcn/ui setup (made with the shadcn CLI, fetched with npx), another
+ *    registry and a changed button: init and add
+ *    change nothing without consent; init --force leaves components.json as it is and keeps the
+ *    button; a "no" at add's prompt keeps the button while the rest installs; --overwrite
+ *    replaces it. Build it.
  *    Set a fresh app up, and refresh one, in the browser (init --open, refresh --open), with
  *    Playwright playing the person.
  * 6. In a fresh Next.js App Router app: init, add every component and block, render a selection
@@ -26,7 +29,7 @@
  * --release runs the CLI against the published release at its git tag instead.
  */
 import { execFileSync, spawn } from "node:child_process"
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { parseArgs } from "node:util"
@@ -45,7 +48,7 @@ import {
 import { defaultsModuleText, stylesheetTokens } from "../packages/cli/lib/project.js"
 import { buildCatalogue } from "../registry/catalogue.ts"
 import { sourceItems } from "../registry/items.ts"
-import { HOKUSAI, SHADCN_VERSION, VERSION } from "../registry/release.ts"
+import { HOKUSAI, VERSION } from "../registry/release.ts"
 import {
   assert,
   assertServedFromRelease,
@@ -55,6 +58,7 @@ import {
   repo,
   run,
   scaffold,
+  SHADCN_CLI,
   step,
   withoutUseClientDirective,
 } from "./lib/e2e-support.ts"
@@ -124,7 +128,7 @@ export default function App() {
 /** A registry item as the release build publishes it. */
 interface PublishedItem {
   dependencies?: string[]
-  registryDependencies?: string[]
+  requires?: string[]
 }
 
 function git(app: string, ...args: string[]): string {
@@ -233,11 +237,9 @@ async function chooseSize(page: Page, component: string, size: string) {
 
 /**
  * The documented command at a terminal, answering each of its yes or no questions by typing
- * `answer`: a key alone for the shadcn CLI's prompts, which take a key press, and a key and
- * Enter for the Hokusai CLI's own, which take a line. Returns its exit code and how many
- * questions it answered.
+ * `answer` and Enter. Returns its exit code and how many questions it answered.
  */
-function atTerminal(app: string, args: string[], env: NodeJS.ProcessEnv, answer: "n" | "n\r") {
+function atTerminal(app: string, args: string[], env: NodeJS.ProcessEnv, answer: "n") {
   step(`${HOKUSAI} ${args.join(" ")}, at a terminal, answering no`)
   const command = `stty cols 100 rows 30; exec npx ${cli.name} ${args.join(" ")}`
   return new Promise<{ code: number; prompts: number }>((resolve, reject) => {
@@ -258,7 +260,7 @@ function atTerminal(app: string, args: string[], env: NodeJS.ProcessEnv, answer:
       if (pending.includes("(y/N)")) {
         pending = ""
         prompts++
-        child.stdin.write(answer)
+        child.stdin.write(`${answer}\r`)
       }
     })
     child.on("error", reject)
@@ -269,8 +271,9 @@ function atTerminal(app: string, args: string[], env: NodeJS.ProcessEnv, answer:
   })
 }
 
-/** Installs the packed CLI as a dev dependency and checks it carries the tested shadcn CLI. */
+/** Installs the packed CLI as a dev dependency and checks it carries no shadcn CLI. */
 async function installCli(app: string, tarball: string) {
+  const hadShadcn = existsSync(path.join(app, "node_modules/shadcn"))
   await run("npm", ["install", "--save-dev", tarball], app)
   const bundled = path.join(app, "node_modules", cli.name)
   const locked = JSON.parse(read(path.join(repo, "packages/cli/package-lock.json")))
@@ -282,34 +285,35 @@ async function installCli(app: string, tarball: string) {
       `the CLI bundles ${where} ${entry.version}, not ${installed.version}`,
     )
   }
-  const shadcn = JSON.parse(read(path.join(bundled, "node_modules/shadcn/package.json")))
-  assert(shadcn.version === SHADCN_VERSION, `the CLI bundles shadcn ${SHADCN_VERSION}`)
+  assert(!existsSync(path.join(bundled, "node_modules/shadcn")), "the CLI bundles no shadcn")
+  assert(
+    hadShadcn || !existsSync(path.join(app, "node_modules/shadcn")),
+    "installing the CLI brings no shadcn",
+  )
   commit(app, `Install ${cli.name}`)
 }
 
 /** The release items an init and add install, with every item they pull in. */
-function itemsInstalled(baseUrl: string, names: string[]): Map<string, PublishedItem> {
-  const outputs = buildAll({ root: repo, baseUrl })
+function itemsInstalled(names: string[]): Map<string, PublishedItem> {
+  const outputs = buildAll({ root: repo })
   const items = new Map<string, PublishedItem>()
   const queue = [...names]
   while (queue.length) {
     const name = queue.shift() ?? ""
     if (items.has(name)) continue
-    const content = outputs.get(`public/r/${name}.json`)
+    const content = outputs.get(`public/h/${name}.json`)
     assert(content, `the release publishes ${name}`)
     const item: PublishedItem = JSON.parse(content)
     items.set(name, item)
-    for (const link of item.registryDependencies ?? []) {
-      queue.push(path.basename(link, ".json"))
-    }
+    queue.push(...(item.requires ?? []))
   }
   return items
 }
 
 /**
  * Checks a component or utility file the CLI wrote in a Vite app is Hokusai's, unchanged but for
- * the "use client" directive, which the shadcn CLI drops outside a React Server Components app:
- * from every file, as the CLI fixes shadcn to, never from some files and not others.
+ * the "use client" directive, which the CLI drops outside a React Server Components app: from
+ * every file, never from some files and not others.
  */
 function assertHokusaiFile(app: string, file: string) {
   const sources: Record<string, string> = { "src/lib/utils.ts": "lib/utils.ts" }
@@ -357,6 +361,17 @@ function assertPresetTokens(app: string, preset: typeof ember) {
   }
 }
 
+/**
+ * Checks the project's hokusai-lock.json records the release it installed from, the project as
+ * detected, and no components.json was written for it.
+ */
+function assertLock(app: string, base: string, rsc: boolean) {
+  const lock = JSON.parse(read(path.join(app, "hokusai-lock.json")))
+  assert(lock.registry === base, `hokusai-lock.json records the release, not ${lock.registry}`)
+  assert(lock.release === VERSION, `hokusai-lock.json records v${VERSION}`)
+  assert(lock.project.rsc === rsc, `hokusai-lock.json detects ${rsc ? "an" : "no"} RSC framework`)
+}
+
 /** The files that differ from the last commit, sorted. */
 const changedFiles = (app: string) => [...changes(app).keys()].toSorted()
 
@@ -364,8 +379,8 @@ const changedFiles = (app: string) => [...changes(app).keys()].toSorted()
  * Checks the project's hokusai.json is the given configuration in its canonical form, pinned to
  * the release, and that the defaults module is the one it generates.
  */
-function assertProjectConfig(app: string, config: HokusaiConfig, template: string) {
-  const expected = normalizeConfig({ ...config, $schema: schemaUrl(template) }, catalogue)
+function assertProjectConfig(app: string, config: HokusaiConfig, base: string) {
+  const expected = normalizeConfig({ ...config, $schema: schemaUrl(base) }, catalogue)
   assert(
     read(path.join(app, "hokusai.json")) === `${JSON.stringify(expected, null, 2)}\n`,
     `hokusai.json is the ${config.preset} configuration, written out in full`,
@@ -385,7 +400,6 @@ try {
   const env: NodeJS.ProcessEnv = published.origin
     ? { HOKUSAI_REGISTRY_ORIGIN: published.origin }
     : {}
-  const template = `${baseUrl}/{name}.json`
 
   step(`Pack ${cli.name} ${cli.version}`)
   assert(cli.version === VERSION, `${cli.name} is released as v${VERSION}`)
@@ -401,12 +415,18 @@ try {
     "package/lib/check.js",
     "package/lib/cli.js",
     "package/lib/config.js",
+    "package/lib/engine/css.js",
+    "package/lib/engine/diff.js",
+    "package/lib/engine/install.js",
+    "package/lib/engine/project.js",
+    "package/lib/engine/registry.js",
+    "package/lib/engine/shadcn-format.js",
+    "package/lib/engine/transform.js",
     "package/lib/hokusai.js",
     "package/lib/project.js",
     "package/lib/questions.js",
     "package/lib/refresh.js",
     "package/lib/serve.js",
-    "package/lib/shadcn-fixes.js",
     "package/package.json",
   ]
   // The visual setup, built at packing: its asset names carry content hashes.
@@ -423,7 +443,10 @@ try {
     setup.some((file) => /^package\/setup\/assets\/setup-[\w-]+\.js$/.test(file)),
     "the tarball holds the visual setup's script",
   )
-  assert(listed.includes("package/node_modules/shadcn/package.json"), "the tarball bundles shadcn")
+  assert(
+    !listed.some((file) => file.startsWith("package/node_modules/shadcn/")),
+    "the tarball bundles no shadcn",
+  )
 
   step("Scaffold a fresh Vite app")
   const fresh = await scaffold(work, "fresh")
@@ -434,12 +457,11 @@ try {
   const visual = path.join(work, "visual")
   cpSync(fresh, visual, { recursive: true, verbatimSymlinks: true })
   const version = await hokusai(fresh, ["--version"], env)
-  assert(version.output.includes(`shadcn ${SHADCN_VERSION}`), "hokusai runs the bundled shadcn")
+  assert(version.output.includes(`Hokusai v${VERSION}`), "hokusai names its release")
 
   const init = await hokusai(fresh, ["init"], env)
   assert(init.code === 0, "hokusai init succeeds")
-  const config = JSON.parse(read(path.join(fresh, "components.json")))
-  assert(config.registries?.["@hokusai"] === template, "components.json records the release")
+  assertLock(fresh, baseUrl, false)
 
   const add = await hokusai(fresh, ["add", ...added], env)
   assert(add.code === 0, "hokusai add succeeds")
@@ -447,7 +469,7 @@ try {
   step("Every file init and add changed is Hokusai's, and nothing else changed")
   const changed = changes(fresh)
   const expectedChanges = [
-    "components.json",
+    "hokusai-lock.json",
     "hokusai.json",
     "package-lock.json",
     "package.json",
@@ -469,8 +491,8 @@ try {
     assertHokusaiFile(fresh, file)
   }
   // Without a terminal and with no hokusai.json, init takes the default preset's recommendation.
-  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), template)
-  const installed = itemsInstalled(baseUrl, ["hokusai", ...added])
+  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), baseUrl)
+  const installed = itemsInstalled(["hokusai", ...added])
   const packageJson = JSON.parse(read(path.join(fresh, "package.json")))
   for (const [name, item] of installed) {
     for (const dependency of item.dependencies ?? []) {
@@ -547,7 +569,7 @@ try {
   assert(read(module) === handEdited, "add leaves the edited defaults module alone")
   const repaired = await hokusai(fresh, ["init", "--force"], env)
   assert(repaired.code === 0, "init --force succeeds")
-  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), template)
+  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), baseUrl)
   const clean = await hokusai(fresh, ["check"], env)
   assert(clean.code === 0, "init --force wrote the tokens and module again from hokusai.json")
   commit(fresh, "Repair drift")
@@ -556,7 +578,7 @@ try {
   rmSync(module)
   const recreated = await hokusai(fresh, ["add", "badge"], env)
   assert(recreated.code === 0, "add succeeds without the defaults module")
-  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), template)
+  assertProjectConfig(fresh, recommendedConfig(catalogue, "sumi"), baseUrl)
   assertUnchanged(fresh, "add with the defaults module missing")
 
   step("check warns on a call site that overrides a default, and --strict fails on it")
@@ -601,7 +623,7 @@ try {
       button: { size: "sm" },
     },
   }
-  assertProjectConfig(fresh, smallButtons, template)
+  assertProjectConfig(fresh, smallButtons, baseUrl)
   assert(
     changedFiles(fresh).join(" ") === "hokusai.json src/lib/hokusai-defaults.ts",
     `a defaults change writes hokusai.json and the module only, not ${changedFiles(fresh).join(", ")}`,
@@ -615,7 +637,7 @@ try {
   assert(moved.output.includes("Preset: sumi -> ember"), "it shows the preset change")
   assert(moved.output.includes("ember recommends"), "and the defaults ember recommends")
   assertPresetTokens(fresh, ember)
-  assertProjectConfig(fresh, { ...smallButtons, preset: "ember" }, template)
+  assertProjectConfig(fresh, { ...smallButtons, preset: "ember" }, baseUrl)
   const movedPackage = JSON.parse(read(path.join(fresh, "package.json")))
   for (const font of ember.fonts) {
     assert(movedPackage.dependencies?.[font.package], `refresh installs ${font.package}`)
@@ -650,7 +672,7 @@ try {
     preset: "ember",
     defaults: { ...smallButtons.defaults, button: { size: "lg" } },
   }
-  assertProjectConfig(fresh, largeButtons, template)
+  assertProjectConfig(fresh, largeButtons, baseUrl)
   assert(
     changedFiles(fresh).join(" ") === "hokusai.json src/lib/hokusai-defaults.ts",
     `the browser's default change writes hokusai.json and the module only, not ${changedFiles(fresh).join(", ")}`,
@@ -681,8 +703,8 @@ try {
   rmSync(path.join(fresh, "src/Toolbar.tsx"))
 
   // The README's order: components, then patterns, which pull some of those components in again.
-  // Untouched components must not read as changed files, which the shadcn CLI drops the
-  // "use client" directive from in a Vite app.
+  // Untouched components must not read as changed files: the CLI drops the "use client"
+  // directive in a Vite app, from every file alike.
   step("Every component, then every pattern, as two adds")
   const uiNames = sourceItems.filter((item) => item.type === "registry:ui").map((item) => item.name)
   const allComponents = await hokusai(fresh, ["add", ...uiNames], env)
@@ -731,7 +753,7 @@ try {
   assertProjectConfig(
     fresh,
     { ...largeButtons, tokens: { shared: { radius: "1.125rem" } } },
-    template,
+    baseUrl,
   )
   assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes on the adopted project")
   commit(fresh, "Adopt")
@@ -774,7 +796,7 @@ try {
   assertProjectConfig(
     fresh,
     { ...largeButtons, preset: "ledger", tokens: { shared: { radius: "0.75rem" } } },
-    template,
+    baseUrl,
   )
   const ledgerPackage = JSON.parse(read(path.join(fresh, "package.json")))
   for (const font of ledger.fonts) {
@@ -800,14 +822,14 @@ try {
   assertProjectConfig(
     visual,
     { ...ledgerSmall, defaults: { ...ledgerSmall.defaults, button: { size: "sm" } } },
-    template,
+    baseUrl,
   )
   assertPresetTokens(visual, ledger)
   assert((await hokusai(visual, ["check"], env)).code === 0, "check passes after init --open")
 
   step("Scaffold a Vite app with a shadcn/ui setup, another registry and a changed button")
   const existing = await scaffold(work, "existing")
-  await run(path.join(repo, "node_modules/.bin/shadcn"), ["init", "--defaults", "--yes"], existing)
+  await run("npx", [SHADCN_CLI, "init", "--defaults", "--yes"], existing)
   const existingConfig = JSON.parse(read(path.join(existing, "components.json")))
   existingConfig.registries = { "@acme": "https://acme.example/r/{name}.json" }
   writeFileSync(
@@ -825,7 +847,7 @@ try {
   const refused = await hokusai(existing, ["init"], env)
   assert(refused.code === 1 && refused.output.includes("--force"), "init asks for --force")
   assertUnchanged(existing, "init without consent")
-  const declinedInit = await atTerminal(existing, ["init"], env, "n\r")
+  const declinedInit = await atTerminal(existing, ["init"], env, "n")
   assert(declinedInit.code === 1 && declinedInit.prompts === 1, "init asks once, and stops at no")
   assertUnchanged(existing, "init declined at the terminal")
   const notSetUp = await hokusai(existing, ["add", "button"], env)
@@ -837,12 +859,14 @@ try {
   writeFileSync(path.join(existing, "ledger.json"), JSON.stringify({ preset: "ledger" }))
   const forced = await hokusai(existing, ["init", "--force", "--config", "./ledger.json"], env)
   assert(forced.code === 0, "init --force succeeds")
-  const merged = JSON.parse(read(path.join(existing, "components.json")))
-  assert(merged.registries?.["@acme"] === existingConfig.registries["@acme"], "keeps @acme")
-  assert(merged.registries?.["@hokusai"] === template, "records the release")
+  assert(
+    read(path.join(existing, "components.json")) === `${JSON.stringify(existingConfig, null, 2)}\n`,
+    "leaves components.json, and its @acme registry, as they were",
+  )
+  assertLock(existing, baseUrl, false)
   assert(read(buttonFile) === customButton, "init keeps the changed button")
   assertHokusaiFile(existing, "src/lib/utils.ts")
-  assertProjectConfig(existing, recommendedConfig(catalogue, "ledger"), template)
+  assertProjectConfig(existing, recommendedConfig(catalogue, "ledger"), baseUrl)
   commit(existing, "Set Hokusai up")
 
   const conflict = await hokusai(existing, ["add", ...added], env)
@@ -884,14 +908,12 @@ try {
   writeFileSync(path.join(next, "hokusai.json"), JSON.stringify(planned))
   const nextInit = await hokusai(next, ["init"], env)
   assert(nextInit.code === 0, "hokusai init succeeds in Next.js")
-  assertProjectConfig(next, planned, template)
+  assertProjectConfig(next, planned, baseUrl)
   assert(
     read(path.join(next, "src/app/globals.css")).includes("--primary: oklch(0.5 0.13 250);"),
     "the stylesheet takes hokusai.json's primary colour",
   )
-  const nextConfig = JSON.parse(read(path.join(next, "components.json")))
-  assert(nextConfig.registries?.["@hokusai"] === template, "components.json records the release")
-  assert(nextConfig.rsc === true, "components.json detects Next.js as an RSC framework")
+  assertLock(next, baseUrl, true)
   const blocks = sourceItems
     .filter((item) => item.type === "registry:block" || item.type === "registry:hook")
     .map((item) => item.name)
@@ -928,18 +950,22 @@ try {
   if (published.origin) {
     step("The CLI fetched every registry file from the release, and nothing outside it")
     const fetched = assertServedFromRelease(published)
-    for (const name of ["registry", "config/catalogue", ...installed.keys()]) {
+    for (const name of [
+      "h/index",
+      "config/catalogue",
+      ...[...installed.keys()].map((each) => `h/${each}`),
+    ]) {
       assert(fetched.has(`${name}.json`), `the CLI fetched ${name} from the release`)
     }
     const knownNames = new Set(sourceItems.map((item) => item.name))
     for (const fetchedFile of fetched) {
       const name = fetchedFile.replace(/\.json$/, "")
+      const item = name.replace(/^h\//, "")
       assert(
-        name === "registry" ||
-          name === "config/catalogue" ||
-          name.startsWith("hokusai") ||
-          knownNames.has(name),
-        `the CLI fetched ${fetchedFile}, which is not a Hokusai item`,
+        name === "config/catalogue" ||
+          (name.startsWith("h/") &&
+            (item === "index" || item.startsWith("hokusai") || knownNames.has(item))),
+        `the CLI fetched ${fetchedFile}, which is not one of Hokusai's own registry files`,
       )
     }
   }

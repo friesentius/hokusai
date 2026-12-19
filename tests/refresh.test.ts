@@ -1,6 +1,6 @@
 // @vitest-environment node
-import type { spawn as spawnType } from "node:child_process"
-import { readFileSync, rmSync, writeFileSync } from "node:fs"
+import type { spawnSync as spawnSyncType } from "node:child_process"
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -16,7 +16,7 @@ import {
   themeItemDeclarations,
   type HokusaiConfig,
 } from "../packages/cli/lib/config.js"
-import { indexUrl, VERSION } from "../packages/cli/lib/hokusai.js"
+import { VERSION } from "../packages/cli/lib/hokusai.js"
 import { projectFiles } from "../packages/cli/lib/project.js"
 import {
   adoptProject,
@@ -26,7 +26,6 @@ import {
   scanProject,
 } from "../packages/cli/lib/refresh.js"
 import { stockDefaults } from "../registry/defaults.ts"
-import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { buildAll } from "../scripts/lib/build.ts"
 import { ember, ledger, presets, sumi } from "../tokens/presets/index.ts"
 import { definePreset } from "../tokens/preset.ts"
@@ -37,19 +36,22 @@ import {
   presetStylesheet,
   project,
   setUp,
-  template,
+  setUpStructureOnly,
+  STRUCTURE_ONLY_STYLESHEET,
+  lockFile,
+  registry,
   viteTsconfigs,
 } from "./support/cli-project.ts"
 
-/** When set, the shadcn CLI the refresh runs exits with a failure, as an offline font install does. */
-const shadcnFails = vi.hoisted(() => ({ on: false }))
+/** When set, the package manager the refresh runs to install fonts fails, as offline. */
+const installFails = vi.hoisted(() => ({ on: false }))
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>()
-  const spawn = (...args: Parameters<typeof spawnType>) =>
-    shadcnFails.on
-      ? actual.spawn(process.execPath, ["-e", "process.exit(1)"], { stdio: "pipe" })
-      : actual.spawn(...args)
-  return { ...actual, spawn }
+  const spawnSync = (...args: Parameters<typeof spawnSyncType>) =>
+    installFails.on
+      ? actual.spawnSync(process.execPath, ["-e", "process.exit(1)"], { stdio: "pipe" })
+      : actual.spawnSync(...args)
+  return { ...actual, spawnSync }
 })
 
 /** The defaults module every registry:base item installs: what a legacy project holds. */
@@ -62,7 +64,7 @@ const stockModule = readFileSync(
 function legacy(files: Record<string, string> = {}, preset = sumi) {
   return project({
     ...viteTsconfigs,
-    "components.json": JSON.stringify(componentsJson),
+    "hokusai-lock.json": lockFile(),
     "src/index.css": presetStylesheet(preset),
     "src/lib/hokusai-defaults.ts": stockModule,
     ...files,
@@ -448,10 +450,10 @@ export function Screen() {
 
 describe("hokusai refresh", () => {
   const root = path.resolve(import.meta.dirname, "..")
-  const built = buildAll({ root, baseUrl: RELEASE_BASE_URL })
+  const built = buildAll({ root })
   const served = new Map([
-    [indexUrl(template), built.get("public/r/registry.json")],
-    [`${configBaseUrl(template)}/catalogue.json`, built.get("public/config/catalogue.json")],
+    [`${registry}/index.json`, built.get("public/h/index.json")],
+    [`${configBaseUrl(registry)}/catalogue.json`, built.get("public/config/catalogue.json")],
   ])
   const fetch = vi.fn(async (url: string) => {
     const body = served.get(url)
@@ -555,15 +557,15 @@ describe("hokusai refresh", () => {
   })
 
   it("leaves hokusai.json and the defaults module as they were when the tokens cannot be written", async () => {
-    const dir = setUp(sumi)
+    const dir = setUp(sumi, { "package.json": "{}" })
     const before = generated(dir)
-    shadcnFails.on = true
+    installFails.on = true
     try {
       expect(await main(["refresh", "--preset", "ember", "--yes", "--cwd", dir])).toBe(1)
     } finally {
-      shadcnFails.on = false
+      installFails.on = false
     }
-    expect(output()).toContain("The shadcn CLI could not write the project's tokens.")
+    expect(output()).toContain("Hokusai could not install @fontsource-variable/instrument-sans")
     expect(generated(dir)).toEqual(before)
   })
 
@@ -582,6 +584,45 @@ describe("hokusai refresh", () => {
     expect(shown.config.preset).toBe("ember")
     expect(shown.tokens.light.primary).toBe(ember.light.primary)
     expect(shown.defaults.accordion).toEqual(ember.defaults?.accordion ?? { variant: "default" })
+  })
+
+  it("changes a structure-only project's defaults, and never a preset or a token value", async () => {
+    const dir = setUpStructureOnly(sumi)
+    const before = generated(dir)
+    for (const proposal of [
+      ["--preset", "ember"],
+      ["--set", "light.primary=oklch(0.5 0.2 260)"],
+      ["--set", "radius=1rem"],
+    ]) {
+      expect(await main(["refresh", ...proposal, "--yes", "--cwd", dir])).toBe(1)
+      expect(output()).toContain("so refresh changes its defaults only")
+      expect(generated(dir)).toEqual(before)
+    }
+    expect(await main(["refresh", "--open", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("Change its defaults with --set")
+    expect(await main(["refresh", "--set", "button.size=sm", "--yes", "--cwd", dir])).toBe(0)
+    expect(read(dir, "src/lib/hokusai-defaults.ts")).toContain('button: { size: "sm" }')
+    expect(read(dir, "src/index.css")).toBe(STRUCTURE_ONLY_STYLESHEET)
+    expect(output()).not.toContain("  src/index.css")
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+    expect(await main(["config", "--json", "--cwd", dir])).toBe(0)
+    const shown = JSON.parse(output().slice(output().lastIndexOf('{\n  "release"')))
+    expect(shown.values).toBe("external")
+    expect(shown).not.toHaveProperty("tokens")
+  })
+
+  it("refuses a structure-only project without hokusai.json, naming init --force, and changes nothing", async () => {
+    const dir = project({
+      ...viteTsconfigs,
+      "hokusai-lock.json": lockFile(registry, { values: "external" }),
+      "src/index.css": STRUCTURE_ONLY_STYLESHEET,
+      "src/lib/hokusai-defaults.ts": stockModule,
+    })
+    expect(await main(["refresh", "--yes", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui init --force")
+    expect(existsSync(path.join(dir, "hokusai.json"))).toBe(false)
+    expect(read(dir, "src/index.css")).toBe(STRUCTURE_ONLY_STYLESHEET)
+    expect(read(dir, "src/lib/hokusai-defaults.ts")).toBe(stockModule)
   })
 
   it("rejects what is not a proposal, before it reads anything", async () => {
@@ -614,7 +655,7 @@ describe("hokusai refresh", () => {
     expect(await main(["init", "--open", "--cwd", dir])).toBe(1)
     expect(output()).toContain("To change it in your browser, run npx hokusai-ui refresh --open.")
     // The page is this CLI's own build, so a project on another release reviews with its own.
-    const file = path.join(dir, "components.json")
+    const file = path.join(dir, "hokusai-lock.json")
     writeFileSync(file, readFileSync(file, "utf8").replaceAll(`/v${VERSION}/`, "/v0.0.9/"))
     expect(await main(["refresh", "--open", "--cwd", dir])).toBe(1)
     expect(output()).toContain("npx hokusai-ui@0.0.9 refresh --open")

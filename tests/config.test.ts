@@ -63,11 +63,14 @@ describe("the catalogue", () => {
   })
 
   it("is served beside the release's registry", () => {
-    const template = `${RELEASE_BASE_URL}/{name}.json`
-    expect(configBaseUrl(template)).toBe(RELEASE_BASE_URL.replace(/\/r$/, "/config"))
-    expect(schemaUrl(template)).toBe(
-      `${RELEASE_BASE_URL.replace(/\/r$/, "/config")}/hokusai.schema.json`,
-    )
+    const config = RELEASE_BASE_URL.replace(/\/h$/, "/config")
+    expect(config).not.toBe(RELEASE_BASE_URL)
+    expect(configBaseUrl(RELEASE_BASE_URL)).toBe(config)
+    expect(schemaUrl(RELEASE_BASE_URL)).toBe(`${config}/hokusai.schema.json`)
+    // A project still installed through the shadcn CLI records a release's public/r template.
+    const shadcn = "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public"
+    expect(configBaseUrl(`${shadcn}/r/{name}.json`)).toBe(`${shadcn}/config`)
+    expect(configBaseUrl(`${shadcn}/r`)).toBe(`${shadcn}/config`)
   })
 
   it("gives hokusai.json a schema with every token and default", () => {

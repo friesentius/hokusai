@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
@@ -8,11 +8,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import { main, USAGE } from "../packages/cli/lib/cli.js"
 import {
   defaultPreset as releaseDefaultPreset,
-  dryRunOverwrites,
   hokusaiRegistry,
-  indexUrl,
   presetItems,
-  registryTemplate,
   releaseBaseUrl,
   releaseOf,
   resolveItems,
@@ -24,12 +21,20 @@ import { buildAll } from "../scripts/lib/build.ts"
 import { defaultPreset, presets } from "../tokens/presets/index.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
-const built = buildAll({ root, baseUrl: RELEASE_BASE_URL })
-const registryJson = built.get("public/r/registry.json")
+const built = buildAll({ root })
+const indexJson = built.get("public/h/index.json")
 const catalogueJson = built.get("public/config/catalogue.json")
-if (!registryJson || !catalogueJson) throw new Error("The build publishes no registry or catalogue")
-const index = JSON.parse(registryJson)
-const template = registryTemplate(RELEASE_BASE_URL)
+if (!indexJson || !catalogueJson) throw new Error("The build publishes no registry or catalogue")
+/** The release's item list, as the CLI reads it for names and presets. */
+const index = {
+  items: (JSON.parse(indexJson).items as { name: string; type: string }[]).map((item) => ({
+    name: item.name,
+    type: `registry:${item.type}`,
+  })),
+}
+/** The `@hokusai` entry the shadcn CLI recorded in components.json, for a release before v0.3.0. */
+const shadcnTemplate =
+  "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.2.0/public/r/{name}.json"
 
 const projects: string[] = []
 afterAll(() => {
@@ -44,15 +49,43 @@ function project(config?: object): string {
   return dir
 }
 
+/** A project Hokusai's engine set up from a release, as its lock records it. */
+function locked(version = VERSION): string {
+  const dir = project()
+  const lock = {
+    lockfileVersion: 1,
+    release: version,
+    registry: releaseBaseUrl(version),
+    project: {
+      framework: "vite",
+      rsc: false,
+      tsx: true,
+      stylesheet: "src/index.css",
+      aliases: {
+        components: "@/components",
+        ui: "@/components/ui",
+        lib: "@/lib",
+        utils: "@/lib/utils",
+        hooks: "@/hooks",
+      },
+    },
+    items: { hokusai: { requested: true }, utils: { requested: false } },
+    files: {},
+  }
+  writeFileSync(path.join(dir, "hokusai-lock.json"), JSON.stringify(lock))
+  return dir
+}
+
 describe("the CLI's release", () => {
   it("is the registry release of the same version, at the same URL", () => {
     expect(releaseBaseUrl(VERSION)).toBe(RELEASE_BASE_URL)
     expect(releaseBaseUrl(VERSION, "http://127.0.0.1:4000/")).toBe(
       checkoutBaseUrl(VERSION, "http://127.0.0.1:4000"),
     )
-    expect(indexUrl(template)).toBe(`${RELEASE_BASE_URL}/registry.json`)
-    expect(releaseOf(template)).toBe(VERSION)
-    expect(releaseOf("https://example.com/r/{name}.json")).toBeUndefined()
+    expect(RELEASE_BASE_URL).toMatch(/\/public\/h$/)
+    expect(releaseOf(RELEASE_BASE_URL)).toBe(VERSION)
+    expect(releaseOf(shadcnTemplate)).toBe("0.2.0")
+    expect(releaseOf("https://example.com/h")).toBeUndefined()
   })
 
   it("initialises every preset with an item the release publishes", () => {
@@ -69,11 +102,12 @@ describe("the CLI's release", () => {
   })
 })
 
-describe("components.json", () => {
-  it("records the release as a URL template, in either form", () => {
-    expect(hokusaiRegistry({ registries: { "@hokusai": template } })).toBe(template)
-    expect(hokusaiRegistry({ registries: { "@hokusai": { url: template } } })).toBe(template)
-    expect(hokusaiRegistry({ registries: { "@acme": template } })).toBeUndefined()
+describe("components.json of a project installed through the shadcn CLI", () => {
+  it("records the release as a URL template, in either form, read as its registry", () => {
+    const registry = shadcnTemplate.replace("/{name}.json", "")
+    expect(hokusaiRegistry({ registries: { "@hokusai": shadcnTemplate } })).toBe(registry)
+    expect(hokusaiRegistry({ registries: { "@hokusai": { url: shadcnTemplate } } })).toBe(registry)
+    expect(hokusaiRegistry({ registries: { "@acme": shadcnTemplate } })).toBeUndefined()
     expect(hokusaiRegistry(undefined)).toBeUndefined()
   })
 })
@@ -127,50 +161,11 @@ describe("add's names", () => {
   })
 })
 
-/** A shadcn dry run report listing `files`, with its overwrite `warning`. */
-const report = (files: string, warning = "") => `- Resolving items.
-┌ shadcn add @hokusai/dialog (dry run)
-│
-${files}│
-├ CSS
-│ + 6 CSS variables added to src/index.css
-│
-${warning}│ 3 files, 5 deps, 6 CSS vars
-│
-│ Run with --diff to view changes.
-│ Run with --view to view file contents.
-└ Run without --dry-run to apply.
-`
-
-describe("the dry run report", () => {
-  it("lists the files an add would overwrite", () => {
-    const files = `├ Files (3) +1 new, ~1 overwrite, =1 skip
-│ = src/lib/utils.ts              skip (identical)
-│ ~ src/components/ui/button.tsx  overwrite
-│ + src/components/ui/dialog.tsx  create
-`
-    expect(dryRunOverwrites(report(files, "⚠ 1 file will be overwritten.\n│\n"))).toEqual([
-      "src/components/ui/button.tsx",
-    ])
-  })
-
-  it("lists none when nothing would be overwritten", () => {
-    expect(dryRunOverwrites(report(""))).toEqual([])
-  })
-
-  it("throws rather than read an unexpected report as no conflicts", () => {
-    expect(() => dryRunOverwrites("Something else entirely")).toThrow("dry run report")
-    expect(() => dryRunOverwrites(report("", "⚠ 2 files will be overwritten.\n"))).toThrow(
-      "dry run report",
-    )
-  })
-})
-
 describe("hokusai", () => {
-  const fetch = vi.fn(
-    async (url: string) =>
-      new Response(url.endsWith("/catalogue.json") ? catalogueJson : registryJson, { status: 200 }),
-  )
+  const fetch = vi.fn(async (url: string) => {
+    const file = built.get(`public/${url.split("/public/")[1]}`)
+    return file === undefined ? new Response("", { status: 404 }) : new Response(file)
+  })
   let printed: string[]
 
   beforeEach(() => {
@@ -212,16 +207,24 @@ describe("hokusai", () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it("sends a project installed through the shadcn CLI to migrate", async () => {
+    const dir = project({ registries: { "@hokusai": shadcnTemplate } })
+    expect(await main(["add", "button", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("npx hokusai-ui migrate")
+    expect(await main(["init", "--cwd", dir])).toBe(1)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it("rejects unknown names against the project's release before it runs anything", async () => {
-    const dir = project({ registries: { "@hokusai": template } })
+    const dir = locked()
     expect(await main(["add", "button", "buton", "--cwd", dir])).toBe(1)
-    expect(fetch).toHaveBeenCalledWith(`${RELEASE_BASE_URL}/registry.json`)
+    expect(fetch).toHaveBeenCalledWith(`${releaseBaseUrl(VERSION)}/index.json`)
     expect(output()).toContain("Unknown Hokusai item: buton. Did you mean button?")
     expect(output()).toContain("Nothing changed.")
   })
 
   it("leaves a project that is set up alone", async () => {
-    const dir = project({ registries: { "@hokusai": template } })
+    const dir = locked()
     expect(await main(["init", "--cwd", dir])).toBe(0)
     expect(output()).toContain(`Hokusai v${VERSION} is already set up`)
     expect(output()).toContain("init --force")
@@ -229,8 +232,7 @@ describe("hokusai", () => {
   })
 
   it("never moves a project to another release", async () => {
-    const other = registryTemplate(releaseBaseUrl("0.0.9"))
-    const dir = project({ registries: { "@hokusai": other } })
+    const dir = locked("0.0.9")
     expect(await main(["init", "--cwd", dir])).toBe(0)
     expect(output()).toContain("Hokusai v0.0.9 is already set up")
     expect(await main(["init", "--force", "--cwd", dir])).toBe(1)
@@ -245,7 +247,7 @@ describe("hokusai", () => {
     }
     const dir = project(config)
     expect(await main(["init", "--cwd", dir])).toBe(1)
-    expect(output()).toContain("keeping your other registries")
+    expect(output()).toContain("leaves components.json and your other registries as they are")
     expect(output()).toContain("npx hokusai-ui init --force")
     expect(JSON.parse(readFileSync(path.join(dir, "components.json"), "utf8"))).toEqual(config)
   })
@@ -268,7 +270,7 @@ describe("hokusai", () => {
   })
 
   it("never lets init change a project's hokusai.json, pointing at refresh", async () => {
-    const dir = project({ registries: { "@hokusai": template } })
+    const dir = locked()
     writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify({ preset: "sumi" }))
     expect(await main(["init", "--preset", "ember", "--cwd", dir])).toBe(1)
     expect(output()).toContain("npx hokusai-ui refresh --preset ember")
@@ -279,7 +281,7 @@ describe("hokusai", () => {
   })
 
   it("refuses to add a preset over a project's hokusai.json, pointing at refresh", async () => {
-    const dir = project({ registries: { "@hokusai": template } })
+    const dir = locked()
     writeFileSync(path.join(dir, "hokusai.json"), JSON.stringify({ preset: "sumi" }))
     expect(await main(["add", "button", "preset-ember", "--cwd", dir])).toBe(1)
     expect(output()).toContain("npx hokusai-ui refresh --preset ember")
@@ -288,14 +290,59 @@ describe("hokusai", () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  it("writes no preset's tokens on add --dry-run", async () => {
+    const dir = locked()
+    const sheet = '@import "tailwindcss";\n'
+    mkdirSync(path.join(dir, "src"))
+    writeFileSync(path.join(dir, "src/index.css"), sheet)
+    const preset = path.join(dir, "preset-mine.json")
+    const item = {
+      name: "preset-mine",
+      type: "registry:theme",
+      cssVars: { light: { brand: "red" } },
+    }
+    writeFileSync(preset, JSON.stringify(item))
+    expect(await main(["add", preset, "--dry-run", "--cwd", dir])).toBe(0)
+    expect(output()).toContain("Would write")
+    expect(readFileSync(path.join(dir, "src/index.css"), "utf8")).toBe(sheet)
+  })
+
   it("adds nothing when the project's hokusai.json is not valid for its release", async () => {
-    const dir = project({ registries: { "@hokusai": template } })
+    const dir = locked()
     const invalid = JSON.stringify({ preset: "sumi", defaults: { button: { size: "huge" } } })
     writeFileSync(path.join(dir, "hokusai.json"), invalid)
     expect(await main(["add", "dialog", "--cwd", dir])).toBe(1)
     expect(output()).toContain("is not a valid Hokusai configuration")
-    expect(readdirSync(dir).toSorted()).toEqual(["components.json", "hokusai.json"])
+    expect(readdirSync(dir).toSorted()).toEqual(["hokusai-lock.json", "hokusai.json"])
     expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(invalid)
+  })
+
+  it("chooses a structure-only install at the first init only, and never with --open", async () => {
+    const dir = locked()
+    const lock = readFileSync(path.join(dir, "hokusai-lock.json"), "utf8")
+    expect(await main(["init", "--no-values", "--force", "--cwd", dir])).toBe(1)
+    expect(output()).toContain(
+      "a structure-only install (--no-values) is chosen only at a project's first init",
+    )
+    expect(readFileSync(path.join(dir, "hokusai-lock.json"), "utf8")).toBe(lock)
+    expect(await main(["init", "--no-values", "--open", "--cwd", project()])).toBe(1)
+    expect(output()).toContain("a structure-only install leaves every value to your own CSS")
+    expect(await main(["add", "button", "--no-values", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("add does not take --no-values")
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("refuses to add a preset to a structure-only project", async () => {
+    const dir = locked()
+    const file = path.join(dir, "hokusai-lock.json")
+    const lock = JSON.parse(readFileSync(file, "utf8"))
+    writeFileSync(
+      file,
+      JSON.stringify({ ...lock, project: { ...lock.project, values: "external" } }),
+    )
+    expect(await main(["add", "preset-ember", "--cwd", dir])).toBe(1)
+    expect(output()).toContain("Hokusai writes no preset's values: preset-ember. Nothing changed.")
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 
   it("checks nothing where Hokusai is not set up", async () => {

@@ -151,7 +151,6 @@ export function adoptProject(files, catalogue) {
       "components.json names no stylesheet Hokusai can read (tailwind.css), so there are no tokens to adopt.",
     )
   }
-  const declarations = stylesheetTokens(readFileSync(files.stylesheet, "utf8"))
   let defaults = stockDefaults(catalogue)
   /** @type {string[]} */
   let ignored = []
@@ -168,6 +167,7 @@ export function adoptProject(files, catalogue) {
       )
     }
   }
+  const declarations = stylesheetTokens(readFileSync(files.stylesheet, "utf8"))
   const { config, missing } = configFromDeclarations(catalogue, declarations, defaults)
   return { config, ignored, missing }
 }
@@ -319,7 +319,8 @@ export function planChanges(from, to, scanned, catalogue) {
 export function driftOf(files, current, catalogue) {
   /** @type {string[]} */
   const out = []
-  if (files.stylesheet && existsSync(files.stylesheet)) {
+  // A structure-only project's own CSS holds its token values: there are none of Hokusai's.
+  if (!files.externalValues && files.stylesheet && existsSync(files.stylesheet)) {
     const actual = stylesheetTokens(readFileSync(files.stylesheet, "utf8"))
     const expected = expectedDeclarations(current, catalogue)
     for (const selector of /** @type {const} */ ([":root", ".dark"])) {

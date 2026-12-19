@@ -14,7 +14,6 @@ import {
   schemaUrl,
   type HokusaiConfig,
 } from "../packages/cli/lib/config.js"
-import { registryTemplate } from "../packages/cli/lib/hokusai.js"
 import { buildCatalogue } from "../registry/catalogue.ts"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { definePreset } from "../tokens/preset.ts"
@@ -36,7 +35,7 @@ describe("the setup's hokusai.json", () => {
       const init = normalizeConfig(
         {
           ...recommendedConfig(catalogue, preset.name),
-          $schema: schemaUrl(registryTemplate(RELEASE_BASE_URL)),
+          $schema: schemaUrl(RELEASE_BASE_URL),
         },
         catalogue,
       )
@@ -44,7 +43,7 @@ describe("the setup's hokusai.json", () => {
         `${JSON.stringify(init, null, 2)}\n`,
       )
     }
-    expect(schema).toBe(schemaUrl(registryTemplate(RELEASE_BASE_URL)))
+    expect(schema).toBe(schemaUrl(RELEASE_BASE_URL))
   })
 
   it("is already in the CLI's canonical form, and opens back as the same choices", () => {

@@ -28,6 +28,7 @@ import { releaseOf, UsageError } from "./hokusai.js"
  *   tailwind?: { css?: string },
  *   aliases?: { ui?: string, lib?: string, utils?: string, components?: string },
  *   registries?: Record<string, string | { url?: string }>,
+ *   values?: string,
  * }} ComponentsJson
  */
 
@@ -94,19 +95,26 @@ export function checkedConfig(config, catalogue, source) {
 /**
  * The release's configuration catalogue: its presets, tokens and defaults. Fetched once per
  * release and kept in the project's node_modules cache, so `check` then works offline.
- * @param {string} template The `@hokusai` URL template of the release.
+ * @param {string} registry The release's registry, as hokusai-lock.json records it.
  * @param {string} cwd
  * @returns {Promise<Catalogue>}
  */
-export async function fetchCatalogue(template, cwd) {
-  const url = `${configBaseUrl(template)}/catalogue.json`
-  const release = releaseOf(template)
+export async function fetchCatalogue(registry, cwd) {
+  const url = `${configBaseUrl(registry)}/catalogue.json`
+  const release = releaseOf(registry)
   const cacheDir = path.join(cwd, "node_modules/.cache/hokusai")
   const key = createHash("sha256").update(url).digest("hex").slice(0, 12)
   const cached = release ? path.join(cacheDir, `catalogue-${release}-${key}.json`) : undefined
   if (cached && existsSync(cached)) {
     const catalogue = parseCatalogue(readFileSync(cached, "utf8"))
     if (catalogue) return catalogue
+  }
+  if (!/^https?:\/\//.test(url)) {
+    // A registry in a local directory (HOKUSAI_REGISTRY): its config/ sits beside it.
+    const local = url.replace(/^file:\/\//, "")
+    const catalogue = existsSync(local) ? parseCatalogue(readFileSync(local, "utf8")) : undefined
+    if (!catalogue) throw new UsageError(`No Hokusai catalogue at ${local}.`)
+    return catalogue
   }
   let response
   try {
@@ -209,6 +217,8 @@ export function projectFiles(cwd, componentsJson) {
   return {
     defaultsModule: path.join(aliasDirectory(cwd, lib), `${DEFAULTS_MODULE}.${extension}`),
     stylesheet: css ? path.resolve(cwd, css) : undefined,
+    /** Whether the project's own CSS holds its token values: a structure-only install. */
+    externalValues: componentsJson.values === "external",
     typescript: extension === "ts",
     /** The import alias of the ui components, which call sites import them from. */
     ui,

@@ -1,11 +1,8 @@
 /**
- * `hokusai init` and `hokusai add`. Both run the shadcn CLI this package depends on, at the exact
- * version Hokusai's install tests run, so the shadcn CLI is never a separate step.
+ * The `hokusai` command. init, add, update, remove and migrate run Hokusai's own install engine
+ * (./engine): no shadcn CLI, no components.json.
  */
-import { spawn } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { createRequire } from "node:module"
-import { tmpdir } from "node:os"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { createInterface } from "node:readline/promises"
 import { parseArgs } from "node:util"
@@ -29,13 +26,9 @@ import {
 import {
   COMMAND,
   defaultPreset,
-  dryRunOverwrites,
   hokusaiRegistry,
-  indexUrl,
   presetItems,
   readComponentsJson,
-  registryTemplate,
-  releaseBaseUrl,
   releaseOf,
   REPOSITORY,
   resolveItems,
@@ -51,6 +44,23 @@ import {
   readJsonFile,
   writeConfigFile,
 } from "./project.js"
+import { installCss, policyFor } from "./engine/css.js"
+import {
+  addItems as installItems,
+  describeInstall,
+  ensurePackages,
+  migrateProject,
+  noPresetValues,
+  removeItems,
+  requireLock,
+  setUp,
+  structureOnlyAtFirstInit,
+  updateProject,
+  verifyProject,
+} from "./engine/install.js"
+import { EXTERNAL, LOCK_FILE, readLock } from "./engine/project.js"
+import { openRegistry, registryBase } from "./engine/registry.js"
+import { cssOf } from "./engine/shadcn-format.js"
 import { askSetup } from "./questions.js"
 import { adoptProject, driftOf, formatPlan, planChanges, scanProject } from "./refresh.js"
 import { openBrowser, readBundle, serveSetup } from "./serve.js"
@@ -61,6 +71,12 @@ Commands:
   init               Set up Hokusai from hokusai.json, or create it: tokens, motion system, base
                      styles, cn(), a preset and the project's default props.
   add <items...>     Add Hokusai components, patterns or the agent skill by name.
+  update             Move the project to this CLI's release, merging Hokusai's changes into
+                     the files you changed. Shows those first.
+  remove <items...>  Remove items: the files you did not change and their CSS.
+  migrate            Move a project installed through the shadcn CLI (components.json) to
+                     Hokusai's own install: records what is installed, then removes
+                     components.json's Hokusai entry and the shadcn package.
   check              Check the project still matches hokusai.json.
   refresh            Change the design system: show every change and where it lands, then
                      write hokusai.json, the stylesheet's tokens and the defaults module.
@@ -70,8 +86,11 @@ Commands:
 Options:
   -p, --preset <name>  init: the preset to start from: sumi (default), ember or ledger.
                        refresh: move to this preset, or to an exported preset file.
+      --no-values      init: install structure only: the token mapping, motion and
+                       utilities, and no token values, which your own CSS defines.
+                       hokusai-lock.json records it, and every later command keeps to it.
   -y, --yes            init: take the preset's recommended setup without asking.
-                       refresh: apply without asking.
+                       refresh, update: apply without asking.
       --config <file>  init: set the project up from this hokusai.json.
                        refresh: propose this hokusai.json, whole or in part.
       --set <a=b>      refresh: propose one value, such as button.size=sm or
@@ -80,9 +99,13 @@ Options:
                        refresh: review and change the proposal in your browser, beside how
                        the components look now; applying there writes it.
   -f, --force          init: go ahead in a project that already has a shadcn or Hokusai setup.
+                       remove: remove files you changed, and items your code imports.
   -o, --overwrite      add: replace existing files that differ from Hokusai's.
+                       update: take Hokusai's file where your changes conflict with it.
+      --dry-run        add, update, remove, migrate: show what would change; change nothing.
       --strict         check: fail on warnings too.
-      --json           check, refresh, config: print JSON. refresh --json never asks.
+      --json           check, refresh, config, update: print JSON. refresh --json never
+                       asks.
   -c, --cwd <dir>      The project directory. Defaults to the current directory.
   -v, --version        Print the version.
   -h, --help           Print this help.
@@ -90,72 +113,66 @@ Options:
 Examples:
   ${COMMAND} init
   ${COMMAND} init --yes --preset ember
+  ${COMMAND} init --yes --no-values
   ${COMMAND} add button dialog card
+  ${COMMAND} update
   ${COMMAND} check
   ${COMMAND} refresh --set button.size=sm
   ${COMMAND} refresh --open
   ${COMMAND} refresh --preset ember --yes`
 
-/** Whether a person can answer prompts: the shadcn CLI's and this CLI's own. */
+/** Whether a person can answer prompts. */
 const interactive = () => Boolean(process.stdin.isTTY)
 
-/** The shadcn CLI this package depends on: its executable and version. */
-function shadcnCli() {
-  const entry = createRequire(import.meta.url).resolve("shadcn")
-  let dir = path.dirname(entry)
-  while (!existsSync(path.join(dir, "package.json"))) dir = path.dirname(dir)
-  /** @type {{ name: string, version: string, bin: string }} */
-  const pkg = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"))
-  if (pkg.name !== "shadcn") throw new Error(`Found ${pkg.name} where the shadcn CLI should be`)
-  return { bin: path.join(dir, pkg.bin), version: pkg.version }
+/** The registry of this CLI's release, in Hokusai's own format. */
+const ownRegistry = () => registryBase(VERSION)
+
+/**
+ * A registry's item list in the shape the name and preset helpers read: shadcn's item types.
+ * @param {import("./engine/registry.js").Registry} registry
+ * @returns {import("./hokusai.js").RegistryIndex}
+ */
+const indexOf = (registry) => ({
+  items: registry.index.items.map((entry) => ({
+    name: entry.name,
+    type: `registry:${entry.type}`,
+  })),
+})
+
+/**
+ * Where a project's Hokusai comes from: its lock, or for a project still installed through the
+ * shadcn CLI, its components.json; as the registry and paths the project commands read.
+ * @param {string} cwd
+ * @returns {{ lock?: import("./engine/project.js").Lock, registry: string,
+ *   componentsJson: import("./project.js").ComponentsJson } | undefined}
+ */
+function setupOf(cwd) {
+  const lock = readLock(cwd)
+  if (lock) {
+    return {
+      lock,
+      registry: lock.registry,
+      componentsJson: {
+        tsx: lock.project.tsx,
+        tailwind: { css: lock.project.stylesheet },
+        aliases: lock.project.aliases,
+        values: lock.project.values,
+      },
+    }
+  }
+  const componentsJson = readComponentsJson(cwd)
+  const registry = hokusaiRegistry(componentsJson)
+  return componentsJson && registry ? { registry, componentsJson } : undefined
 }
 
 /**
- * Runs the shadcn CLI. Its output goes to the terminal unless `capture` is set, and a person at a
- * terminal answers its prompts.
- * @param {string[]} args
- * @param {{ capture?: boolean }} [options]
- * @returns {Promise<{ code: number, stdout: string, output: string }>}
+ * The project's setup, or a usage error saying to run init.
+ * @param {string} cwd
  */
-function shadcn(args, { capture = false } = {}) {
-  return new Promise((resolve, reject) => {
-    const fixes = new URL("./shadcn-fixes.js", import.meta.url).href
-    const child = spawn(process.execPath, ["--import", fixes, shadcnCli().bin, ...args], {
-      stdio: ["inherit", capture ? "pipe" : "inherit", capture ? "pipe" : "inherit"],
-    })
-    let stdout = ""
-    let output = ""
-    child.stdout?.on("data", (chunk) => {
-      stdout += chunk
-      output += chunk
-    })
-    child.stderr?.on("data", (chunk) => (output += chunk))
-    child.on("error", reject)
-    child.on("close", (code) => resolve({ code: code ?? 1, stdout, output }))
-  })
-}
-
-/**
- * A release's item list.
- * @param {string} url
- * @returns {Promise<import("./hokusai.js").RegistryIndex>}
- */
-async function fetchIndex(url) {
-  let response
-  try {
-    response = await fetch(url)
-  } catch (error) {
-    const reason = error instanceof Error ? (error.cause ?? error).toString() : String(error)
-    throw new UsageError(`Could not reach the Hokusai registry at ${url}: ${reason}`)
-  }
-  if (!response.ok) {
-    throw new UsageError(`Could not read the Hokusai registry at ${url}: HTTP ${response.status}.`)
-  }
-  const index = JSON.parse(await response.text())
-  if (!Array.isArray(index?.items)) {
-    throw new UsageError(`${url} is not a registry: it lists no items.`)
-  }
-  return index
+function requireSetup(cwd) {
+  const setup = setupOf(cwd)
+  if (!setup) throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
+  return setup
 }
 
 /**
@@ -182,6 +199,8 @@ async function confirm(question) {
  *   json?: boolean,
  *   set?: string[],
  *   open?: boolean,
+ *   dryRun?: boolean,
+ *   noValues?: boolean,
  *   cwd?: string,
  * }} Options
  * @typedef {import("./config.js").Catalogue} Catalogue
@@ -201,25 +220,34 @@ function terminalIo() {
 }
 
 /**
- * Writes the project's tokens into its stylesheet: a registry:theme item made from hokusai.json,
- * added as a local file, the way an exported preset installs.
+ * Writes a theme's tokens into the project's stylesheet, merged by PostCSS: its font packages
+ * first, so a failed install leaves the stylesheet as it was.
+ * @param {string} cwd
+ * @param {ReturnType<typeof themeItem>} item
+ */
+function writeTheme(cwd, item) {
+  const { componentsJson } = requireSetup(cwd)
+  const css = componentsJson.tailwind?.css
+  const stylesheet = css ? path.resolve(cwd, css) : undefined
+  if (!stylesheet || !existsSync(stylesheet)) {
+    throw new UsageError(`Found no stylesheet to write the tokens to (${css ?? "none named"}).`)
+  }
+  // Progress goes to stderr: refresh --json prints only its JSON on stdout.
+  ensurePackages(cwd, item.dependencies ?? [], { log: (text) => console.error(text) })
+  const before = readFileSync(stylesheet, "utf8")
+  const after = installCss(before, cssOf(/** @type {any} */ (item)) ?? "", policyFor("theme")).css
+  if (after !== before) writeFileSync(stylesheet, after)
+}
+
+/**
+ * Writes the project's tokens into its stylesheet: a theme made from hokusai.json, the way an
+ * exported preset installs.
  * @param {string} cwd
  * @param {HokusaiConfig} config
  * @param {Catalogue} catalogue
  */
 async function applyTokens(cwd, config, catalogue) {
-  const dir = mkdtempSync(path.join(tmpdir(), "hokusai-tokens-"))
-  try {
-    const file = path.join(dir, "hokusai-project.json")
-    writeFileSync(file, JSON.stringify(themeItem(resolveConfig(config, catalogue), catalogue)))
-    const { code, output } = await shadcn(["add", file, "--yes", "--cwd", cwd], { capture: true })
-    if (code !== 0) {
-      process.stderr.write(output)
-      throw new UsageError("The shadcn CLI could not write the project's tokens.")
-    }
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-  }
+  writeTheme(cwd, themeItem(resolveConfig(config, catalogue), catalogue))
 }
 
 /**
@@ -229,7 +257,7 @@ async function applyTokens(cwd, config, catalogue) {
  * @param {Catalogue} catalogue
  */
 function writeDefaultsModule(cwd, config, catalogue) {
-  const files = projectFiles(cwd, readComponentsJson(cwd) ?? {})
+  const files = projectFiles(cwd, setupOf(cwd)?.componentsJson ?? {})
   mkdirSync(path.dirname(files.defaultsModule), { recursive: true })
   writeFileSync(
     files.defaultsModule,
@@ -305,12 +333,22 @@ async function inBrowser(handlers, page, what) {
  */
 async function init(options) {
   const cwd = path.resolve(options.cwd ?? ".")
-  const baseUrl = releaseBaseUrl(VERSION, process.env.HOKUSAI_REGISTRY_ORIGIN || undefined)
-  const template = registryTemplate(baseUrl)
+  const registryUrl = ownRegistry()
   const config = readComponentsJson(cwd)
-  const current = hokusaiRegistry(config)
+  const lock = readLock(cwd)
+  const current = lock?.registry
   const existing = readConfigFile(cwd)
 
+  if (options.noValues && lock && lock.project.values !== EXTERNAL) {
+    throw new UsageError(structureOnlyAtFirstInit)
+  }
+  // A structure-only install: chosen now, or recorded by the init that set the project up.
+  const external = options.noValues === true || lock?.project.values === EXTERNAL
+  if (external && options.open) {
+    throw new UsageError(
+      `The visual setup (--open) chooses token values, and a structure-only install leaves every value to your own CSS. Run init without --open.`,
+    )
+  }
   if (existing !== undefined && (options.preset || options.config)) {
     throw new UsageError(
       `This project's design system is set in ${CONFIG_FILE}, so init applies it as it is. To change it, run ${COMMAND} refresh ${options.preset ? `--preset ${options.preset}` : `--config ${options.config}`}.`,
@@ -327,12 +365,17 @@ async function init(options) {
   if (options.config && options.preset) {
     throw new UsageError("--config and --preset each choose the setup: pass one.")
   }
+  if (!lock && hokusaiRegistry(config)) {
+    throw new UsageError(
+      `This project was set up through the shadcn CLI (components.json). Run ${COMMAND} migrate once to move it to Hokusai's own install; then init, add and update work here.`,
+    )
+  }
   if (options.open) readBundle()
 
   if (current) {
     const release = releaseOf(current)
     const on = release ? `Hokusai v${release}` : `Hokusai from ${current}`
-    if (current !== template && options.force) {
+    if (current !== registryUrl && options.force) {
       throw new UsageError(
         `This project is on ${on}, and this CLI installs v${VERSION}. hokusai init does not move a project to another release.` +
           (release
@@ -340,11 +383,11 @@ async function init(options) {
             : ""),
       )
     }
-    if (current !== template || (!options.force && !interactive())) {
+    if (current !== registryUrl || (!options.force && !interactive())) {
       console.log(
         `${on} is already set up in ${cwd}. Nothing changed.\n` +
           `Add components with ${COMMAND} add <name>.` +
-          (current === template
+          (current === registryUrl
             ? existing === undefined
               ? `\nTo set Hokusai up again, which resets your stylesheet's tokens to the default preset (or the one --preset names), replaces cn(), writes the default props it recommends to the defaults module and writes ${CONFIG_FILE}, run ${COMMAND} init --force.`
               : `\nTo write your stylesheet's tokens and defaults module again from ${CONFIG_FILE}, run ${COMMAND} init --force.`
@@ -354,7 +397,8 @@ async function init(options) {
     }
   }
 
-  const index = await fetchIndex(indexUrl(template))
+  const registry = await openRegistry(registryUrl)
+  const index = indexOf(registry)
   const presets = presetItems(index)
   const named = options.preset ?? defaultPreset(index) ?? ""
   if (!existing && !options.config && !presets.has(named)) {
@@ -363,12 +407,14 @@ async function init(options) {
     )
   }
 
-  if (config && !options.force) {
+  if ((current || config) && !options.force) {
     const change = current
-      ? existing === undefined
-        ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${named} preset, replaces cn() with Hokusai's, writes the defaults you choose to the defaults module and writes ${CONFIG_FILE}.`
-        : `Hokusai v${VERSION} is already set up here. Setting it up again writes your stylesheet's tokens and the defaults module from ${CONFIG_FILE}, and replaces cn() with Hokusai's.`
-      : `This project already has a shadcn/ui setup. Setting Hokusai up points components.json at Hokusai's style and adds the @hokusai registry, keeping your other registries; replaces cn() with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens.`
+      ? external
+        ? `Hokusai v${VERSION} is already set up here, structure only. Setting it up again writes the structure to your stylesheet, replaces cn() with Hokusai's, writes the defaults ${existing === undefined ? "you choose" : `from ${CONFIG_FILE}`} to the defaults module${existing === undefined ? ` and writes ${CONFIG_FILE}` : ""}. Your token values stay as they are.`
+        : existing === undefined
+          ? `Hokusai v${VERSION} is already set up here. Setting it up again resets the tokens in your stylesheet to the ${named} preset, replaces cn() with Hokusai's, writes the defaults you choose to the defaults module and writes ${CONFIG_FILE}.`
+          : `Hokusai v${VERSION} is already set up here. Setting it up again writes your stylesheet's tokens and the defaults module from ${CONFIG_FILE}, and replaces cn() with Hokusai's.`
+      : `This project already has a shadcn/ui setup. Setting Hokusai up leaves components.json and your other registries as they are; replaces cn() with Hokusai's; and replaces the theme variables in your stylesheet with Hokusai's tokens.`
     const keep = "Your components stay as they are."
     if (!interactive()) {
       throw new UsageError(
@@ -381,7 +427,7 @@ async function init(options) {
     }
   }
 
-  const catalogue = await fetchCatalogue(template, cwd)
+  const catalogue = await fetchCatalogue(registryUrl, cwd)
   /** @type {HokusaiConfig} */
   let project
   if (existing !== undefined) {
@@ -396,7 +442,7 @@ async function init(options) {
       const { io, close } = terminalIo()
       try {
         chosen = await askSetup(io, catalogue, named, {
-          visual: canServeSetup(),
+          visual: canServeSetup() && !external,
         })
       } finally {
         close()
@@ -408,7 +454,7 @@ async function init(options) {
           session: { mode: "setup", release: VERSION, preset: named },
           accept: (body) =>
             checkedConfig(
-              { ...sentConfig(body), $schema: schemaUrl(template) },
+              { ...sentConfig(body), $schema: schemaUrl(registryUrl) },
               catalogue,
               "The setup",
             ),
@@ -424,37 +470,56 @@ async function init(options) {
       project = chosen ?? recommendedConfig(catalogue, named)
     }
   }
-  project = { ...project, $schema: schemaUrl(template) }
+  project = { ...project, $schema: schemaUrl(registryUrl) }
   const item = presets.get(project.preset)
   if (!item) throw new UsageError(`Unknown preset in ${CONFIG_FILE}: ${project.preset}.`)
-
-  const { code } = await shadcn([
-    "init",
-    `${baseUrl}/${item}.json`,
-    "--yes",
-    "--no-reinstall",
-    ...(config ? ["--force"] : []),
-    "--cwd",
-    cwd,
-  ])
-  if (code !== 0) return code
-  if (hokusaiRegistry(readComponentsJson(cwd)) !== template) {
-    throw new UsageError("The shadcn CLI stopped before it recorded Hokusai in components.json.")
+  if (external && overridesTokens(project, catalogue)) {
+    throw new UsageError(
+      `${options.config ?? CONFIG_FILE} sets token values ("tokens"), and a structure-only install leaves every value to your own CSS. Nothing changed. Set those values in your CSS, and take "tokens" out of ${options.config ?? CONFIG_FILE}.`,
+    )
   }
-  if (overridesTokens(project, catalogue)) await applyTokens(cwd, project, catalogue)
+
+  const installed = await setUp(
+    cwd,
+    { registry: registryUrl, base: item },
+    {
+      force: Boolean(options.force || current || config),
+      values: external ? EXTERNAL : undefined,
+      log: (text) => console.log(text),
+      ask: interactive() ? confirm : undefined,
+    },
+  )
+  console.log(describeInstall(installed, componentsOf(cwd)))
+  if (!external && overridesTokens(project, catalogue)) await applyTokens(cwd, project, catalogue)
   const files = writeDefaultsModule(cwd, project, catalogue)
   writeConfigFile(cwd, project, catalogue)
 
   const written = [CONFIG_FILE, files.stylesheet, files.defaultsModule]
     .filter((file) => file !== undefined)
     .map((file) => path.relative(cwd, path.resolve(cwd, file)))
+  // A structure-only project's stylesheet holds no value hokusai.json gives.
+  const generated = written.slice(external ? 2 : 1)
   console.log(
-    `\nHokusai is set up on the ${project.preset} preset${existing === undefined ? "" : `, as ${CONFIG_FILE} says`}.\n` +
-      `${CONFIG_FILE} is your design system's source of truth; ${written.slice(1).join(" and ")} are generated from it. Commit them together:\n` +
-      written.map((file) => `  ${file}`).join("\n"),
+    `\nHokusai is set up on the ${project.preset} preset${external ? ", structure only" : ""}${existing === undefined ? "" : `, as ${CONFIG_FILE} says`}.\n` +
+      `${CONFIG_FILE} is your design system's source of truth; ${generated.join(" and ")} ${generated.length === 1 ? "is" : "are"} generated from it. ${LOCK_FILE} records what Hokusai installed. Commit them together:\n` +
+      [...written, LOCK_FILE].map((file) => `  ${file}`).join("\n"),
   )
+  if (external) console.log(`\n${structureOnlyNote(componentsOf(cwd))}`)
   return 0
 }
+
+/**
+ * What a structure-only project's own CSS has to do, after init.
+ * @param {string} stylesheet
+ */
+const structureOnlyNote = (stylesheet) =>
+  `${stylesheet} has Hokusai's token mapping, motion and utilities, and no token values: your own CSS defines them, every custom property a preset sets on :root (and .dark, for a dark mode), and loads the typefaces they name. ${COMMAND} check leaves them to you. The tokens are listed at https://github.com/${REPOSITORY}/blob/v${VERSION}/docs/configuration.md#structure-only-installs`
+
+/**
+ * The stylesheet a project's lock names, for messages.
+ * @param {string} cwd
+ */
+const componentsOf = (cwd) => readLock(cwd)?.project.stylesheet ?? "the stylesheet"
 
 /**
  * Adds Hokusai items by name from the release the project is set up with. Files that differ
@@ -465,14 +530,12 @@ async function init(options) {
 async function add(names, options) {
   if (names.length === 0) throw new UsageError(`Name the items to add: ${COMMAND} add button`)
   const cwd = path.resolve(options.cwd ?? ".")
-  const template = hokusaiRegistry(readComponentsJson(cwd))
-  if (!template) {
-    throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
-  }
-  const index = await fetchIndex(indexUrl(template))
+  const lock = requireLock(cwd)
+  const registry = await openRegistry(lock.registry)
+  const index = indexOf(registry)
   const { items, errors } = resolveItems(names, index, process.cwd())
   if (errors.length) {
-    const release = releaseOf(template)
+    const release = releaseOf(lock.registry)
     const list = `https://github.com/${REPOSITORY}/blob/${release ? `v${release}` : "main"}/README.md`
     throw new UsageError(
       `${errors.join("\n")}\nNothing changed. Hokusai's items are listed at ${list}`,
@@ -492,6 +555,9 @@ async function add(names, options) {
         isThemeFile(path.resolve(process.cwd(), name)),
     ),
   ]
+  if (lock.project.values === EXTERNAL && presetArgs.length) {
+    throw new UsageError(noPresetValues(presetArgs))
+  }
   if (project !== undefined && presetArgs.length) {
     const [shipped] = shippedPresets
     const change = shipped
@@ -502,12 +568,38 @@ async function add(names, options) {
     )
   }
 
-  const catalogue = project !== undefined ? await fetchCatalogue(template, cwd) : undefined
+  const catalogue = project !== undefined ? await fetchCatalogue(lock.registry, cwd) : undefined
   const config = catalogue && checkedConfig(project, catalogue, path.join(cwd, CONFIG_FILE))
 
-  const flags = [...(options.overwrite ? ["--overwrite"] : []), "--cwd", cwd]
-  const code = await addItems(items, flags, options)
-  if (code !== 0) return code
+  const files = items.filter((each) => !each.startsWith("@hokusai/"))
+  const named = items.filter((each) => each.startsWith("@hokusai/")).map((each) => each.slice(9))
+  for (const file of files) {
+    const item = JSON.parse(readFileSync(path.resolve(process.cwd(), file), "utf8"))
+    if (item?.type !== "registry:theme") {
+      throw new UsageError(
+        `${file} is not an exported preset (a registry:theme item). Nothing changed.`,
+      )
+    }
+    if (options.dryRun) {
+      console.log(`Would write ${file}'s tokens to ${lock.project.stylesheet}.`)
+      continue
+    }
+    writeTheme(cwd, item)
+    console.log(`Wrote ${file}'s tokens to ${lock.project.stylesheet}.`)
+  }
+  if (named.length) {
+    const summary = await installItems(cwd, named, {
+      overwrite: options.overwrite,
+      dryRun: options.dryRun,
+      log: (text) => console.log(text),
+      ask: interactive() ? confirm : undefined,
+    })
+    console.log(describeInstall(summary, lock.project.stylesheet))
+    if (lock.project.framework === "astro" && summary.created.length && !options.dryRun) {
+      console.log(`\n${ASTRO_ISLANDS}`)
+    }
+  }
+  if (options.dryRun) return 0
   if (catalogue && config) keepDefaultsModule(cwd, config, catalogue)
   else if (presetArgs.length) {
     console.log(
@@ -516,6 +608,10 @@ async function add(names, options) {
   }
   return 0
 }
+
+/** How an Astro project renders Hokusai's components, said after an add. */
+const ASTRO_ISLANDS =
+  "In an .astro file these render as static HTML. Give an interactive one a client directive, such as <Switch client:load />, so it hydrates. Each component an .astro file renders is its own island, so compose compound components (a Dialog and its parts, Tabs, a Select) inside a React component and render that one with the directive."
 
 /**
  * Whether a local registry item file is a theme: an exported preset.
@@ -538,7 +634,7 @@ function isThemeFile(file) {
  * @param {Catalogue} catalogue
  */
 function keepDefaultsModule(cwd, config, catalogue) {
-  const files = projectFiles(cwd, readComponentsJson(cwd) ?? {})
+  const files = projectFiles(cwd, setupOf(cwd)?.componentsJson ?? {})
   const expected = defaultsModuleText(resolveConfig(config, catalogue), catalogue, files.typescript)
   const where = path.relative(cwd, files.defaultsModule)
   if (!existsSync(files.defaultsModule)) {
@@ -552,35 +648,152 @@ function keepDefaultsModule(cwd, config, catalogue) {
 }
 
 /**
- * Runs the shadcn CLI's add, asking before it overwrites a changed file at a terminal and
- * refusing to overwrite one without a terminal unless --overwrite says so.
- * @param {string[]} items
- * @param {string[]} flags
+ * Moves the project to this CLI's release, merging Hokusai's changes into the person's.
  * @param {Options} options
  */
-async function addItems(items, flags, options) {
-  if (interactive()) return (await shadcn(["add", ...items, ...flags])).code
-
-  // Without a terminal the shadcn CLI cannot ask before it overwrites a file, and quits at the
-  // question having written nothing. So check first, and change nothing if a file would be lost.
-  if (!options.overwrite) {
-    const dryRun = await shadcn(["add", ...items, "--dry-run", "--yes", ...flags], {
-      capture: true,
-    })
-    if (dryRun.code !== 0) {
-      process.stderr.write(dryRun.output)
-      return dryRun.code
-    }
-    const overwrites = dryRunOverwrites(dryRun.stdout)
-    if (overwrites.length) {
-      throw new UsageError(
-        `These files differ from Hokusai's, and adding would overwrite them:\n` +
-          overwrites.map((file) => `  - ${file}`).join("\n") +
-          `\nNothing changed. Run the command in a terminal to choose file by file, or add --overwrite to replace them.`,
-      )
-    }
+async function update(options) {
+  const cwd = path.resolve(options.cwd ?? ".")
+  const lock = requireLock(cwd)
+  const target = ownRegistry()
+  const tokensOwned = readConfigFile(cwd) !== undefined
+  const summary = await updateProject(cwd, target, {
+    yes: options.yes,
+    overwrite: options.overwrite,
+    dryRun: options.dryRun,
+    tokensOwned,
+    log: (text) => console.log(text),
+    ask: interactive() ? confirm : undefined,
+  })
+  if (options.json) {
+    console.log(JSON.stringify(summary, null, 2))
+    return 0
   }
-  return (await shadcn(["add", ...items, "--yes", ...flags])).code
+  if (summary.nothing) {
+    console.log(
+      `Hokusai v${lock.release} is already this CLI's release, and every file is as it installed it. Nothing changed.`,
+    )
+    return 0
+  }
+  const lines = [
+    `Hokusai v${summary.from} -> v${summary.to}:`,
+    `  ${summary.replaced.length} file${summary.replaced.length === 1 ? "" : "s"} you did not change take the new release's text`,
+    `  ${summary.merged.length} file${summary.merged.length === 1 ? "" : "s"} you changed get Hokusai's changes merged in${summary.merged.length ? `: ${summary.merged.join(", ")}` : ""}`,
+  ]
+  if (summary.created.length) lines.push(`  new: ${summary.created.join(", ")}`)
+  if (summary.newItems.length)
+    lines.push(`  items the release now requires: ${summary.newItems.join(", ")}`)
+  if (summary.conflicts.length) {
+    lines.push(
+      `  ${summary.conflicts.length} file${summary.conflicts.length === 1 ? "" : "s"} where your change and Hokusai's touch the same lines stay as you have them${options.overwrite ? " (--overwrite: taking Hokusai's)" : ""}: ${summary.conflicts.map((each) => each.path).join(", ")}`,
+    )
+  }
+  if (summary.deleted.length)
+    lines.push(`  removed (Hokusai no longer ships them): ${summary.deleted.join(", ")}`)
+  if (summary.gone.length)
+    lines.push(`  items the release no longer has: ${summary.gone.join(", ")}`)
+  if (summary.keptDropped.length)
+    lines.push(
+      `  kept, as you changed them, though Hokusai no longer ships them: ${summary.keptDropped.join(", ")}`,
+    )
+  if (summary.keptDeleted.length)
+    lines.push(`  you deleted, so stay deleted: ${summary.keptDeleted.join(", ")}`)
+  if (summary.css.changed) lines.push(`  ${lock.project.stylesheet}: merged`)
+  if (summary.packages.length) lines.push(`  packages: ${summary.packages.join(", ")}`)
+  console.log(lines.join("\n"))
+  if (!summary.applied) {
+    console.log(
+      `\nNothing changed.${options.dryRun ? "" : ` To apply, run ${COMMAND} update --yes${interactive() ? ", or answer yes" : ""}.`}`,
+    )
+    return 0
+  }
+  if (tokensOwned) {
+    // The release's presets may have moved: write the tokens hokusai.json resolves to now,
+    // unless the project's own CSS holds its values.
+    const catalogue = await fetchCatalogue(target, cwd)
+    const config = checkedConfig(readConfigFile(cwd), catalogue, path.join(cwd, CONFIG_FILE))
+    if (lock.project.values !== EXTERNAL)
+      await applyTokens(cwd, { ...config, $schema: schemaUrl(target) }, catalogue)
+    writeDefaultsModule(cwd, config, catalogue)
+    writeConfigFile(cwd, { ...config, $schema: schemaUrl(target) }, catalogue)
+  }
+  console.log("\nUpdated. Commit the changes with hokusai-lock.json.")
+  return 0
+}
+
+/**
+ * Removes items the project no longer uses.
+ * @param {string[]} names
+ * @param {Options} options
+ */
+async function remove(names, options) {
+  if (names.length === 0) throw new UsageError(`Name the items to remove: ${COMMAND} remove button`)
+  const cwd = path.resolve(options.cwd ?? ".")
+  const summary = await removeItems(
+    cwd,
+    names.map((name) => name.replace(/^@hokusai\//, "")),
+    { force: options.force, dryRun: options.dryRun },
+  )
+  const lines = [`${options.dryRun ? "Would remove" : "Removed"} ${summary.items.join(", ")}.`]
+  if (summary.deleted.length) lines.push(`  deleted: ${summary.deleted.join(", ")}`)
+  if (summary.kept.length)
+    lines.push(`  kept, as you changed them: ${summary.kept.join(", ")} (--force deletes them)`)
+  if (summary.cssChanged)
+    lines.push(
+      `  their CSS is out of the stylesheet${summary.cssKept.length ? `, but for ${summary.cssKept.length} value(s) you changed` : ""}`,
+    )
+  if (summary.unusedPackages.length) {
+    lines.push(
+      `  no Hokusai item uses ${summary.unusedPackages.join(", ")} now; uninstall them if your code does not either`,
+    )
+  }
+  console.log(lines.join("\n"))
+  return 0
+}
+
+/**
+ * Moves a project installed through the shadcn CLI to Hokusai's own install, then checks that
+ * the result needs nothing from a fresh install.
+ * @param {Options} options
+ */
+async function migrate(options) {
+  const cwd = path.resolve(options.cwd ?? ".")
+  const summary = await migrateProject(cwd, { dryRun: options.dryRun })
+  if ("already" in summary) {
+    console.log(`This project already installs Hokusai with ${LOCK_FILE}. Nothing changed.`)
+    return 0
+  }
+  const lines = [
+    `${options.dryRun ? "Would record" : "Recorded"} Hokusai v${summary.release} (${summary.items.length} items) in ${LOCK_FILE}${summary.format === "shadcn" ? ", reading the release's shadcn registry" : ""}.`,
+  ]
+  if (summary.normalized.length) {
+    lines.push(
+      `  ${summary.normalized.length} file${summary.normalized.length === 1 ? "" : "s"} kept a "use client" line the shadcn CLI strips from the others in this project: ${options.dryRun ? "would drop" : "dropped"} it, as Hokusai's install does`,
+    )
+  }
+  if (summary.edited.length) {
+    lines.push(
+      `  ${summary.edited.length} file${summary.edited.length === 1 ? "" : "s"} you changed, recorded as your changes (update merges into them): ${summary.edited.join(", ")}`,
+    )
+  }
+  if (summary.partial.length)
+    lines.push(
+      `  partly installed, ${COMMAND} add restores the rest: ${summary.partial.join(", ")}`,
+    )
+  lines.push(`  components.json: ${options.dryRun ? "would be " : ""}${summary.componentsJson}`)
+  lines.push(`  the shadcn package: ${summary.shadcnPackage}`)
+  if (summary.shadcnKept.length) {
+    lines.push(
+      `  shadcn stays, as this project still uses it beyond Hokusai:\n${summary.shadcnKept.map((why) => `    - ${why}`).join("\n")}`,
+    )
+  }
+  console.log(lines.join("\n"))
+  if (options.dryRun) return 0
+  const verified = await verifyProject(cwd)
+  const missing = verified.files.filter((file) => file.state === "missing")
+  console.log(
+    `\nChecked: ${verified.items} items, ${missing.length} missing file(s), ${verified.missingCss.length} missing stylesheet value(s).`,
+  )
+  return 0
 }
 
 /**
@@ -589,13 +802,9 @@ async function addItems(items, flags, options) {
  */
 async function check(options) {
   const cwd = path.resolve(options.cwd ?? ".")
-  const componentsJson = readComponentsJson(cwd)
-  const template = hokusaiRegistry(componentsJson)
-  if (!componentsJson || !template) {
-    throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
-  }
-  const catalogue = await fetchCatalogue(template, cwd)
-  const report = checkProject(cwd, componentsJson, template, catalogue)
+  const { componentsJson, registry } = requireSetup(cwd)
+  const catalogue = await fetchCatalogue(registry, cwd)
+  const report = checkProject(cwd, componentsJson, registry, catalogue)
   const failed = report.errors.length > 0 || (options.strict === true && report.warnings.length > 0)
   if (options.json) console.log(JSON.stringify({ ok: !failed, ...report }, null, 2))
   else console.log(formatReport(report, options.strict === true))
@@ -660,10 +869,12 @@ function presetProposal(value, current, catalogue) {
  */
 async function refresh(options) {
   const cwd = path.resolve(options.cwd ?? ".")
-  const componentsJson = readComponentsJson(cwd)
-  const template = hokusaiRegistry(componentsJson)
-  if (!componentsJson || !template) {
-    throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
+  const { componentsJson, registry, lock } = requireSetup(cwd)
+  const external = lock?.project.values === EXTERNAL
+  if (external && options.open) {
+    throw new UsageError(
+      `The visual review (--open) changes token values, and this project keeps them in its own CSS (a structure-only install). Change its defaults with --set, such as --set button.size=sm.`,
+    )
   }
   if (options.open) {
     if (options.json || options.yes) {
@@ -672,19 +883,16 @@ async function refresh(options) {
       )
     }
     // The page is this CLI's own build: it shows only this release's presets and defaults.
-    const own = registryTemplate(
-      releaseBaseUrl(VERSION, process.env.HOKUSAI_REGISTRY_ORIGIN || undefined),
-    )
-    if (template !== own) {
-      const release = releaseOf(template)
+    if (registry !== ownRegistry()) {
+      const release = releaseOf(registry)
       throw new UsageError(
-        `This project is on ${release ? `Hokusai v${release}` : `Hokusai from ${template}`}, and this CLI's visual review is v${VERSION}'s.` +
+        `This project is on ${release ? `Hokusai v${release}` : `Hokusai from ${registry}`}, and this CLI's visual review is v${VERSION}'s.` +
           (release ? ` Run ${COMMAND}@${release} refresh --open.` : ""),
       )
     }
     readBundle()
   }
-  const catalogue = await fetchCatalogue(template, cwd)
+  const catalogue = await fetchCatalogue(registry, cwd)
   const files = projectFiles(cwd, componentsJson)
   const existing = readConfigFile(cwd)
 
@@ -693,6 +901,11 @@ async function refresh(options) {
   /** @type {Parameters<typeof formatPlan>[1]["adopted"]} */
   let adopted
   if (existing === undefined) {
+    if (external) {
+      throw new UsageError(
+        `This project is a structure-only install with no ${CONFIG_FILE}, so refresh has no preset or defaults to start from. Run ${COMMAND} init --force to write ${CONFIG_FILE} again. Nothing changed.`,
+      )
+    }
     const adoption = adoptProject(files, catalogue)
     current = adoption.config
     adopted = {
@@ -735,14 +948,19 @@ async function refresh(options) {
   /** @param {Partial<HokusaiConfig>} proposal */
   const finished = (proposal, source = "The proposal") =>
     normalizeConfig(
-      { ...checkedConfig(proposal, catalogue, source), $schema: schemaUrl(template) },
+      { ...checkedConfig(proposal, catalogue, source), $schema: schemaUrl(registry) },
       catalogue,
     )
   next = finished(next)
+  if (external && (next.preset !== current.preset || overridesTokens(next, catalogue))) {
+    throw new UsageError(
+      `This project keeps its token values in its own CSS (a structure-only install, "values": "external" in ${LOCK_FILE}), so refresh changes its defaults only: a preset and token values are yours to set there. Nothing changed.`,
+    )
+  }
 
   if (!files.stylesheet || !existsSync(files.stylesheet)) {
     throw new UsageError(
-      `components.json names no stylesheet Hokusai can find (tailwind.css${files.stylesheet ? `: ${path.relative(cwd, files.stylesheet)}` : ""}), so refresh cannot write the tokens. Nothing changed.`,
+      `Found no stylesheet to write the tokens to${files.stylesheet ? ` (${path.relative(cwd, files.stylesheet)})` : ""}, so refresh cannot write the tokens. Nothing changed.`,
     )
   }
   const from = resolveConfig(current, catalogue)
@@ -796,13 +1014,13 @@ async function refresh(options) {
     }
   }
   const work = adopted !== undefined || changes.length > 0 || drift.length > 0 || schemaChanged
-  const written = [CONFIG_FILE, files.stylesheet, files.defaultsModule]
+  const written = [CONFIG_FILE, ...(external ? [] : [files.stylesheet]), files.defaultsModule]
     .filter((file) => file !== undefined)
     .map((file) => path.relative(cwd, path.resolve(cwd, /** @type {string} */ (file))))
 
   /** @param {boolean} applied */
   const report = (applied) => ({
-    release: releaseOf(template) ?? template,
+    release: releaseOf(registry) ?? registry,
     adopted: adopted !== undefined,
     applied,
     changes,
@@ -851,7 +1069,10 @@ async function refresh(options) {
     return 0
   }
 
-  if (driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module"))) {
+  if (
+    !external &&
+    driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module"))
+  ) {
     await applyTokens(cwd, next, catalogue)
   }
   const module = defaultsModuleText(to, catalogue, files.typescript)
@@ -876,24 +1097,23 @@ async function refresh(options) {
  */
 async function showConfig(options) {
   const cwd = path.resolve(options.cwd ?? ".")
-  const componentsJson = readComponentsJson(cwd)
-  const template = hokusaiRegistry(componentsJson)
-  if (!componentsJson || !template) {
-    throw new UsageError(`Hokusai is not set up in ${cwd}. Run ${COMMAND} init first.`)
-  }
+  const { registry, lock } = requireSetup(cwd)
+  const external = lock?.project.values === EXTERNAL
   const existing = readConfigFile(cwd)
   if (existing === undefined) {
     throw new UsageError(
       `This project has no ${CONFIG_FILE}. Run ${COMMAND} refresh to adopt its current setup.`,
     )
   }
-  const catalogue = await fetchCatalogue(template, cwd)
+  const catalogue = await fetchCatalogue(registry, cwd)
   const config = checkedConfig(existing, catalogue, path.join(cwd, CONFIG_FILE))
   const { defaults, ...tokens } = resolveConfig(config, catalogue)
   if (options.json) {
+    // A structure-only project's token values are its own CSS's, not the preset's.
+    const values = external ? { values: EXTERNAL } : { tokens }
     console.log(
       JSON.stringify(
-        { release: releaseOf(template) ?? template, config, tokens, defaults },
+        { release: releaseOf(registry) ?? registry, config, ...values, defaults },
         null,
         2,
       ),
@@ -905,7 +1125,9 @@ async function showConfig(options) {
     0,
   )
   const lines = [
-    `Hokusai v${releaseOf(template) ?? "?"}, the ${config.preset} preset with ${overrides} token value${overrides === 1 ? "" : "s"} of its own.`,
+    external
+      ? `Hokusai v${releaseOf(registry) ?? "?"}, structure only: the project's own CSS sets every token value.`
+      : `Hokusai v${releaseOf(registry) ?? "?"}, the ${config.preset} preset with ${overrides} token value${overrides === 1 ? "" : "s"} of its own.`,
     "",
     "Defaults:",
   ]
@@ -942,6 +1164,8 @@ export async function main(argv) {
         set: { type: "string", multiple: true },
         open: { type: "boolean" },
         overwrite: { type: "boolean", short: "o" },
+        "dry-run": { type: "boolean" },
+        "no-values": { type: "boolean" },
         cwd: { type: "string", short: "c" },
         version: { type: "boolean", short: "v" },
         help: { type: "boolean", short: "h" },
@@ -949,7 +1173,7 @@ export async function main(argv) {
     })
     const [command, ...rest] = positionals
     if (values.version) {
-      console.log(`hokusai ${VERSION} (Hokusai v${VERSION}, shadcn ${shadcnCli().version})`)
+      console.log(`hokusai ${VERSION} (Hokusai v${VERSION})`)
       return 0
     }
     if (values.help || !command || command === "help") {
@@ -967,6 +1191,8 @@ export async function main(argv) {
         "json",
         "set",
         "open",
+        "dry-run",
+        "no-values",
       ]).filter((option) => values[option] !== undefined && !allowed.includes(option))
       if (others.length) {
         throw new UsageError(
@@ -976,12 +1202,28 @@ export async function main(argv) {
     }
     if (command === "init") {
       if (rest.length) throw new UsageError(`init takes no items. To add some, run ${COMMAND} add.`)
-      only("init", ["preset", "yes", "config", "force", "open"])
-      return await init(values)
+      only("init", ["preset", "yes", "config", "force", "open", "no-values"])
+      return await init({ ...values, noValues: values["no-values"] })
     }
+    const options = { ...values, dryRun: values["dry-run"] }
     if (command === "add") {
-      only("add", ["overwrite"])
-      return await add(rest, values)
+      only("add", ["overwrite", "dry-run"])
+      return await add(rest, options)
+    }
+    if (command === "update") {
+      if (rest.length)
+        throw new UsageError("update takes no items: it updates everything Hokusai installed.")
+      only("update", ["yes", "overwrite", "dry-run", "json"])
+      return await update(options)
+    }
+    if (command === "remove") {
+      only("remove", ["force", "dry-run"])
+      return await remove(rest, options)
+    }
+    if (command === "migrate") {
+      if (rest.length) throw new UsageError("migrate takes no arguments.")
+      only("migrate", ["dry-run"])
+      return await migrate(options)
     }
     if (command === "check") {
       if (rest.length) throw new UsageError("check takes no arguments.")

@@ -16,6 +16,7 @@ import {
   ChipBlock,
   StepperBlock,
   InputGroupBlock,
+  NativeSelectBlock,
   AnimatedGridPatternBlock,
   AspectRatioBlock,
   AuroraTextBlock,
@@ -93,6 +94,7 @@ export const batches: Record<number, string> = {
   4: "Batch 4",
   5: "Batch 5",
   6: "Batch 6",
+  7: "Batch 7",
 }
 
 export interface Entry {
@@ -717,6 +719,14 @@ export const catalogue: readonly Entry[] = [
     batch: 6,
     wide: true,
     Demo: ChartBlock,
+  },
+  {
+    slug: "native-select",
+    title: "Native select",
+    summary: "One choice in the browser's own picker, for phones, dense forms and filters.",
+    group: "Forms",
+    batch: 7,
+    Demo: NativeSelectBlock,
   },
 ]
 

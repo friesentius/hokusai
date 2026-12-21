@@ -85,7 +85,7 @@ export const componentEntries: readonly ComponentEntry[] = [
     id: "input",
     title: "Input",
     group: "Forms",
-    note: "Text fields, textareas, select triggers and comboboxes. The fill and resting shadow also reach checkboxes, radios and switches.",
+    note: "Text fields, textareas, select triggers, native selects and comboboxes. The fill and resting shadow also reach checkboxes, radios and switches.",
     tokens: ["input-radius", "input-background", "input-shadow"],
     Controls: InputTokens,
     defaults: "input",

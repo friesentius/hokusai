@@ -589,6 +589,7 @@
         "Composer",
         "Input",
         "InputGroup",
+        "NativeSelect",
         "OneTimeCodeInputSlot",
         "PromptBar",
         "SelectTrigger",
@@ -600,7 +601,7 @@
       "group": "component",
       "kind": "color",
       "perMode": false,
-      "description": "Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off.",
+      "description": "Fill of form fields: inputs, textareas, native selects, comboboxes, unticked checkboxes and radios, and switches that are off.",
       "fallback": "transparent",
       "elements": [
         "Checkbox",
@@ -609,6 +610,7 @@
         "Composer",
         "Input",
         "InputGroup",
+        "NativeSelect",
         "OneTimeCodeInputSlot",
         "PromptBar",
         "RadioGroupItem",
@@ -622,7 +624,7 @@
       "group": "component",
       "kind": "shadow",
       "perMode": false,
-      "description": "Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches.",
+      "description": "Resting shadow of form fields: inputs, textareas, native selects, comboboxes, checkboxes, radios and switches.",
       "fallback": "var(--elevation-control)",
       "elements": [
         "Checkbox",
@@ -631,6 +633,7 @@
         "Composer",
         "Input",
         "InputGroup",
+        "NativeSelect",
         "OneTimeCodeInputSlot",
         "PromptBar",
         "RadioGroupItem",
@@ -1800,7 +1803,7 @@
         "size": {
           "type": "enum",
           "label": "Size",
-          "description": "The height of text fields.",
+          "description": "The height of text fields and native selects.",
           "values": [
             "sm",
             "default",
@@ -1813,7 +1816,8 @@
           },
           "stock": "default",
           "elements": [
-            "Input"
+            "Input",
+            "NativeSelect"
           ]
         }
       }

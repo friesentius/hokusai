@@ -33,7 +33,7 @@ The preset columns are what `init` recommends for each preset; a project's own `
 ## What each default sets
 
 - **`button.size`** (`<Button>`): The height and padding of buttons with a text label. `icon`, `icon-sm`, `icon-lg` carry meaning per instance and are never an override.
-- **`input.size`** (`<Input>`): The height of text fields.
+- **`input.size`** (`<Input>`, `<NativeSelect>`): The height of text fields and native selects.
 - **`select.size`** (`<SelectTrigger>`): The height of a select's trigger.
 - **`switch.size`** (`<Switch>`): The size of switches.
 - **`toggle-group.variant`** (`<ToggleGroup>`): Toggles on a tinted track, or outlined.

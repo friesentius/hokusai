@@ -1634,6 +1634,28 @@
       "css": "7ff6d990b77aa813"
     },
     {
+      "name": "native-select",
+      "type": "ui",
+      "title": "Native select",
+      "description": "A styled native select in the Input's sizes and tokens: the browser's and phone's own picker, letter type-ahead and option groups, labelled and validated by a Field.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "native-select.tsx",
+          "sha": "da6888867cee3a93"
+        }
+      ],
+      "css": "f64bbfa300ac42dc"
+    },
+    {
       "name": "skill",
       "type": "item",
       "title": "Hokusai agent skill",
@@ -1643,12 +1665,12 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "3c928bc96524caf2"
+          "sha": "0930cf522ab8b41e"
         },
         {
           "root": "project",
           "path": ".claude/skills/hokusai/references/tokens.md",
-          "sha": "84b6d8c5812238f7"
+          "sha": "63c5e82e18e1fd29"
         },
         {
           "root": "project",
@@ -1658,7 +1680,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/references/defaults.md",
-          "sha": "62247ffecd9ebdea"
+          "sha": "d6f2d215ce756779"
         }
       ]
     },

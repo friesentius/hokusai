@@ -826,6 +826,17 @@ export const sourceItems: SourceItem[] = [
     css: "registry/hokusai/ui/chart.css",
   },
   {
+    name: "native-select",
+    type: "registry:ui",
+    title: "Native select",
+    description:
+      "A styled native select in the Input's sizes and tokens: the browser's and phone's own picker, letter type-ahead and option groups, labelled and validated by a Field.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/native-select.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/native-select.css",
+  },
+  {
     name: "skill",
     type: "registry:item",
     title: "Hokusai agent skill",

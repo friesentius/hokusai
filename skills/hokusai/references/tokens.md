@@ -6,7 +6,7 @@ Every token is a CSS custom property (`--name`). Override any of them on `:root`
 
 ## Colour
 
-Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities (`bg-card`, `text-muted-foreground`, `border-input`, `bg-primary/90`). Never use Tailwind's palette (`bg-zinc-900`) or literal colours in components.
+Set per mode in `:root` and `.dark`, and per named theme in its `[data-theme]` block. Use them through Tailwind colour utilities (`bg-card`, `text-muted-foreground`, `border-input`, `bg-primary/90`). Never use Tailwind's palette (`bg-zinc-900`) or literal colours in components.
 
 | Token | Use | Meaning |
 | --- | --- | --- |
@@ -30,6 +30,8 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 | `--success-foreground` | `bg-success-foreground` `text-success-foreground` `border-success-foreground` | Text on success. |
 | `--warning` | `bg-warning` `text-warning` `border-warning` | Cautionary status that needs attention but is not an error. |
 | `--warning-foreground` | `bg-warning-foreground` `text-warning-foreground` `border-warning-foreground` | Text on warning. |
+| `--info` | `bg-info` `text-info` `border-info` | Informational status that needs no action and is neither good nor bad: submitted, in review, scheduled. |
+| `--info-foreground` | `bg-info-foreground` `text-info-foreground` `border-info-foreground` | Text on info. |
 | `--border` | `bg-border` `text-border` `border-border` | Hairlines and outlines of surfaces, dividers. |
 | `--input` | `bg-input` `text-input` `border-input` | Borders of form fields, a step stronger than border. |
 | `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface. |
@@ -43,7 +45,7 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 
 ## Elevation
 
-Shadows by role, set per mode. Pick by what the surface is, not by how big the shadow looks.
+Shadows by role, set per mode and per named theme. Pick by what the surface is, not by how big the shadow looks.
 
 | Token | Use | Meaning |
 | --- | --- | --- |
@@ -114,10 +116,10 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | --- | --- | --- | --- |
 | `--button-radius` | `rounded-button` | `calc(var(--radius) * 0.8)` | Corner radius of buttons, and of a table's sort buttons. |
 | `--button-shadow` | `shadow-button` | `var(--elevation-control)` | Resting shadow of filled and outline buttons. |
-| `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive). |
+| `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive, success, warning). |
 | `--input-radius` | `rounded-input` `rounded-combobox-inset` | `calc(var(--radius) * 0.8)` | Corner radius of text fields and select triggers: inputs, textareas, selects and comboboxes. A combobox's chips and buttons sit one spacing unit inside, with corners that much tighter. |
-| `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off. |
-| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches. |
+| `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, native selects, comboboxes, unticked checkboxes and radios, and switches that are off. |
+| `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, native selects, comboboxes, checkboxes, radios and switches. |
 | `--checkbox-radius` | `rounded-checkbox` | `min(calc(var(--radius) * 0.5), calc(var(--spacing) * 1.25))` | Corner radius of checkboxes. The default follows --radius but stays short of round, so a checkbox never reads as a radio. |
 | `--radio-radius` | `rounded-radio` | `9999px` | Corner radius of radio buttons. Round in every preset, which keeps a radio apart from a checkbox. |
 | `--switch-radius` | `rounded-switch` | `calc(var(--radius) * 9999)` | Corner radius of switch tracks and thumbs: round in rounded presets, square in square ones. |

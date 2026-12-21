@@ -16,6 +16,7 @@ import {
   ChipBlock,
   StepperBlock,
   InputGroupBlock,
+  NativeSelectBlock,
   AnimatedGridPatternBlock,
   AspectRatioBlock,
   AuroraTextBlock,
@@ -46,6 +47,7 @@ import {
   NavigationMenuBlock,
   NumberTickerBlock,
   OneTimeCodeInputBlock,
+  PaginationBarBlock,
   PaginationBlock,
   PopoverBlock,
   ProgressBlock,
@@ -93,6 +95,7 @@ export const batches: Record<number, string> = {
   4: "Batch 4",
   5: "Batch 5",
   6: "Batch 6",
+  7: "Batch 7",
 }
 
 export interface Entry {
@@ -111,7 +114,7 @@ export const catalogue: readonly Entry[] = [
   {
     slug: "button",
     title: "Button",
-    summary: "Six variants and six sizes, with the preset's press and focus.",
+    summary: "Eight variants and six sizes, with the preset's press and focus and a loading state.",
     group: "Actions",
     batch: 0,
     wide: true,
@@ -428,6 +431,14 @@ export const catalogue: readonly Entry[] = [
     Demo: PaginationBlock,
   },
   {
+    slug: "pagination-bar",
+    title: "Pagination bar",
+    summary: "Previous and next, the range showing and the rows per page, for a data table.",
+    group: "Navigation",
+    batch: 7,
+    Demo: PaginationBarBlock,
+  },
+  {
     slug: "collapsible",
     title: "Collapsible",
     summary: "One section a reader opens and closes by itself.",
@@ -712,11 +723,19 @@ export const catalogue: readonly Entry[] = [
     slug: "chart",
     title: "Chart",
     summary:
-      "Line, area and bar charts in the preset's chart colours, with a tooltip and a data table.",
+      "Line, area, bar, pie and donut charts in the preset's chart colours, with a tooltip and a data table.",
     group: "Display",
     batch: 6,
     wide: true,
     Demo: ChartBlock,
+  },
+  {
+    slug: "native-select",
+    title: "Native select",
+    summary: "One choice in the browser's own picker, for phones, dense forms and filters.",
+    group: "Forms",
+    batch: 7,
+    Demo: NativeSelectBlock,
   },
 ]
 

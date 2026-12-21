@@ -3,7 +3,7 @@
  * against, the generated defaults module and the stylesheet's token blocks.
  */
 import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { parse } from "postcss"
@@ -16,8 +16,10 @@ import {
   configBaseUrl,
   generateDefaultsModule,
   normalizeConfig,
+  themeOfSelector,
 } from "./config.js"
 import { releaseOf, UsageError } from "./hokusai.js"
+import { walkFiles } from "./walk.js"
 
 /**
  * @typedef {import("./config.js").Catalogue} Catalogue
@@ -239,17 +241,21 @@ export function defaultsModuleText(resolved, catalogue, typescript) {
 }
 
 /**
- * The custom properties of the stylesheet's top-level `:root` and `.dark` rules, the last
+ * The custom properties of the stylesheet's top-level `:root` and `.dark` rules, and of each
+ * named theme's `[data-theme="<name>"]` rule (written exactly so), the last
  * declaration of each winning, as the browser reads them.
  * @param {string} css
+ * @returns {Record<string, Record<string, string>> & { ":root": Record<string, string>, ".dark": Record<string, string> }}
  */
 export function stylesheetTokens(css) {
-  /** @type {{ ":root": Record<string, string>, ".dark": Record<string, string> }} */
+  /** @type {Record<string, Record<string, string>> & { ":root": Record<string, string>, ".dark": Record<string, string> }} */
   const found = { ":root": {}, ".dark": {} }
   parse(css).walkRules((rule) => {
     if (rule.parent?.type !== "root") return
-    if (rule.selector !== ":root" && rule.selector !== ".dark") return
-    const block = found[/** @type {":root" | ".dark"} */ (rule.selector)]
+    const selector = rule.selector.trim()
+    if (selector !== ":root" && selector !== ".dark" && themeOfSelector(selector) === undefined)
+      return
+    const block = (found[selector] ??= {})
     rule.walkDecls((decl) => {
       if (decl.prop.startsWith("--")) block[decl.prop] = decl.value
     })
@@ -257,27 +263,15 @@ export function stylesheetTokens(css) {
   return found
 }
 
-/** Directories never scanned for call sites. */
-const SKIPPED = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"])
-
 /**
- * The project's source files, outside build output, dependencies and the given directories.
+ * The project's source files, outside build output, dependencies, what git ignores and the given
+ * directories.
  * @param {string} cwd
  * @param {string[]} skip Absolute directories to leave out.
  */
 export function sourceFiles(cwd, skip) {
-  /** @type {string[]} */
-  const files = []
-  /** @param {string} dir */
-  const visit = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const full = path.join(dir, name)
-      if (SKIPPED.has(name) || skip.includes(full)) continue
-      const stat = statSync(full)
-      if (stat.isDirectory()) visit(full)
-      else if (/\.[jt]sx?$/.test(name) && !name.endsWith(".d.ts")) files.push(full)
-    }
-  }
-  visit(cwd)
-  return files
+  return [...walkFiles(cwd, { skip })].filter((file) => {
+    const name = path.basename(file)
+    return /\.[jt]sx?$/.test(name) && !name.endsWith(".d.ts")
+  })
 }

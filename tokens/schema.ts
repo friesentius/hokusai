@@ -25,6 +25,8 @@ export const colorTokens = [
   "success-foreground",
   "warning",
   "warning-foreground",
+  "info",
+  "info-foreground",
   "border",
   "input",
   "control",
@@ -180,6 +182,11 @@ export const tokens: readonly TokenDefinition[] = [
   color("success-foreground", "Text on success."),
   color("warning", "Cautionary status that needs attention but is not an error."),
   color("warning-foreground", "Text on warning."),
+  color(
+    "info",
+    "Informational status that needs no action and is neither good nor bad: submitted, in review, scheduled.",
+  ),
+  color("info-foreground", "Text on info."),
   color("border", "Hairlines and outlines of surfaces, dividers."),
   color("input", "Borders of form fields, a step stronger than border."),
   color(
@@ -379,7 +386,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "color",
     perMode: false,
-    description: "Border colour of filled buttons (primary, secondary, destructive).",
+    description:
+      "Border colour of filled buttons (primary, secondary, destructive, success, warning).",
     fallback: "transparent",
   },
   {
@@ -397,7 +405,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "color",
     perMode: false,
     description:
-      "Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off.",
+      "Fill of form fields: inputs, textareas, native selects, comboboxes, unticked checkboxes and radios, and switches that are off.",
     fallback: "transparent",
   },
   {
@@ -406,7 +414,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "shadow",
     perMode: false,
     description:
-      "Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches.",
+      "Resting shadow of form fields: inputs, textareas, native selects, comboboxes, checkboxes, radios and switches.",
     fallback: "var(--elevation-control)",
   },
   {
@@ -850,6 +858,7 @@ export const contrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> = [
   ["destructive", "popover"],
   ["success-foreground", "success"],
   ["warning-foreground", "warning"],
+  ["info-foreground", "info"],
 ]
 
 /** Non-text pairs that must reach WCAG 1.4.11 (3:1). */

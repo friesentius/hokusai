@@ -6,14 +6,17 @@
  * from the same lists.
  */
 import type { Catalogue } from "../packages/cli/lib/config.js"
+import pkg from "../package.json" with { type: "json" }
 import { typefaces } from "../tokens/fonts.ts"
 import { defaultPreset, presets } from "../tokens/presets/index.ts"
 import {
   colorTokens,
   componentTokens,
+  contrastPairs,
   elevationTokens,
   sharedTokens,
   tokens,
+  uiContrastPairs,
 } from "../tokens/schema.ts"
 import { componentDefaults, stockDefaults } from "./defaults.ts"
 import { REPOSITORY, VERSION } from "./release.ts"
@@ -41,7 +44,9 @@ export function buildCatalogue(readers: Record<string, string[]> = {}): Catalogu
       label,
       role,
       stack,
-      ...(font ? { package: font.package, imports: font.imports } : {}),
+      ...(font
+        ? { package: font.package, version: fontVersion(font.package), imports: font.imports }
+        : {}),
     })),
     presets: presets.map((preset) => ({
       name: preset.name,
@@ -63,6 +68,8 @@ export function buildCatalogue(readers: Record<string, string[]> = {}): Catalogu
       ),
     })),
     components: componentDefaults,
+    // The pairs every preset is tested on, which `check` measures in a project's own themes.
+    contrast: { text: contrastPairs, ui: uiContrastPairs },
   }
 }
 
@@ -81,6 +88,24 @@ const props = (names: readonly string[], schema: object) =>
 /** hokusai.json's JSON Schema, for editors and anyone writing the file by hand. */
 export function configSchema(): object {
   const perMode = props([...colorTokens, ...elevationTokens], value)
+  const theme = {
+    type: "object",
+    additionalProperties: false,
+    required: ["mode"],
+    properties: {
+      mode: {
+        description: "The mode whose colours and shadows the theme starts from.",
+        enum: ["light", "dark"],
+      },
+      tokens: {
+        description:
+          "The colours and shadows the theme sets apart from its mode's. A token it leaves out takes its mode's value.",
+        type: "object",
+        additionalProperties: false,
+        properties: perMode,
+      },
+    },
+  }
   const defaults = Object.fromEntries(
     Object.entries(componentDefaults).map(([component, entry]) => [
       component,
@@ -110,7 +135,7 @@ export function configSchema(): object {
     $id: `https://raw.githubusercontent.com/${REPOSITORY}/refs/tags/v${VERSION}/public/config/hokusai.schema.json`,
     title: "Hokusai project configuration",
     description:
-      "The design system's source of truth in a project: a preset, the token values that differ from it, and the project defaults. Change it with `npx hokusai-ui refresh`.",
+      "The design system's source of truth in a project: a preset, the token values that differ from it, any named themes, and the project defaults. Change it with `npx hokusai-ui refresh`.",
     type: "object",
     additionalProperties: false,
     required: ["preset"],
@@ -140,6 +165,13 @@ export function configSchema(): object {
           },
         },
       },
+      themes: {
+        description:
+          'Named themes, each a palette switched on with data-theme="<name>" on the page or on any element.',
+        type: "object",
+        propertyNames: { pattern: "^[a-z][a-z0-9-]{0,63}$" },
+        additionalProperties: theme,
+      },
       defaults: {
         description:
           "The project's default style and behaviour props, which every instance that does not pass the prop follows.",
@@ -149,4 +181,15 @@ export function configSchema(): object {
       },
     },
   }
+}
+
+/** The version of a font package Hokusai is built and tested on, which the CLI installs. */
+function fontVersion(name: string): string {
+  const version = (pkg.dependencies as Record<string, string>)[name]
+  if (!version) {
+    throw new Error(
+      `The font package ${name} is not in package.json's dependencies, so Hokusai is built and tested on no version of it. Add it there.`,
+    )
+  }
+  return version
 }

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "hokusai",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "items": [
     {
       "name": "hokusai",
@@ -9,8 +9,8 @@
       "title": "Hokusai",
       "description": "Hokusai's token layer, motion system and base styles with the Sumi preset. Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
       "dependencies": [
-        "@fontsource-variable/geist",
-        "@fontsource-variable/geist-mono"
+        "@fontsource-variable/geist@5.3.0",
+        "@fontsource-variable/geist-mono@5.3.0"
       ],
       "requires": [
         "utils"
@@ -23,7 +23,7 @@
           "sha": "3adf3398a4592714"
         }
       ],
-      "css": "00b6b4d1764128b7"
+      "css": "49cfa37483210873"
     },
     {
       "name": "hokusai-ember",
@@ -31,9 +31,9 @@
       "title": "Hokusai: Ember",
       "description": "Hokusai's token layer, motion system and base styles with the Ember preset. Warm paper and terracotta. Serif headings, pill buttons, soft springy motion.",
       "dependencies": [
-        "@fontsource-variable/instrument-sans",
-        "@fontsource-variable/fraunces",
-        "@fontsource-variable/jetbrains-mono"
+        "@fontsource-variable/instrument-sans@5.3.0",
+        "@fontsource-variable/fraunces@5.3.0",
+        "@fontsource-variable/jetbrains-mono@5.3.0"
       ],
       "requires": [
         "utils"
@@ -46,7 +46,7 @@
           "sha": "3adf3398a4592714"
         }
       ],
-      "css": "84352d4ebf3048a1"
+      "css": "efafdfae694f395b"
     },
     {
       "name": "hokusai-ledger",
@@ -54,9 +54,9 @@
       "title": "Hokusai: Ledger",
       "description": "Hokusai's token layer, motion system and base styles with the Ledger preset. Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
       "dependencies": [
-        "@fontsource/ibm-plex-sans",
-        "@fontsource-variable/space-grotesk",
-        "@fontsource/ibm-plex-mono"
+        "@fontsource/ibm-plex-sans@5.3.0",
+        "@fontsource-variable/space-grotesk@5.3.0",
+        "@fontsource/ibm-plex-mono@5.3.0"
       ],
       "requires": [
         "utils"
@@ -69,7 +69,7 @@
           "sha": "3adf3398a4592714"
         }
       ],
-      "css": "9385fb3f2388151b"
+      "css": "7eddf41f5e6d920a"
     },
     {
       "name": "preset-sumi",
@@ -77,11 +77,11 @@
       "title": "Sumi preset",
       "description": "Untinted neutral ink. Quiet, precise, closest to shadcn/ui.",
       "dependencies": [
-        "@fontsource-variable/geist",
-        "@fontsource-variable/geist-mono"
+        "@fontsource-variable/geist@5.3.0",
+        "@fontsource-variable/geist-mono@5.3.0"
       ],
       "files": [],
-      "css": "624717899c9c4a93"
+      "css": "fdb17000d990130a"
     },
     {
       "name": "preset-ember",
@@ -89,12 +89,12 @@
       "title": "Ember preset",
       "description": "Warm paper and terracotta. Serif headings, pill buttons, soft springy motion.",
       "dependencies": [
-        "@fontsource-variable/instrument-sans",
-        "@fontsource-variable/fraunces",
-        "@fontsource-variable/jetbrains-mono"
+        "@fontsource-variable/instrument-sans@5.3.0",
+        "@fontsource-variable/fraunces@5.3.0",
+        "@fontsource-variable/jetbrains-mono@5.3.0"
       ],
       "files": [],
-      "css": "c96deed2c9620fb6"
+      "css": "0c7e54fc2942daae"
     },
     {
       "name": "preset-ledger",
@@ -102,12 +102,12 @@
       "title": "Ledger preset",
       "description": "Newsprint and hard rules. Square corners, hard shadows, brisk motion, acid highlight.",
       "dependencies": [
-        "@fontsource/ibm-plex-sans",
-        "@fontsource-variable/space-grotesk",
-        "@fontsource/ibm-plex-mono"
+        "@fontsource/ibm-plex-sans@5.3.0",
+        "@fontsource-variable/space-grotesk@5.3.0",
+        "@fontsource/ibm-plex-mono@5.3.0"
       ],
       "files": [],
-      "css": "781ab995dd0c8da8"
+      "css": "94ae13f9c96c6c57"
     },
     {
       "name": "utils",
@@ -115,8 +115,8 @@
       "title": "Utilities",
       "description": "cn(): clsx plus a tailwind-merge that knows Hokusai's token utilities.",
       "dependencies": [
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.2"
       ],
       "files": [
         {
@@ -130,19 +130,20 @@
       "name": "button",
       "type": "ui",
       "title": "Button",
-      "description": "Base UI button in six variants and six sizes, with token-driven press and focus.",
+      "description": "Base UI button in eight variants and six sizes, with token-driven press and focus and a loading state that keeps its width.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
-        "utils"
+        "utils",
+        "spinner"
       ],
       "files": [
         {
           "root": "ui",
           "path": "button.tsx",
-          "sha": "00b9ce17947ff98e"
+          "sha": "d15881c06e12ecbf"
         }
       ],
       "css": "ccd4d4ede2c1ad8a"
@@ -153,8 +154,8 @@
       "title": "Input",
       "description": "Base UI text field in three sizes, with token-driven fill, border, focus and invalid states.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -174,7 +175,7 @@
       "title": "Textarea",
       "description": "Multi-line Base UI field control that grows with its content and shares the Input's tokens.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -194,8 +195,8 @@
       "title": "Checkbox",
       "description": "Base UI checkbox and checkbox group with ticked, mixed, disabled and invalid states from tokens.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -215,7 +216,7 @@
       "title": "Radio group",
       "description": "Base UI radio group with arrow-key navigation and round, token-driven radios that fill when chosen.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -235,8 +236,8 @@
       "title": "Switch",
       "description": "Base UI switch in two sizes: a field-like track when off, primary when on, with an RTL-aware thumb.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -256,9 +257,9 @@
       "title": "Select",
       "description": "Base UI select: a field-like trigger and a token-driven list that opens over the value, with keyboard and typeahead.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -278,8 +279,8 @@
       "title": "Combobox",
       "description": "Base UI combobox: a field you type in to filter a list, with an empty state, one value or several as chips.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -299,8 +300,8 @@
       "title": "Field",
       "description": "Base UI field and fieldset: label, description and error wired to any Hokusai control, with validation.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -319,8 +320,8 @@
       "title": "Dialog",
       "description": "Base UI modal dialog with the shared pop and fade motion and a token-driven surface.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -341,8 +342,8 @@
       "title": "Alert dialog",
       "description": "Base UI alert dialog on the Dialog's surface and motion: a question with a cancel and an action, plain or destructive.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils",
@@ -363,9 +364,9 @@
       "title": "Sheet",
       "description": "Base UI dialog that slides in from any edge, with header, scrolling body and footer, flush or floating.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -391,7 +392,7 @@
       "title": "Popover",
       "description": "Base UI popover on Hokusai's shared floating surface: anchored, focus-managed, and grown from its trigger.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -411,7 +412,7 @@
       "title": "Tooltip",
       "description": "Base UI tooltip on the shared floating surface: a short label on hover and focus, grouped so neighbours open at once.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -431,8 +432,8 @@
       "title": "Menu",
       "description": "Base UI dropdown menu on the shared floating surface: items, groups, checkbox and radio items, submenus and shortcuts.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -452,8 +453,8 @@
       "title": "Tabs",
       "description": "Base UI tabs, segmented or over a rule, with an indicator that slides to the open tab and panels that fade in.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -473,8 +474,8 @@
       "title": "Toast",
       "description": "Base UI toasts on the shared floating surface: a stack that fans out on hover, with token-driven enter, exit and swipe.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -495,8 +496,8 @@
       "title": "Card",
       "description": "A raised surface with header, title, description, action, content and footer slots, and an interactive variant that lifts and presses.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -521,8 +522,8 @@
       "title": "Badge",
       "description": "A short label for status, counts and categories: solid status colours, neutral tags, and links.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -531,12 +532,12 @@
         {
           "root": "ui",
           "path": "badge.tsx",
-          "sha": "ec64014e93a57a0f"
+          "sha": "003bd26838cdc0c6"
         },
         {
           "root": "ui",
           "path": "badge-variants.ts",
-          "sha": "d94d4897d8a206da"
+          "sha": "c6d3eee4733028ef"
         }
       ],
       "css": "31860f14059b6798"
@@ -547,8 +548,8 @@
       "title": "Avatar",
       "description": "Base UI avatar: an image that fades in, initials while it loads or fails, and overlapping groups with a count.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -573,9 +574,9 @@
       "title": "Accordion",
       "description": "Base UI accordion, single or multiple, divided by rules or contained, with panels that open to their height and fade.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -595,7 +596,7 @@
       "title": "Slider",
       "description": "Base UI slider for one value or a range, with a label and value row, a control-outlined rail and a token-driven press.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -615,8 +616,8 @@
       "title": "Toggle group",
       "description": "Base UI toggle group, single or multiple, segmented like the tabs or as joined outlined buttons, for text and icons.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils"
@@ -641,7 +642,7 @@
       "title": "Table",
       "description": "A data table with sortable headings, selected rows, comfortable or dense rows in spacing units, and sideways scroll on narrow screens.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -661,7 +662,7 @@
       "title": "Progress",
       "description": "A progress bar for a task that takes a while, with a label and a value: determinate, or a sweeping indeterminate bar that fades in place under reduced motion.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -698,7 +699,7 @@
       "title": "Separator",
       "description": "A Base UI hairline that divides unrelated content, in the border colour.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -733,8 +734,8 @@
       "title": "Breadcrumb",
       "description": "A trail of the page's ancestors, with an ellipsis for a long one collapsed.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -753,7 +754,7 @@
       "title": "Context menu",
       "description": "A Base UI context menu: a list of actions at the pointer, opened by a right click, sharing Menu's popup and items.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils",
@@ -773,7 +774,7 @@
       "title": "Hover card",
       "description": "A Base UI preview card: a preview that opens on hover or keyboard focus of a link, on the popover surface.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -793,7 +794,7 @@
       "title": "Menubar",
       "description": "A Base UI menubar: a row of menus, like an application's File, Edit, View, sharing Menu's popup and items.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils",
@@ -813,8 +814,8 @@
       "title": "Navigation menu",
       "description": "A Base UI navigation menu: a row of links and menus for a site's own navigation, with one shared popup that resizes and cross-fades between items.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -834,7 +835,7 @@
       "title": "One-time code input",
       "description": "A Base UI OTP field: one box per digit of a code sent by text or email, reading the Input's tokens.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -854,8 +855,8 @@
       "title": "Drawer",
       "description": "Base UI drawer that rises from the bottom and drags back down to dismiss, for a short task or a menu on a touch screen.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -876,8 +877,8 @@
       "title": "Calendar",
       "description": "A month grid for choosing one date, its own keyboard navigation and pure date arithmetic, reading the Button's variants.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -897,8 +898,8 @@
       "title": "Date picker",
       "description": "A Button that opens a Calendar in a Popover, closing on a pick, with a hidden input for a plain form.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -920,8 +921,8 @@
       "title": "Command palette",
       "description": "A Dialog whose body is an always-open, inline Combobox: a floating list the reader filters by typing, for commands and search across a whole app.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -941,8 +942,8 @@
       "title": "Sidebar",
       "description": "A column of navigation beside the page, collapsible to icons or off the canvas, opening as a Sheet below the mobile breakpoint.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -964,7 +965,7 @@
       "title": "Pagination",
       "description": "Page links for a run too long for one screen, in Button's own classes.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -979,12 +980,33 @@
       ]
     },
     {
+      "name": "pagination-bar",
+      "type": "ui",
+      "title": "Pagination bar",
+      "description": "Previous and next buttons, the range showing and a rows-per-page Select, for the foot of a data table. Controlled.",
+      "dependencies": [
+        "lucide-react@1.84.0"
+      ],
+      "requires": [
+        "utils",
+        "button",
+        "select"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "pagination-bar.tsx",
+          "sha": "dcf281e8e828c0f0"
+        }
+      ]
+    },
+    {
       "name": "collapsible",
       "type": "ui",
       "title": "Collapsible",
       "description": "A Base UI collapsible: one section a reader opens and closes by itself, with the same measured-height motion as an accordion panel.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -1020,7 +1042,7 @@
       "title": "Scroll area",
       "description": "A Base UI scroll area: a region that scrolls under a thin overlaid scrollbar instead of the browser's own.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@1.9.0"
       ],
       "requires": [
         "utils"
@@ -1040,7 +1062,7 @@
       "title": "Resizable",
       "description": "Panels side by side or stacked that trade space on a dragged or keyboard-moved handle between them.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -1060,7 +1082,7 @@
       "title": "Carousel",
       "description": "A region of slides the reader scrolls or steps through one at a time, with no autoplay.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -1081,7 +1103,7 @@
       "title": "Spinner",
       "description": "A turning ring for a wait too short to measure, timed from the motion tokens and fading in place under reduced motion.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -1321,7 +1343,7 @@
       "title": "Tool chips",
       "description": "A row of small pills naming an agent's tool calls, status-first.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -1349,7 +1371,7 @@
         {
           "root": "ui",
           "path": "bento-grid.tsx",
-          "sha": "f0810c30c225ca32"
+          "sha": "908b1886785b635f"
         }
       ]
     },
@@ -1395,7 +1417,7 @@
       "title": "Task rows",
       "description": "A bordered list of task rows, each with a status badge and an expandable detail panel.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -1417,7 +1439,7 @@
       "title": "Approval card",
       "description": "One human-in-the-loop question at a time, built on Fieldset with a radio or checkbox group.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -1442,8 +1464,8 @@
       "title": "Prompt bar",
       "description": "A message composer: a textarea that grows with its content and a Send button.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -1465,7 +1487,7 @@
       "title": "Alert",
       "description": "An inline message about the page or a form: a tone disc, a title, a detail, an action and a dismiss.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -1486,8 +1508,8 @@
       "title": "Input group",
       "description": "One text field with addons inside its border: an icon, a prefix or suffix, a button or a keyboard hint.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1"
       ],
       "requires": [
         "utils",
@@ -1508,7 +1530,7 @@
       "title": "Stepper",
       "description": "Where a multi-step flow is: numbered steps joined by a line, done ones ticked, the current one ringed.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -1528,8 +1550,8 @@
       "title": "Chip",
       "description": "A removable chip for an applied filter, a recipient, a tag or an attachment, popping in and out.",
       "dependencies": [
-        "class-variance-authority",
-        "lucide-react"
+        "class-variance-authority@0.7.1",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -1554,7 +1576,7 @@
       "title": "File drop zone",
       "description": "A place to drop files or click to browse, checking type, size and count, with drag and error states.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -1574,7 +1596,7 @@
       "title": "Sortable list",
       "description": "A list people put in their own order, by dragging a handle or by keyboard, with every step announced.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils"
@@ -1594,8 +1616,8 @@
       "title": "Composer",
       "description": "A message composer for a chat or an agent: a growing field, attachments, a footer of tools, and Send that turns into Stop.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "utils",
@@ -1615,10 +1637,10 @@
       "name": "chart",
       "type": "ui",
       "title": "Chart",
-      "description": "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+      "description": "A small chart that wears the preset: line, area, bar, pie or donut on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
       "dependencies": [
-        "@base-ui/react",
-        "recharts@^3.10.1",
+        "@base-ui/react@1.9.0",
+        "recharts@3.10.1",
         "react-is"
       ],
       "requires": [
@@ -1628,10 +1650,32 @@
         {
           "root": "ui",
           "path": "chart.tsx",
-          "sha": "ec490dbc8077ddbc"
+          "sha": "4c54795fa2552d19"
         }
       ],
       "css": "7ff6d990b77aa813"
+    },
+    {
+      "name": "native-select",
+      "type": "ui",
+      "title": "Native select",
+      "description": "A styled native select in the Input's sizes and tokens: the browser's and phone's own picker, letter type-ahead and option groups, labelled and validated by a Field.",
+      "dependencies": [
+        "@base-ui/react@1.9.0",
+        "class-variance-authority@0.7.1",
+        "lucide-react@1.84.0"
+      ],
+      "requires": [
+        "utils"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "native-select.tsx",
+          "sha": "da6888867cee3a93"
+        }
+      ],
+      "css": "f64bbfa300ac42dc"
     },
     {
       "name": "skill",
@@ -1643,12 +1687,12 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "3c928bc96524caf2"
+          "sha": "1836edf897e5b013"
         },
         {
           "root": "project",
           "path": ".claude/skills/hokusai/references/tokens.md",
-          "sha": "84b6d8c5812238f7"
+          "sha": "212ea1d3b3c2305a"
         },
         {
           "root": "project",
@@ -1658,7 +1702,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/references/defaults.md",
-          "sha": "62247ffecd9ebdea"
+          "sha": "73ff57d77d957efa"
         }
       ]
     },
@@ -1727,7 +1771,7 @@
       "title": "Auth layout",
       "description": "The frame for sign-in pages: the form on the start side and a quote panel from the large breakpoint.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "brand-mark",
@@ -1798,7 +1842,7 @@
       "title": "App shell",
       "description": "Sidebar of destinations, a header bar with the trail, search and notifications, and the page beside it. The rail collapses to icons on tablets and becomes a sheet on phones.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "avatar",
@@ -1831,7 +1875,7 @@
       "title": "Page header",
       "description": "Title, status, facts and the page's actions at the end, with line tabs for a record's sections. Actions wrap under the title on narrow screens.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "badge",
@@ -1857,7 +1901,7 @@
       "title": "Site header",
       "description": "A product site's top bar: the mark, navigation with a dropdown, sign in and sign up. Below the medium breakpoint the navigation folds into a sheet.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "brand-mark",
@@ -1884,7 +1928,7 @@
       "title": "Command search",
       "description": "A search button in the header that shows its shortcut and opens a palette of actions and records, grouped by kind. Cmd or Ctrl+K opens it anywhere.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "brand-mark",
@@ -1910,7 +1954,7 @@
       "title": "Sign in",
       "description": "Email and password with forgot password beside the label, keep me signed in, single sign-on, and a switch to sign up. The shared auth layout adds a customer quote from the large breakpoint.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "alert",
@@ -1960,7 +2004,7 @@
       "title": "Reset password",
       "description": "The three steps of a reset: ask for the email, check your inbox, choose a new password.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "auth-layout",
@@ -1975,7 +2019,7 @@
         {
           "root": "components",
           "path": "blocks/reset-password.tsx",
-          "sha": "661a62aa268bd656"
+          "sha": "e6ee784eb36abbe2"
         }
       ]
     },
@@ -1985,7 +2029,7 @@
       "title": "Verify code",
       "description": "A six-digit code in two groups, with a resend countdown and an inline error.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "auth-layout",
@@ -2065,7 +2109,7 @@
       "title": "Stepper wizard",
       "description": "A focused setup flow without app chrome: a stepper (a progress bar on phones), one step per card, back and continue at its foot, and a done step.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "brand-mark",
@@ -2095,7 +2139,7 @@
       "title": "Onboarding checklist",
       "description": "A get-started card with progress, done steps ticked and the next one's action made primary.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "badge",
@@ -2121,7 +2165,7 @@
       "title": "Confirmation flows",
       "description": "How sure to make someone: an undoable archive gets a toast with Undo, leaving unsaved work an alert dialog, an irreversible delete a type-the-name dialog.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "alert-dialog",
@@ -2149,7 +2193,7 @@
       "title": "Filters panel",
       "description": "Filters in a column beside the results from the large breakpoint and in a sheet below it, with the filters in force as removable chips.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "badge",
@@ -2181,7 +2225,7 @@
       "title": "Data table page",
       "description": "Search, a status filter and column options above the table; selection swaps the toolbar for bulk actions; sortable headings, row menus and pagination. Secondary columns drop away on narrow screens.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "alert",
@@ -2220,7 +2264,7 @@
       "title": "List and detail",
       "description": "A searchable master list beside the selected record's detail from the medium breakpoint; on phones the list fills the screen and the detail opens in a drawer.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -2253,7 +2297,7 @@
       "title": "Search results",
       "description": "A large search field, counts by type as tabs, a sort, and results that say where they live with the match highlighted.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -2283,7 +2327,7 @@
       "title": "Kanban board",
       "description": "A column per stage with counts; cards reorder within a column by their handle and move to another stage from their menu. Columns scroll sideways and snap on phones.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -2313,7 +2357,7 @@
       "title": "Schedule",
       "description": "A week of bookings with a now line, back, today and forward. Phones get an agenda list instead; extra-large screens add a month calendar and totals beside it.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -2342,7 +2386,7 @@
       "title": "Timeline",
       "description": "Events joined by a rule, done steps filled: an order's history, a run's progress, an audit trail.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "card",
@@ -2365,7 +2409,7 @@
       "title": "Stacked list",
       "description": "Rows of people or things read one at a time: avatar, two lines, a status and a menu; or the whole row as one link.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "avatar",
@@ -2414,7 +2458,7 @@
       "title": "Dashboard",
       "description": "A greeting with the period and the primary action, stat cards, a chart beside recent activity, and what is due this week.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "activity-feed",
@@ -2445,7 +2489,7 @@
       "title": "Stat cards",
       "description": "Key figures with the change and what it is measured against. Four across, two on tablets, one on phones.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "card",
@@ -2512,7 +2556,7 @@
       "title": "Notifications",
       "description": "The bell with its count, a popover with all, unread and mentions, mark all read, and a link to the full list.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "button",
@@ -2537,7 +2581,7 @@
       "title": "Messaging",
       "description": "Conversations beside the open thread; on phones the list and the thread take turns. Bubbles, a file message, read marks and a composer at the foot. With nothing open, wide screens show a prompt to pick a conversation.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -2569,7 +2613,7 @@
       "title": "Comment thread",
       "description": "Comments with one level of replies, resolve, and a composer, for discussion beside the thing discussed.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "avatar",
@@ -2597,7 +2641,7 @@
       "title": "File upload",
       "description": "A drop zone that is also the file picker's button, and each file's progress, success or error with retry.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "button",
@@ -2623,7 +2667,7 @@
       "title": "Media gallery",
       "description": "A grid of images with selection for bulk download and a lightbox with previous and next.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "artwork",
@@ -2652,7 +2696,7 @@
       "title": "Settings page",
       "description": "Section nav beside grouped settings (a scrolling row on narrow screens). Switches and the theme save at once with a toast; fields wait for the save bar with save and discard.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -2688,7 +2732,7 @@
       "title": "Profile",
       "description": "A person's page: banner, overlapping avatar, facts and actions, key numbers, and tabs for about and activity.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "activity-feed",
@@ -2719,7 +2763,7 @@
       "title": "Team members",
       "description": "Seats used, members with a role picker per row, pending invites with resend and revoke, and an invite dialog.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "avatar",
@@ -2753,7 +2797,7 @@
       "title": "Plan picker",
       "description": "Changing plan inside the app: plans as radio cards, the current one marked, monthly or yearly, and what the change costs.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "badge",
@@ -2782,7 +2826,7 @@
       "title": "Billing",
       "description": "The plan with usage against its limits, the payment method, and invoices to download.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -2811,7 +2855,7 @@
       "title": "Checkout",
       "description": "Contact, delivery, delivery speed as radio cards and payment beside the order summary; on phones the summary folds into a bar at the top.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "brand-mark",
@@ -2844,7 +2888,7 @@
       "title": "Hero",
       "description": "An announcement, the promise, two actions and the product in view.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "artwork",
@@ -2871,7 +2915,7 @@
       "title": "Feature grid",
       "description": "Six features with an icon, a title and a sentence each; three, two then one across.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "marketing-layout"
@@ -2893,7 +2937,7 @@
       "title": "Pricing",
       "description": "Public plans with a monthly or yearly toggle, the recommended plan raised.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "badge",
@@ -2964,7 +3008,7 @@
       "title": "Call to action",
       "description": "The closing ask on the primary fill: one line, one sentence and the primary action.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "button",
@@ -3035,7 +3079,7 @@
       "title": "Empty states",
       "description": "Nothing yet (teach and offer the first action), nothing matches (say why, offer to widen) and nothing left (a quiet well done).",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "button",
@@ -3082,7 +3126,7 @@
       "title": "Error states",
       "description": "A failed save and a warning above a form, and a section that could not load with what is safe and a retry.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "alert",
@@ -3108,7 +3152,7 @@
       "title": "No permission",
       "description": "Somewhere the person may not go, inside the app: whose call it is, and a button to ask them.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "app-shell",
@@ -3132,7 +3176,7 @@
       "title": "404 page",
       "description": "A page that does not exist: said plainly, with the way back and a search.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "button",
@@ -3155,7 +3199,7 @@
       "title": "Error and maintenance pages",
       "description": "A server error with a reference to quote, and planned maintenance with the time it ends.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react@1.84.0"
       ],
       "requires": [
         "button",

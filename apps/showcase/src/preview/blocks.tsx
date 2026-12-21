@@ -68,7 +68,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { BorderBeam } from "@/components/ui/border-beam"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { RainbowButton } from "@/components/ui/rainbow-button"
 import { AuroraText } from "@/components/ui/aurora-text"
@@ -146,6 +146,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination"
+import { PaginationBar } from "@/components/ui/pagination-bar"
 import {
   Combobox,
   ComboboxChip,
@@ -228,6 +229,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+} from "@/components/ui/native-select"
 import {
   Sheet,
   SheetBody,
@@ -340,7 +346,26 @@ import { useBlockTitles } from "./page.ts"
 import { PortalContext, usePortalContainer } from "./portal.ts"
 import { useSorted } from "./sort.ts"
 
-const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
+const variants = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+  "success",
+  "warning",
+  "link",
+] as const
+const variantLabels: Record<(typeof variants)[number], string> = {
+  default: "Continue",
+  secondary: "Continue",
+  outline: "Continue",
+  ghost: "Continue",
+  destructive: "Delete",
+  success: "Approve",
+  warning: "Submit anyway",
+  link: "Learn more",
+}
 const sizes = ["sm", "default", "lg"] as const
 
 /**
@@ -384,7 +409,7 @@ export function ButtonsBlock() {
     <Block
       id="component-button"
       title="Button"
-      note="Six variants in three sizes, with icons, icon-only and disabled. Press one to feel the preset."
+      note="Eight variants in three sizes, with icons, icon-only, disabled and loading. Press one to feel the preset; press Save to see it load at the same width."
     >
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
         <div className="-mx-6 overflow-x-auto px-6 lg:mx-0 lg:overflow-visible lg:px-0">
@@ -401,11 +426,7 @@ export function ButtonsBlock() {
                 {sizes.map((size) => (
                   <div key={size}>
                     <Button variant={variant} size={size}>
-                      {variant === "destructive"
-                        ? "Delete"
-                        : variant === "link"
-                          ? "Learn more"
-                          : "Continue"}
+                      {variantLabels[variant]}
                     </Button>
                   </div>
                 ))}
@@ -444,9 +465,48 @@ export function ButtonsBlock() {
               Archive
             </Button>
           </Example>
+          <Example label="Loading">
+            <LoadingButton />
+            <Button variant="outline" loading>
+              <DownloadIcon aria-hidden />
+              Export
+            </Button>
+          </Example>
+          <Example label="Link styled as a button: still a link">
+            <a
+              href="#scorecards-new"
+              onClick={(event) => event.preventDefault()}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              New scorecard
+            </a>
+            <a
+              href="#docs"
+              onClick={(event) => event.preventDefault()}
+              className={buttonVariants({ variant: "link" })}
+            >
+              Docs
+            </a>
+          </Example>
         </div>
       </div>
     </Block>
+  )
+}
+
+/** Loads for a moment when pressed, keeping its width, as a save would. */
+function LoadingButton() {
+  const [saving, setSaving] = useState(false)
+  return (
+    <Button
+      loading={saving}
+      onClick={() => {
+        setSaving(true)
+        window.setTimeout(() => setSaving(false), 1500)
+      }}
+    >
+      Save changes
+    </Button>
   )
 }
 
@@ -920,6 +980,101 @@ export function SelectBlock() {
           </Select>
           <FieldDescription>Small, and opening below the trigger.</FieldDescription>
         </Field>
+      </div>
+    </Block>
+  )
+}
+
+export function NativeSelectBlock() {
+  return (
+    <Block
+      id="component-native-select"
+      title="Native select"
+      note="The browser's own picker in the Input's box: the phone's wheel or sheet on touch, letters to jump, option groups. Sizes match the Input beside it."
+    >
+      <div className="flex flex-col gap-8">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>Trim size</FieldLabel>
+            <NativeSelect defaultValue="a5">
+              {trimSizes.map((group) => (
+                <NativeSelectOptGroup key={group.label} label={group.label}>
+                  {group.items.map((item) => (
+                    <NativeSelectOption key={item.value} value={item.value}>
+                      {item.label}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelectOptGroup>
+              ))}
+            </NativeSelect>
+            <FieldDescription>The page size after trimming.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Ship to</FieldLabel>
+            <NativeSelect defaultValue="">
+              <NativeSelectOption value="" disabled>
+                Choose a country
+              </NativeSelectOption>
+              {destinations.map((item) => (
+                <NativeSelectOption key={item.value} value={item.value}>
+                  {item.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field disabled>
+            <FieldLabel>Print shop</FieldLabel>
+            <NativeSelect defaultValue="hokuto">
+              <NativeSelectOption value="hokuto">Hokuto Offset</NativeSelectOption>
+            </NativeSelect>
+            <FieldDescription>Set by your studio owner.</FieldDescription>
+          </Field>
+          <Field invalid>
+            <FieldLabel>Binding</FieldLabel>
+            <NativeSelect defaultValue="">
+              <NativeSelectOption value="" disabled>
+                Choose a binding
+              </NativeSelectOption>
+              {bindings.map((item) => (
+                <NativeSelectOption
+                  key={item.value}
+                  value={item.value}
+                  disabled={item.value === "spiral"}
+                >
+                  {item.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <FieldError>Choose a binding before you order a proof.</FieldError>
+          </Field>
+        </div>
+        <div className="flex flex-col gap-3 border-t pt-6">
+          <span className="text-xs text-muted-foreground">Sizes</span>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
+            {sizes.map((size) => (
+              <div key={size} className="contents">
+                <span className="pe-3 text-[0.8125rem] text-muted-foreground">{size}</span>
+                <NativeSelect
+                  size={size}
+                  aria-label={`Sort proofs by, ${size}`}
+                  defaultValue="newest"
+                >
+                  {sortOrders.map((item) => (
+                    <NativeSelectOption key={item.value} value={item.value}>
+                      {item.label}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <Input
+                  size={size}
+                  aria-label={`Job name, ${size}`}
+                  placeholder="Job name"
+                  autoComplete="off"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </Block>
   )
@@ -1600,6 +1755,7 @@ const badgeVariants = [
   ["outline", "Offset"],
   ["success", "Shipped"],
   ["warning", "Running low"],
+  ["info", "In review"],
   ["destructive", "Overdue"],
 ] as const
 
@@ -2256,6 +2412,38 @@ export function PaginationBlock() {
   )
 }
 
+export function PaginationBarBlock() {
+  const container = usePortalContainer()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
+  return (
+    <Block
+      id="component-pagination-bar"
+      title="Pagination bar"
+      note="Previous and next, the range showing and the rows per page, for the foot of a data table. The buttons stop at each end; on a narrow screen the picker and the range take a line each."
+    >
+      <div className="flex flex-col gap-8">
+        <Example label="132 vendors">
+          <PaginationBar
+            page={page}
+            pageSize={pageSize}
+            total={132}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size)
+              setPage(1)
+            }}
+            container={container}
+          />
+        </Example>
+        <Example label="Without a rows-per-page picker">
+          <PaginationBar page={1} pageSize={10} total={8} onPageChange={() => {}} />
+        </Example>
+      </div>
+    </Block>
+  )
+}
+
 export function BreadcrumbBlock() {
   return (
     <Block
@@ -2615,10 +2803,7 @@ export function SpinnerBlock() {
           <Spinner />
         </Example>
         <Example label="In a button that is sending">
-          <Button disabled>
-            <Spinner className="size-4" />
-            Sending
-          </Button>
+          <Button loading>Send</Button>
         </Example>
         <Example label="Over a loading panel">
           <span className="flex h-24 w-full items-center justify-center rounded-md border text-muted-foreground">
@@ -3206,6 +3391,37 @@ function JobTicketSheet({
   )
 }
 
+/** A sheet of navigation: its items stay links, and following one closes the sheet. */
+function StudioSheet() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger render={<Button variant="outline" />}>From the start</SheetTrigger>
+      <PreviewSheetContent side="inline-start" className="max-w-xs">
+        <SheetHeader>
+          <SheetTitle>Tidewater Press</SheetTitle>
+          <SheetDescription>Studio, 4 members</SheetDescription>
+        </SheetHeader>
+        <SheetBody render={<nav aria-label="Studio" />} className="gap-1 px-3">
+          {studioLinks.map((link) => (
+            <a
+              key={link}
+              href={`#studio-${link.toLowerCase().replace(/ /g, "-")}`}
+              onClick={(event) => {
+                event.preventDefault()
+                setOpen(false)
+              }}
+              className="rounded-md px-3 py-2 text-sm font-medium focus-ring transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-accent hover:text-accent-foreground"
+            >
+              {link}
+            </a>
+          ))}
+        </SheetBody>
+      </PreviewSheetContent>
+    </Sheet>
+  )
+}
+
 export function SheetBlock() {
   return (
     <Block
@@ -3216,33 +3432,7 @@ export function SheetBlock() {
       <div className="flex flex-col gap-7">
         <Example label="From each edge">
           <JobTicketSheet />
-          <Sheet>
-            <SheetTrigger render={<Button variant="outline" />}>From the start</SheetTrigger>
-            <PreviewSheetContent side="inline-start" className="max-w-xs">
-              <SheetHeader>
-                <SheetTitle>Tidewater Press</SheetTitle>
-                <SheetDescription>Studio, 4 members</SheetDescription>
-              </SheetHeader>
-              <SheetBody render={<nav aria-label="Studio" />} className="gap-1 px-3">
-                {studioLinks.map((link) => (
-                  <SheetClose
-                    key={link}
-                    nativeButton={false}
-                    render={
-                      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- SheetClose supplies the text.
-                      <a
-                        href={`#studio-${link.toLowerCase().replace(/ /g, "-")}`}
-                        onClick={(event) => event.preventDefault()}
-                      />
-                    }
-                    className="rounded-md px-3 py-2 text-sm font-medium focus-ring transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-accent hover:text-accent-foreground"
-                  >
-                    {link}
-                  </SheetClose>
-                ))}
-              </SheetBody>
-            </PreviewSheetContent>
-          </Sheet>
+          <StudioSheet />
           <Sheet>
             <SheetTrigger render={<Button variant="outline" />}>From the top</SheetTrigger>
             <PreviewSheetContent side="top">
@@ -4231,15 +4421,10 @@ export function BentoGridBlock() {
           title="Layouts"
           description="A tile spans more of the grid through its own className."
           cta={
-            <Button
-              variant="link"
-              size="sm"
-              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
-              render={<a href="#bento-layouts" />}
-            >
+            <a href="#bento-layouts" className={buttonVariants({ variant: "link", size: "sm" })}>
               Learn more
               <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
-            </Button>
+            </a>
           }
         />
         <BentoCard
@@ -4248,15 +4433,10 @@ export function BentoGridBlock() {
           title="Sharing"
           description="Tab to this tile: the cta reveals on focus-within too."
           cta={
-            <Button
-              variant="link"
-              size="sm"
-              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
-              render={<a href="#bento-sharing" />}
-            >
+            <a href="#bento-sharing" className={buttonVariants({ variant: "link", size: "sm" })}>
               Learn more
               <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
-            </Button>
+            </a>
           }
         />
         <BentoCard
@@ -5143,6 +5323,24 @@ const jamsPerDay: ChartRow[] = [
   24, 7,
 ].map((jams, day) => ({ day: `Nov ${day + 1}`, jams }))
 
+/** This week's jobs by where they stand: a status mix, one slice a status. */
+const jobsByStatus: ChartRow[] = [
+  { status: "Printed", jobs: 46 },
+  { status: "On press", jobs: 21 },
+  { status: "Proofing", jobs: 14 },
+  { status: "Waiting on paper", jobs: 6 },
+  { status: "On hold", jobs: 3 },
+]
+
+/** Sheets by stock: four stocks and a sliver of specials. */
+const sheetsByStock: ChartRow[] = [
+  { stock: "Uncoated", sheets: 412 },
+  { stock: "Silk", sheets: 268 },
+  { stock: "Gloss", sheets: 151 },
+  { stock: "Board", sheets: 74 },
+  { stock: "Specials", sheets: 3 },
+]
+
 function PressChart() {
   const [type, setType] = useState<"line" | "area" | "bar">("line")
   const [range, setRange] = useState("12")
@@ -5216,6 +5414,29 @@ export function ChartBlock() {
             index="week"
             indexLabel="Week"
             series={[{ key: "jobs", label: "Jobs" }]}
+          />
+        </Example>
+        <Example label="Pie: the parts of one whole">
+          <Chart
+            type="pie"
+            className="h-64"
+            aria-label="Jobs this week by status"
+            data={jobsByStatus}
+            index="status"
+            indexLabel="Status"
+            series={[{ key: "jobs", label: "Jobs" }]}
+          />
+        </Example>
+        <Example label="Donut, with a sliver">
+          <Chart
+            type="donut"
+            className="h-64"
+            aria-label="Sheets this month by stock"
+            data={sheetsByStock}
+            index="stock"
+            indexLabel="Stock"
+            series={[{ key: "sheets", label: "Sheets" }]}
+            valueFormatter={thousands}
           />
         </Example>
         <Example label="Nothing to show yet">

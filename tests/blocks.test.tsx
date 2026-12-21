@@ -15,6 +15,7 @@ import { KanbanBoard } from "@/components/blocks/kanban"
 import { NoPermission } from "@/components/blocks/no-permission"
 import { NotificationsExample } from "@/components/blocks/notifications"
 import { PlanPickerExample } from "@/components/blocks/plan-picker"
+import { ResetPasswordPage } from "@/components/blocks/reset-password"
 import { SectionedFormPage } from "@/components/blocks/sectioned-form"
 import { SettingsPage } from "@/components/blocks/settings"
 import { SignInPage } from "@/components/blocks/sign-in"
@@ -69,6 +70,14 @@ describe("the sign-in block", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("That email and password do not match")
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true")
     expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true")
+  })
+})
+
+describe("the reset-password block, once the link is sent", () => {
+  it("opens the email app through a link, not a button", () => {
+    renderBlock(<ResetPasswordPage state="sent" />)
+    expect(screen.getByRole("link", { name: "Open email app" })).toHaveAttribute("href", "mailto:")
+    expect(screen.queryByRole("button", { name: "Open email app" })).not.toBeInTheDocument()
   })
 })
 

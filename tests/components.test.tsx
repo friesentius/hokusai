@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -46,6 +46,8 @@ import { presets } from "../tokens/presets/index.ts"
 
 import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
 import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
+
+const classesOf = (element: HTMLElement) => [...element.classList].toSorted()
 
 /** The second top-level argument of a function value such as translate(x, y). */
 function secondArgument(value: string | undefined): string | undefined {
@@ -95,6 +97,16 @@ function pressMotion(
   return { track: read(track), thumb: read(thumb) }
 }
 
+/** A button that starts loading when pressed, as a save would. */
+function SaveButton() {
+  const [saving, setSaving] = useState(false)
+  return (
+    <Button loading={saving} onClick={() => setSaving(true)}>
+      Save
+    </Button>
+  )
+}
+
 describe("Button", () => {
   it("renders a native button with its slot, variant and size", () => {
     render(
@@ -129,16 +141,91 @@ describe("Button", () => {
     expect(clicks).toBe(0)
   })
 
-  it("renders as a link while keeping button styling", () => {
+  it("keeps a link a link when it is styled as a button, as the skill documents", () => {
     render(
-      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Button supplies the text.
-      <Button nativeButton={false} render={<a href="/docs" />} variant="link">
-        Docs
+      <>
+        <Button variant="link">Save</Button>
+        <a href="/docs" className={buttonVariants({ variant: "link" })}>
+          Docs
+        </a>
+      </>,
+    )
+    const link = screen.getByRole("link", { name: "Docs" })
+    expect(link).toHaveAttribute("href", "/docs")
+    expect(link).not.toHaveAttribute("role")
+    expect(screen.getAllByRole("button")).toHaveLength(1)
+    expect(classesOf(link)).toEqual(classesOf(screen.getByRole("button", { name: "Save" })))
+  })
+
+  it.each([
+    ["success", "bg-success", "text-success-foreground"],
+    ["warning", "bg-warning", "text-warning-foreground"],
+  ] as const)("fills the %s variant from its status tokens", (variant, fill, text) => {
+    render(<Button variant={variant}>Approve</Button>)
+    const button = screen.getByRole("button", { name: "Approve" })
+    expect(button).toHaveAttribute("data-variant", variant)
+    expect(button).toHaveClass(fill, text, "border-button-border", "shadow-button")
+  })
+
+  it("gives a link the same variant classes through buttonVariants", () => {
+    render(
+      <>
+        <Button variant="success" size="sm">
+          Approve
+        </Button>
+        <a href="/scorecards/new" className={buttonVariants({ variant: "success", size: "sm" })}>
+          New scorecard
+        </a>
+      </>,
+    )
+    const link = screen.getByRole("link", { name: "New scorecard" })
+    expect(classesOf(link)).toEqual(classesOf(screen.getByRole("button", { name: "Approve" })))
+  })
+
+  it("is busy, disabled and spinning while loading, and keeps its label as its name", async () => {
+    let clicks = 0
+    render(
+      <Button loading onClick={() => clicks++}>
+        Save changes
       </Button>,
     )
-    const link = screen.getByRole("button", { name: "Docs" })
-    expect(link.tagName).toBe("A")
-    expect(link).toHaveAttribute("data-variant", "link")
+    const button = screen.getByRole("button", { name: "Save changes" })
+    expect(button).toHaveAttribute("aria-busy", "true")
+    expect(button).toHaveAttribute("aria-disabled", "true")
+    expect(button).toHaveAttribute("data-loading")
+    expect(button).toHaveTextContent("Save changes")
+    const spinner = button.querySelector('[data-slot="spinner"]')
+    expect(spinner).toBeInTheDocument()
+    expect(spinner).toHaveAttribute("aria-hidden", "true")
+    await userEvent.click(button)
+    expect(clicks).toBe(0)
+  })
+
+  it("keeps focus while it loads, so a keyboard submit does not lose its place", async () => {
+    render(<SaveButton />)
+    const button = screen.getByRole("button", { name: "Save" })
+    button.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(button).toHaveAttribute("aria-busy", "true")
+    expect(button).toHaveFocus()
+  })
+
+  it("leaves a button that is not loading as it was", () => {
+    render(<Button>Save</Button>)
+    const button = screen.getByRole("button", { name: "Save" })
+    expect(button).not.toHaveAttribute("aria-busy")
+    expect(button).not.toHaveAttribute("data-loading")
+    expect(button).not.toHaveAttribute("aria-disabled")
+    expect(button.querySelector('[data-slot="button-spinner"]')).toBeNull()
+  })
+
+  it("stays disabled when loading ends if it was disabled anyway", () => {
+    render(
+      <Button disabled loading={false}>
+        Save
+      </Button>,
+    )
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
   })
 })
 

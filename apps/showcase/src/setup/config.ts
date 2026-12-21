@@ -35,10 +35,12 @@ export interface SetupValues {
   /** Every token value, the preset's own and the ones changed. */
   tokens: Preset
   defaults: ProjectDefaults
+  /** hokusai.json's named themes: the setup edits none, and passes them through as they are. */
+  themes?: HokusaiConfig["themes"]
 }
 
 /** The hokusai.json for these values, in the canonical form the CLI writes. */
-export function configOf({ base, tokens, defaults }: SetupValues): HokusaiConfig {
+export function configOf({ base, tokens, defaults, themes }: SetupValues): HokusaiConfig {
   const components: Record<string, string | null> = {}
   for (const name of catalogue.tokens.component) {
     components[name] = tokens.components[name as ComponentToken] ?? null
@@ -53,6 +55,7 @@ export function configOf({ base, tokens, defaults }: SetupValues): HokusaiConfig
         shared: tokens.shared,
         components,
       }),
+      ...(themes ? { themes } : {}),
       defaults: defaults as unknown as HokusaiConfig["defaults"],
     },
     catalogue,
@@ -111,7 +114,12 @@ export function valuesOf(
     components,
   })
   return {
-    values: { base, tokens, defaults: resolved.defaults as unknown as ProjectDefaults },
+    values: {
+      base,
+      tokens,
+      defaults: resolved.defaults as unknown as ProjectDefaults,
+      themes: resolved.themes,
+    },
   }
 }
 

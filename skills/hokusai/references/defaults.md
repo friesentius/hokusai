@@ -33,7 +33,7 @@ The preset columns are what `init` recommends for each preset; a project's own `
 ## What each default sets
 
 - **`button.size`** (`<Button>`): The height and padding of buttons with a text label. `icon`, `icon-sm`, `icon-lg` carry meaning per instance and are never an override.
-- **`input.size`** (`<Input>`): The height of text fields.
+- **`input.size`** (`<Input>`, `<NativeSelect>`): The height of text fields and native selects.
 - **`select.size`** (`<SelectTrigger>`): The height of a select's trigger.
 - **`switch.size`** (`<Switch>`): The size of switches.
 - **`toggle-group.variant`** (`<ToggleGroup>`): Toggles on a tinted track, or outlined.
@@ -42,7 +42,7 @@ The preset columns are what `init` recommends for each preset; a project's own `
 - **`accordion.variant`** (`<Accordion>`): Rows divided by rules, or a bordered box of rows.
 - **`card.size`** (`<Card>`): The padding and gaps inside cards.
 - **`avatar.size`** (`<Avatar>`, `<AvatarGroup>`): The size of avatars and avatar groups.
-- **`badge.variant`** (`<Badge>`): The look of a badge with no status: a category, a count, a tag. Status badges keep their colours. `destructive`, `success`, `warning` carry meaning per instance and are never an override.
+- **`badge.variant`** (`<Badge>`): The look of a badge with no status: a category, a count, a tag. Status badges keep their colours. `destructive`, `success`, `warning`, `info` carry meaning per instance and are never an override.
 - **`chip.variant`** (`<Chip>`): Filled or outlined chips.
 - **`chip.size`** (`<Chip>`): The height of chips.
 - **`sheet.side`** (`<SheetContent>`): The edge sheets come in from. The inline sides follow the reading direction.
@@ -57,6 +57,6 @@ The preset columns are what `init` recommends for each preset; a project's own `
 These props carry meaning for the one instance, so they are not project defaults and are always yours to pass:
 
 - Button `variant`: which action is the region's one primary action, and which are secondary, destructive or quiet. Button icon sizes (`icon`, `icon-sm`, `icon-lg`).
-- Status badges (`destructive`, `success`, `warning`) and Alert variants.
+- Status badges (`destructive`, `success`, `warning`, `info`) and Alert variants.
 - Destructive menu items, Field `orientation`, and the placement of menus, selects, popovers and hover cards.
 - Functional props: content, handlers, `disabled`, `loading`, `open`, `value`, `aria-*`.

@@ -161,6 +161,38 @@ export function hokusaiItem(item: SourceLikeItem, css: string | undefined): Hoku
 }
 
 /**
+ * Packages whose version follows the project's React rather than Hokusai's: react-is reads
+ * elements as the React beside it makes them.
+ */
+const FOLLOWS_REACT = new Set(["react-is"])
+
+/**
+ * An item with every package it needs pinned to the version Hokusai is built and tested on, the
+ * one the repository's package.json installs, so a project gets that version rather than
+ * whatever is latest. Items name their packages bare; the build pins them, all but the ones that
+ * must match the project's own React.
+ */
+export function pinDependencies(item: HokusaiItem, versions: Record<string, string>): HokusaiItem {
+  if (!item.dependencies) return item
+  const dependencies = item.dependencies.map((name) => {
+    if (FOLLOWS_REACT.has(name)) return name
+    if (/(?<=.)@/.test(name)) {
+      throw new Error(
+        `${item.name} names ${name} with a version. Name the package alone: the build pins it to the version package.json installs.`,
+      )
+    }
+    const version = versions[name]
+    if (!version) {
+      throw new Error(
+        `${item.name} needs ${name}, which package.json does not install, so Hokusai is built and tested on no version of it. Add it to package.json's dependencies.`,
+      )
+    }
+    return `${name}@${version}`
+  })
+  return { ...item, dependencies }
+}
+
+/**
  * A component's CSS, checked: only `@theme inline` blocks, holding the component's tokens
  * (custom properties) and the keyframes of its loops, named `hokusai-*`. That is what the CLI
  * merges into a project's `@theme inline` and takes back out on remove; anything else would

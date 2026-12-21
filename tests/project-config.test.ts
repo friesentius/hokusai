@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { checkProject } from "../packages/cli/lib/check.js"
 import { recommendedConfig, schemaUrl } from "../packages/cli/lib/config.js"
 import { releaseBaseUrl } from "../packages/cli/lib/hokusai.js"
-import { aliasDirectory, fetchCatalogue } from "../packages/cli/lib/project.js"
+import { aliasDirectory, fetchCatalogue, sourceFiles } from "../packages/cli/lib/project.js"
 import { askSetup } from "../packages/cli/lib/questions.js"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { ember, sumi } from "../tokens/presets/index.ts"
@@ -24,6 +24,9 @@ import {
   viteTsconfigs,
 } from "./support/cli-project.ts"
 
+/** The source files check reads in a directory, relative to it. */
+const sources = (dir: string) => sourceFiles(dir, []).map((file) => path.relative(dir, file))
+
 describe("the project's files", () => {
   it("resolves an alias through the tsconfig a Vite app references", () => {
     const dir = project(viteTsconfigs)
@@ -35,6 +38,57 @@ describe("the project's files", () => {
     expect(aliasDirectory(js, "~/lib")).toBe(path.join(js, "app/lib"))
     const bare = project({ "src/main.tsx": "" })
     expect(aliasDirectory(bare, "@/lib")).toBe(path.join(bare, "src/lib"))
+  })
+
+  it("lists the source files check reads, past links that lead nowhere and outside what git ignores", () => {
+    const dir = project({
+      ".gitignore": "# generated\n/generated/\n*.gen.ts\n!keep.gen.ts\nvendor/\n",
+      "src/app.tsx": "",
+      "src/types.d.ts": "",
+      "src/api.gen.ts": "",
+      "src/keep.gen.ts": "",
+      "src/vendor/lib.ts": "",
+      "src/nested/.gitignore": "local.ts\n",
+      "src/nested/local.ts": "",
+      "src/nested/shared.ts": "",
+      "generated/client.ts": "",
+      "lib/generated/kept.ts": "",
+      "node_modules/pkg/index.js": "",
+      "packages/ui/node_modules/pkg/index.js": "",
+      "skipped/file.ts": "",
+    })
+    symlinkSync(path.join(dir, "missing.ts"), path.join(dir, "src/dangling.ts"))
+    symlinkSync(path.join(dir, "missing"), path.join(dir, "SingletonCookie"))
+    // A link back up the tree is walked once.
+    symlinkSync(dir, path.join(dir, "src/loop"))
+    expect(
+      sourceFiles(dir, [path.join(dir, "skipped")]).map((file) => path.relative(dir, file)),
+    ).toEqual(["lib/generated/kept.ts", "src/app.tsx", "src/keep.gen.ts", "src/nested/shared.ts"])
+  })
+
+  it("lists a folder linked from inside the project under its own path, so skipping it skips it", () => {
+    const dir = project({ "src/components/ui/button.tsx": "", "src/app.tsx": "" })
+    symlinkSync(path.join(dir, "src/components"), path.join(dir, "components"))
+    expect(sources(dir)).toEqual(["src/app.tsx", "src/components/ui/button.tsx"])
+    expect(
+      sourceFiles(dir, [path.join(dir, "src/components/ui")]).map((file) =>
+        path.relative(dir, file),
+      ),
+    ).toEqual(["src/app.tsx"])
+  })
+
+  it("follows the .gitignore files of the repository above the project, unless it leaves the project out", () => {
+    const repo = project({
+      ".gitignore": "*.log.ts\napps/legacy/\n",
+      "apps/web/src/app.tsx": "",
+      "apps/web/src/debug.log.ts": "",
+      "apps/legacy/src/app.tsx": "",
+    })
+    mkdirSync(path.join(repo, ".git"))
+    expect(sources(path.join(repo, "apps/web"))).toEqual(["src/app.tsx"])
+    // A repository that ignores the project, as a dotfiles one in a home directory may, says
+    // nothing about the project's own files.
+    expect(sources(path.join(repo, "apps/legacy"))).toEqual(["src/app.tsx"])
   })
 })
 
@@ -188,6 +242,119 @@ export const Day = () => <Button size="sm" />
     const dir = project({ "hokusai-lock.json": lockFile() })
     const { errors } = checkProject(dir, componentsJson, registry, catalogue)
     expect(errors[0]?.message).toContain("There is no hokusai.json")
+  })
+})
+
+describe("hokusai check on a project with named themes", () => {
+  const perMode = [...catalogue.tokens.color, ...catalogue.tokens.elevation] as const
+  /** A theme's block as the stylesheet holds it: its mode's values, written from the preset. */
+  const themeBlock = (
+    selector: string,
+    values: Record<string, string>,
+    own: Record<string, string> = {},
+  ) =>
+    `\n${selector} {\n${perMode
+      .map((name) => `  --${name}: ${own[name] ?? values[name]};`)
+      .join("\n")}\n}\n`
+  const nord = { primary: "#3b5b84", "primary-foreground": "#ffffff", ring: "#3b5b84" }
+  const config = {
+    $schema: schemaUrl(registry),
+    ...recommendedConfig(catalogue, "sumi"),
+    themes: {
+      "nord-light": { mode: "light", tokens: nord },
+      midnight: { mode: "dark", tokens: {} },
+    },
+  }
+  const themed = (
+    stylesheet: (css: string) => string = (css) => css,
+    nordSelector = `[data-theme="nord-light"]`,
+  ) =>
+    setUp(sumi, {
+      "hokusai.json": JSON.stringify(config),
+      "src/index.css": stylesheet(
+        presetStylesheet(sumi) +
+          themeBlock(nordSelector, sumi.light, nord) +
+          themeBlock(`[data-theme="midnight"]`, sumi.dark),
+      ),
+    })
+
+  it("passes when each theme's block holds what hokusai.json gives it", () => {
+    expect(checkProject(themed(), componentsJson, registry, catalogue)).toEqual({
+      errors: [],
+      warnings: [],
+    })
+  })
+
+  it("fails on a theme's value that drifted, and once on a theme's block that is missing", () => {
+    const dir = themed((css) =>
+      css
+        .replace("--primary: #3b5b84;", "--primary: #000000;")
+        .replace(/\n\[data-theme="midnight"\] \{[^}]*\}\n/, ""),
+    )
+    expect(
+      checkProject(dir, componentsJson, registry, catalogue).errors.map((each) => each.message),
+    ).toEqual([
+      '[data-theme="nord-light"] --primary is #000000, but hokusai.json gives it #3b5b84.',
+      'There is no [data-theme="midnight"] block; hokusai.json names the theme midnight. Run init --force to write it from hokusai.json.',
+    ])
+  })
+
+  it("takes a theme's block only as refresh writes it, so a block quoted otherwise is missing", () => {
+    for (const nordSelector of [`[data-theme='nord-light']`, `[data-theme=nord-light]`]) {
+      expect(
+        checkProject(
+          themed(undefined, nordSelector),
+          componentsJson,
+          registry,
+          catalogue,
+        ).errors.map((each) => each.message),
+      ).toEqual([
+        'There is no [data-theme="nord-light"] block; hokusai.json names the theme nord-light. Run init --force to write it from hokusai.json.',
+      ])
+    }
+  })
+
+  it("warns where a theme's text or controls fall short of the contrast presets are tested on", () => {
+    const pale = { ...nord, primary: "#88c0d0", ring: "#88c0d0" }
+    const dir = setUp(sumi, {
+      "hokusai.json": JSON.stringify({
+        ...config,
+        themes: {
+          "nord-light": { mode: "light", tokens: pale },
+          // A var() is not a colour check can read, so it is not measured.
+          bridged: { mode: "light", tokens: { primary: "var(--color-indigo-600)" } },
+        },
+      }),
+      "src/index.css":
+        presetStylesheet(sumi) +
+        themeBlock(`[data-theme="nord-light"]`, sumi.light, pale) +
+        themeBlock(`[data-theme="bridged"]`, sumi.light, { primary: "var(--color-indigo-600)" }),
+    })
+    const { errors, warnings } = checkProject(dir, componentsJson, registry, catalogue)
+    expect(errors).toEqual([])
+    expect(warnings.map((each) => `${each.file} ${each.message.split(":1")[0]}`)).toEqual([
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --primary-foreground on --primary is 2.00',
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --ring on --background is 1.94',
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --ring on --card is 2.00',
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --ring on --popover is 2.00',
+    ])
+    expect(warnings[0]?.message).toContain(
+      "under the 4.5:1 text needs. Change the theme with refresh.",
+    )
+    expect(warnings[1]?.message).toContain(
+      "under the 3:1 a focus ring, control outline or chart series needs.",
+    )
+  })
+
+  it("fails on themes in a structure-only project's hokusai.json", () => {
+    const dir = setUpStructureOnly(sumi, {
+      "hokusai.json": JSON.stringify({ ...config, themes: { midnight: { mode: "dark" } } }),
+    })
+    expect(
+      checkProject(dir, structureOnlyJson, registry, catalogue).errors.map((each) => each.message),
+    ).toEqual([
+      'hokusai.json sets themes ("themes"), whose values a structure-only install never writes. Set them in your own CSS, and take "themes" out of hokusai.json.',
+    ])
   })
 })
 

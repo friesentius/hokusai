@@ -13,9 +13,9 @@ type BadgeProps = Omit<useRender.ComponentProps<"span">, "className"> &
   VariantProps<typeof badgeVariants> & { className?: string }
 
 /**
- * A short label for a status, a count or a category. `success`, `warning`
- * and `destructive` carry status; `secondary` and `outline` are neutral
- * tags. Render it as a link with `render={<a href="…" />}`.
+ * A short label for a status, a count or a category. `success`, `warning`,
+ * `destructive` and `info` carry status; `secondary` and `outline` are
+ * neutral tags. Render it as a link with `render={<a href="…" />}`.
  */
 function Badge({ className, variant = defaults.badge.variant, render, ...props }: BadgeProps) {
   return useRender({

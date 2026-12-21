@@ -45,9 +45,10 @@ export const sourceItems: SourceItem[] = [
     name: "button",
     type: "registry:ui",
     title: "Button",
-    description: "Base UI button in six variants and six sizes, with token-driven press and focus.",
+    description:
+      "Base UI button in eight variants and six sizes, with token-driven press and focus and a loading state that keeps its width.",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils"],
+    registryDependencies: ["utils", "spinner"],
     files: [{ path: "registry/hokusai/ui/button.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/button.css",
   },
@@ -481,6 +482,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/pagination.tsx", type: "registry:ui" }],
   },
   {
+    name: "pagination-bar",
+    type: "registry:ui",
+    title: "Pagination bar",
+    description:
+      "Previous and next buttons, the range showing and a rows-per-page Select, for the foot of a data table. Controlled.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "button", "select"],
+    files: [{ path: "registry/hokusai/ui/pagination-bar.tsx", type: "registry:ui" }],
+  },
+  {
     name: "collapsible",
     type: "registry:ui",
     title: "Collapsible",
@@ -819,11 +830,22 @@ export const sourceItems: SourceItem[] = [
     type: "registry:ui",
     title: "Chart",
     description:
-      "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
-    dependencies: ["@base-ui/react", "recharts@^3.10.1", "react-is"],
+      "A small chart that wears the preset: line, area, bar, pie or donut on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+    dependencies: ["@base-ui/react", "recharts", "react-is"],
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/chart.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/chart.css",
+  },
+  {
+    name: "native-select",
+    type: "registry:ui",
+    title: "Native select",
+    description:
+      "A styled native select in the Input's sizes and tokens: the browser's and phone's own picker, letter type-ahead and option groups, labelled and validated by a Field.",
+    dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ path: "registry/hokusai/ui/native-select.tsx", type: "registry:ui" }],
+    css: "registry/hokusai/ui/native-select.css",
   },
   {
     name: "skill",

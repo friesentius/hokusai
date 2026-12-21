@@ -37,7 +37,7 @@ type BentoCardProps = Omit<CardProps, "children"> & {
   icon?: React.ReactNode
   title: React.ReactNode
   description: React.ReactNode
-  /** A link or button revealed on hover or focus-within, e.g. a `Button` with `render={<a .../>}`. */
+  /** A link or button revealed on hover or focus-within, e.g. an `<a>` styled with `buttonVariants()`. */
   cta?: React.ReactNode
   /** Decorative fill behind the content, e.g. a pattern or a muted preview. Never the tile's only content. */
   background?: React.ReactNode

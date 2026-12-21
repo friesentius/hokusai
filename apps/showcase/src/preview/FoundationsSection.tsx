@@ -23,6 +23,7 @@ const swatches: Array<{ fill: ColorToken; text: ColorToken; label: string }> = [
   { fill: "destructive", text: "destructive-foreground", label: "destructive" },
   { fill: "success", text: "success-foreground", label: "success" },
   { fill: "warning", text: "warning-foreground", label: "warning" },
+  { fill: "info", text: "info-foreground", label: "info" },
 ]
 
 function Panel({

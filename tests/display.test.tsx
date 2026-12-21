@@ -243,6 +243,7 @@ describe("Badge", () => {
     ["outline", undefined, "var(--foreground)"],
     ["success", "var(--success)", "var(--success-foreground)"],
     ["warning", "var(--warning)", "var(--warning-foreground)"],
+    ["info", "var(--info)", "var(--info-foreground)"],
     ["destructive", "var(--destructive)", "var(--destructive-foreground)"],
   ] as const)("pairs the %s fill with its foreground", async (variant, fill, text) => {
     const style = await styleFor([

@@ -149,6 +149,18 @@
               "maxLength": 400,
               "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
+            "info": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+            },
+            "info-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+            },
             "border": {
               "type": "string",
               "minLength": 1,
@@ -354,6 +366,18 @@
               "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
             },
             "warning-foreground": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+            },
+            "info": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+            },
+            "info-foreground": {
               "type": "string",
               "minLength": 1,
               "maxLength": 400,

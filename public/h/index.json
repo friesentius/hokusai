@@ -23,7 +23,7 @@
           "sha": "3adf3398a4592714"
         }
       ],
-      "css": "00b6b4d1764128b7"
+      "css": "49cfa37483210873"
     },
     {
       "name": "hokusai-ember",
@@ -46,7 +46,7 @@
           "sha": "3adf3398a4592714"
         }
       ],
-      "css": "84352d4ebf3048a1"
+      "css": "efafdfae694f395b"
     },
     {
       "name": "hokusai-ledger",
@@ -69,7 +69,7 @@
           "sha": "3adf3398a4592714"
         }
       ],
-      "css": "9385fb3f2388151b"
+      "css": "7eddf41f5e6d920a"
     },
     {
       "name": "preset-sumi",
@@ -81,7 +81,7 @@
         "@fontsource-variable/geist-mono"
       ],
       "files": [],
-      "css": "624717899c9c4a93"
+      "css": "fdb17000d990130a"
     },
     {
       "name": "preset-ember",
@@ -94,7 +94,7 @@
         "@fontsource-variable/jetbrains-mono"
       ],
       "files": [],
-      "css": "c96deed2c9620fb6"
+      "css": "0c7e54fc2942daae"
     },
     {
       "name": "preset-ledger",
@@ -107,7 +107,7 @@
         "@fontsource/ibm-plex-mono"
       ],
       "files": [],
-      "css": "781ab995dd0c8da8"
+      "css": "94ae13f9c96c6c57"
     },
     {
       "name": "utils",
@@ -532,12 +532,12 @@
         {
           "root": "ui",
           "path": "badge.tsx",
-          "sha": "ec64014e93a57a0f"
+          "sha": "003bd26838cdc0c6"
         },
         {
           "root": "ui",
           "path": "badge-variants.ts",
-          "sha": "d94d4897d8a206da"
+          "sha": "c6d3eee4733028ef"
         }
       ],
       "css": "31860f14059b6798"
@@ -1666,12 +1666,12 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "cbdbdac0411817d3"
+          "sha": "3aa8e7e8e0389fdd"
         },
         {
           "root": "project",
           "path": ".claude/skills/hokusai/references/tokens.md",
-          "sha": "7717a0518f41dde2"
+          "sha": "df047af6aa857e6c"
         },
         {
           "root": "project",
@@ -1681,7 +1681,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/references/defaults.md",
-          "sha": "d6f2d215ce756779"
+          "sha": "73ff57d77d957efa"
         }
       ]
     },

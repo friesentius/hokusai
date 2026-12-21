@@ -41,6 +41,8 @@ export const colorGroups: Array<{ title: string; tokens: ColorToken[] }> = [
       "success-foreground",
       "warning",
       "warning-foreground",
+      "info",
+      "info-foreground",
     ],
   },
   { title: "Lines and overlay", tokens: ["border", "input", "control", "ring", "overlay"] },

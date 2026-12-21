@@ -41,7 +41,7 @@ npx hokusai-ui add button input textarea checkbox radio-group switch select comb
 ```
 
 - Names are Hokusai's, with no prefix. An unknown name fails with a suggestion; it never installs shadcn/ui's component of that name.
-- Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`.
+- Installed files are yours to edit: they live in `src/components/ui` and `src/lib/utils.ts`, or under the folder the `@/*` alias points at, such as `client/components/ui`.
 - `add` installs from the release `hokusai-lock.json` records, so the project stays on one release. `npx hokusai-ui update` moves it to the CLI's release: it merges Hokusai's changes into files the user changed and keeps their changes, and it shows what it will change; run it without `--yes` first and show the user. `npx hokusai-ui remove <name>` takes an item out again.
 - When `add` stops and shows files that differ from Hokusai's, they hold the user's edits or another library's component of the same name. Leave them, or ask the user before you rerun with `--overwrite`. When it stops on a file whose name differs from Hokusai's only in case or extension, such as the user's `Button.jsx` beside Hokusai's `button.tsx`, ask the user before you rename or move theirs.
 - When `add` stops and lists packages on an earlier major than Hokusai's items are built for, such as `recharts` 2 where the chart is built on recharts 3, moving forward can change how the user's own code that uses the package behaves. Ask the user before you rerun with `--overwrite`, which moves them forward to the versions the items need. A package on the same major or a later one stays as it is.

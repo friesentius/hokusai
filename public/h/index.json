@@ -130,19 +130,20 @@
       "name": "button",
       "type": "ui",
       "title": "Button",
-      "description": "Base UI button in six variants and six sizes, with token-driven press and focus.",
+      "description": "Base UI button in eight variants and six sizes, with token-driven press and focus and a loading state that keeps its width.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
       ],
       "requires": [
-        "utils"
+        "utils",
+        "spinner"
       ],
       "files": [
         {
           "root": "ui",
           "path": "button.tsx",
-          "sha": "00b9ce17947ff98e"
+          "sha": "df3dd276048fb3f5"
         }
       ],
       "css": "ccd4d4ede2c1ad8a"
@@ -1665,7 +1666,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "0930cf522ab8b41e"
+          "sha": "cbdbdac0411817d3"
         },
         {
           "root": "project",

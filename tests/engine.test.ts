@@ -273,6 +273,8 @@ describe("the install engine", () => {
     expect(added.created.toSorted()).toEqual([
       "src/components/ui/button.tsx",
       "src/components/ui/progress.tsx",
+      // Button's loading state brings the Spinner with it.
+      "src/components/ui/spinner.tsx",
     ])
     expect(read(dir, "src/index.css")).toContain("@keyframes hokusai-progress-sweep")
     const css = read(dir, "src/index.css")
@@ -305,7 +307,10 @@ describe("the install engine", () => {
     })
     expect(shown.join("\n")).toContain("-export const Button = 1")
     expect(declined.kept).toEqual(["src/components/ui/button.tsx"])
-    expect(declined.created).toEqual(["src/components/ui/progress.tsx"])
+    expect(declined.created.toSorted()).toEqual([
+      "src/components/ui/progress.tsx",
+      "src/components/ui/spinner.tsx",
+    ])
     expect(read(dir, "src/components/ui/button.tsx")).toBe("export const Button = 1\n")
     await addItems(dir, ["button"], { ...quiet, overwrite: true })
     expect(read(dir, "src/components/ui/button.tsx")).toContain("buttonVariants")

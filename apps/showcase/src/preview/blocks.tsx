@@ -345,7 +345,26 @@ import { useBlockTitles } from "./page.ts"
 import { PortalContext, usePortalContainer } from "./portal.ts"
 import { useSorted } from "./sort.ts"
 
-const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
+const variants = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+  "success",
+  "warning",
+  "link",
+] as const
+const variantLabels: Record<(typeof variants)[number], string> = {
+  default: "Continue",
+  secondary: "Continue",
+  outline: "Continue",
+  ghost: "Continue",
+  destructive: "Delete",
+  success: "Approve",
+  warning: "Submit anyway",
+  link: "Learn more",
+}
 const sizes = ["sm", "default", "lg"] as const
 
 /**
@@ -389,7 +408,7 @@ export function ButtonsBlock() {
     <Block
       id="component-button"
       title="Button"
-      note="Six variants in three sizes, with icons, icon-only and disabled. Press one to feel the preset."
+      note="Eight variants in three sizes, with icons, icon-only, disabled and loading. Press one to feel the preset; press Save to see it load at the same width."
     >
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
         <div className="-mx-6 overflow-x-auto px-6 lg:mx-0 lg:overflow-visible lg:px-0">
@@ -406,11 +425,7 @@ export function ButtonsBlock() {
                 {sizes.map((size) => (
                   <div key={size}>
                     <Button variant={variant} size={size}>
-                      {variant === "destructive"
-                        ? "Delete"
-                        : variant === "link"
-                          ? "Learn more"
-                          : "Continue"}
+                      {variantLabels[variant]}
                     </Button>
                   </div>
                 ))}
@@ -449,9 +464,32 @@ export function ButtonsBlock() {
               Archive
             </Button>
           </Example>
+          <Example label="Loading">
+            <LoadingButton />
+            <Button variant="outline" loading>
+              <DownloadIcon aria-hidden />
+              Export
+            </Button>
+          </Example>
         </div>
       </div>
     </Block>
+  )
+}
+
+/** Loads for a moment when pressed, keeping its width, as a save would. */
+function LoadingButton() {
+  const [saving, setSaving] = useState(false)
+  return (
+    <Button
+      loading={saving}
+      onClick={() => {
+        setSaving(true)
+        window.setTimeout(() => setSaving(false), 1500)
+      }}
+    >
+      Save changes
+    </Button>
   )
 }
 
@@ -2715,10 +2753,7 @@ export function SpinnerBlock() {
           <Spinner />
         </Example>
         <Example label="In a button that is sending">
-          <Button disabled>
-            <Spinner className="size-4" />
-            Sending
-          </Button>
+          <Button loading>Send</Button>
         </Example>
         <Example label="Over a loading panel">
           <span className="flex h-24 w-full items-center justify-center rounded-md border text-muted-foreground">

@@ -100,8 +100,8 @@ Options:
                        the components look now; applying there writes it.
   -f, --force          init: go ahead in a project that already has a shadcn or Hokusai setup.
                        remove: remove files you changed, and items your code imports.
-  -o, --overwrite      add: replace existing files that differ from Hokusai's, and install
-                       the versions of packages Hokusai is built on over ones it is not.
+  -o, --overwrite      add: replace existing files that differ from Hokusai's, and move
+                       packages on an earlier major forward to the versions items need.
                        update: take Hokusai's file where your changes conflict with it.
       --dry-run        add, update, remove, migrate: show what would change; change nothing.
       --strict         check: fail on warnings too.
@@ -702,7 +702,7 @@ async function update(options) {
   if (summary.packages.length) lines.push(`  packages: ${summary.packages.join(", ")}`)
   if (summary.upgrades.length)
     lines.push(
-      `  packages moved to the versions the release is built on: ${summary.upgrades.map((each) => each.to).join(", ")}`,
+      `  packages moved forward to the versions the release needs: ${summary.upgrades.map((each) => each.to).join(", ")}`,
     )
   console.log(lines.join("\n"))
   if (!summary.applied) {

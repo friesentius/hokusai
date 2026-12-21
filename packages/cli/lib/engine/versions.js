@@ -1,8 +1,9 @@
 /**
- * Package versions, as far as the install needs them: whether the version of a package a
- * project has meets what an item asks for. Hokusai's items pin each package to the version
- * Hokusai is tested on, such as `recharts@3.10.1`; a project meets that with any later version
- * of the same major, as a caret range reads it, so a project ahead of Hokusai is never moved back.
+ * Package versions, as far as the install needs them: how the version of a package a project
+ * has stands to what an item asks for. Hokusai's items pin each package to the version Hokusai
+ * is tested on, such as `recharts@3.10.1`. A project on an earlier major than that, as a caret
+ * range reads majors, is one the item is not built for; any other version differs at most in
+ * what Hokusai tested, and a project is never moved back.
  */
 import { readFileSync } from "node:fs"
 import path from "node:path"
@@ -45,6 +46,22 @@ export function meets(version, wanted) {
   if (wantedMajor === 0 && wantedMinor === 0 && patch !== wantedPatch) return false
   if (minor !== wantedMinor) return minor > wantedMinor
   return patch >= wantedPatch
+}
+
+/**
+ * Whether a version is on an earlier major than what an item asks for, as a caret range reads
+ * majors: under 1.0.0 the minor is the major, and under 0.1.0 the patch.
+ * @param {Version} version
+ * @param {Version} wanted
+ */
+export function olderMajor(version, wanted) {
+  const [major, minor, patch] = version
+  const [wantedMajor, wantedMinor, wantedPatch] = wanted
+  if (major !== wantedMajor) return major < wantedMajor
+  if (wantedMajor) return false
+  if (minor !== wantedMinor) return minor < wantedMinor
+  if (wantedMinor) return false
+  return patch < wantedPatch
 }
 
 /**

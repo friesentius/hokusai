@@ -60,8 +60,8 @@ function readTsconfig(file) {
 /**
  * The prefix of the project's `<prefix>/*` path alias onto its source root, such as `@` for
  * `"@/*": ["./src/*"]`, following the references a Vite app keeps its paths in. An alias onto
- * the project's root or its `src` folder wins; else an `@/*`, `~/*` or `#/*` alias onto another
- * folder of the project, such as `"@/*": ["./client/*"]`, where the components then go.
+ * the project's root or its `src` folder wins; else an `@/*` alias onto another folder of the
+ * project, such as `"@/*": ["./client/*"]`, where the components then go.
  * @param {string} cwd
  */
 function aliasPrefix(cwd) {
@@ -87,7 +87,7 @@ function aliasPrefix(cwd) {
       if (!pattern.endsWith("/*")) continue
       const prefix = pattern.slice(0, -2)
       if (/^(\.\/)?(src\/)?\*$/.test(target)) return prefix
-      if (!folder && /^[@~#]$/.test(prefix) && sourceFolder(cwd, prefix, base, target)) {
+      if (!folder && prefix === "@" && sourceFolder(cwd, base, target)) {
         folder = prefix
       }
     }
@@ -96,21 +96,20 @@ function aliasPrefix(cwd) {
 }
 
 /**
- * Whether a `<prefix>/*` alias's target is a folder of the project that the alias resolves to:
- * a directory inside it, outside its dependencies, where Hokusai's files would land.
+ * Whether an `@/*` alias's target is a folder of the project that the alias resolves to: a
+ * directory inside it, outside its dependencies, where Hokusai's files would land.
  * @param {string} cwd
- * @param {string} prefix
  * @param {string} base the directory the tsconfig's paths are relative to
  * @param {string} target such as `./client/*`
  */
-function sourceFolder(cwd, prefix, base, target) {
+function sourceFolder(cwd, base, target) {
   if (!target.endsWith("/*") || path.isAbsolute(target)) return false
   const folder = path.resolve(base, target.slice(0, -2))
   const relative = path.relative(cwd, folder)
   if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) return false
   if (relative.split(path.sep).includes("node_modules")) return false
   if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) return false
-  return aliasDirectory(cwd, `${prefix}/components`) === path.join(folder, "components")
+  return aliasDirectory(cwd, "@/components") === path.join(folder, "components")
 }
 
 /**

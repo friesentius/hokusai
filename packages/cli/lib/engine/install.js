@@ -31,7 +31,7 @@ import {
 } from "./project.js"
 import { openRegistry, openRelease, sha } from "./registry.js"
 import { transformSource } from "./transform.js"
-import { installedVersion, lowestVersion, meets } from "./versions.js"
+import { installedVersion, lowestVersion, meets, olderMajor } from "./versions.js"
 
 /**
  * @typedef {import("./project.js").Lock} Lock
@@ -197,65 +197,76 @@ function missingPackages(cwd, items) {
 }
 
 /**
- * The packages a set of items needs that package.json declares at a version they are not built
- * for: the version installed, or before an install the lowest its range allows, is not one the
- * item's pinned version meets as a caret range would. A later version of the same major meets it,
- * so a project ahead of Hokusai stays as it is. Each comes with the spec that installs the version
- * Hokusai is built on.
+ * How the packages a set of items needs that package.json declares stand to the versions the
+ * items pin, by the version installed, or before an install the lowest its range allows:
+ * `outdated` are on an earlier major than the items are built for, each with the spec that moves
+ * it forward to that major; `untested` meet the items' major, or are past it, but not the version
+ * Hokusai is tested on, and stay as they are.
  * @param {string} cwd
  * @param {Item[]} items
- * @returns {{ name: string, spec: string, have: string }[]}
  */
-function outdatedPackages(cwd, items) {
+function packageVersions(cwd, items) {
   const pkg = packageJson(cwd)
   const declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies }
   /** @type {Map<string, { name: string, spec: string, have: string }>} */
-  const found = new Map()
+  const outdated = new Map()
+  /** @type {Map<string, { name: string, spec: string, have: string }>} */
+  const untested = new Map()
   for (const item of items) {
     for (const spec of item.dependencies ?? []) {
       const name = packageName(spec)
       const range = declared[name]
-      if (typeof range !== "string" || found.has(name)) continue
+      if (typeof range !== "string" || outdated.has(name) || untested.has(name)) continue
       const wanted = lowestVersion(spec.slice(name.length + 1))
       if (!wanted) continue
-      const installed = installedVersion(cwd, name)
-      const have = installed ?? range
+      const have = installedVersion(cwd, name) ?? range
       const version = lowestVersion(have)
-      if (version && !meets(version, wanted)) found.set(name, { name, spec, have })
+      if (!version || meets(version, wanted)) continue
+      ;(olderMajor(version, wanted) ? outdated : untested).set(name, { name, spec, have })
     }
   }
-  return [...found.values()]
+  return { outdated: [...outdated.values()], untested: [...untested.values()] }
 }
 
 /**
- * Asks before installing the versions of packages the items are built on over the project's: yes with --overwrite or --force,
- * an answer at a terminal, or a usage error that changes nothing. Returns the ones to install, the
- * ones the person keeps, and on a dry run the ones it would ask about.
- * @param {ReturnType<typeof outdatedPackages>} outdated
+ * Notes the packages the project has at a version Hokusai is not tested on but its items work
+ * with, which stay as they are.
+ * @param {ReturnType<typeof packageVersions>["untested"]} untested
  * @param {Options} options
- * @returns {Promise<Record<"upgrade" | "kept" | "undecided", ReturnType<typeof outdatedPackages>>>}
+ */
+function noteUntested(untested, options) {
+  if (!untested.length) return
+  options.log?.(
+    `These packages stay at your versions, which Hokusai's items work with though it is tested on others:\n${untested.map((each) => `  - ${each.name}: you have ${each.have}, Hokusai is tested on ${each.spec}`).join("\n")}`,
+  )
+}
+
+/**
+ * Asks before moving packages on an earlier major forward to the major the items are built on:
+ * yes with --overwrite, an answer at a terminal, or a usage error that changes nothing. Returns
+ * the ones to install, the ones the person keeps, and on a dry run the ones it would ask about.
+ * @param {ReturnType<typeof packageVersions>["outdated"]} outdated
+ * @param {Options} options
+ * @returns {Promise<Record<"upgrade" | "kept" | "undecided", ReturnType<typeof packageVersions>["outdated"]>>}
  */
 async function upgradeConsent(outdated, options) {
   const none = { upgrade: outdated, kept: [], undecided: [] }
   if (!outdated.length) return none
   const list = outdated
-    .map(
-      (each) =>
-        `  - ${each.name}: you have ${each.have}, Hokusai's items are built on ${each.spec}`,
-    )
+    .map((each) => `  - ${each.name}: you have ${each.have}, Hokusai's items need ${each.spec}`)
     .join("\n")
   options.log?.(
-    `These packages are at versions Hokusai's items are not built for, and ${options.dryRun ? "this would install" : "going ahead installs"} the versions they are built on:\n${list}`,
+    `These packages are on an earlier major than Hokusai's items are built for, and ${options.dryRun ? "this would move" : "going ahead moves"} them forward to the versions the items need:\n${list}`,
   )
-  if (options.overwrite || options.force) return none
+  if (options.overwrite) return none
   if (options.dryRun) return { upgrade: [], kept: [], undecided: outdated }
   if (options.ask) {
     // A "no" at the terminal keeps the person's versions; the rest installs.
-    if (await options.ask("Install those versions?")) return none
+    if (await options.ask("Move them forward?")) return none
     return { upgrade: [], kept: outdated, undecided: [] }
   }
   throw new UsageError(
-    `${list}\nare at versions Hokusai's items are not built for. Nothing changed. Run the command at a terminal to choose, or add --overwrite to install the versions they are built on.`,
+    `${list}\nare on an earlier major than Hokusai's items are built for. Nothing changed. Run the command at a terminal to choose, or add --overwrite to move them forward to the versions the items need.`,
   )
 }
 
@@ -422,7 +433,7 @@ function recordInstall(lock, items, steps, requested) {
  * @param {Lock} lock
  * @param {Awaited<ReturnType<typeof planInstall>>} plan
  * @param {string[]} requested
- * @param {Options & { replaceCssNeedsConsent?: boolean }} options
+ * @param {Options & { replaceCssNeedsConsent?: boolean, keepVersions?: boolean }} options
  */
 async function applyInstall(cwd, lock, plan, requested, options) {
   const stylesheet = path.join(cwd, lock.project.stylesheet)
@@ -477,7 +488,11 @@ async function applyInstall(cwd, lock, plan, requested, options) {
     }
   }
   const packages = missingPackages(cwd, plan.items)
-  const versions = await upgradeConsent(outdatedPackages(cwd, plan.items), options)
+  const { outdated, untested } = options.keepVersions
+    ? { outdated: [], untested: [] }
+    : packageVersions(cwd, plan.items)
+  noteUntested(untested, options)
+  const versions = await upgradeConsent(outdated, options)
   const summary = {
     created: plan.steps.filter((step) => step.action === "create").map((step) => step.path),
     replaced: plan.steps.filter((step) => step.action === "replace").map((step) => step.path),
@@ -528,16 +543,16 @@ export function describeInstall(summary, stylesheet) {
   }
   if (summary.packages.length) lines.push(`Packages: ${summary.packages.join(", ")}`)
   if (summary.upgraded.length) {
-    lines.push(`Moved to the versions Hokusai is built on: ${summary.upgraded.join(", ")}`)
+    lines.push(`Moved forward to the versions Hokusai's items need: ${summary.upgraded.join(", ")}`)
   }
   if (summary.keptPackages.length) {
     lines.push(
-      `Kept ${summary.keptPackages.join(", ")}, which Hokusai's items are not built for: they may not type-check or work until you move to the versions they are built on (add --overwrite installs them)`,
+      `Kept ${summary.keptPackages.join(", ")}, an earlier major than Hokusai's items are built for: they may not type-check or work until you move forward (add --overwrite installs the versions they need)`,
     )
   }
   if (summary.undecidedPackages.length) {
     lines.push(
-      `Would ask before installing ${summary.undecidedPackages.join(", ")} (add --overwrite installs them)`,
+      `Would ask before moving forward to ${summary.undecidedPackages.join(", ")} (add --overwrite installs them)`,
     )
   }
   if (!lines.length) lines.push("Nothing to change: it is all installed.")
@@ -670,6 +685,7 @@ export async function setUp(cwd, source, options = {}) {
   return applyInstall(cwd, lock, plan, [source.base], {
     ...options,
     replaceCssNeedsConsent: !options.force,
+    keepVersions: true,
   })
 }
 
@@ -861,7 +877,7 @@ export async function updateProject(cwd, target, options = {}) {
     cssConflicts.push(...result.conflicts.map((conflict) => ({ item: merge.item, ...conflict })))
   }
   const packages = missingPackages(cwd, nextItems)
-  const upgrades = outdatedPackages(cwd, nextItems)
+  const { outdated: upgrades, untested } = packageVersions(cwd, nextItems)
 
   const changed = steps.filter((step) => step.action !== "same")
   const merges = steps.filter((step) => step.action === "merge")
@@ -909,9 +925,10 @@ export async function updateProject(cwd, target, options = {}) {
   }
   if (upgrades.length) {
     options.log?.(
-      `The release is built on versions of these packages your project does not have, and applying it installs them:\n${upgrades.map((each) => `  - ${each.name}: you have ${each.have}, the release is built on ${each.spec}`).join("\n")}`,
+      `These packages are on an earlier major than the release is built for, and applying it moves them forward to the versions it needs:\n${upgrades.map((each) => `  - ${each.name}: you have ${each.have}, the release needs ${each.spec}`).join("\n")}`,
     )
   }
+  noteUntested(untested, options)
   let go = options.yes === true
   if (!go && options.ask && !options.dryRun) go = await options.ask("Apply the update?")
   if (!go || options.dryRun) return { ...summary, applied: false, nothing: false }

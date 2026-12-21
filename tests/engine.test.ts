@@ -36,7 +36,7 @@ import { readLock } from "../packages/cli/lib/engine/project.js"
 import { sha } from "../packages/cli/lib/engine/registry.js"
 import { cssOf, fromShadcnIndex, fromShadcnItem } from "../packages/cli/lib/engine/shadcn-format.js"
 import { transformSource } from "../packages/cli/lib/engine/transform.js"
-import { lowestVersion, meets } from "../packages/cli/lib/engine/versions.js"
+import { lowestVersion, meets, olderMajor } from "../packages/cli/lib/engine/versions.js"
 import { VERSION } from "../registry/release.ts"
 import { buildAll } from "../scripts/lib/build.ts"
 
@@ -300,6 +300,16 @@ describe("package versions", () => {
     expect(meets([0, 7, 9], [0, 7, 1])).toBe(true)
     expect(meets([0, 8, 0], [0, 7, 1])).toBe(false)
   })
+
+  it("reads an earlier major as a caret range does: under 1.0.0 the minor, under 0.1.0 the patch", () => {
+    expect(olderMajor([2, 15, 4], [3, 10, 1])).toBe(true)
+    expect(olderMajor([3, 0, 0], [3, 10, 1])).toBe(false)
+    expect(olderMajor([4, 0, 0], [3, 10, 1])).toBe(false)
+    expect(olderMajor([0, 6, 9], [0, 7, 1])).toBe(true)
+    expect(olderMajor([0, 7, 0], [0, 7, 1])).toBe(false)
+    expect(olderMajor([1, 0, 0], [0, 7, 1])).toBe(false)
+    expect(olderMajor([0, 0, 2], [0, 0, 3])).toBe(true)
+  })
 })
 
 describe("the install engine", () => {
@@ -422,9 +432,11 @@ describe("the install engine", () => {
       { "@/*": ["./missing/*"] },
       { "@/*": ["../elsewhere/*"] },
       { "@/*": ["./node_modules/pkg/*"] },
+      { "~/*": ["./client/*"] },
     ]) {
       const dir = viteApp({ "tsconfig.app.json": JSON.stringify({ compilerOptions: { paths } }) })
       mkdirSync(path.join(dir, "node_modules/pkg"), { recursive: true })
+      mkdirSync(path.join(dir, "client"), { recursive: true })
       await expect(setUp(dir, { registry: H, base: "hokusai" }, quiet)).rejects.toThrow(
         "Found no import alias",
       )
@@ -461,7 +473,7 @@ describe("the install engine", () => {
     )
   })
 
-  it("asks before moving a package to the version an item is built on, and never reports a kept one as done", async () => {
+  it("asks before moving a package on an earlier major forward, and never reports a kept one as done", async () => {
     // recharts 2 is declared and installed; the chart is built on recharts 3.
     const recharts2 = {
       "package.json": JSON.stringify({
@@ -475,23 +487,23 @@ describe("the install engine", () => {
     const shown: string[] = []
     await expect(
       addItems(dir, ["chart"], { ...quiet, log: (text: string) => shown.push(text) }),
-    ).rejects.toThrow(
-      `recharts: you have 2.15.4, Hokusai's items are built on recharts@${tested.recharts}`,
+    ).rejects.toThrow(`recharts: you have 2.15.4, Hokusai's items need recharts@${tested.recharts}`)
+    expect(shown.join("\n")).toContain(
+      "going ahead moves them forward to the versions the items need",
     )
-    expect(shown.join("\n")).toContain("going ahead installs the versions they are built on")
     expect(existsSync(path.join(dir, "src/components/ui/chart.tsx"))).toBe(false)
 
     const dryRun = await addItems(dir, ["chart"], { ...quiet, dryRun: true })
     expect(dryRun.undecidedPackages).toEqual([`recharts@${tested.recharts}`])
     expect(describeInstall(dryRun, "src/index.css")).toContain(
-      `Would ask before installing recharts@${tested.recharts}`,
+      `Would ask before moving forward to recharts@${tested.recharts}`,
     )
 
     // A "no" at the terminal keeps the version and says so.
     const declined = await addItems(dir, ["chart"], { ...quiet, ask: async () => false })
     expect(declined.upgraded).toEqual([])
     expect(describeInstall(declined, "src/index.css")).toContain(
-      "Kept recharts 2.15.4, which Hokusai's items are not built for",
+      "Kept recharts 2.15.4, an earlier major than Hokusai's items are built for",
     )
 
     const upgraded = await addItems(await viteAppWithHokusai(recharts2), ["chart"], {
@@ -500,22 +512,70 @@ describe("the install engine", () => {
     })
     expect(upgraded.upgraded).toEqual([`recharts@${tested.recharts}`])
     expect(describeInstall(upgraded, "src/index.css")).toContain(
-      `Moved to the versions Hokusai is built on: recharts@${tested.recharts}`,
+      `Moved forward to the versions Hokusai's items need: recharts@${tested.recharts}`,
     )
   })
 
-  it("keeps a package the project has at a later version of the same major", async () => {
+  it("keeps a package the project has on the major an item is built for, or a later one, and never moves it back", async () => {
     const [major, minor] = tested.recharts!.split(".").map(Number)
-    const dir = await viteAppWithHokusai({
+    for (const [version, note] of [
+      [`${major}.${minor! + 1}.3`, false],
+      [`${major}.0.2`, true],
+      [`${major! + 1}.0.0`, true],
+    ] as const) {
+      const dir = await viteAppWithHokusai({
+        "package.json": JSON.stringify({
+          name: "app",
+          dependencies: { react: "^19.0.0", recharts: `^${version}` },
+        }),
+        "node_modules/recharts/package.json": JSON.stringify({ version }),
+      })
+      const shown: string[] = []
+      // Neither asking nor --overwrite: a project that cannot be asked goes ahead.
+      const added = await addItems(dir, ["chart"], { ...quiet, log: (text) => shown.push(text) })
+      expect(added.upgraded, version).toEqual([])
+      expect(added.undecidedPackages, version).toEqual([])
+      expect(
+        added.packages.some((spec) => spec.startsWith("recharts")),
+        version,
+      ).toBe(false)
+      expect(added.created, version).toContain("src/components/ui/chart.tsx")
+      expect(JSON.parse(read(dir, "package.json")).dependencies.recharts, version).toBe(
+        `^${version}`,
+      )
+      expect(
+        shown.join("\n").includes(`recharts: you have ${version}, Hokusai is tested on`),
+        version,
+      ).toBe(note)
+    }
+  })
+
+  it("leaves the versions of packages a project has alone at init, even with --force", async () => {
+    // tailwind-merge 2 is an earlier major than cn() is built on.
+    const change = {
       "package.json": JSON.stringify({
         name: "app",
-        dependencies: { react: "^19.0.0", recharts: `^${major}.${minor! + 1}.0` },
+        dependencies: { react: "^19.0.0", "tailwind-merge": "^2.6.0" },
       }),
-      "node_modules/recharts/package.json": JSON.stringify({ version: `${major}.${minor! + 1}.3` }),
-    })
-    const added = await addItems(dir, ["chart"], quiet)
-    expect(added.upgraded).toEqual([])
-    expect(added.packages).not.toContain(`recharts@${tested.recharts}`)
+      "node_modules/tailwind-merge/package.json": JSON.stringify({ version: "2.6.0" }),
+    }
+    for (const force of [false, true]) {
+      const shown: string[] = []
+      const init = await setUp(
+        viteApp(change),
+        { registry: H, base: "hokusai" },
+        {
+          ...quiet,
+          force,
+          log: (text: string) => shown.push(text),
+        },
+      )
+      expect(init.upgraded).toEqual([])
+      expect(init.keptPackages).toEqual([])
+      expect(init.packages.some((spec) => spec.startsWith("tailwind-merge"))).toBe(false)
+      expect(describeInstall(init, "src/index.css")).not.toContain("--overwrite")
+      expect(shown.join("\n")).not.toContain("tailwind-merge")
+    }
   })
 
   it("leaves a hand-copied token layer alone: init refuses without --force, migrate explains", async () => {

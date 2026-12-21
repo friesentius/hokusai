@@ -26,6 +26,7 @@ import {
   readDefaultsModule,
   scanProject,
 } from "../packages/cli/lib/refresh.js"
+import { configOf, valuesOf, type SetupValues } from "../apps/showcase/src/setup/config.ts"
 import { stockDefaults } from "../registry/defaults.ts"
 import { buildAll } from "../scripts/lib/build.ts"
 import { ember, ledger, presets, sumi } from "../tokens/presets/index.ts"
@@ -839,43 +840,61 @@ describe("hokusai refresh", () => {
     expect(generated(dir)).toEqual(before)
   })
 
-  it("keeps the themes --set proposes through refresh --open, which sends hokusai.json without them", async () => {
+  /** What the setup page sends: its values, from the session's proposal, through configOf. */
+  const pageSends =
+    (change: (values: SetupValues) => SetupValues = (values) => values) =>
+    (session: { proposal: unknown }) => {
+      const { values } = valuesOf(session.proposal)
+      if (!values) throw new Error("The page could not read the proposal.")
+      return configOf(change(values))
+    }
+
+  /** Runs refresh --open with the page sending what `send` gives, and returns the server's plan. */
+  async function reviewInBrowser(dir: string, send: (session: any) => unknown, args: string[]) {
+    browser.send = send
+    try {
+      expect(await main(["refresh", "--open", ...args, "--cwd", dir])).toBe(0)
+    } finally {
+      browser.send = undefined
+    }
+    return (browser.planned as { changes: { kind: string; description: string }[] }).changes
+      .filter((change) => change.kind === "theme")
+      .map((change) => change.description)
+  }
+
+  it("applies the themes --set proposes through refresh --open, as the page sends them", async () => {
     const dir = setUp(sumi)
     expect(await main(["refresh", "--set", "themes.paper.mode=light", "--yes", "--cwd", dir])).toBe(
       0,
     )
-    // The setup page edits the preset, tokens and defaults only: what it sends has no themes.
-    browser.send = (session) => {
-      const { themes: _themes, ...rest } = session.proposal
-      return { ...rest, preset: "ember" }
-    }
-    try {
-      expect(
-        await main([
-          "refresh",
-          "--open",
-          "--set",
-          "themes.midnight.mode=dark",
-          "--set",
-          "themes.paper=null",
-          "--cwd",
-          dir,
-        ]),
-      ).toBe(0)
-    } finally {
-      browser.send = undefined
-    }
-    const planned = (browser.planned as { changes: { kind: string; description: string }[] })
-      .changes
-    expect(
-      planned.filter((change) => change.kind === "theme").map((change) => change.description),
-    ).toEqual(["theme paper: removed", "theme midnight: added, starting from dark"])
+    const planned = await reviewInBrowser(
+      dir,
+      pageSends((values) => ({ ...values, base: ember, tokens: ember })),
+      ["--set", "themes.midnight.mode=dark", "--set", "themes.paper=null"],
+    )
+    expect(planned).toEqual(["theme paper: removed", "theme midnight: added, starting from dark"])
     const config = JSON.parse(read(dir, "hokusai.json"))
     expect(config.preset).toBe("ember")
-    expect(config.themes).toEqual({ midnight: { mode: "dark", tokens: {} } })
+    expect(Object.keys(config.themes)).toEqual(["midnight"])
+    expect(config.themes.midnight.mode).toBe("dark")
     const blocks = stylesheetTokens(read(dir, "src/index.css"))
     expect(blocks['[data-theme="midnight"]']?.["--background"]).toBe(ember.dark.background)
     expect(blocks).not.toHaveProperty('[data-theme="paper"]')
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+  })
+
+  it("keeps a project without themes as it was when the page keeps the theme --set proposed", async () => {
+    const dir = setUp(sumi)
+    const planned = await reviewInBrowser(
+      dir,
+      pageSends((values) => ({ ...values, themes: {} })),
+      ["--set", "themes.midnight.mode=dark"],
+    )
+    expect(planned).toEqual([])
+    expect(JSON.parse(read(dir, "hokusai.json"))).not.toHaveProperty("themes")
+    expect(stylesheetTokens(read(dir, "src/index.css"))).not.toHaveProperty(
+      '[data-theme="midnight"]',
+    )
     expect(await main(["check", "--cwd", dir])).toBe(0)
   })
 

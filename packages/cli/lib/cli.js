@@ -1001,17 +1001,21 @@ async function refresh(options) {
 
   let approved = false
   if (options.open) {
-    const proposal = next
     /** @param {unknown} body */
-    const sent = (body) =>
-      finished(mergeProposal(proposal, sentConfig(body), catalogue), "The browser's proposal")
+    const sent = (body) => {
+      const config = sentConfig(body)
+      return finished(
+        mergeProposal(current, { ...config, themes: config.themes ?? {} }, catalogue),
+        "The browser's proposal",
+      )
+    }
     const outcome = await inBrowser(
       {
         session: {
           mode: "refresh",
           release: VERSION,
           current,
-          proposal,
+          proposal: next,
           adopted: adopted !== undefined,
         },
         plan: (body) => ({

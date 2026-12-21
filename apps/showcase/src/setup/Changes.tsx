@@ -240,11 +240,14 @@ export function Changes({
         // A theme added goes; one taken out comes back; one in another mode goes back to its own.
         if (!was) delete next[change.theme]
         else next[change.theme] = { ...(next[change.theme] ?? was), mode: was.mode }
-      } else if (next[change.theme]) {
-        const tokens = { ...next[change.theme].tokens }
-        if (change.from === null) delete tokens[change.name]
-        else tokens[change.name] = change.from
-        next[change.theme] = { ...next[change.theme], tokens }
+      } else {
+        const theme = next[change.theme]
+        if (theme) {
+          const tokens = { ...theme.tokens }
+          if (change.from === null) delete tokens[change.name]
+          else tokens[change.name] = change.from
+          next[change.theme] = { ...theme, tokens }
+        }
       }
       onThemes(next)
     }

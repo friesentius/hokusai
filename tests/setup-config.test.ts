@@ -102,9 +102,7 @@ describe("the setup's hokusai.json", () => {
       { kind: "theme", theme: "forest", from: null, to: "dark" },
       { kind: "theme-token", theme: "forest", name: "primary", from: null, to: "#2f855a" },
     ])
-    expect((JSON.parse(configText(next.values)) as HokusaiConfig).themes).toEqual(
-      proposal.themes,
-    )
+    expect((JSON.parse(configText(next.values)) as HokusaiConfig).themes).toEqual(proposal.themes)
     // A project without themes keeps the file it had: no empty "themes".
     expect(JSON.parse(configText(now.values))).not.toHaveProperty("themes")
   })

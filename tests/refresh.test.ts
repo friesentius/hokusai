@@ -78,7 +78,7 @@ vi.mock("../packages/cli/lib/serve.js", async (importOriginal) => {
       if (!send) return actual.serveSetup(...args)
       const [, handlers] = args
       const body = send(handlers.session)
-      browser.planned = await handlers.plan(body)
+      browser.planned = await handlers.plan!(body)
       const value = await handlers.accept(body)
       return {
         url: "http://127.0.0.1:0/",

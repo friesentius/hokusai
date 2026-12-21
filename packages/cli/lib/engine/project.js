@@ -5,11 +5,12 @@
  * it is how `add` knows a file is Hokusai's, how `update` tells the person's edits from
  * Hokusai's changes, and how `remove` knows what is safe to take away.
  */
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { UsageError } from "../hokusai.js"
 import { aliasDirectory } from "../project.js"
+import { walkFiles } from "../walk.js"
 
 export const LOCK_FILE = "hokusai-lock.json"
 export const LOCK_VERSION = 1
@@ -58,10 +59,14 @@ function readTsconfig(file) {
 
 /**
  * The prefix of the project's `<prefix>/*` path alias onto its source root, such as `@` for
- * `"@/*": ["./src/*"]`, following the references a Vite app keeps its paths in.
+ * `"@/*": ["./src/*"]`, following the references a Vite app keeps its paths in. An alias onto
+ * the project's root or its `src` folder wins; else an `@/*`, `~/*` or `#/*` alias onto another
+ * folder of the project, such as `"@/*": ["./client/*"]`, where the components then go.
  * @param {string} cwd
  */
 function aliasPrefix(cwd) {
+  /** @type {string | undefined} */
+  let folder
   const files = ["tsconfig.json", "jsconfig.json"]
   for (let index = 0; index < files.length; index++) {
     const file = path.join(cwd, files[index] ?? "")
@@ -76,12 +81,36 @@ function aliasPrefix(cwd) {
         ),
       )
     }
+    const base = path.resolve(path.dirname(file), tsconfig.compilerOptions?.baseUrl ?? ".")
     for (const [pattern, targets] of Object.entries(tsconfig.compilerOptions?.paths ?? {})) {
       const target = /** @type {string[]} */ (targets)[0] ?? ""
-      if (pattern.endsWith("/*") && /^(\.\/)?(src\/)?\*$/.test(target)) return pattern.slice(0, -2)
+      if (!pattern.endsWith("/*")) continue
+      const prefix = pattern.slice(0, -2)
+      if (/^(\.\/)?(src\/)?\*$/.test(target)) return prefix
+      if (!folder && /^[@~#]$/.test(prefix) && sourceFolder(cwd, prefix, base, target)) {
+        folder = prefix
+      }
     }
   }
-  return undefined
+  return folder
+}
+
+/**
+ * Whether a `<prefix>/*` alias's target is a folder of the project that the alias resolves to:
+ * a directory inside it, outside its dependencies, where Hokusai's files would land.
+ * @param {string} cwd
+ * @param {string} prefix
+ * @param {string} base the directory the tsconfig's paths are relative to
+ * @param {string} target such as `./client/*`
+ */
+function sourceFolder(cwd, prefix, base, target) {
+  if (!target.endsWith("/*") || path.isAbsolute(target)) return false
+  const folder = path.resolve(base, target.slice(0, -2))
+  const relative = path.relative(cwd, folder)
+  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) return false
+  if (relative.split(path.sep).includes("node_modules")) return false
+  if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) return false
+  return aliasDirectory(cwd, `${prefix}/components`) === path.join(folder, "components")
 }
 
 /**
@@ -92,7 +121,7 @@ const imports = (file) => /@import\s+["']tailwindcss["']/.test(readFileSync(file
 
 /**
  * The stylesheet Tailwind starts from: the first CSS file of the usual places that imports
- * tailwindcss, or else any such file outside dependencies and build output.
+ * tailwindcss, or else any such file outside dependencies, build output and what git ignores.
  * @param {string} cwd
  */
 function findStylesheet(cwd) {
@@ -109,21 +138,10 @@ function findStylesheet(cwd) {
   ]
   for (const file of usual)
     if (existsSync(path.join(cwd, file)) && imports(path.join(cwd, file))) return file
-  /** @type {string | undefined} */
-  let found
-  const skip = new Set(["node_modules", ".git", ".next", "dist", "build", "out", ".astro"])
-  /** @param {string} dir */
-  const visit = (dir) => {
-    for (const name of readdirSync(dir)) {
-      if (found || skip.has(name)) continue
-      const full = path.join(dir, name)
-      const stat = statSync(full)
-      if (stat.isDirectory()) visit(full)
-      else if (name.endsWith(".css") && imports(full)) found = path.relative(cwd, full)
-    }
+  for (const file of walkFiles(cwd)) {
+    if (file.endsWith(".css") && imports(file)) return path.relative(cwd, file)
   }
-  visit(cwd)
-  return found
+  return undefined
 }
 
 /** The names an Astro project's configuration file can have. */

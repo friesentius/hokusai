@@ -17,8 +17,8 @@
     }
   ],
   "dependencies": [
-    "class-variance-authority",
-    "lucide-react"
+    "class-variance-authority@0.7.1",
+    "lucide-react@1.84.0"
   ],
   "requires": [
     "utils"

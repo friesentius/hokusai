@@ -3,7 +3,7 @@
  * against, the generated defaults module and the stylesheet's token blocks.
  */
 import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { parse } from "postcss"
@@ -18,6 +18,7 @@ import {
   normalizeConfig,
 } from "./config.js"
 import { releaseOf, UsageError } from "./hokusai.js"
+import { walkFiles } from "./walk.js"
 
 /**
  * @typedef {import("./config.js").Catalogue} Catalogue
@@ -257,27 +258,15 @@ export function stylesheetTokens(css) {
   return found
 }
 
-/** Directories never scanned for call sites. */
-const SKIPPED = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"])
-
 /**
- * The project's source files, outside build output, dependencies and the given directories.
+ * The project's source files, outside build output, dependencies, what git ignores and the given
+ * directories.
  * @param {string} cwd
  * @param {string[]} skip Absolute directories to leave out.
  */
 export function sourceFiles(cwd, skip) {
-  /** @type {string[]} */
-  const files = []
-  /** @param {string} dir */
-  const visit = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const full = path.join(dir, name)
-      if (SKIPPED.has(name) || skip.includes(full)) continue
-      const stat = statSync(full)
-      if (stat.isDirectory()) visit(full)
-      else if (/\.[jt]sx?$/.test(name) && !name.endsWith(".d.ts")) files.push(full)
-    }
-  }
-  visit(cwd)
-  return files
+  return [...walkFiles(cwd, { skip })].filter((file) => {
+    const name = path.basename(file)
+    return /\.[jt]sx?$/.test(name) && !name.endsWith(".d.ts")
+  })
 }

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { checkProject } from "../packages/cli/lib/check.js"
 import { recommendedConfig, schemaUrl } from "../packages/cli/lib/config.js"
 import { releaseBaseUrl } from "../packages/cli/lib/hokusai.js"
-import { aliasDirectory, fetchCatalogue } from "../packages/cli/lib/project.js"
+import { aliasDirectory, fetchCatalogue, sourceFiles } from "../packages/cli/lib/project.js"
 import { askSetup } from "../packages/cli/lib/questions.js"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
 import { ember, sumi } from "../tokens/presets/index.ts"
@@ -24,6 +24,9 @@ import {
   viteTsconfigs,
 } from "./support/cli-project.ts"
 
+/** The source files check reads in a directory, relative to it. */
+const sources = (dir: string) => sourceFiles(dir, []).map((file) => path.relative(dir, file))
+
 describe("the project's files", () => {
   it("resolves an alias through the tsconfig a Vite app references", () => {
     const dir = project(viteTsconfigs)
@@ -35,6 +38,46 @@ describe("the project's files", () => {
     expect(aliasDirectory(js, "~/lib")).toBe(path.join(js, "app/lib"))
     const bare = project({ "src/main.tsx": "" })
     expect(aliasDirectory(bare, "@/lib")).toBe(path.join(bare, "src/lib"))
+  })
+
+  it("lists the source files check reads, past links that lead nowhere and outside what git ignores", () => {
+    const dir = project({
+      ".gitignore": "# generated\n/generated/\n*.gen.ts\n!keep.gen.ts\nvendor/\n",
+      "src/app.tsx": "",
+      "src/types.d.ts": "",
+      "src/api.gen.ts": "",
+      "src/keep.gen.ts": "",
+      "src/vendor/lib.ts": "",
+      "src/nested/.gitignore": "local.ts\n",
+      "src/nested/local.ts": "",
+      "src/nested/shared.ts": "",
+      "generated/client.ts": "",
+      "lib/generated/kept.ts": "",
+      "node_modules/pkg/index.js": "",
+      "packages/ui/node_modules/pkg/index.js": "",
+      "skipped/file.ts": "",
+    })
+    symlinkSync(path.join(dir, "missing.ts"), path.join(dir, "src/dangling.ts"))
+    symlinkSync(path.join(dir, "missing"), path.join(dir, "SingletonCookie"))
+    // A link back up the tree is walked once.
+    symlinkSync(dir, path.join(dir, "src/loop"))
+    expect(
+      sourceFiles(dir, [path.join(dir, "skipped")]).map((file) => path.relative(dir, file)),
+    ).toEqual(["lib/generated/kept.ts", "src/app.tsx", "src/keep.gen.ts", "src/nested/shared.ts"])
+  })
+
+  it("follows the .gitignore files of the repository above the project, unless it leaves the project out", () => {
+    const repo = project({
+      ".gitignore": "*.log.ts\napps/legacy/\n",
+      "apps/web/src/app.tsx": "",
+      "apps/web/src/debug.log.ts": "",
+      "apps/legacy/src/app.tsx": "",
+    })
+    mkdirSync(path.join(repo, ".git"))
+    expect(sources(path.join(repo, "apps/web"))).toEqual(["src/app.tsx"])
+    // A repository that ignores the project, as a dotfiles one in a home directory may, says
+    // nothing about the project's own files.
+    expect(sources(path.join(repo, "apps/legacy"))).toEqual(["src/app.tsx"])
   })
 })
 

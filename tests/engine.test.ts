@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -24,6 +25,7 @@ import {
 import { merge3, unifiedDiff } from "../packages/cli/lib/engine/diff.js"
 import {
   addItems,
+  describeInstall,
   migrateProject,
   removeItems,
   setUp,
@@ -34,6 +36,7 @@ import { readLock } from "../packages/cli/lib/engine/project.js"
 import { sha } from "../packages/cli/lib/engine/registry.js"
 import { cssOf, fromShadcnIndex, fromShadcnItem } from "../packages/cli/lib/engine/shadcn-format.js"
 import { transformSource } from "../packages/cli/lib/engine/transform.js"
+import { lowestVersion, meets } from "../packages/cli/lib/engine/versions.js"
 import { VERSION } from "../registry/release.ts"
 import { buildAll } from "../scripts/lib/build.ts"
 
@@ -58,17 +61,27 @@ for (const [file, content] of buildAll({ root })) {
 }
 const H = path.join(registryDir, "h")
 
-/** A fresh Vite app as `npm create vite` and the Tailwind setup leave it. */
-function viteApp() {
+/** The versions Hokusai is built and tested on, which its items pin. */
+const tested: Record<string, string> = JSON.parse(
+  readFileSync(path.join(root, "package.json"), "utf8"),
+).dependencies
+
+/**
+ * A fresh Vite app as `npm create vite` and the Tailwind setup leave it, with the given files
+ * changed (null deletes one).
+ */
+function viteApp(change: Record<string, string | null> = {}) {
   const dir = temp("app")
-  const files: Record<string, string> = {
+  const files: Record<string, string | null> = {
     "package.json": JSON.stringify({ name: "app", dependencies: { react: "^19.0.0" } }),
     "tsconfig.json": JSON.stringify({ files: [], references: [{ path: "./tsconfig.app.json" }] }),
     "tsconfig.app.json": JSON.stringify({ compilerOptions: { paths: { "@/*": ["./src/*"] } } }),
     "src/index.css": '@import "tailwindcss";\n',
     "src/App.tsx": "export function App() {\n  return null\n}\n",
+    ...change,
   }
   for (const [file, content] of Object.entries(files)) {
+    if (content === null) continue
     mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
     writeFileSync(path.join(dir, file), content)
   }
@@ -76,6 +89,13 @@ function viteApp() {
 }
 
 const quiet = { log: () => {}, install: false }
+
+/** A fresh Vite app, changed as given, with Hokusai set up. */
+async function viteAppWithHokusai(change: Record<string, string | null> = {}) {
+  const dir = viteApp(change)
+  await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+  return dir
+}
 const read = (dir: string, file: string) => readFileSync(path.join(dir, file), "utf8")
 
 /** Hokusai v0.2.0 as the shadcn CLI installed it in a Vite app, and the registry it came from. */
@@ -259,12 +279,37 @@ const label = "@/lib/utils is just text"
   })
 })
 
+describe("package versions", () => {
+  it("reads the lowest version a range allows, and nothing from what is no version", () => {
+    expect(lowestVersion("3.10.1")).toEqual([3, 10, 1])
+    expect(lowestVersion("^2.10.3")).toEqual([2, 10, 3])
+    expect(lowestVersion("~1.2")).toEqual([1, 2, 0])
+    expect(lowestVersion(">=4")).toEqual([4, 0, 0])
+    expect(lowestVersion("1.x")).toEqual([1, 0, 0])
+    expect(lowestVersion("19.0.0-rc.1")).toEqual([19, 0, 0])
+    for (const range of ["*", "latest", "workspace:*", "file:../x", "^1 || ^2", ""])
+      expect(lowestVersion(range), range).toBeUndefined()
+  })
+
+  it("meets a pinned version with any later one of the same major, as a caret range does", () => {
+    expect(meets([3, 10, 1], [3, 10, 1])).toBe(true)
+    expect(meets([3, 11, 0], [3, 10, 1])).toBe(true)
+    expect(meets([3, 10, 0], [3, 10, 1])).toBe(false)
+    expect(meets([2, 15, 4], [3, 10, 1])).toBe(false)
+    expect(meets([4, 0, 0], [3, 10, 1])).toBe(false)
+    expect(meets([0, 7, 9], [0, 7, 1])).toBe(true)
+    expect(meets([0, 8, 0], [0, 7, 1])).toBe(false)
+  })
+})
+
 describe("the install engine", () => {
   it("sets up a fresh app, adds items and changes nothing when run again", async () => {
     const dir = viteApp()
     const init = await setUp(dir, { registry: H, base: "hokusai" }, quiet)
     expect(init.created.toSorted()).toEqual(["src/lib/hokusai-defaults.ts", "src/lib/utils.ts"])
-    expect(init.packages).toContain("@fontsource-variable/geist")
+    expect(init.packages).toContain(
+      `@fontsource-variable/geist@${tested["@fontsource-variable/geist"]}`,
+    )
     expect(read(dir, "src/index.css")).toContain("@custom-variant dark (&:is(.dark *));")
     const lock = readLock(dir)
     expect(lock?.items).toEqual({ hokusai: { requested: true }, utils: { requested: false } })
@@ -325,6 +370,152 @@ describe("the install engine", () => {
       "src/components/ui/Button.tsx (Hokusai's is src/components/ui/button.tsx)",
     )
     expect(existsSync(path.join(dir, "src/components/ui/button.tsx"))).toBe(false)
+  })
+
+  it("refuses to write beside a module an import of Hokusai's could reach instead", async () => {
+    const dir = viteApp()
+    await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+    mkdirSync(path.join(dir, "src/components/ui"), { recursive: true })
+    // Bundlers try .jsx before .tsx, and macOS and Windows read Button as button.
+    for (const twin of ["Button.jsx", "button.js"]) {
+      writeFileSync(path.join(dir, "src/components/ui", twin), "export default 1\n")
+      await expect(addItems(dir, ["button"], { ...quiet, overwrite: true })).rejects.toThrow(
+        `src/components/ui/${twin} (Hokusai's is src/components/ui/button.tsx)`,
+      )
+      expect(existsSync(path.join(dir, "src/components/ui/button.tsx"))).toBe(false)
+      rmSync(path.join(dir, "src/components/ui", twin))
+    }
+    // A file no import of a module reaches, such as a stylesheet, is no twin.
+    writeFileSync(path.join(dir, "src/components/ui/Button.css"), "a {}\n")
+    expect((await addItems(dir, ["button"], quiet)).created).toEqual([
+      "src/components/ui/button.tsx",
+    ])
+  })
+
+  it("installs where an @/* alias onto a folder other than src points", async () => {
+    const dir = viteApp({
+      "tsconfig.app.json": JSON.stringify({
+        compilerOptions: { paths: { "@/*": ["./client/*"] } },
+      }),
+      "src/index.css": null,
+      "src/App.tsx": null,
+      "client/index.css": '@import "tailwindcss";\n',
+      "client/App.tsx": "export function App() {\n  return null\n}\n",
+    })
+    const init = await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+    expect(init.created.toSorted()).toEqual([
+      "client/lib/hokusai-defaults.ts",
+      "client/lib/utils.ts",
+    ])
+    expect(readLock(dir)?.project).toMatchObject({
+      stylesheet: "client/index.css",
+      aliases: { ui: "@/components/ui", lib: "@/lib" },
+    })
+    expect((await addItems(dir, ["button"], quiet)).created).toEqual([
+      "client/components/ui/button.tsx",
+    ])
+  })
+
+  it("refuses an alias that is not onto a folder of the project, and changes nothing", async () => {
+    for (const paths of [
+      { "@ui/*": ["./src/components/ui/*"] },
+      { "@/*": ["./missing/*"] },
+      { "@/*": ["../elsewhere/*"] },
+      { "@/*": ["./node_modules/pkg/*"] },
+    ]) {
+      const dir = viteApp({ "tsconfig.app.json": JSON.stringify({ compilerOptions: { paths } }) })
+      mkdirSync(path.join(dir, "node_modules/pkg"), { recursive: true })
+      await expect(setUp(dir, { registry: H, base: "hokusai" }, quiet)).rejects.toThrow(
+        "Found no import alias",
+      )
+      expect(readLock(dir)).toBeUndefined()
+    }
+  })
+
+  it("finds the stylesheet past a link that leads nowhere and outside what git ignores", async () => {
+    const dir = viteApp({
+      "src/index.css": null,
+      ".gitignore": "/generated/\n*.local.css\n",
+      "generated/app.css": '@import "tailwindcss";\n',
+      "src/a.local.css": '@import "tailwindcss";\n',
+      "src/styles/app.css": '@import "tailwindcss";\n',
+    })
+    // A dangling link, as a browser profile's SingletonCookie, sorts ahead of everything.
+    symlinkSync(path.join(dir, "missing"), path.join(dir, "SingletonCookie"))
+    await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+    expect(readLock(dir)?.project.stylesheet).toBe("src/styles/app.css")
+  })
+
+  it("pins every package to the version Hokusai is built on", async () => {
+    const dir = viteApp()
+    await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+    const added = await addItems(dir, ["button", "chart"], quiet)
+    expect(added.packages.toSorted()).toEqual(
+      [
+        `@base-ui/react@${tested["@base-ui/react"]}`,
+        `class-variance-authority@${tested["class-variance-authority"]}`,
+        `recharts@${tested.recharts}`,
+        // react-is follows the project's React, not Hokusai's.
+        "react-is",
+      ].toSorted(),
+    )
+  })
+
+  it("asks before moving a package to the version an item is built on, and never reports a kept one as done", async () => {
+    // recharts 2 is declared and installed; the chart is built on recharts 3.
+    const recharts2 = {
+      "package.json": JSON.stringify({
+        name: "app",
+        dependencies: { react: "^19.0.0", recharts: "^2.10.3" },
+      }),
+      "node_modules/recharts/package.json": JSON.stringify({ version: "2.15.4" }),
+    }
+    const dir = viteApp(recharts2)
+    await setUp(dir, { registry: H, base: "hokusai" }, quiet)
+    const shown: string[] = []
+    await expect(
+      addItems(dir, ["chart"], { ...quiet, log: (text: string) => shown.push(text) }),
+    ).rejects.toThrow(
+      `recharts: you have 2.15.4, Hokusai's items are built on recharts@${tested.recharts}`,
+    )
+    expect(shown.join("\n")).toContain("going ahead installs the versions they are built on")
+    expect(existsSync(path.join(dir, "src/components/ui/chart.tsx"))).toBe(false)
+
+    const dryRun = await addItems(dir, ["chart"], { ...quiet, dryRun: true })
+    expect(dryRun.undecidedPackages).toEqual([`recharts@${tested.recharts}`])
+    expect(describeInstall(dryRun, "src/index.css")).toContain(
+      `Would ask before installing recharts@${tested.recharts}`,
+    )
+
+    // A "no" at the terminal keeps the version and says so.
+    const declined = await addItems(dir, ["chart"], { ...quiet, ask: async () => false })
+    expect(declined.upgraded).toEqual([])
+    expect(describeInstall(declined, "src/index.css")).toContain(
+      "Kept recharts 2.15.4, which Hokusai's items are not built for",
+    )
+
+    const upgraded = await addItems(await viteAppWithHokusai(recharts2), ["chart"], {
+      ...quiet,
+      overwrite: true,
+    })
+    expect(upgraded.upgraded).toEqual([`recharts@${tested.recharts}`])
+    expect(describeInstall(upgraded, "src/index.css")).toContain(
+      `Moved to the versions Hokusai is built on: recharts@${tested.recharts}`,
+    )
+  })
+
+  it("keeps a package the project has at a later version of the same major", async () => {
+    const [major, minor] = tested.recharts!.split(".").map(Number)
+    const dir = await viteAppWithHokusai({
+      "package.json": JSON.stringify({
+        name: "app",
+        dependencies: { react: "^19.0.0", recharts: `^${major}.${minor! + 1}.0` },
+      }),
+      "node_modules/recharts/package.json": JSON.stringify({ version: `${major}.${minor! + 1}.3` }),
+    })
+    const added = await addItems(dir, ["chart"], quiet)
+    expect(added.upgraded).toEqual([])
+    expect(added.packages).not.toContain(`recharts@${tested.recharts}`)
   })
 
   it("leaves a hand-copied token layer alone: init refuses without --force, migrate explains", async () => {

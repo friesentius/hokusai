@@ -59,6 +59,7 @@
  *   role: string,
  *   stack: string,
  *   package?: string,
+ *   version?: string,
  *   imports?: readonly string[],
  * }} CatalogueFont
  * @typedef {{
@@ -852,7 +853,9 @@ export function themeItem(resolved, catalogue) {
     type: "registry:theme",
     title: "Project tokens",
     description: `The project's tokens from hokusai.json, on the ${resolved.preset} preset.`,
-    dependencies: fonts.map((font) => /** @type {string} */ (font.package)),
+    dependencies: fonts.map((font) =>
+      font.version ? `${font.package}@${font.version}` : /** @type {string} */ (font.package),
+    ),
     files: [],
     cssVars: { light: colours("light"), dark: colours("dark") },
     css: { ...imports, ":root": root, ".dark": dark },

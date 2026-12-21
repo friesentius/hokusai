@@ -1234,6 +1234,7 @@
       "role": "sans",
       "stack": "\"Geist Variable\", ui-sans-serif, system-ui, sans-serif",
       "package": "@fontsource-variable/geist",
+      "version": "5.3.0",
       "imports": [
         "@fontsource-variable/geist"
       ]
@@ -1243,6 +1244,7 @@
       "role": "sans",
       "stack": "\"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif",
       "package": "@fontsource-variable/instrument-sans",
+      "version": "5.3.0",
       "imports": [
         "@fontsource-variable/instrument-sans"
       ]
@@ -1252,6 +1254,7 @@
       "role": "sans",
       "stack": "\"IBM Plex Sans\", ui-sans-serif, system-ui, sans-serif",
       "package": "@fontsource/ibm-plex-sans",
+      "version": "5.3.0",
       "imports": [
         "@fontsource/ibm-plex-sans/400.css",
         "@fontsource/ibm-plex-sans/500.css",
@@ -1263,6 +1266,7 @@
       "role": "sans",
       "stack": "\"Space Grotesk Variable\", ui-sans-serif, system-ui, sans-serif",
       "package": "@fontsource-variable/space-grotesk",
+      "version": "5.3.0",
       "imports": [
         "@fontsource-variable/space-grotesk"
       ]
@@ -1277,6 +1281,7 @@
       "role": "serif",
       "stack": "\"Fraunces Variable\", ui-serif, Georgia, serif",
       "package": "@fontsource-variable/fraunces",
+      "version": "5.3.0",
       "imports": [
         "@fontsource-variable/fraunces"
       ]
@@ -1291,6 +1296,7 @@
       "role": "mono",
       "stack": "\"Geist Mono Variable\", ui-monospace, SFMono-Regular, monospace",
       "package": "@fontsource-variable/geist-mono",
+      "version": "5.3.0",
       "imports": [
         "@fontsource-variable/geist-mono"
       ]
@@ -1300,6 +1306,7 @@
       "role": "mono",
       "stack": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, monospace",
       "package": "@fontsource-variable/jetbrains-mono",
+      "version": "5.3.0",
       "imports": [
         "@fontsource-variable/jetbrains-mono"
       ]
@@ -1309,6 +1316,7 @@
       "role": "mono",
       "stack": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
       "package": "@fontsource/ibm-plex-mono",
+      "version": "5.3.0",
       "imports": [
         "@fontsource/ibm-plex-mono/400.css",
         "@fontsource/ibm-plex-mono/500.css"

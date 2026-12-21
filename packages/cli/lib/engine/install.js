@@ -16,6 +16,7 @@ import { parse } from "postcss"
 
 import { DEFAULTS_MODULE } from "../config.js"
 import { COMMAND, hokusaiRegistry, readComponentsJson, releaseOf, UsageError } from "../hokusai.js"
+import { SKIPPED as WALK_SKIPPED, walkFiles } from "../walk.js"
 import { cssDifferences, installCss, leaves, mergeCss, policyFor, removeCss } from "./css.js"
 import { merge3, unifiedDiff } from "./diff.js"
 import {
@@ -30,6 +31,7 @@ import {
 } from "./project.js"
 import { openRegistry, openRelease, sha } from "./registry.js"
 import { transformSource } from "./transform.js"
+import { installedVersion, lowestVersion, meets, olderMajor } from "./versions.js"
 
 /**
  * @typedef {import("./project.js").Lock} Lock
@@ -195,6 +197,80 @@ function missingPackages(cwd, items) {
 }
 
 /**
+ * How the packages a set of items needs that package.json declares stand to the versions the
+ * items pin, by the version installed, or before an install the lowest its range allows:
+ * `outdated` are on an earlier major than the items are built for, each with the spec that moves
+ * it forward to that major; `untested` meet the items' major, or are past it, but not the version
+ * Hokusai is tested on, and stay as they are.
+ * @param {string} cwd
+ * @param {Item[]} items
+ */
+function packageVersions(cwd, items) {
+  const pkg = packageJson(cwd)
+  const declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies }
+  /** @type {Map<string, { name: string, spec: string, have: string }>} */
+  const outdated = new Map()
+  /** @type {Map<string, { name: string, spec: string, have: string }>} */
+  const untested = new Map()
+  for (const item of items) {
+    for (const spec of item.dependencies ?? []) {
+      const name = packageName(spec)
+      const range = declared[name]
+      if (typeof range !== "string" || outdated.has(name) || untested.has(name)) continue
+      const wanted = lowestVersion(spec.slice(name.length + 1))
+      if (!wanted) continue
+      const have = installedVersion(cwd, name) ?? range
+      const version = lowestVersion(have)
+      if (!version || meets(version, wanted)) continue
+      ;(olderMajor(version, wanted) ? outdated : untested).set(name, { name, spec, have })
+    }
+  }
+  return { outdated: [...outdated.values()], untested: [...untested.values()] }
+}
+
+/**
+ * Notes the packages the project has at a version Hokusai is not tested on but its items work
+ * with, which stay as they are.
+ * @param {ReturnType<typeof packageVersions>["untested"]} untested
+ * @param {Options} options
+ */
+function noteUntested(untested, options) {
+  if (!untested.length) return
+  options.log?.(
+    `These packages stay at your versions, which Hokusai's items work with though it is tested on others:\n${untested.map((each) => `  - ${each.name}: you have ${each.have}, Hokusai is tested on ${each.spec}`).join("\n")}`,
+  )
+}
+
+/**
+ * Asks before moving packages on an earlier major forward to the major the items are built on:
+ * yes with --overwrite, an answer at a terminal, or a usage error that changes nothing. Returns
+ * the ones to install, the ones the person keeps, and on a dry run the ones it would ask about.
+ * @param {ReturnType<typeof packageVersions>["outdated"]} outdated
+ * @param {Options} options
+ * @returns {Promise<Record<"upgrade" | "kept" | "undecided", ReturnType<typeof packageVersions>["outdated"]>>}
+ */
+async function upgradeConsent(outdated, options) {
+  const none = { upgrade: outdated, kept: [], undecided: [] }
+  if (!outdated.length) return none
+  const list = outdated
+    .map((each) => `  - ${each.name}: you have ${each.have}, Hokusai's items need ${each.spec}`)
+    .join("\n")
+  options.log?.(
+    `These packages are on an earlier major than Hokusai's items are built for, and ${options.dryRun ? "this would move" : "going ahead moves"} them forward to the versions the items need:\n${list}`,
+  )
+  if (options.overwrite) return none
+  if (options.dryRun) return { upgrade: [], kept: [], undecided: outdated }
+  if (options.ask) {
+    // A "no" at the terminal keeps the person's versions; the rest installs.
+    if (await options.ask("Move them forward?")) return none
+    return { upgrade: [], kept: outdated, undecided: [] }
+  }
+  throw new UsageError(
+    `${list}\nare on an earlier major than Hokusai's items are built for. Nothing changed. Run the command at a terminal to choose, or add --overwrite to move them forward to the versions the items need.`,
+  )
+}
+
+/**
  * Shows a plan's changes to files, as diffs.
  * @param {FileStep[]} steps
  * @param {Options} options
@@ -267,7 +343,7 @@ async function planInstall(cwd, lock, registry, names, how) {
     if (item.type !== "theme") cssItems.push({ item, keepAll: installed || how.keepCss })
     else cssItems.push({ item })
     for (const file of renderItem(item, cwd, lock.project)) {
-      const twin = caseTwin(cwd, file.path)
+      const twin = caseTwin(cwd, file.path, lock)
       if (twin) twins.push(`${twin} (Hokusai's is ${file.path})`)
       const current = readIfAny(path.join(cwd, file.path))
       const generated = item.type === "base" && isGenerated(file.path)
@@ -290,23 +366,41 @@ async function planInstall(cwd, lock, registry, names, how) {
   }
   if (twins.length) {
     throw new UsageError(
-      `These files differ from Hokusai's only in the case of their names: ${twins.join(", ")}. On macOS and Windows one would overwrite the other, and TypeScript refuses both in one program. Nothing changed. Rename yours first.`,
+      `These files have the name of Hokusai's but for case or extension: ${twins.join(", ")}. An import of Hokusai's could reach yours instead: bundlers try .js and .jsx before .ts and .tsx, macOS and Windows take names that differ only in case for one file, and TypeScript refuses both in one program. Nothing changed. Rename or move yours first.`,
     )
   }
   return { order, steps, cssItems, items }
 }
 
+/** The extensions of the modules an import without one resolves to. */
+const MODULE = /\.[cm]?[jt]sx?$/
+
 /**
- * The file in `file`'s directory whose name differs from it only in case, if there is one.
+ * A module's name without its extension, in lower case.
+ * @param {string} name
+ */
+const stem = (name) => name.replace(MODULE, "").toLowerCase()
+
+/**
+ * The file in `file`'s directory that an import of it could reach instead, if there is one: a
+ * file whose name differs from it only in case, or a module whose name without its extension
+ * does, such as `Button.jsx` beside Hokusai's `button.tsx`. Files Hokusai installed are its own.
  * @param {string} cwd
  * @param {string} file
+ * @param {Lock} lock
  */
-function caseTwin(cwd, file) {
+function caseTwin(cwd, file, lock) {
   const dir = path.dirname(path.join(cwd, file))
   const name = path.basename(file)
-  const names = readdirSafe(dir).map((entry) => entry.name)
-  if (names.includes(name)) return undefined
-  const twin = names.find((each) => each.toLowerCase() === name.toLowerCase())
+  const twin = readdirSafe(dir)
+    .map((entry) => entry.name)
+    .find(
+      (each) =>
+        each !== name &&
+        (each.toLowerCase() === name.toLowerCase() ||
+          (MODULE.test(name) && MODULE.test(each) && stem(each) === stem(name))) &&
+        !(posix(path.relative(cwd, path.join(dir, each))) in lock.files),
+    )
   return twin && posix(path.relative(cwd, path.join(dir, twin)))
 }
 
@@ -339,7 +433,7 @@ function recordInstall(lock, items, steps, requested) {
  * @param {Lock} lock
  * @param {Awaited<ReturnType<typeof planInstall>>} plan
  * @param {string[]} requested
- * @param {Options & { replaceCssNeedsConsent?: boolean }} options
+ * @param {Options & { replaceCssNeedsConsent?: boolean, keepVersions?: boolean }} options
  */
 async function applyInstall(cwd, lock, plan, requested, options) {
   const stylesheet = path.join(cwd, lock.project.stylesheet)
@@ -394,6 +488,11 @@ async function applyInstall(cwd, lock, plan, requested, options) {
     }
   }
   const packages = missingPackages(cwd, plan.items)
+  const { outdated, untested } = options.keepVersions
+    ? { outdated: [], untested: [] }
+    : packageVersions(cwd, plan.items)
+  noteUntested(untested, options)
+  const versions = await upgradeConsent(outdated, options)
   const summary = {
     created: plan.steps.filter((step) => step.action === "create").map((step) => step.path),
     replaced: plan.steps.filter((step) => step.action === "replace").map((step) => step.path),
@@ -402,14 +501,17 @@ async function applyInstall(cwd, lock, plan, requested, options) {
     css: { added: css.added.length, replaced: css.replaced.length, kept: css.kept.length },
     cssChanged: css.css !== cssBefore,
     packages,
+    upgraded: versions.upgrade.map((each) => each.spec),
+    keptPackages: versions.kept.map((each) => `${each.name} ${each.have}`),
     undecided,
+    undecidedPackages: versions.undecided.map((each) => each.spec),
   }
   if (options.dryRun) return summary
   writeSteps(cwd, plan.steps)
   if (css.css !== cssBefore) writeFileSync(stylesheet, css.css)
   recordInstall(lock, plan.items, plan.steps, requested)
   writeLock(cwd, lock)
-  installPackages(cwd, packages, options)
+  installPackages(cwd, [...packages, ...summary.upgraded], options)
   return summary
 }
 
@@ -440,6 +542,19 @@ export function describeInstall(summary, stylesheet) {
     )
   }
   if (summary.packages.length) lines.push(`Packages: ${summary.packages.join(", ")}`)
+  if (summary.upgraded.length) {
+    lines.push(`Moved forward to the versions Hokusai's items need: ${summary.upgraded.join(", ")}`)
+  }
+  if (summary.keptPackages.length) {
+    lines.push(
+      `Kept ${summary.keptPackages.join(", ")}, an earlier major than Hokusai's items are built for: they may not type-check or work until you move forward (add --overwrite installs the versions they need)`,
+    )
+  }
+  if (summary.undecidedPackages.length) {
+    lines.push(
+      `Would ask before moving forward to ${summary.undecidedPackages.join(", ")} (add --overwrite installs them)`,
+    )
+  }
   if (!lines.length) lines.push("Nothing to change: it is all installed.")
   return lines.join("\n")
 }
@@ -570,6 +685,7 @@ export async function setUp(cwd, source, options = {}) {
   return applyInstall(cwd, lock, plan, [source.base], {
     ...options,
     replaceCssNeedsConsent: !options.force,
+    keepVersions: true,
   })
 }
 
@@ -761,6 +877,7 @@ export async function updateProject(cwd, target, options = {}) {
     cssConflicts.push(...result.conflicts.map((conflict) => ({ item: merge.item, ...conflict })))
   }
   const packages = missingPackages(cwd, nextItems)
+  const { outdated: upgrades, untested } = packageVersions(cwd, nextItems)
 
   const changed = steps.filter((step) => step.action !== "same")
   const merges = steps.filter((step) => step.action === "merge")
@@ -779,6 +896,7 @@ export async function updateProject(cwd, target, options = {}) {
     newItems: newItems.map((item) => item.name),
     gone,
     packages,
+    upgrades: upgrades.map((each) => ({ name: each.name, from: each.have, to: each.spec })),
   }
   if (
     !changed.length &&
@@ -805,6 +923,12 @@ export async function updateProject(cwd, target, options = {}) {
           .join("\n"),
     )
   }
+  if (upgrades.length) {
+    options.log?.(
+      `These packages are on an earlier major than the release is built for, and applying it moves them forward to the versions it needs:\n${upgrades.map((each) => `  - ${each.name}: you have ${each.have}, the release needs ${each.spec}`).join("\n")}`,
+    )
+  }
+  noteUntested(untested, options)
   let go = options.yes === true
   if (!go && options.ask && !options.dryRun) go = await options.ask("Apply the update?")
   if (!go || options.dryRun) return { ...summary, applied: false, nothing: false }
@@ -842,7 +966,7 @@ export async function updateProject(cwd, target, options = {}) {
     if (content !== undefined) lock.files[step.path] = { item: step.item, sha: sha(content) }
   }
   writeLock(cwd, lock)
-  installPackages(cwd, packages, options)
+  installPackages(cwd, [...packages, ...upgrades.map((each) => each.spec)], options)
   return { ...summary, applied: true, nothing: false }
 }
 
@@ -1208,31 +1332,17 @@ function shadcnStillUsed(cwd, componentsJson, project, lock) {
 }
 
 /**
- * The files under a directory of the project, relative to the project, outside dependencies and
- * build output.
+ * The files under a directory of the project, relative to the project, outside dependencies,
+ * build output and what git ignores.
  * @param {string} cwd
  * @param {string} [dir]
  * @returns {string[]}
  */
 function projectFiles(cwd, dir = cwd) {
-  return readdirSafe(dir).flatMap((entry) => {
-    if (SKIPPED.has(entry.name)) return []
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) return projectFiles(cwd, full)
-    return entry.isFile() ? [posix(path.relative(cwd, full))] : []
-  })
+  return [...walkFiles(dir, { names: SKIPPED })].map((file) => posix(path.relative(cwd, file)))
 }
 
-const SKIPPED = new Set([
-  "node_modules",
-  ".git",
-  ".next",
-  "dist",
-  "build",
-  "out",
-  ".astro",
-  ".claude",
-])
+const SKIPPED = new Set([...WALK_SKIPPED, ".claude"])
 
 /**
  * Stylesheets that hold a copy of Hokusai's token layer someone put in by hand: its mapping of

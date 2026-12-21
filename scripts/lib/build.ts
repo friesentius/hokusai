@@ -20,6 +20,7 @@ import {
   HOKUSAI_FORMAT,
   hokusaiItem,
   indexEntry,
+  pinDependencies,
   presetFragment,
   type HokusaiIndex,
   type HokusaiItem,
@@ -61,6 +62,8 @@ export function buildAll({ root }: BuildOptions): Outputs {
   outputs.set(CONFIG_SCHEMA, json(configSchema()))
 
   const content = (file: string) => outputs.get(file) ?? read(file)
+  // The versions Hokusai is built and tested on, which every item installs.
+  const testedVersions: Record<string, string> = JSON.parse(read("package.json")).dependencies
   const layer = read(TOKEN_LAYER)
   const items: HokusaiItem[] = [
     baseItem(defaultPreset, "hokusai", layer, content),
@@ -78,7 +81,7 @@ export function buildAll({ root }: BuildOptions): Outputs {
         item.css ? componentCss(read(item.css), item.css) : undefined,
       ),
     ),
-  ]
+  ].map((item) => pinDependencies(item, testedVersions))
   const index: HokusaiIndex = {
     format: HOKUSAI_FORMAT,
     name: "hokusai",

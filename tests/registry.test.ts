@@ -9,6 +9,7 @@ import { sourceItems, type SourceItem } from "../registry/items.ts"
 import { buildAll } from "../scripts/lib/build.ts"
 import {
   componentCss,
+  pinDependencies,
   sha,
   type HokusaiIndex,
   type HokusaiItem,
@@ -70,6 +71,32 @@ describe("generated registry", () => {
     }
   })
 
+  it("pins every package an item installs to the version Hokusai is built and tested on", () => {
+    const tested: Record<string, string> = JSON.parse(
+      readFileSync(path.join(root, "package.json"), "utf8"),
+    ).dependencies
+    for (const [file, each] of items) {
+      for (const dependency of each.dependencies ?? []) {
+        // react-is follows the project's React, so it installs as the project has it.
+        if (dependency === "react-is") continue
+        const name = dependency.replace(/(?<=.)@.*$/, "")
+        expect(dependency, file).toBe(`${name}@${tested[name]}`)
+      }
+    }
+    const entry = index.items.find((each) => each.name === "chart")
+    expect(entry?.dependencies).toEqual(item("chart")?.dependencies)
+  })
+
+  it("refuses an item that names a version, or a package Hokusai is not built on", () => {
+    const bare = item("button")!
+    expect(() =>
+      pinDependencies({ ...bare, dependencies: ["recharts@^3"] }, { recharts: "3.10.1" }),
+    ).toThrow("names recharts@^3 with a version")
+    expect(() => pinDependencies({ ...bare, dependencies: ["left-pad"] }, {})).toThrow(
+      "needs left-pad, which package.json does not install",
+    )
+  })
+
   it("lists source files that exist and inlines their content", () => {
     for (const source of sourceItems) {
       for (const file of source.files) {
@@ -123,7 +150,7 @@ describe.each(
   const installed = installedWith(entry)
 
   it("declares every package and Hokusai item its files import", () => {
-    // A dependency may pin a range, as recharts@^3 does; the package is the name before it.
+    // Every dependency is pinned, as recharts@3.10.1 is; the package is the name before it.
     const packages = new Set(
       installed.flatMap((each) =>
         (each.dependencies ?? []).map((dependency) => dependency.replace(/(?<=.)@.*$/, "")),

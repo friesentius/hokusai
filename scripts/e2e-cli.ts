@@ -422,11 +422,13 @@ try {
     "package/lib/engine/registry.js",
     "package/lib/engine/shadcn-format.js",
     "package/lib/engine/transform.js",
+    "package/lib/engine/versions.js",
     "package/lib/hokusai.js",
     "package/lib/project.js",
     "package/lib/questions.js",
     "package/lib/refresh.js",
     "package/lib/serve.js",
+    "package/lib/walk.js",
     "package/package.json",
   ]
   // The visual setup, built at packing: its asset names carry content hashes.

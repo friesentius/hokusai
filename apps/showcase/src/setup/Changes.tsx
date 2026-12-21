@@ -115,7 +115,6 @@ function ChangeRow({
     from = formatDefault(key, change.from)
     to = formatDefault(key, change.to)
   } else if (change.kind === "theme") {
-    // The setup edits no theme: hokusai.json's themes pass through it as they are.
     label = `Theme ${change.theme}`
     detail = `data-theme="${change.theme}"`
     from = change.from ?? "none"
@@ -176,6 +175,8 @@ export function Changes({
   builder,
   setup,
   project,
+  themes,
+  onThemes,
   cli,
   adopted = false,
   onApply,
@@ -183,6 +184,9 @@ export function Changes({
   builder: Builder
   setup: Setup
   project: SetupValues
+  /** The named themes the proposal ends with: the project's, with any change it was run with. */
+  themes: SetupValues["themes"]
+  onThemes: (themes: SetupValues["themes"]) => void
   /** The CLI that opened the page: it says where each change lands, and applies the proposal. */
   cli?: Cli
   /** Whether the project has no hokusai.json yet, so applying adopts it. */
@@ -193,6 +197,7 @@ export function Changes({
     base: builder.base,
     tokens: builder.draft,
     defaults: setup.defaults,
+    themes,
   }
   const changes = changesBetween(project, proposal)
   const text = configText(proposal)
@@ -200,7 +205,7 @@ export function Changes({
     changes.filter(
       (each) => each.kind === "token" && stepTokens[step].includes(each.name as TokenName),
     )
-  const all: { title: string; step: StepId; rows: Change[] }[] = [
+  const all: { title: string; step?: StepId; rows: Change[] }[] = [
     { title: "Preset", step: "preset", rows: changes.filter((each) => each.kind === "preset") },
     {
       title: "Defaults",
@@ -212,6 +217,11 @@ export function Changes({
     { title: "Type", step: "type", rows: tokensOf("type") },
     { title: "Motion", step: "motion", rows: tokensOf("motion") },
     { title: "Component tokens", step: "components", rows: tokensOf("components") },
+    // No step edits a theme: they come from hokusai.json and the proposal refresh was run with.
+    {
+      title: "Themes",
+      rows: changes.filter((each) => each.kind === "theme" || each.kind === "theme-token"),
+    },
   ]
   // Keeping a change puts its value back to what the project has now, so the proposal drops it.
   const keep = (change: Change) => {
@@ -223,6 +233,20 @@ export function Changes({
       )
     } else if (change.kind === "token") {
       builder.setTokenIn(change.group, change.name as TokenName, change.from)
+    } else {
+      const next = structuredClone(themes ?? {})
+      const was = project.themes?.[change.theme]
+      if (change.kind === "theme") {
+        // A theme added goes; one taken out comes back; one in another mode goes back to its own.
+        if (!was) delete next[change.theme]
+        else next[change.theme] = { ...(next[change.theme] ?? was), mode: was.mode }
+      } else if (next[change.theme]) {
+        const tokens = { ...next[change.theme].tokens }
+        if (change.from === null) delete tokens[change.name]
+        else tokens[change.name] = change.from
+        next[change.theme] = { ...next[change.theme], tokens }
+      }
+      onThemes(next)
     }
   }
   const groups = all.filter((group) => group.rows.length > 0)
@@ -296,10 +320,16 @@ export function Changes({
                   {group.title}{" "}
                   <span className="text-muted-foreground tabular-nums">{group.rows.length}</span>
                 </h3>
-                <Button variant="ghost" size="sm" onClick={() => setup.setStep(group.step)}>
-                  <PencilIcon aria-hidden />
-                  Edit
-                </Button>
+                {group.step ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => group.step && setup.setStep(group.step)}
+                  >
+                    <PencilIcon aria-hidden />
+                    Edit
+                  </Button>
+                ) : null}
               </div>
               {group.rows.some((change) => !follows(change) || unfolded.has(group.title)) ? (
                 <ul className="flex flex-col rounded-lg border bg-card px-4">
@@ -307,13 +337,7 @@ export function Changes({
                     .filter((change) => !follows(change) || unfolded.has(group.title))
                     .map((change) => (
                       <ChangeRow
-                        key={
-                          change.kind === "token"
-                            ? `${change.group}.${change.name}`
-                            : change.kind === "default"
-                              ? `${change.component}.${change.prop}`
-                              : "preset"
-                        }
+                        key={keyOf(change)}
                         change={change}
                         impact={impactOf(planned?.get(keyOf(change)))}
                         onKeep={() => keep(change)}

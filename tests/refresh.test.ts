@@ -488,6 +488,28 @@ export function Screen() {
   })
 })
 
+/** What the setup page sends: its values, from the session's proposal, through configOf. */
+const pageSends =
+  (change: (values: SetupValues) => SetupValues = (values) => values) =>
+  (session: { proposal: unknown }) => {
+    const { values } = valuesOf(session.proposal)
+    if (!values) throw new Error("The page could not read the proposal.")
+    return configOf(change(values))
+  }
+
+/** Runs refresh --open with the page sending what `send` gives, and returns the server's plan. */
+async function reviewInBrowser(dir: string, send: (session: any) => unknown, args: string[]) {
+  browser.send = send
+  try {
+    expect(await main(["refresh", "--open", ...args, "--cwd", dir])).toBe(0)
+  } finally {
+    browser.send = undefined
+  }
+  return (browser.planned as { changes: { kind: string; description: string }[] }).changes
+    .filter((change) => change.kind === "theme")
+    .map((change) => change.description)
+}
+
 describe("hokusai refresh", () => {
   const root = path.resolve(import.meta.dirname, "..")
   const built = buildAll({ root })
@@ -839,28 +861,6 @@ describe("hokusai refresh", () => {
     }
     expect(generated(dir)).toEqual(before)
   })
-
-  /** What the setup page sends: its values, from the session's proposal, through configOf. */
-  const pageSends =
-    (change: (values: SetupValues) => SetupValues = (values) => values) =>
-    (session: { proposal: unknown }) => {
-      const { values } = valuesOf(session.proposal)
-      if (!values) throw new Error("The page could not read the proposal.")
-      return configOf(change(values))
-    }
-
-  /** Runs refresh --open with the page sending what `send` gives, and returns the server's plan. */
-  async function reviewInBrowser(dir: string, send: (session: any) => unknown, args: string[]) {
-    browser.send = send
-    try {
-      expect(await main(["refresh", "--open", ...args, "--cwd", dir])).toBe(0)
-    } finally {
-      browser.send = undefined
-    }
-    return (browser.planned as { changes: { kind: string; description: string }[] }).changes
-      .filter((change) => change.kind === "theme")
-      .map((change) => change.description)
-  }
 
   it("applies the themes --set proposes through refresh --open, as the page sends them", async () => {
     const dir = setUp(sumi)

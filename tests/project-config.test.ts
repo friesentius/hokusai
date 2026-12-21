@@ -66,6 +66,17 @@ describe("the project's files", () => {
     ).toEqual(["lib/generated/kept.ts", "src/app.tsx", "src/keep.gen.ts", "src/nested/shared.ts"])
   })
 
+  it("lists a folder linked from inside the project under its own path, so skipping it skips it", () => {
+    const dir = project({ "src/components/ui/button.tsx": "", "src/app.tsx": "" })
+    symlinkSync(path.join(dir, "src/components"), path.join(dir, "components"))
+    expect(sources(dir)).toEqual(["src/app.tsx", "src/components/ui/button.tsx"])
+    expect(
+      sourceFiles(dir, [path.join(dir, "src/components/ui")]).map((file) =>
+        path.relative(dir, file),
+      ),
+    ).toEqual(["src/app.tsx"])
+  })
+
   it("follows the .gitignore files of the repository above the project, unless it leaves the project out", () => {
     const repo = project({
       ".gitignore": "*.log.ts\napps/legacy/\n",

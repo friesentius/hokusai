@@ -2,7 +2,7 @@
  * A project's files as its repository sees them: outside dependencies and build output, outside
  * what its .gitignore files leave out, and past links that lead nowhere.
  */
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs"
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs"
 import path from "node:path"
 
 /** Directories never walked: dependencies, version control and build output. */
@@ -132,19 +132,27 @@ function inheritedRules(dir) {
  * Every file under a directory, as an absolute path: outside the skipped directory names and the
  * given absolute directories, and outside what the repository's .gitignore files leave out. A
  * link that leads nowhere, or an entry that cannot be read, is passed over; a linked directory
- * is walked once.
+ * is walked once, and one inside the walked directory only under its real path.
  * @param {string} dir
  * @param {{ names?: Set<string>, skip?: string[] }} [options]
  * @returns {Generator<string>}
  */
 export function* walkFiles(dir, { names = SKIPPED, skip = [] } = {}) {
   const seen = new Set()
+  /** @type {string} */
+  let root
+  try {
+    root = realpathSync(dir)
+  } catch {
+    return
+  }
   /**
    * @param {string} at
    * @param {IgnoreRule[]} rules
+   * @param {boolean} linked
    * @returns {Generator<string>}
    */
-  function* visit(at, rules) {
+  function* visit(at, rules, linked) {
     let real
     let entries
     try {
@@ -153,6 +161,10 @@ export function* walkFiles(dir, { names = SKIPPED, skip = [] } = {}) {
     } catch {
       return
     }
+    const inside = path.relative(root, real)
+    const within =
+      inside !== ".." && !inside.startsWith(`..${path.sep}`) && !path.isAbsolute(inside)
+    if (linked && within) return
     if (seen.has(real)) return
     seen.add(real)
     const here = [...rules, ...ignoreRules(at)]
@@ -169,9 +181,9 @@ export function* walkFiles(dir, { names = SKIPPED, skip = [] } = {}) {
       if (!stat) continue
       const isDirectory = stat.isDirectory()
       if (ignored(full, isDirectory, here)) continue
-      if (isDirectory) yield* visit(full, here)
+      if (isDirectory) yield* visit(full, here, lstatSync(full).isSymbolicLink())
       else if (stat.isFile()) yield full
     }
   }
-  yield* visit(dir, inheritedRules(dir))
+  yield* visit(dir, inheritedRules(dir), false)
 }

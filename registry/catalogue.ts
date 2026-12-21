@@ -6,6 +6,7 @@
  * from the same lists.
  */
 import type { Catalogue } from "../packages/cli/lib/config.js"
+import pkg from "../package.json" with { type: "json" }
 import { typefaces } from "../tokens/fonts.ts"
 import { defaultPreset, presets } from "../tokens/presets/index.ts"
 import {
@@ -41,7 +42,9 @@ export function buildCatalogue(readers: Record<string, string[]> = {}): Catalogu
       label,
       role,
       stack,
-      ...(font ? { package: font.package, imports: font.imports } : {}),
+      ...(font
+        ? { package: font.package, version: fontVersion(font.package), imports: font.imports }
+        : {}),
     })),
     presets: presets.map((preset) => ({
       name: preset.name,
@@ -149,4 +152,15 @@ export function configSchema(): object {
       },
     },
   }
+}
+
+/** The version of a font package Hokusai is built and tested on, which the CLI installs. */
+function fontVersion(name: string): string {
+  const version = (pkg.dependencies as Record<string, string>)[name]
+  if (!version) {
+    throw new Error(
+      `The font package ${name} is not in package.json's dependencies, so Hokusai is built and tested on no version of it. Add it there.`,
+    )
+  }
+  return version
 }

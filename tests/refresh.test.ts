@@ -5,6 +5,7 @@ import path from "node:path"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import pkg from "../package.json" with { type: "json" }
 import { main } from "../packages/cli/lib/cli.js"
 import {
   configFromDeclarations,
@@ -42,6 +43,9 @@ import {
   registry,
   viteTsconfigs,
 } from "./support/cli-project.ts"
+
+/** The versions Hokusai is built and tested on, which its items install. */
+const tested: Record<string, string> = pkg.dependencies
 
 /** When set, the package manager the refresh runs to install fonts fails, as offline. */
 const installFails = vi.hoisted(() => ({ on: false }))
@@ -183,7 +187,9 @@ describe("an exported preset's fonts", () => {
         stockDefaults(),
       )
       const written = themeItem(resolveConfig(config, catalogue), catalogue)
-      expect(written.dependencies.toSorted(), preset.name).toEqual(item.dependencies.toSorted())
+      expect(written.dependencies.toSorted(), preset.name).toEqual(
+        item.dependencies.map((name) => `${name}@${tested[name]}`).toSorted(),
+      )
       expect(
         Object.keys(written.css)
           .filter((key) => key.startsWith("@import"))
@@ -567,6 +573,19 @@ describe("hokusai refresh", () => {
     }
     expect(output()).toContain("Hokusai could not install @fontsource-variable/instrument-sans")
     expect(generated(dir)).toEqual(before)
+  })
+
+  it("installs a font a token change needs at the version Hokusai is tested on", async () => {
+    const dir = setUp(sumi, { "package.json": "{}" })
+    installFails.on = true
+    try {
+      expect(await main(["refresh", "--preset", "ember", "--yes", "--cwd", dir])).toBe(1)
+    } finally {
+      installFails.on = false
+    }
+    expect(output()).toContain(
+      `install --no-audit --no-fund @fontsource-variable/instrument-sans@${tested["@fontsource-variable/instrument-sans"]}`,
+    )
   })
 
   it("adds the release's $schema to a hokusai.json written without one", async () => {

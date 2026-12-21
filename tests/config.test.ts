@@ -22,6 +22,7 @@ import {
   validateConfig,
   type HokusaiConfig,
 } from "../packages/cli/lib/config.js"
+import pkg from "../package.json" with { type: "json" }
 import { buildCatalogue, configSchema } from "../registry/catalogue.ts"
 import { componentDefaults } from "../registry/defaults.ts"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
@@ -29,6 +30,8 @@ import { defaultPreset, ember, ledger, presets } from "../tokens/presets/index.t
 import { presetThemeItem } from "../tokens/serialize.ts"
 
 const catalogue = buildCatalogue()
+/** The versions Hokusai is built and tested on, which its items install. */
+const tested: Record<string, string> = pkg.dependencies
 
 describe("the catalogue", () => {
   it("lists every preset with its raw tokens and complete recommended defaults", () => {
@@ -126,7 +129,9 @@ describe("a project's configuration", () => {
       const shipped = presetThemeItem(preset)
       expect(item.cssVars).toEqual(shipped.cssVars)
       expect(item.css).toEqual(shipped.css)
-      expect(item.dependencies).toEqual(shipped.dependencies)
+      expect(item.dependencies).toEqual(
+        shipped.dependencies.map((name) => `${name}@${tested[name]}`),
+      )
       expect(item.type).toBe("registry:theme")
     }
   })

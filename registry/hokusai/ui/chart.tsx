@@ -10,12 +10,16 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   Rectangle,
+  Sector,
   Tooltip,
   XAxis,
   YAxis,
   type BarShapeProps,
   type EasingInput,
+  type PieSectorShapeProps,
   type TooltipContentProps,
 } from "recharts"
 
@@ -33,14 +37,21 @@ type ChartRow = Record<string, unknown>
 
 type ChartProps = Omit<React.ComponentProps<"figure">, "children" | "className"> & {
   className?: string
-  /** Line for change over time, area for a total over time, bar to compare amounts. */
-  type?: "line" | "area" | "bar"
-  /** One row per point along the axis, holding the index value and a value per series. */
+  /**
+   * Line for change over time, area for a total over time, bar to compare amounts; pie, or
+   * donut, for the parts of one whole.
+   */
+  type?: "line" | "area" | "bar" | "pie" | "donut"
+  /**
+   * One row per point along the axis, holding the index value and a value per series. In a
+   * pie or donut, one row per slice.
+   */
   data: ChartRow[]
-  /** The key of each row's place along the axis: a month, a day, a name. */
+  /** The key of each row's place along the axis: a month, a day, a name. In a pie, the slice's name. */
   index: string
   /** What the index is, for the data table assistive tech reads. Defaults to the key. */
   indexLabel?: string
+  /** The series to draw. A pie or donut draws the first: its value is each slice's size. */
   series: ChartSeries[]
   /** Stacks areas or bars into one total per index. */
   stacked?: boolean
@@ -48,7 +59,10 @@ type ChartProps = Omit<React.ComponentProps<"figure">, "children" | "className">
   curve?: "smooth" | "linear" | "step"
   /** Horizontal grid lines. On by default. */
   grid?: boolean
-  /** A legend above the plot. On by default with two or more series; one series needs none. */
+  /**
+   * A legend above the plot. On by default with two or more series; one series needs none.
+   * A pie or donut names its slices in it, with each one's share, and has one by default.
+   */
   legend?: boolean
   /** Formats values on the axis, in the tooltip and in the data table. */
   valueFormatter?: (value: number) => string
@@ -63,6 +77,39 @@ type Tone = { text: string; fill: string; bg: string }
 type ResolvedSeries = ChartSeries & {
   /** The classes that colour it, unless it brings its own colour. */
   tone?: Tone
+}
+
+/** One slice of a pie or donut: a row, its value, and its share of the whole. */
+type Slice = {
+  label: string
+  /** The row's value, or 0 where it is missing, not finite or below zero: no slice is drawn. */
+  value: number
+  /** The value's part of the total, from 0 to 1. */
+  share: number
+  tone: Tone
+}
+
+/** Something a legend or tooltip names beside its colour: a series, or a slice. */
+type Mark = { key: string; label: string; tone?: Tone; color?: string }
+
+const isRound = (type: ChartType): type is "pie" | "donut" => type === "pie" || type === "donut"
+
+/**
+ * The rows as slices, in row order, each in the chart colour of its place, so a slice keeps
+ * its colour when another is filtered out; past five, a slice goes quiet.
+ */
+function slicesOf(data: ChartRow[], index: string, key: string | undefined): Slice[] {
+  const values = data.map((row) => {
+    const value = key === undefined ? undefined : row[key]
+    return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0
+  })
+  const total = values.reduce((sum, value) => sum + value, 0)
+  return data.map((row, place) => ({
+    label: String(row[index]),
+    value: values[place]!,
+    share: total > 0 ? values[place]! / total : 0,
+    tone: tones[place] ?? quiet,
+  }))
 }
 
 /** Chart colours, taken in order. Written out so Tailwind finds each class. */
@@ -87,6 +134,8 @@ function toneOf(series: ChartSeries, place: number): Tone | undefined {
 }
 
 const curves = { smooth: "monotone", linear: "linear", step: "step" } as const
+
+type ChartType = NonNullable<ChartProps["type"]>
 
 type Motion = {
   active: boolean
@@ -305,13 +354,21 @@ function valueTicks(data: ChartRow[], keys: string[], stacked: boolean): number[
 const defaultValueFormatter = (value: number) => new Intl.NumberFormat().format(value)
 const defaultIndexFormatter = (value: string) => value
 
+const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 0 })
+
+/** A share as a whole percentage; a sliver that rounds to nothing still shows it is there. */
+const formatShare = (share: number) =>
+  share > 0 && share < 0.005 ? `<${percent.format(0.01)}` : percent.format(share)
+
 /**
- * A small chart that wears the preset: line, area or bar, on Recharts. Series
- * take the chart colours in order (chart-1 to chart-5), never by rank, so a
- * series keeps its colour when another is filtered out; past five, fold the
- * rest into "Other". Axis labels, grid lines and the tooltip use the text,
- * line and popover tokens, and the tooltip follows the pointer or, once the
- * plot has focus, the Left and Right arrow keys.
+ * A small chart that wears the preset: line, area, bar, pie or donut, on
+ * Recharts. Series take the chart colours in order (chart-1 to chart-5), never
+ * by rank, so a series keeps its colour when another is filtered out; past
+ * five, fold the rest into "Other". A pie or donut draws its first series,
+ * a slice a row, and its slices take the chart colours by row in the same way.
+ * Axis labels, grid lines and the tooltip use the text, line and popover
+ * tokens, and the tooltip follows the pointer or, once the plot has focus, the
+ * Left and Right arrow keys.
  *
  * Series draw in over twice the slow motion step, on the enter curve, and
  * move to new values the same way; under reduced motion they appear at
@@ -329,7 +386,7 @@ function Chart({
   stacked = false,
   curve = "smooth",
   grid = true,
-  legend = series.length > 1,
+  legend,
   valueFormatter = defaultValueFormatter,
   indexFormatter = defaultIndexFormatter,
   empty = "No data yet",
@@ -371,14 +428,18 @@ function Chart({
     ...each,
     tone: toneOf(each, place),
   }))
-
+  const round = isRound(type)
+  const slices = round ? slicesOf(data, index, series[0]?.key) : []
+  // A pie of nothing is no pie: with no rows, or none above zero, it shows its empty message.
+  const drawn = round ? slices.some((slice) => slice.value > 0) : data.length > 0
+  const named = legend ?? (round || series.length > 1)
   const label = props["aria-label"]
 
   return (
     <figure
       data-slot="chart"
       data-type={type}
-      data-stacked={stacked ? "" : undefined}
+      data-stacked={stacked && !round ? "" : undefined}
       className={cn(
         "relative flex h-72 w-full min-w-0 flex-col gap-3 text-xs text-muted-foreground tabular-nums",
         className,
@@ -395,7 +456,20 @@ function Chart({
         aria-hidden
         className="pointer-events-none absolute size-0 opacity-0 transition-[opacity] duration-fast"
       />
-      {legend && data.length > 0 && <ChartLegend type={type} series={resolved} />}
+      {named && drawn && (
+        <ChartLegend
+          type={type}
+          marks={
+            round
+              ? slices.map((slice, place) => ({
+                  ...slice,
+                  key: `${place}`,
+                  label: indexFormatter(slice.label),
+                }))
+              : resolved
+          }
+        />
+      )}
       <div
         data-slot="chart-plot"
         className={cn(
@@ -413,9 +487,11 @@ function Chart({
           "in-data-[slot=card]:in-data-stacked:[&_.recharts-bar-rectangle_path]:stroke-card",
           // The bars cast the bar elevation together, from the layer that holds every series.
           "[&_g:has(>.recharts-bar)]:[filter:var(--chart-bar-cast)]",
+          // Slices part by a line of the surface too.
+          "[&_.recharts-pie-sector_path]:stroke-background in-data-[slot=card]:[&_.recharts-pie-sector_path]:stroke-card",
         )}
       >
-        {data.length === 0 ? (
+        {!drawn ? (
           <div
             data-slot="chart-empty"
             className="flex h-full items-center justify-center rounded-chart-empty border border-dashed text-sm"
@@ -428,6 +504,7 @@ function Chart({
               <Plot
                 type={type}
                 data={data}
+                slices={slices}
                 index={index}
                 series={resolved}
                 stacked={stacked}
@@ -446,7 +523,7 @@ function Chart({
         data={data}
         index={index}
         indexLabel={indexLabel ?? index}
-        series={resolved}
+        series={round ? resolved.slice(0, 1) : resolved}
         valueFormatter={valueFormatter}
         indexFormatter={indexFormatter}
       />
@@ -455,7 +532,7 @@ function Chart({
 }
 
 type ChartContextValue = {
-  type: NonNullable<ChartProps["type"]>
+  type: ChartType
   series: ResolvedSeries[]
   valueFormatter: (value: number) => string
   indexFormatter: (value: string) => string
@@ -472,8 +549,9 @@ const activeDot = (series: ResolvedSeries) => ({
 })
 
 type PlotProps = {
-  type: NonNullable<ChartProps["type"]>
+  type: ChartType
   data: ChartRow[]
+  slices: Slice[]
   index: string
   series: ResolvedSeries[]
   stacked: boolean
@@ -484,7 +562,19 @@ type PlotProps = {
   label?: string
 }
 
-function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, label }: PlotProps) {
+function Plot({
+  type,
+  data,
+  slices,
+  index,
+  series,
+  stacked,
+  curve,
+  grid,
+  motion,
+  rtl,
+  label,
+}: PlotProps) {
   const context = React.use(ChartContext)!
   const id = `chart${React.useId().replaceAll(/[^\w-]/g, "")}`
   const animation = {
@@ -492,6 +582,48 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
     animationDuration: motion.draw,
     animationEasing: motion.easing as EasingInput,
   }
+  const tooltip = (
+    <Tooltip
+      content={ChartTooltipContent}
+      cursor={type === "bar" ? { strokeWidth: 0 } : { strokeWidth: 1 }}
+      isAnimationActive={motion.active}
+      animationDuration={motion.follow}
+      animationEasing={motion.easing as EasingInput}
+    />
+  )
+
+  if (isRound(type)) {
+    // One slice is the whole: no line to part it from itself.
+    const parts = slices.filter((slice) => slice.value > 0).length
+    return (
+      <PieChart
+        responsive
+        style={{ width: "100%", height: "100%" }}
+        margin={{ top: 4, right: 4, bottom: 4, left: 4 }}
+        title={label}
+      >
+        {tooltip}
+        <Pie
+          data={slices}
+          dataKey="value"
+          nameKey="label"
+          name={series[0]?.label}
+          innerRadius={type === "donut" ? "62%" : 0}
+          outerRadius="100%"
+          // From twelve o'clock, the way the layout reads: clockwise, or anticlockwise right to left.
+          startAngle={90}
+          endAngle={rtl ? 450 : -270}
+          strokeWidth={parts > 1 ? parting : 0}
+          shape={sliceShape}
+          rootTabIndex={-1}
+          minAngle={3}
+          animationBegin={0}
+          {...animation}
+        />
+      </PieChart>
+    )
+  }
+
   const ticks = valueTicks(
     data,
     series.map((each) => each.key),
@@ -534,13 +666,7 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
         tickMargin={4}
         tickFormatter={(value: number) => context.valueFormatter(value)}
       />
-      <Tooltip
-        content={ChartTooltipContent}
-        cursor={type === "bar" ? { strokeWidth: 0 } : { strokeWidth: 1 }}
-        isAnimationActive={motion.active}
-        animationDuration={motion.follow}
-        animationEasing={motion.easing as EasingInput}
-      />
+      {tooltip}
     </>
   )
   const stackId = stacked ? "total" : undefined
@@ -649,8 +775,14 @@ function Plot({ type, data, index, series, stacked, curve, grid, motion, rtl, la
   )
 }
 
-/** A series' colour as a small mark: a short stroke for a line, a block for an area or bar. */
-function Swatch({ series, type }: { series: ResolvedSeries; type: ChartContextValue["type"] }) {
+/** A slice, in its chart colour; the surface it sits on parts it from the next. */
+function sliceShape(props: PieSectorShapeProps) {
+  const slice = props.payload as Slice
+  return <Sector {...props} fill="currentColor" className={cn(props.className, slice.tone.text)} />
+}
+
+/** A colour as a small mark: a short stroke for a line, a block for an area, bar or slice. */
+function Swatch({ mark, type }: { mark: Pick<Mark, "tone" | "color">; type: ChartType }) {
   return (
     <span
       aria-hidden
@@ -658,37 +790,57 @@ function Swatch({ series, type }: { series: ResolvedSeries; type: ChartContextVa
       className={cn(
         "shrink-0 rounded-chart-swatch",
         type === "line" ? "h-0.5 w-3" : "size-2.5",
-        series.tone?.bg,
+        mark.tone?.bg,
       )}
-      style={series.color ? { background: series.color } : undefined}
+      style={mark.color ? { background: mark.color } : undefined}
     />
   )
 }
 
-/** The series named in order above the plot, each beside its colour. */
-function ChartLegend({
-  series,
-  type,
-}: {
-  series: ResolvedSeries[]
-  type: ChartContextValue["type"]
-}) {
+/** The series, or a pie's slices with their shares, named in order above the plot, each beside its colour. */
+function ChartLegend({ marks, type }: { marks: (Mark & { share?: number })[]; type: ChartType }) {
   return (
     <ul data-slot="chart-legend" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      {series.map((each) => (
+      {marks.map((each) => (
         <li key={each.key} className="flex items-center gap-1.5">
-          <Swatch series={each} type={type} />
+          <Swatch mark={each} type={type} />
           <span className="text-foreground">{each.label}</span>
+          {each.share !== undefined && <span>{formatShare(each.share)}</span>}
         </li>
       ))}
     </ul>
   )
 }
 
-/** The tooltip: the index value, then each series' value beside its colour. */
+/**
+ * The tooltip: the index value, then each series' value beside its colour. Over a pie or
+ * donut, the slice's name, then its value and its share of the whole.
+ */
 function ChartTooltipContent({ active, payload, label }: TooltipContentProps) {
   const context = React.use(ChartContext)
   if (!context || !active || !payload?.length) return null
+  if (isRound(context.type)) {
+    const slice = payload[0]!.payload as Slice
+    const series = context.series[0]
+    return (
+      <div
+        data-slot="chart-tooltip"
+        className="grid min-w-36 gap-1.5 rounded-tooltip border bg-popover px-2.5 py-2 text-xs text-popover-foreground shadow-popover"
+      >
+        <p className="flex items-center gap-2 font-medium">
+          <Swatch mark={slice} type={context.type} />
+          {context.indexFormatter(slice.label)}
+        </p>
+        <p className="flex items-center gap-2">
+          <span className="text-muted-foreground">{series?.label}</span>
+          <span className="ms-auto ps-3 font-medium tabular-nums">
+            {context.valueFormatter(slice.value)}
+          </span>
+          <span className="text-muted-foreground tabular-nums">{formatShare(slice.share)}</span>
+        </p>
+      </div>
+    )
+  }
   return (
     <div
       data-slot="chart-tooltip"
@@ -701,7 +853,7 @@ function ChartTooltipContent({ active, payload, label }: TooltipContentProps) {
           if (!entry || typeof entry.value !== "number") return null
           return (
             <li key={each.key} className="flex items-center gap-2">
-              <Swatch series={each} type={context.type} />
+              <Swatch mark={each} type={context.type} />
               <span className="text-muted-foreground">{each.label}</span>
               <span className="ms-auto ps-3 font-medium tabular-nums">
                 {context.valueFormatter(entry.value)}

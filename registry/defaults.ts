@@ -198,7 +198,7 @@ export const componentDefaults = {
         labels: { default: "Primary", secondary: "Secondary", outline: "Outline" },
         stock: "default",
         elements: ["Badge"],
-        semantic: ["destructive", "success", "warning"],
+        semantic: ["destructive", "success", "warning", "info"],
       },
     },
   },

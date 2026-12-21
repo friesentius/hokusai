@@ -25,6 +25,8 @@ export const colorTokens = [
   "success-foreground",
   "warning",
   "warning-foreground",
+  "info",
+  "info-foreground",
   "border",
   "input",
   "control",
@@ -180,6 +182,11 @@ export const tokens: readonly TokenDefinition[] = [
   color("success-foreground", "Text on success."),
   color("warning", "Cautionary status that needs attention but is not an error."),
   color("warning-foreground", "Text on warning."),
+  color(
+    "info",
+    "Informational status that needs no action and is neither good nor bad: submitted, in review, scheduled.",
+  ),
+  color("info-foreground", "Text on info."),
   color("border", "Hairlines and outlines of surfaces, dividers."),
   color("input", "Borders of form fields, a step stronger than border."),
   color(
@@ -851,6 +858,7 @@ export const contrastPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> = [
   ["destructive", "popover"],
   ["success-foreground", "success"],
   ["warning-foreground", "warning"],
+  ["info-foreground", "info"],
 ]
 
 /** Non-text pairs that must reach WCAG 1.4.11 (3:1). */

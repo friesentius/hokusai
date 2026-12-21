@@ -75,7 +75,7 @@ export function defaultsReference(presets: readonly Preset[], catalogue: Catalog
     "These props carry meaning for the one instance, so they are not project defaults and are always yours to pass:",
     "",
     "- Button `variant`: which action is the region's one primary action, and which are secondary, destructive or quiet. Button icon sizes (`icon`, `icon-sm`, `icon-lg`).",
-    "- Status badges (`destructive`, `success`, `warning`) and Alert variants.",
+    "- Status badges (`destructive`, `success`, `warning`, `info`) and Alert variants.",
     "- Destructive menu items, Field `orientation`, and the placement of menus, selects, popovers and hover cards.",
     "- Functional props: content, handlers, `disabled`, `loading`, `open`, `value`, `aria-*`.",
     "",

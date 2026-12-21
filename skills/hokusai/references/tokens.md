@@ -30,6 +30,8 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 | `--success-foreground` | `bg-success-foreground` `text-success-foreground` `border-success-foreground` | Text on success. |
 | `--warning` | `bg-warning` `text-warning` `border-warning` | Cautionary status that needs attention but is not an error. |
 | `--warning-foreground` | `bg-warning-foreground` `text-warning-foreground` `border-warning-foreground` | Text on warning. |
+| `--info` | `bg-info` `text-info` `border-info` | Informational status that needs no action and is neither good nor bad: submitted, in review, scheduled. |
+| `--info-foreground` | `bg-info-foreground` `text-info-foreground` `border-info-foreground` | Text on info. |
 | `--border` | `bg-border` `text-border` `border-border` | Hairlines and outlines of surfaces, dividers. |
 | `--input` | `bg-input` `text-input` `border-input` | Borders of form fields, a step stronger than border. |
 | `--control` | `bg-control` `text-control` `border-control` | Outlines of checkboxes, radios and switches while off, slider rails, and progress tracks and bars. Their outline is the only sign of them, so it reaches 3:1 on every surface. |

@@ -1738,6 +1738,7 @@ const badgeVariants = [
   ["outline", "Offset"],
   ["success", "Shipped"],
   ["warning", "Running low"],
+  ["info", "In review"],
   ["destructive", "Overdue"],
 ] as const
 

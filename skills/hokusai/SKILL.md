@@ -75,7 +75,7 @@ npx hokusai-ui refresh --preset ember
 
 **Colour**
 
-- Use role utilities only: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-accent`, `bg-primary`, `bg-secondary`, `bg-destructive`, `bg-success`, `bg-warning`, `border-border`, `border-input`, `border-control`.
+- Use role utilities only: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-accent`, `bg-primary`, `bg-secondary`, `bg-destructive`, `bg-success`, `bg-warning`, `bg-info`, `border-border`, `border-input`, `border-control`.
 - Outlines: `border-border` for surfaces and dividers, `border-input` for text fields, `border-control` for small controls whose outline is the only sign of them (an unticked checkbox, an off switch track, a slider rail). `control` reaches 3:1 on every surface; never draw such a control with `border` or `input`.
 - Never use Tailwind palette colours (`bg-zinc-900`, `text-white`), hex or `rgb()` in UI code.
 - Never use `dark:`. Tokens already carry the mode; a `dark:` override breaks every other preset.
@@ -259,8 +259,8 @@ Before you compose a screen or a section, look for a pattern: a page or section 
   - A full-width list or table goes straight inside the Card, between the header and the footer, with `border-y`. A list's rows keep `px-6` themselves; a Table's first and last cells line up with the card's padding by themselves.
   - `variant="interactive"` makes the whole card one link: `<Card variant="interactive" render={<a href="/runs/autumn" />}>`. (A `<button>` may hold only phrasing content, so render a button card's title and text as `<span>`s.) It lifts by the press offset with the overlay shadow on hover and presses like any pressable surface. Keep other buttons and links out of it; a card with several actions stays a plain Card with a button in its footer.
   - `--card-radius` and `--card-shadow` restyle every card.
-- **Badge** (`@/components/ui/badge`): `variant` is `default | secondary | outline | destructive | success | warning`; `render` makes it a link. Use it for a short status, a count or a category next to what it describes, never as a button.
-  - Status: `success` (shipped, approved, healthy), `warning` (needs attention, running low), `destructive` (failed, overdue). They are solid fills with their own foreground, so they keep contrast in every preset; do not tint them yourself (`bg-success/15 text-success` fails contrast).
+- **Badge** (`@/components/ui/badge`): `variant` is `default | secondary | outline | destructive | success | warning | info`; `render` makes it a link. Use it for a short status, a count or a category next to what it describes, never as a button.
+  - Status: `success` (shipped, approved, healthy), `warning` (needs attention, running low), `destructive` (failed, overdue), `info` (submitted, in review, scheduled: a state that is neither good nor bad and asks for nothing). They are solid fills with their own foreground, so they keep contrast in every preset; do not tint them yourself (`bg-success/15 text-success` fails contrast).
   - Neutral: `secondary` for tags and counts, `outline` for quiet categories, `default` (primary) for the one thing that should stand out, such as "New".
   - One or two words in sentence case ("On press", "3 warnings"). An icon goes first and sizes itself: `<Badge variant="warning"><TriangleAlertIcon aria-hidden />2 warnings</Badge>`.
   - In a card header it goes in `CardAction`. `--badge-radius` restyles every badge; it is a pill by default.

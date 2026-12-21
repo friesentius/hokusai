@@ -397,7 +397,9 @@ describe("the install engine", () => {
     }
     // A file no import of a module reaches, such as a stylesheet, is no twin.
     writeFileSync(path.join(dir, "src/components/ui/Button.css"), "a {}\n")
+    // Button brings its loading Spinner with it.
     expect((await addItems(dir, ["button"], quiet)).created).toEqual([
+      "src/components/ui/spinner.tsx",
       "src/components/ui/button.tsx",
     ])
   })
@@ -422,6 +424,7 @@ describe("the install engine", () => {
       aliases: { ui: "@/components/ui", lib: "@/lib" },
     })
     expect((await addItems(dir, ["button"], quiet)).created).toEqual([
+      "client/components/ui/spinner.tsx",
       "client/components/ui/button.tsx",
     ])
   })
@@ -466,6 +469,8 @@ describe("the install engine", () => {
       [
         `@base-ui/react@${tested["@base-ui/react"]}`,
         `class-variance-authority@${tested["class-variance-authority"]}`,
+        // From the Spinner Button brings with it.
+        `lucide-react@${tested["lucide-react"]}`,
         `recharts@${tested.recharts}`,
         // react-is follows the project's React, not Hokusai's.
         "react-is",

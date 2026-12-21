@@ -379,7 +379,8 @@ export const tokens: readonly TokenDefinition[] = [
     group: "component",
     kind: "color",
     perMode: false,
-    description: "Border colour of filled buttons (primary, secondary, destructive).",
+    description:
+      "Border colour of filled buttons (primary, secondary, destructive, success, warning).",
     fallback: "transparent",
   },
   {

@@ -45,9 +45,10 @@ export const sourceItems: SourceItem[] = [
     name: "button",
     type: "registry:ui",
     title: "Button",
-    description: "Base UI button in six variants and six sizes, with token-driven press and focus.",
+    description:
+      "Base UI button in eight variants and six sizes, with token-driven press and focus and a loading state that keeps its width.",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils"],
+    registryDependencies: ["utils", "spinner"],
     files: [{ path: "registry/hokusai/ui/button.tsx", type: "registry:ui" }],
     css: "registry/hokusai/ui/button.css",
   },

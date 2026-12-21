@@ -113,7 +113,7 @@ export const catalogue: readonly Entry[] = [
   {
     slug: "button",
     title: "Button",
-    summary: "Six variants and six sizes, with the preset's press and focus.",
+    summary: "Eight variants and six sizes, with the preset's press and focus and a loading state.",
     group: "Actions",
     batch: 0,
     wide: true,

@@ -12,8 +12,9 @@ import {
 import { tmpdir } from "node:os"
 import path from "node:path"
 
-import { afterAll, describe, expect, it } from "vitest"
+import { afterAll, describe, expect, it, vi } from "vitest"
 
+import { main } from "../packages/cli/lib/cli.js"
 import {
   applyLeaves,
   cssDifferences,
@@ -552,6 +553,51 @@ describe("the install engine", () => {
         shown.join("\n").includes(`recharts: you have ${version}, Hokusai is tested on`),
         version,
       ).toBe(note)
+    }
+  })
+
+  it("says update moves a package on an earlier major forward only once it has, never on a dry run or without consent", async () => {
+    // The chart went in on recharts 3; the project has since gone back to recharts 2, and its
+    // lock names an earlier release, so update has a release to move to.
+    const dir = await viteAppWithHokusai()
+    await addItems(dir, ["chart"], quiet)
+    writeFileSync(
+      path.join(dir, "package.json"),
+      JSON.stringify({ name: "app", dependencies: { react: "^19.0.0", recharts: "^2.10.3" } }),
+    )
+    mkdirSync(path.join(dir, "node_modules/recharts"), { recursive: true })
+    writeFileSync(
+      path.join(dir, "node_modules/recharts/package.json"),
+      JSON.stringify({ version: "2.15.4" }),
+    )
+    const lockPath = path.join(dir, "hokusai-lock.json")
+    writeFileSync(
+      lockPath,
+      JSON.stringify({ ...JSON.parse(readFileSync(lockPath, "utf8")), release: "0.0.1" }),
+    )
+    const lockBefore = readFileSync(lockPath, "utf8")
+
+    const printed: string[] = []
+    vi.stubEnv("HOKUSAI_REGISTRY", H)
+    vi.spyOn(console, "log").mockImplementation((...args) => void printed.push(args.join(" ")))
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      // A dry run, then a run where it cannot ask (no terminal, no --yes): neither installs.
+      for (const args of [["--dry-run"], []]) {
+        printed.length = 0
+        expect(await main(["update", ...args, "--cwd", dir]), args.join(" ")).toBe(0)
+        const output = printed.join("\n")
+        expect(output, args.join(" ")).toContain(
+          `packages applying the update moves forward to the versions the release needs: recharts@${tested.recharts}`,
+        )
+        expect(output, args.join(" ")).not.toContain("packages moved forward")
+        expect(output, args.join(" ")).toContain("Nothing changed.")
+        expect(readFileSync(lockPath, "utf8"), args.join(" ")).toBe(lockBefore)
+        expect(JSON.parse(read(dir, "package.json")).dependencies.recharts).toBe("^2.10.3")
+      }
+    } finally {
+      vi.unstubAllEnvs()
+      vi.restoreAllMocks()
     }
   })
 

@@ -702,7 +702,7 @@ async function update(options) {
   if (summary.packages.length) lines.push(`  packages: ${summary.packages.join(", ")}`)
   if (summary.upgrades.length)
     lines.push(
-      `  packages moved forward to the versions the release needs: ${summary.upgrades.map((each) => each.to).join(", ")}`,
+      `  packages ${summary.applied ? "moved" : "applying the update moves"} forward to the versions the release needs: ${summary.upgrades.map((each) => each.to).join(", ")}`,
     )
   console.log(lines.join("\n"))
   if (!summary.applied) {

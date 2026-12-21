@@ -5323,6 +5323,24 @@ const jamsPerDay: ChartRow[] = [
   24, 7,
 ].map((jams, day) => ({ day: `Nov ${day + 1}`, jams }))
 
+/** This week's jobs by where they stand: a status mix, one slice a status. */
+const jobsByStatus: ChartRow[] = [
+  { status: "Printed", jobs: 46 },
+  { status: "On press", jobs: 21 },
+  { status: "Proofing", jobs: 14 },
+  { status: "Waiting on paper", jobs: 6 },
+  { status: "On hold", jobs: 3 },
+]
+
+/** Sheets by stock: four stocks and a sliver of specials. */
+const sheetsByStock: ChartRow[] = [
+  { stock: "Uncoated", sheets: 412 },
+  { stock: "Silk", sheets: 268 },
+  { stock: "Gloss", sheets: 151 },
+  { stock: "Board", sheets: 74 },
+  { stock: "Specials", sheets: 3 },
+]
+
 function PressChart() {
   const [type, setType] = useState<"line" | "area" | "bar">("line")
   const [range, setRange] = useState("12")
@@ -5396,6 +5414,29 @@ export function ChartBlock() {
             index="week"
             indexLabel="Week"
             series={[{ key: "jobs", label: "Jobs" }]}
+          />
+        </Example>
+        <Example label="Pie: the parts of one whole">
+          <Chart
+            type="pie"
+            className="h-64"
+            aria-label="Jobs this week by status"
+            data={jobsByStatus}
+            index="status"
+            indexLabel="Status"
+            series={[{ key: "jobs", label: "Jobs" }]}
+          />
+        </Example>
+        <Example label="Donut, with a sliver">
+          <Chart
+            type="donut"
+            className="h-64"
+            aria-label="Sheets this month by stock"
+            data={sheetsByStock}
+            index="stock"
+            indexLabel="Stock"
+            series={[{ key: "sheets", label: "Sheets" }]}
+            valueFormatter={thousands}
           />
         </Example>
         <Example label="Nothing to show yet">

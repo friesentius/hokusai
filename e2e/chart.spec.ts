@@ -136,3 +136,53 @@ test("casts the preset's bar elevation under the bars in Ledger, and none in Sum
   // Sumi's page shows beside the bar.
   expect(Math.min(...(await castBeside()))).toBeGreaterThan(200)
 })
+
+test("paints a pie's slices in the chart colours, and names the slice under the pointer", async ({
+  page,
+}) => {
+  await reduceMotion(page)
+  await openComponent(page, "chart")
+  const pie = page.getByRole("figure", { name: "Jobs this week by status" }).first()
+  await pie.scrollIntoViewIfNeeded()
+  const slices = pie.locator(".recharts-pie-sector path")
+  await expect(slices).toHaveCount(5)
+  const colours = await slices.evaluateAll((paths) =>
+    paths.map((path) => getComputedStyle(path).fill),
+  )
+  expect(new Set(colours).size).toBe(5)
+  // The slices part by the surface the chart sits on.
+  const surface = await pie.evaluate((figure) => {
+    const probe = document.createElement("div")
+    probe.style.background = figure.closest("[data-slot=card]")
+      ? "var(--card)"
+      : "var(--background)"
+    figure.append(probe)
+    const colour = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return colour
+  })
+  const parting = await slices.first().evaluate((path) => getComputedStyle(path).stroke)
+  expect(parting).toBe(surface)
+  await expect(pie.locator("[data-slot=chart-legend] li").first()).toHaveText(/Printed\s*51%/)
+
+  // The first slice runs clockwise from twelve o'clock: right of centre is inside it.
+  const box = (await pie.locator(".recharts-surface").boundingBox())!
+  await page.mouse.move(box.x + box.width / 2 + box.height * 0.2, box.y + box.height / 2)
+  const tooltip = pie.locator("[data-slot=chart-tooltip]")
+  await expect(tooltip).toBeVisible()
+  await expect(tooltip).toContainText("Printed")
+  await expect(tooltip).toContainText("46")
+  await expect(tooltip).toContainText("51%")
+})
+
+test("walks a pie's slices with the arrow keys once the plot has focus", async ({ page }) => {
+  await openComponent(page, "chart")
+  const pie = page.getByRole("figure", { name: "Jobs this week by status" }).first()
+  const surface = pie.locator(".recharts-surface")
+  await surface.focus()
+  await expect(surface).toHaveCSS("outline-style", "solid")
+  const tooltip = pie.locator("[data-slot=chart-tooltip]")
+  await expect(tooltip).toContainText("Printed")
+  await page.keyboard.press("ArrowRight")
+  await expect(tooltip).toContainText("On press")
+})

@@ -1637,7 +1637,7 @@
       "name": "chart",
       "type": "ui",
       "title": "Chart",
-      "description": "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+      "description": "A small chart that wears the preset: line, area, bar, pie or donut on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
       "dependencies": [
         "@base-ui/react@1.9.0",
         "recharts@3.10.1",
@@ -1650,7 +1650,7 @@
         {
           "root": "ui",
           "path": "chart.tsx",
-          "sha": "ec490dbc8077ddbc"
+          "sha": "4c54795fa2552d19"
         }
       ],
       "css": "7ff6d990b77aa813"
@@ -1687,7 +1687,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "7b537302f2126380"
+          "sha": "04da276fd5abaef8"
         },
         {
           "root": "project",

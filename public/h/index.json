@@ -143,7 +143,7 @@
         {
           "root": "ui",
           "path": "button.tsx",
-          "sha": "df3dd276048fb3f5"
+          "sha": "d15881c06e12ecbf"
         }
       ],
       "css": "ccd4d4ede2c1ad8a"
@@ -1371,7 +1371,7 @@
         {
           "root": "ui",
           "path": "bento-grid.tsx",
-          "sha": "f0810c30c225ca32"
+          "sha": "908b1886785b635f"
         }
       ]
     },
@@ -1637,7 +1637,7 @@
       "name": "chart",
       "type": "ui",
       "title": "Chart",
-      "description": "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+      "description": "A small chart that wears the preset: line, area, bar, pie or donut on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
       "dependencies": [
         "@base-ui/react@1.9.0",
         "recharts@3.10.1",
@@ -1650,7 +1650,7 @@
         {
           "root": "ui",
           "path": "chart.tsx",
-          "sha": "ec490dbc8077ddbc"
+          "sha": "4c54795fa2552d19"
         }
       ],
       "css": "7ff6d990b77aa813"
@@ -1687,12 +1687,12 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "5e83a1528b59f590"
+          "sha": "1836edf897e5b013"
         },
         {
           "root": "project",
           "path": ".claude/skills/hokusai/references/tokens.md",
-          "sha": "df047af6aa857e6c"
+          "sha": "212ea1d3b3c2305a"
         },
         {
           "root": "project",
@@ -2019,7 +2019,7 @@
         {
           "root": "components",
           "path": "blocks/reset-password.tsx",
-          "sha": "661a62aa268bd656"
+          "sha": "e6ee784eb36abbe2"
         }
       ]
     },

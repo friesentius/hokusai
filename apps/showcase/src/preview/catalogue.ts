@@ -723,7 +723,7 @@ export const catalogue: readonly Entry[] = [
     slug: "chart",
     title: "Chart",
     summary:
-      "Line, area and bar charts in the preset's chart colours, with a tooltip and a data table.",
+      "Line, area, bar, pie and donut charts in the preset's chart colours, with a tooltip and a data table.",
     group: "Display",
     batch: 6,
     wide: true,

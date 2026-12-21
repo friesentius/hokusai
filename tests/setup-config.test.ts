@@ -2,8 +2,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  changesBetween,
   configText,
   readConfig,
+  valuesOf,
   schema,
   type SetupValues,
 } from "../apps/showcase/src/setup/config.ts"
@@ -83,5 +85,25 @@ describe("the setup's hokusai.json", () => {
       JSON.stringify({ preset: "sepia", defaults: { button: { size: "xl" } } }),
     )
     expect(problems?.join("\n")).toMatch(/"preset"[\s\S]*button\.size/)
+  })
+
+  it("carries a refresh's proposed themes, so the review lists them and applies them", () => {
+    // `refresh --open --set themes.forest.mode=dark --set themes.forest.primary=#2f855a`: the
+    // CLI hands the page the project as it is and the proposal with the theme added.
+    const project = recommendedConfig(catalogue, "ember")
+    const proposal = {
+      ...project,
+      themes: { forest: { mode: "dark" as const, tokens: { primary: "#2f855a" } } },
+    }
+    const now = valuesOf(project)
+    const next = valuesOf(proposal)
+    if (!now.values || !next.values) throw new Error("the configurations do not open")
+    expect(changesBetween(now.values, next.values)).toEqual([
+      { kind: "theme", theme: "forest", from: null, to: "dark" },
+      { kind: "theme-token", theme: "forest", name: "primary", from: null, to: "#2f855a" },
+    ])
+    expect((JSON.parse(configText(next.values)) as HokusaiConfig).themes).toEqual(proposal.themes)
+    // A project without themes keeps the file it had: no empty "themes".
+    expect(JSON.parse(configText(now.values))).not.toHaveProperty("themes")
   })
 })

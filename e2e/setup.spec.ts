@@ -66,7 +66,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Sheet", exact: true }).click()
     const sheet = '#setup-preview [data-preview~="sheet"]'
     expect(await inView(page, sheet)).toBe(false)
-    await page.getByRole("button", { name: "Show the preview" }).click()
+    await page.getByRole("link", { name: "Show the preview" }).click()
     await expect.poll(() => inView(page, sheet)).toBe(true)
   })
 })

@@ -18,10 +18,13 @@
  *   shared?: Record<string, string>,
  *   components?: Record<string, string | null>,
  * }} TokenOverrides
+ * @typedef {{ mode: Mode, tokens?: Record<string, string> }} ThemeConfig A named theme: the mode
+ *   whose colours and shadows it starts from, and the ones it sets apart from them.
  * @typedef {{
  *   $schema?: string,
  *   preset: string,
  *   tokens?: TokenOverrides,
+ *   themes?: Record<string, ThemeConfig>,
  *   defaults?: Defaults,
  * }} HokusaiConfig
  * @typedef {{
@@ -84,6 +87,10 @@
  *   fonts: readonly CatalogueFont[],
  *   presets: readonly CataloguePreset[],
  *   components: Readonly<Record<string, { label: string, props: Readonly<Record<string, DefaultProp>> }>>,
+ *   contrast?: {
+ *     text: readonly (readonly [string, string])[],
+ *     ui: readonly (readonly [string, string])[],
+ *   },
  * }} Catalogue
  * @typedef {{
  *   preset: string,
@@ -91,12 +98,17 @@
  *   dark: Record<string, string>,
  *   shared: Record<string, string>,
  *   components: Record<string, string | null>,
+ *   themes: Record<string, { mode: Mode, tokens: Record<string, string> }>,
  *   defaults: Defaults,
  * }} Resolved
  * @typedef {{ kind: "token", group: "light" | "dark" | "shared" | "components", name: string, from: string | null, to: string | null }} TokenChange
  * @typedef {{ kind: "default", component: string, prop: string, from: string | number, to: string | number }} DefaultChange
  * @typedef {{ kind: "preset", from: string, to: string }} PresetChange
- * @typedef {PresetChange | TokenChange | DefaultChange} Change
+ * @typedef {{ kind: "theme", theme: string, from: Mode | null, to: Mode | null }} ThemeChange A theme
+ *   added (from null), removed (to null), or moved to start from the other mode.
+ * @typedef {{ kind: "theme-token", theme: string, name: string, from: string | null, to: string | null }} ThemeTokenChange
+ *   A value a theme sets apart from its mode; null leaves the token to the mode.
+ * @typedef {PresetChange | TokenChange | ThemeChange | ThemeTokenChange | DefaultChange} Change
  */
 
 /** The configuration file, at the project root beside components.json. */
@@ -110,6 +122,29 @@ export const TOKEN_GROUPS = /** @type {const} */ (["light", "dark", "shared", "c
 
 /** The longest token value accepted: generous for a layered shadow or a font stack. */
 const MAX_VALUE = 400
+
+/** The attribute that switches a subtree, or the whole page, to a named theme. */
+export const THEME_ATTRIBUTE = "data-theme"
+
+/** A theme's name: what the attribute holds, safe in a selector unquoted. */
+const THEME_NAME = /^[a-z][a-z0-9-]{0,63}$/
+
+/**
+ * The selector of a named theme's token block in the stylesheet.
+ * @param {string} name
+ */
+export function themeSelector(name) {
+  return `[${THEME_ATTRIBUTE}="${name}"]`
+}
+
+/**
+ * The theme a stylesheet selector is the token block of, written as themeSelector writes it, or
+ * undefined.
+ * @param {string} selector
+ */
+export function themeOfSelector(selector) {
+  return /^\[data-theme="([a-z][a-z0-9-]*)"\]$/.exec(selector.trim())?.[1]
+}
 
 /**
  * Where a release's configuration files are served: beside its registry, in `public/config`.
@@ -278,9 +313,9 @@ export function validateConfig(config, catalogue) {
   const problems = []
   if (!isObject(config)) return ["hokusai.json must hold an object."]
   for (const key of Object.keys(config)) {
-    if (!["$schema", "preset", "tokens", "defaults"].includes(key)) {
+    if (!["$schema", "preset", "tokens", "themes", "defaults"].includes(key)) {
       problems.push(
-        `Unknown key "${key}". hokusai.json holds $schema, preset, tokens and defaults.`,
+        `Unknown key "${key}". hokusai.json holds $schema, preset, tokens, themes and defaults.`,
       )
     }
   }
@@ -326,6 +361,8 @@ export function validateConfig(config, catalogue) {
       }
     }
   }
+
+  if (config.themes !== undefined) problems.push(...validateThemes(config.themes, catalogue))
 
   if (config.defaults !== undefined) {
     if (!isObject(config.defaults)) {
@@ -374,6 +411,58 @@ export function validateConfig(config, catalogue) {
 }
 
 /**
+ * Every reason a value is not valid as hokusai.json's `themes`, or none.
+ * @param {unknown} themes
+ * @param {Catalogue} catalogue
+ * @returns {string[]}
+ */
+function validateThemes(themes, catalogue) {
+  if (!isObject(themes)) return [`"themes" must be an object of named themes.`]
+  /** @type {string[]} */
+  const problems = []
+  const perMode = tokenGroups(catalogue).light
+  for (const [name, theme] of Object.entries(themes)) {
+    const where = `themes.${name}`
+    if (!THEME_NAME.test(name)) {
+      problems.push(
+        `"${where}": a theme's name is the value ${THEME_ATTRIBUTE} takes, so it is lowercase letters, digits and hyphens, starting with a letter, up to 64 characters.`,
+      )
+    }
+    if (!isObject(theme)) {
+      problems.push(`"${where}" must be an object: the mode it starts from, and its tokens.`)
+      continue
+    }
+    for (const key of Object.keys(theme)) {
+      if (key !== "mode" && key !== "tokens") {
+        problems.push(`Unknown key "${where}.${key}". A theme holds mode and tokens.`)
+      }
+    }
+    if (theme.mode !== "light" && theme.mode !== "dark") {
+      problems.push(
+        `"${where}.mode" must be "light" or "dark", the mode whose tokens the theme starts from${theme.mode === undefined ? "" : `, not ${JSON.stringify(theme.mode)}`}.`,
+      )
+    }
+    if (theme.tokens === undefined) continue
+    if (!isObject(theme.tokens)) {
+      problems.push(`"${where}.tokens" must be an object of token values.`)
+      continue
+    }
+    for (const [token, value] of Object.entries(theme.tokens)) {
+      if (!perMode.has(token)) {
+        problems.push(
+          `Unknown token "${where}.tokens.${token}". A theme sets the colours and shadows a mode sets.`,
+        )
+      } else if (typeof value !== "string" || !safeValue(value)) {
+        problems.push(
+          `"${where}.tokens.${token}" must be one CSS value: no ; { } < > \\ line breaks or comments, with quotes and brackets closed.`,
+        )
+      }
+    }
+  }
+  return problems
+}
+
+/**
  * Throws a ConfigError naming every problem, unless the value is a valid hokusai.json.
  * @param {unknown} config
  * @param {Catalogue} catalogue
@@ -410,8 +499,49 @@ export function resolveConfig(config, catalogue) {
     dark: { ...preset.dark, ...tokens.dark },
     shared: { ...preset.shared, ...tokens.shared },
     components,
+    themes: resolveThemes(config.themes, catalogue),
     defaults: completeDefaults(catalogue, mergeDefaults(preset.defaults, config.defaults)),
   }
+}
+
+/**
+ * A configuration's themes as it sets them, in its order, each one's tokens in token order.
+ * @param {HokusaiConfig["themes"]} themes
+ * @param {Catalogue} catalogue
+ * @returns {Resolved["themes"]}
+ */
+function resolveThemes(themes, catalogue) {
+  /** @type {Resolved["themes"]} */
+  const out = {}
+  for (const [name, theme] of Object.entries(themes ?? {})) {
+    /** @type {Record<string, string>} */
+    const tokens = {}
+    for (const token of [...catalogue.tokens.color, ...catalogue.tokens.elevation]) {
+      const value = theme.tokens?.[token]
+      if (value !== undefined) tokens[token] = value
+    }
+    out[name] = { mode: theme.mode, tokens }
+  }
+  return out
+}
+
+/**
+ * Every colour and shadow a named theme resolves to: the ones it sets, and its mode's for the
+ * rest.
+ * @param {Resolved} resolved
+ * @param {string} name
+ * @param {Catalogue} catalogue
+ * @returns {Record<string, string>}
+ */
+export function themeTokens(resolved, name, catalogue) {
+  const theme = resolved.themes[name]
+  if (!theme) throw new ConfigError(`hokusai.json has no theme ${name}.`)
+  /** @type {Record<string, string>} */
+  const out = {}
+  for (const token of [...catalogue.tokens.color, ...catalogue.tokens.elevation]) {
+    out[token] = theme.tokens[token] ?? resolved[theme.mode][token] ?? ""
+  }
+  return out
 }
 
 /**
@@ -461,7 +591,8 @@ export function tokenOverrides(catalogue, presetName, values) {
 
 /**
  * The configuration in its canonical form, as the CLI writes it: keys in a fixed order, token
- * overrides in token order, and every catalogued default written out.
+ * overrides in token order, each theme's tokens in token order, and every catalogued default
+ * written out.
  * @param {HokusaiConfig} config
  * @param {Catalogue} catalogue
  * @returns {HokusaiConfig}
@@ -472,6 +603,8 @@ export function normalizeConfig(config, catalogue) {
     ...(config.$schema ? { $schema: config.$schema } : {}),
     preset: resolved.preset,
     tokens: tokenOverrides(catalogue, resolved.preset, resolved),
+    // A project without themes keeps the file it had: no empty "themes".
+    ...(Object.keys(resolved.themes).length ? { themes: resolved.themes } : {}),
     defaults: resolved.defaults,
   }
 }
@@ -619,7 +752,7 @@ export function configFromDeclarations(catalogue, declarations, defaults) {
 
 /**
  * Every change from one resolved configuration to another: the preset, each token value (per
- * mode where it has one) and each default.
+ * mode where it has one), each theme and the values it sets, and each default.
  * @param {Resolved} from
  * @param {Resolved} to
  * @param {Catalogue} catalogue
@@ -647,6 +780,21 @@ export function diffResolved(from, to, catalogue) {
     const after = to.components[name] ?? null
     if (before !== after) {
       changes.push({ kind: "token", group: "components", name, from: before, to: after })
+    }
+  }
+  const themes = new Set([...Object.keys(from.themes ?? {}), ...Object.keys(to.themes ?? {})])
+  for (const theme of themes) {
+    const before = from.themes?.[theme]
+    const after = to.themes?.[theme]
+    if ((before?.mode ?? null) !== (after?.mode ?? null)) {
+      changes.push({ kind: "theme", theme, from: before?.mode ?? null, to: after?.mode ?? null })
+    }
+    // A theme taken out is one change: its values go with it.
+    if (!after) continue
+    for (const name of [...catalogue.tokens.color, ...catalogue.tokens.elevation]) {
+      const was = before?.tokens[name] ?? null
+      const now = after.tokens[name] ?? null
+      if (was !== now) changes.push({ kind: "theme-token", theme, name, from: was, to: now })
     }
   }
   for (const [component, entry] of Object.entries(catalogue.components)) {
@@ -679,6 +827,19 @@ export function applyChanges(from, changes, catalogue, schema) {
       if (change.group === "components") next.components[change.name] = change.to
       else if (change.to === null) delete next[change.group][change.name]
       else next[change.group][change.name] = change.to
+    } else if (change.kind === "theme") {
+      if (change.to === null) delete next.themes[change.theme]
+      else {
+        next.themes[change.theme] = {
+          mode: change.to,
+          tokens: next.themes[change.theme]?.tokens ?? {},
+        }
+      }
+    } else if (change.kind === "theme-token") {
+      const theme = next.themes[change.theme]
+      if (!theme) continue
+      if (change.to === null) delete theme.tokens[change.name]
+      else theme.tokens[change.name] = change.to
     } else if (change.kind === "default") {
       ;/** @type {Record<string, string | number>} */ (next.defaults[change.component])[
         change.prop
@@ -690,6 +851,7 @@ export function applyChanges(from, changes, catalogue, schema) {
       ...(schema ? { $schema: schema } : {}),
       preset: next.preset,
       tokens: tokenOverrides(catalogue, next.preset, next),
+      themes: next.themes,
       defaults: next.defaults,
     },
     catalogue,
@@ -711,8 +873,11 @@ export function isCompleteConfig(proposal, catalogue) {
 
 /**
  * A proposal over the current configuration: a complete one replaces it, tokens and all, and a
- * partial one (any of preset, tokens and defaults) changes only what it names. A new preset
- * without its own tokens drops the old token overrides, which belonged to the old preset.
+ * partial one (any of preset, tokens, themes and defaults) changes only what it names. A new
+ * preset without its own tokens drops the old token overrides, which belonged to the old preset;
+ * the themes stay, as they are the project's own. Either keeps the project's themes unless it
+ * names `themes`: a partial one changes the themes it names (null takes one out, and a theme
+ * token set to null goes back to its mode's), a complete one replaces them all.
  * @param {HokusaiConfig} current
  * @param {Partial<HokusaiConfig>} proposal
  * @param {Catalogue} catalogue
@@ -720,10 +885,12 @@ export function isCompleteConfig(proposal, catalogue) {
  */
 export function mergeProposal(current, proposal, catalogue) {
   if (isCompleteConfig(proposal, catalogue)) {
-    const { $schema: _ignored, ...whole } = /** @type {HokusaiConfig} */ (proposal)
+    const { $schema: _ignored, themes, ...whole } = /** @type {HokusaiConfig} */ (proposal)
+    const kept = themes === undefined ? current.themes : withoutRemoved(themes)
     return {
       ...(current.$schema ? { $schema: current.$schema } : {}),
       ...structuredClone(whole),
+      ...(kept === undefined ? {} : { themes: structuredClone(kept) }),
     }
   }
   const presetChanged = proposal.preset !== undefined && proposal.preset !== current.preset
@@ -738,31 +905,100 @@ export function mergeProposal(current, proposal, catalogue) {
   for (const [component, props] of Object.entries(proposal.defaults ?? {})) {
     defaults[component] = { ...defaults[component], ...props }
   }
+  const themes = mergeThemes(current.themes, proposal.themes)
   return {
     ...(current.$schema ? { $schema: current.$schema } : {}),
     preset: proposal.preset ?? current.preset,
     tokens,
+    ...(themes === undefined ? {} : { themes }),
     defaults,
   }
 }
 
 /**
+ * Themes without the ones a proposal takes out (set to null).
+ * @param {unknown} themes
+ * @returns {HokusaiConfig["themes"]}
+ */
+function withoutRemoved(themes) {
+  if (!isObject(themes)) return /** @type {any} */ (themes)
+  return /** @type {HokusaiConfig["themes"]} */ (
+    Object.fromEntries(Object.entries(themes).filter(([, theme]) => theme !== null))
+  )
+}
+
+/**
+ * The project's themes with a partial proposal's over them: a theme it names takes the mode and
+ * tokens it gives, over the ones it had; null takes a theme, or one of its tokens, out. Anything
+ * that is not a theme is passed on for validation to name.
+ * @param {HokusaiConfig["themes"]} current
+ * @param {unknown} proposed
+ * @returns {HokusaiConfig["themes"]}
+ */
+function mergeThemes(current, proposed) {
+  if (proposed === undefined) return current === undefined ? undefined : structuredClone(current)
+  if (!isObject(proposed)) return /** @type {any} */ (proposed)
+  /** @type {Record<string, any>} */
+  const out = structuredClone(current ?? {})
+  for (const [name, theme] of Object.entries(proposed)) {
+    if (theme === null) {
+      delete out[name]
+      continue
+    }
+    if (!isObject(theme) || (theme.tokens !== undefined && !isObject(theme.tokens))) {
+      out[name] = theme
+      continue
+    }
+    const was = isObject(out[name]) ? out[name] : {}
+    const tokens = { ...(isObject(was.tokens) ? was.tokens : {}) }
+    for (const [token, value] of Object.entries(theme.tokens ?? {})) {
+      if (value === null) delete tokens[token]
+      else tokens[token] = value
+    }
+    out[name] = { ...was, ...theme, tokens }
+  }
+  return out
+}
+
+/**
+ * Whether a `--set` value unsets what it names: empty, or `null`.
+ * @param {string} raw
+ */
+const unset = (raw) => raw === "" || raw === "null"
+
+/**
  * The partial proposal one `--set` assignment makes: `<component>.<prop>=<value>` for a default,
- * or `<light|dark|shared|components>.<token>=<value>` for a token.
+ * `<light|dark|shared|components>.<token>=<value>` for a token, `themes.<name>.mode=<light|dark>`
+ * and `themes.<name>.<token>=<value>` for a theme, and `themes.<name>=null` to take one out.
  * @param {string} assignment
  * @param {Catalogue} catalogue
  * @returns {Partial<HokusaiConfig>}
  */
 export function parseAssignment(assignment, catalogue) {
+  const theme = /^themes\.([\w-]+)\.([\w-]+)=(.*)$/s.exec(assignment)
+  if (theme) {
+    const [, name = "", key = "", raw = ""] = theme
+    return /** @type {Partial<HokusaiConfig>} */ ({
+      themes: {
+        [name]: key === "mode" ? { mode: raw } : { tokens: { [key]: unset(raw) ? null : raw } },
+      },
+    })
+  }
   const match = /^([\w-]+)\.([\w-]+)=(.*)$/s.exec(assignment)
   if (!match) {
     throw new ConfigError(
-      `--set takes <component>.<prop>=<value>, such as button.size=sm, or <light|dark|shared|components>.<token>=<value>, not ${assignment}.`,
+      `--set takes <component>.<prop>=<value>, such as button.size=sm, <light|dark|shared|components>.<token>=<value>, or themes.<name>.<mode|token>=<value>, not ${assignment}.`,
     )
   }
   const [, head = "", name = "", raw = ""] = match
+  if (head === "themes") {
+    if (unset(raw)) return /** @type {any} */ ({ themes: { [name]: null } })
+    throw new ConfigError(
+      `--set themes.${name}=null takes the theme out. Set it with themes.${name}.mode=<light|dark> and themes.${name}.<token>=<value>.`,
+    )
+  }
   if (/** @type {readonly string[]} */ (TOKEN_GROUPS).includes(head)) {
-    const value = head === "components" && (raw === "" || raw === "null") ? null : raw
+    const value = head === "components" && unset(raw) ? null : raw
     return { tokens: { [head]: { [name]: value } } }
   }
   const spec = catalogue.components[head]?.props[name]
@@ -825,7 +1061,9 @@ export function fontsOf(catalogue, shared) {
 /**
  * The project's tokens as a `registry:theme` item, in the form an exported preset takes:
  * colours in cssVars, everything else in :root and .dark, every component token written (unset
- * ones as `initial`), and the fonts' packages and imports.
+ * ones as `initial`), and the fonts' packages and imports. Each named theme follows as a block of
+ * its own, `[data-theme="<name>"]`, with every colour and shadow it resolves to, so it holds
+ * whether or not `.dark` is set around it.
  * @param {Resolved} resolved
  * @param {Catalogue} catalogue
  */
@@ -848,6 +1086,16 @@ export function themeItem(resolved, catalogue) {
   const imports = {}
   for (const font of fonts)
     for (const entry of font.imports ?? []) imports[`@import "${entry}"`] = {}
+  /** @type {Record<string, Record<string, string>>} */
+  const themes = {}
+  for (const name of Object.keys(resolved.themes ?? {})) {
+    themes[themeSelector(name)] = Object.fromEntries(
+      Object.entries(themeTokens(resolved, name, catalogue)).map(([token, value]) => [
+        `--${token}`,
+        value,
+      ]),
+    )
+  }
   return {
     name: `hokusai-project-${resolved.preset}`,
     type: "registry:theme",
@@ -858,24 +1106,32 @@ export function themeItem(resolved, catalogue) {
     ),
     files: [],
     cssVars: { light: colours("light"), dark: colours("dark") },
-    css: { ...imports, ":root": root, ".dark": dark },
+    css: { ...imports, ":root": root, ".dark": dark, ...themes },
   }
 }
 
 /**
  * The value each token should have in the stylesheet, by selector and custom property: what
- * `check` compares a project's stylesheet with.
+ * `check` compares a project's stylesheet with. `:root` and `.dark` come first, then a block per
+ * named theme.
  * @param {Resolved} resolved
  * @param {Catalogue} catalogue
+ * @returns {Declarations & Record<string, Record<string, string>>}
  */
 export function expectedDeclarations(resolved, catalogue) {
   const item = themeItem(resolved, catalogue)
-  /** @type {{ ":root": Record<string, string>, ".dark": Record<string, string> }} */
+  /** @type {Record<string, Record<string, string>>} */
+  const css = item.css
+  /** @type {Declarations & Record<string, Record<string, string>>} */
   const out = { ":root": {}, ".dark": {} }
   for (const [name, value] of Object.entries(item.cssVars.light)) out[":root"][`--${name}`] = value
   for (const [name, value] of Object.entries(item.cssVars.dark)) out[".dark"][`--${name}`] = value
-  Object.assign(out[":root"], item.css[":root"])
-  Object.assign(out[".dark"], item.css[".dark"])
+  Object.assign(out[":root"], css[":root"])
+  Object.assign(out[".dark"], css[".dark"])
+  for (const name of Object.keys(resolved.themes ?? {})) {
+    const selector = themeSelector(name)
+    out[selector] = { ...css[selector] }
+  }
   return out
 }
 
@@ -895,6 +1151,14 @@ export function describeChange(change, catalogue) {
         ? (spec.labels[String(value)] ?? String(value))
         : `${value}${spec?.unit ?? ""}`
     return `${entry?.label ?? change.component} ${spec?.label.toLowerCase() ?? change.prop} (${change.component}.${change.prop}): ${label(change.from)} -> ${label(change.to)}`
+  }
+  if (change.kind === "theme") {
+    if (change.from === null) return `theme ${change.theme}: added, starting from ${change.to}`
+    if (change.to === null) return `theme ${change.theme}: removed`
+    return `theme ${change.theme}: starts from ${change.from} -> ${change.to}`
+  }
+  if (change.kind === "theme-token") {
+    return `--${change.name} (theme ${change.theme}): ${change.from ?? "unset"} -> ${change.to ?? "unset"}`
   }
   const where = change.group === "light" || change.group === "dark" ? ` (${change.group})` : ""
   return `--${change.name}${where}: ${change.from ?? "unset"} -> ${change.to ?? "unset"}`

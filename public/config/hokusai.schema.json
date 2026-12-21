@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/friesentius/hokusai/refs/tags/v0.4.0/public/config/hokusai.schema.json",
   "title": "Hokusai project configuration",
-  "description": "The design system's source of truth in a project: a preset, the token values that differ from it, and the project defaults. Change it with `npx hokusai-ui refresh`.",
+  "description": "The design system's source of truth in a project: a preset, the token values that differ from it, any named themes, and the project defaults. Change it with `npx hokusai-ui refresh`.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -1282,6 +1282,252 @@
                   "type": "null"
                 }
               ]
+            }
+          }
+        }
+      }
+    },
+    "themes": {
+      "description": "Named themes, each a palette switched on with data-theme=\"<name>\" on the page or on any element.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "description": "The mode whose colours and shadows the theme starts from.",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "tokens": {
+            "description": "The colours and shadows the theme sets apart from its mode's. A token it leaves out takes its mode's value.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "card": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "card-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "popover": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "popover-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "primary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "primary-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "secondary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "secondary-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "muted": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "muted-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "accent": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "accent-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "destructive": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "destructive-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "success": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "success-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "warning": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "warning-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "info": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "info-foreground": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "border": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "input": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "control": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "ring": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "overlay": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "chart-1": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "chart-2": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "chart-3": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "chart-4": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "chart-5": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "elevation-control": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "elevation-raised": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "elevation-overlay": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              },
+              "elevation-modal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "pattern": "^(?!\\s*$)(?!.*/\\*)(?!.*\\*/)[^;{}<>\\\\\\n\\r]+$"
+              }
             }
           }
         }

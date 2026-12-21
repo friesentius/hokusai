@@ -296,6 +296,163 @@ describe("Chart", () => {
   })
 })
 
+const statuses: ChartRow[] = [
+  { status: "Approved", vendors: 54 },
+  { status: "Pending", vendors: 30 },
+  { status: "Flagged", vendors: 12 },
+  { status: "Retired", vendors: 0 },
+]
+
+const vendors: ChartSeries[] = [{ key: "vendors", label: "Vendors" }]
+
+const sectors = () => [...plot().querySelectorAll<SVGPathElement>(".recharts-pie-sector path")]
+
+describe("Chart pie and donut", () => {
+  it("draws a slice a row, in the chart colours by row, parted by the surface", () => {
+    render(
+      <Chart
+        aria-label="Vendors by status"
+        type="pie"
+        data={statuses}
+        index="status"
+        series={vendors}
+      />,
+    )
+    const figure = screen.getByRole("figure", { name: "Vendors by status" })
+    expect(figure).toHaveAttribute("data-type", "pie")
+    const drawn = sectors().filter((path) => (path.getAttribute("d") ?? "").length > 0)
+    expect(drawn.length).toBeGreaterThanOrEqual(3)
+    expect(
+      drawn.slice(0, 3).map((path) => path.getAttribute("class")?.match(/text-chart-\d/)?.[0]),
+    ).toEqual(["text-chart-1", "text-chart-2", "text-chart-3"])
+    expect(drawn[0]).toHaveAttribute("fill", "currentColor")
+    expect(drawn[0]).toHaveAttribute("stroke-width", "2")
+    expect(plot()).toHaveClass("[&_.recharts-pie-sector_path]:stroke-background")
+    expect(plot().querySelector(".recharts-cartesian-axis")).toBeNull()
+  })
+
+  it("names every slice with its share in a legend, and holds every value in the table", () => {
+    render(
+      <Chart
+        aria-label="Vendors by status"
+        type="donut"
+        data={statuses}
+        index="status"
+        indexLabel="Status"
+        series={[...vendors, { key: "spend", label: "Spend" }]}
+      />,
+    )
+    const legend = document.querySelector("[data-slot=chart-legend]")!
+    expect([...legend.querySelectorAll("li")].map((each) => each.textContent)).toEqual([
+      "Approved56%",
+      "Pending31%",
+      "Flagged13%",
+      "Retired0%",
+    ])
+    const swatches = [...legend.querySelectorAll("[data-slot=chart-swatch]")]
+    expect(swatches[3]).toHaveClass("bg-chart-4")
+    // A pie draws its first series, so the table holds that one alone.
+    const table = screen.getByRole("table", { name: "Vendors by status" })
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((each) => each.textContent),
+    ).toEqual(["Status", "Vendors"])
+    const flagged = within(table).getByRole("rowheader", { name: "Flagged" }).closest("tr")!
+    expect(within(flagged).getByRole("cell")).toHaveTextContent("12")
+  })
+
+  it("rings a donut round a hole, and quiets a sixth slice rather than reusing a colour", () => {
+    const six = Array.from({ length: 6 }, (_, place) => ({ status: `S${place + 1}`, vendors: 5 }))
+    render(
+      <Chart
+        aria-label="Vendors by status"
+        type="donut"
+        data={six}
+        index="status"
+        series={vendors}
+      />,
+    )
+    const paths = sectors()
+    expect(paths).toHaveLength(6)
+    // A donut's slices are rings: each path runs an inner arc back as well as the outer one.
+    expect((paths[0]!.getAttribute("d")!.match(/A/g) ?? []).length).toBe(2)
+    expect(paths[5]).toHaveClass("text-muted-foreground")
+    expect(document.querySelectorAll("[data-slot=chart-legend] .bg-muted-foreground")).toHaveLength(
+      1,
+    )
+  })
+
+  it("draws a lone slice whole, with no parting line", () => {
+    render(
+      <Chart
+        aria-label="Vendors by status"
+        type="pie"
+        data={statuses.slice(0, 1)}
+        index="status"
+        series={vendors}
+      />,
+    )
+    expect(sectors()[0]).toHaveAttribute("stroke-width", "0")
+  })
+
+  it("shows its empty message with no rows, or none above zero, and no legend", () => {
+    const { rerender } = render(
+      <Chart
+        aria-label="Vendors by status"
+        type="pie"
+        data={[]}
+        index="status"
+        series={vendors}
+        empty="No vendors yet"
+      />,
+    )
+    expect(screen.getByText("No vendors yet")).toBeInTheDocument()
+    rerender(
+      <Chart
+        aria-label="Vendors by status"
+        type="pie"
+        data={[
+          { status: "Approved", vendors: 0 },
+          { status: "Pending", vendors: Number.NaN },
+          { status: "Flagged", vendors: -3 },
+        ]}
+        index="status"
+        series={vendors}
+        empty="No vendors yet"
+      />,
+    )
+    expect(screen.getByText("No vendors yet")).toBeInTheDocument()
+    expect(plot().querySelector("svg")).toBeNull()
+    expect(document.querySelector("[data-slot=chart-legend]")).toBeNull()
+  })
+
+  it("leaves the legend out when asked, and formats the names it shows", () => {
+    const { rerender } = render(
+      <Chart
+        aria-label="Vendors by status"
+        type="pie"
+        legend={false}
+        data={statuses}
+        index="status"
+        series={vendors}
+      />,
+    )
+    expect(document.querySelector("[data-slot=chart-legend]")).toBeNull()
+    rerender(
+      <Chart
+        aria-label="Vendors by status"
+        type="pie"
+        data={statuses}
+        index="status"
+        series={vendors}
+        indexFormatter={(value) => value.toUpperCase()}
+      />,
+    )
+    expect(document.querySelector("[data-slot=chart-legend] li")).toHaveTextContent("APPROVED")
+  })
+})
+
 /** Renders a bar chart as if the browser resolved the bar elevation on the probe to `cast`. */
 function renderCast(cast: string, props: { stacked?: boolean; type?: "bar" | "line" } = {}) {
   const computed = window.getComputedStyle

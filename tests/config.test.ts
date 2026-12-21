@@ -18,6 +18,8 @@ import {
   schemaUrl,
   stockDefaults,
   themeItem,
+  themeSelector,
+  themeTokens,
   tokenOverrides,
   validateConfig,
   type HokusaiConfig,
@@ -26,7 +28,13 @@ import pkg from "../package.json" with { type: "json" }
 import { buildCatalogue, configSchema } from "../registry/catalogue.ts"
 import { componentDefaults } from "../registry/defaults.ts"
 import { RELEASE_BASE_URL } from "../registry/release.ts"
-import { defaultPreset, ember, ledger, presets } from "../tokens/presets/index.ts"
+import {
+  defaultPreset,
+  ember,
+  ledger,
+  presets,
+  sumi as sumiPreset,
+} from "../tokens/presets/index.ts"
 import { presetThemeItem } from "../tokens/serialize.ts"
 
 const catalogue = buildCatalogue()
@@ -372,5 +380,236 @@ describe("a change to the configuration", () => {
       const [problem] = validateConfig(config, catalogue)
       expect(problem).toContain(JSON.stringify(assignment.split("=")[1]))
     }
+  })
+})
+
+describe("named themes", () => {
+  const base: HokusaiConfig = recommendedConfig(catalogue, "sumi")
+  const themed: HokusaiConfig = {
+    ...base,
+    themes: {
+      // Written out of token order, as a person might.
+      "nord-light": { mode: "light", tokens: { ring: "#5e81ac", primary: "#5e81ac" } },
+      "tokyo-night": { mode: "dark", tokens: { background: "#1a1b26" } },
+      plain: { mode: "dark" },
+    },
+  }
+  const perMode = [...catalogue.tokens.color, ...catalogue.tokens.elevation]
+
+  it("accepts a theme on either mode, setting any colour or shadow", () => {
+    expect(validateConfig(themed, catalogue)).toEqual([])
+    expect(
+      validateConfig(
+        { ...base, themes: { a1: { mode: "light", tokens: { "elevation-raised": "none" } } } },
+        catalogue,
+      ),
+    ).toEqual([])
+  })
+
+  it("rejects a theme the stylesheet cannot hold, naming each problem", () => {
+    const problems = validateConfig(
+      {
+        ...base,
+        themes: {
+          Nord: { mode: "light" },
+          "2tone": { mode: "light" },
+          nomode: { tokens: {} },
+          sepia: { mode: "sepia", label: "Sepia" },
+          shared: { mode: "light", tokens: { radius: "1rem", primary: "red; color: blue" } },
+          list: [],
+        },
+      },
+      catalogue,
+    )
+    expect(problems).toEqual([
+      expect.stringContaining('"themes.Nord": a theme\'s name is the value data-theme takes'),
+      expect.stringContaining('"themes.2tone": a theme\'s name'),
+      expect.stringContaining('"themes.nomode.mode" must be "light" or "dark"'),
+      'Unknown key "themes.sepia.label". A theme holds mode and tokens.',
+      expect.stringContaining(
+        '"themes.sepia.mode" must be "light" or "dark", the mode whose tokens the theme starts from, not "sepia"',
+      ),
+      expect.stringContaining('Unknown token "themes.shared.tokens.radius"'),
+      expect.stringContaining('"themes.shared.tokens.primary" must be one CSS value'),
+      expect.stringContaining('"themes.list" must be an object'),
+    ])
+    expect(validateConfig({ ...base, themes: [] }, catalogue)).toEqual([
+      '"themes" must be an object of named themes.',
+    ])
+    expect(validateConfig({ ...base, theme: {} }, catalogue)).toEqual([
+      'Unknown key "theme". hokusai.json holds $schema, preset, tokens, themes and defaults.',
+    ])
+  })
+
+  it("keeps each theme as it is written, in token order, and writes none for a project without", () => {
+    const normal = normalizeConfig(themed, catalogue)
+    expect(Object.keys(normal)).toEqual(["preset", "tokens", "themes", "defaults"])
+    expect(normal.themes).toEqual({
+      "nord-light": { mode: "light", tokens: { primary: "#5e81ac", ring: "#5e81ac" } },
+      "tokyo-night": { mode: "dark", tokens: { background: "#1a1b26" } },
+      plain: { mode: "dark", tokens: {} },
+    })
+    expect(Object.keys(normal.themes?.["nord-light"]?.tokens ?? {})).toEqual(["primary", "ring"])
+    expect(normalizeConfig(normal, catalogue)).toEqual(normal)
+    // A value equal to its mode's stays: the theme keeps it when the mode's changes.
+    const pinned = normalizeConfig(
+      {
+        ...base,
+        themes: { same: { mode: "light", tokens: { primary: sumiPreset.light.primary } } },
+      },
+      catalogue,
+    )
+    expect(pinned.themes?.same?.tokens).toEqual({ primary: sumiPreset.light.primary })
+    expect(normalizeConfig(base, catalogue)).not.toHaveProperty("themes")
+  })
+
+  it("resolves a theme to its mode's colours and shadows with its own over them", () => {
+    const resolved = resolveConfig(themed, catalogue)
+    const nord = themeTokens(resolved, "nord-light", catalogue)
+    expect(Object.keys(nord)).toEqual(perMode)
+    expect(nord.primary).toBe("#5e81ac")
+    expect(nord.background).toBe(sumiPreset.light.background)
+    const tokyo = themeTokens(resolved, "tokyo-night", catalogue)
+    expect(tokyo.background).toBe("#1a1b26")
+    expect(tokyo.primary).toBe(sumiPreset.dark.primary)
+    expect(tokyo["elevation-raised"]).toBe(sumiPreset.dark["elevation-raised"])
+    // A mode's own override reaches the themes that leave the token to it.
+    const tinted = resolveConfig(
+      { ...themed, tokens: { light: { background: "oklch(0.99 0 0)" } } },
+      catalogue,
+    )
+    expect(themeTokens(tinted, "nord-light", catalogue).background).toBe("oklch(0.99 0 0)")
+  })
+
+  it("writes a block per theme after :root and .dark, with every colour and shadow", () => {
+    const resolved = resolveConfig(themed, catalogue)
+    const item = themeItem(resolved, catalogue)
+    expect(Object.keys(item.css).filter((key) => !key.startsWith("@import"))).toEqual([
+      ":root",
+      ".dark",
+      '[data-theme="nord-light"]',
+      '[data-theme="tokyo-night"]',
+      '[data-theme="plain"]',
+    ])
+    const expected = expectedDeclarations(resolved, catalogue)
+    const plain = expected[themeSelector("plain")]
+    expect(Object.keys(plain ?? {})).toEqual(perMode.map((name) => `--${name}`))
+    for (const name of perMode) {
+      expect(plain?.[`--${name}`], name).toBe(expected[".dark"][`--${name}`])
+    }
+    expect(expected[themeSelector("nord-light")]?.["--ring"]).toBe("#5e81ac")
+    // Shared and component tokens stay on :root: a theme sets none.
+    expect(plain).not.toHaveProperty("--radius")
+  })
+
+  it("writes a project without themes as it did before", () => {
+    for (const preset of presets) {
+      const item = themeItem(
+        resolveConfig(recommendedConfig(catalogue, preset.name), catalogue),
+        catalogue,
+      )
+      expect(Object.keys(item.css).filter((key) => !key.startsWith("@import"))).toEqual([
+        ":root",
+        ".dark",
+      ])
+    }
+  })
+
+  it("lists a theme added, moved to the other mode, changed and removed, and applies each", () => {
+    const from = resolveConfig(themed, catalogue)
+    const next = mergeProposal(
+      themed,
+      {
+        themes: {
+          "nord-light": { tokens: { ring: null, accent: "#88c0d0" } },
+          "tokyo-night": null,
+          plain: { mode: "light" },
+          ocean: { mode: "dark", tokens: { primary: "#0af" } },
+        },
+      } as unknown as Partial<HokusaiConfig>,
+      catalogue,
+    )
+    expect(validateConfig(next, catalogue)).toEqual([])
+    const to = resolveConfig(next, catalogue)
+    const changes = diffResolved(from, to, catalogue)
+    expect(changes).toEqual([
+      { kind: "theme-token", theme: "nord-light", name: "accent", from: null, to: "#88c0d0" },
+      { kind: "theme-token", theme: "nord-light", name: "ring", from: "#5e81ac", to: null },
+      { kind: "theme", theme: "tokyo-night", from: "dark", to: null },
+      { kind: "theme", theme: "plain", from: "dark", to: "light" },
+      { kind: "theme", theme: "ocean", from: null, to: "dark" },
+      { kind: "theme-token", theme: "ocean", name: "primary", from: null, to: "#0af" },
+    ])
+    expect(resolveConfig(applyChanges(from, changes, catalogue), catalogue)).toEqual(to)
+    // Keeping the removal keeps the theme as it was.
+    const kept = applyChanges(
+      from,
+      changes.filter((change) => change.kind !== "theme" || change.to !== null),
+      catalogue,
+    )
+    expect(kept.themes?.["tokyo-night"]).toEqual(themed.themes?.["tokyo-night"])
+  })
+
+  it("keeps the project's themes through a change of preset, and through a whole proposal that names none", () => {
+    const moved = mergeProposal(themed, { preset: "ember" }, catalogue)
+    expect(moved.themes).toEqual(themed.themes)
+    const whole = mergeProposal(themed, recommendedConfig(catalogue, "ledger"), catalogue)
+    expect(whole.preset).toBe("ledger")
+    expect(whole.themes).toEqual(themed.themes)
+    const replaced = mergeProposal(
+      themed,
+      { ...recommendedConfig(catalogue, "ledger"), themes: { only: { mode: "light" } } },
+      catalogue,
+    )
+    expect(replaced.themes).toEqual({ only: { mode: "light" } })
+  })
+
+  it("reads --set for a theme's mode and tokens, and for taking one out", () => {
+    expect(parseAssignment("themes.ocean.mode=dark", catalogue)).toEqual({
+      themes: { ocean: { mode: "dark" } },
+    })
+    expect(parseAssignment("themes.ocean.primary=oklch(0.6 0.15 230)", catalogue)).toEqual({
+      themes: { ocean: { tokens: { primary: "oklch(0.6 0.15 230)" } } },
+    })
+    expect(parseAssignment("themes.ocean.primary=", catalogue)).toEqual({
+      themes: { ocean: { tokens: { primary: null } } },
+    })
+    expect(parseAssignment("themes.ocean=null", catalogue)).toEqual({ themes: { ocean: null } })
+    expect(() => parseAssignment("themes.ocean=dark", catalogue)).toThrow(
+      /themes\.ocean\.mode=<light\|dark>/,
+    )
+    // A new theme needs its mode.
+    const tokenOnly = mergeProposal(
+      base,
+      parseAssignment("themes.ocean.primary=#0af", catalogue),
+      catalogue,
+    )
+    expect(validateConfig(tokenOnly, catalogue)).toEqual([
+      expect.stringContaining('"themes.ocean.mode" must be "light" or "dark"'),
+    ])
+  })
+
+  it("is in hokusai.json's schema, with the tokens a mode sets", () => {
+    const schema = configSchema() as {
+      properties: {
+        themes: {
+          propertyNames: { pattern: string }
+          additionalProperties: {
+            required: string[]
+            properties: {
+              mode: { enum: string[] }
+              tokens: { properties: Record<string, unknown> }
+            }
+          }
+        }
+      }
+    }
+    const theme = schema.properties.themes.additionalProperties
+    expect(theme.required).toEqual(["mode"])
+    expect(theme.properties.mode.enum).toEqual(["light", "dark"])
+    expect(Object.keys(theme.properties.tokens.properties)).toEqual(perMode)
+    const pattern = new RegExp(schema.properties.themes.propertyNames.pattern)
+    expect(["nord-light", "a", "tokyo-night-2"].every((name) => pattern.test(name))).toBe(true)
+    expect(["Nord", "2tone", "a_b", ""].some((name) => pattern.test(name))).toBe(false)
   })
 })

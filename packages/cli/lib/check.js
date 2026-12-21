@@ -1,8 +1,10 @@
 /**
  * `hokusai check`: whether a project still matches its hokusai.json. Drift fails: an invalid
- * hokusai.json, a stylesheet token or a defaults module that disagrees with it, or a `$schema`
- * from another release. Call sites that restate or override a design default, or restyle a
- * Hokusai component through `className`, are warnings, which `--strict` makes errors.
+ * hokusai.json, a stylesheet token (in `:root`, `.dark` or a named theme's block) or a defaults
+ * module that disagrees with it, or a `$schema` from another release. A named theme whose text
+ * or controls fall short of the contrast the release's presets are tested on, call sites that
+ * restate or override a design default, and ones that restyle a Hokusai component through
+ * `className` are warnings, which `--strict` makes errors.
  */
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
@@ -14,8 +16,12 @@ import {
   resolveConfig,
   sameValue,
   schemaUrl,
+  THEME_ATTRIBUTE,
+  themeOfSelector,
+  themeTokens,
   validateConfig,
 } from "./config.js"
+import { contrastShortfalls } from "./contrast.js"
 import { releaseOf } from "./hokusai.js"
 import {
   defaultsModuleText,
@@ -95,6 +101,12 @@ export function checkProject(cwd, componentsJson, registry, catalogue) {
         message: `${CONFIG_FILE} sets token values ("tokens"), which a structure-only install never writes. Set them in your own CSS, and take "tokens" out of ${CONFIG_FILE}.`,
       })
     }
+    if (Object.keys(valid.themes ?? {}).length) {
+      report.errors.push({
+        file: CONFIG_FILE,
+        message: `${CONFIG_FILE} sets themes ("themes"), whose values a structure-only install never writes. Set them in your own CSS, and take "themes" out of ${CONFIG_FILE}.`,
+      })
+    }
   } else if (!files.stylesheet || !existsSync(files.stylesheet)) {
     report.errors.push({
       file: "hokusai-lock.json",
@@ -103,9 +115,18 @@ export function checkProject(cwd, componentsJson, registry, catalogue) {
   } else {
     const actual = stylesheetTokens(readFileSync(files.stylesheet, "utf8"))
     const expected = expectedDeclarations(resolved, catalogue)
-    for (const selector of /** @type {const} */ ([":root", ".dark"])) {
-      for (const [name, value] of Object.entries(expected[selector])) {
-        const found = actual[selector][name]
+    for (const [selector, values] of Object.entries(expected)) {
+      const block = actual[selector]
+      if (!block) {
+        // A theme's block is missing whole: one error, not one per token.
+        report.errors.push({
+          file: relative(files.stylesheet),
+          message: `There is no ${selector} block; hokusai.json names the theme ${themeOfSelector(selector)}. Run init --force to write it from hokusai.json.`,
+        })
+        continue
+      }
+      for (const [name, value] of Object.entries(values)) {
+        const found = block[name]
         if (found === undefined) {
           report.errors.push({
             file: relative(files.stylesheet),
@@ -133,6 +154,21 @@ export function checkProject(cwd, componentsJson, registry, catalogue) {
       file: relative(files.defaultsModule),
       message: `The defaults module differs from what hokusai.json generates. Change defaults with refresh, never by hand; init --force writes it again from hokusai.json.`,
     })
+  }
+
+  // Each named theme's contrast, on the pairs every shipped preset is tested on. A preset's own
+  // modes are tested in the release; a theme is the project's, so it is measured here.
+  if (catalogue.contrast && !files.externalValues) {
+    for (const name of Object.keys(resolved.themes)) {
+      const palette = themeTokens(resolved, name, catalogue)
+      for (const short of contrastShortfalls(palette, catalogue.contrast)) {
+        const ratio = Math.floor(short.ratio * 100) / 100
+        report.warnings.push({
+          file: CONFIG_FILE,
+          message: `Theme ${name} (${THEME_ATTRIBUTE}="${name}"): --${short.foreground} on --${short.background} is ${ratio.toFixed(2)}:1, under the ${short.needed}:1 ${short.needed === 4.5 ? "text" : "a focus ring, control outline or chart series"} needs. Change the theme with refresh.`,
+        })
+      }
+    }
   }
 
   // Call sites.

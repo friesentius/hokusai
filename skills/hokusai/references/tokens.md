@@ -6,7 +6,7 @@ Every token is a CSS custom property (`--name`). Override any of them on `:root`
 
 ## Colour
 
-Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities (`bg-card`, `text-muted-foreground`, `border-input`, `bg-primary/90`). Never use Tailwind's palette (`bg-zinc-900`) or literal colours in components.
+Set per mode in `:root` and `.dark`, and per named theme in its `[data-theme]` block. Use them through Tailwind colour utilities (`bg-card`, `text-muted-foreground`, `border-input`, `bg-primary/90`). Never use Tailwind's palette (`bg-zinc-900`) or literal colours in components.
 
 | Token | Use | Meaning |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities 
 
 ## Elevation
 
-Shadows by role, set per mode. Pick by what the surface is, not by how big the shadow looks.
+Shadows by role, set per mode and per named theme. Pick by what the surface is, not by how big the shadow looks.
 
 | Token | Use | Meaning |
 | --- | --- | --- |

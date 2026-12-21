@@ -309,8 +309,8 @@ export function planChanges(from, to, scanned, catalogue) {
 
 /**
  * What applying would also put back because the generated files no longer match hokusai.json:
- * stylesheet tokens and the defaults module edited by hand, or missing. Only for a project that
- * has a hokusai.json; an adopted one is read from those files.
+ * stylesheet tokens (a named theme's too) and the defaults module edited by hand, or missing.
+ * Only for a project that has a hokusai.json; an adopted one is read from those files.
  * @param {ProjectFiles} files
  * @param {Resolved} current
  * @param {Catalogue} catalogue
@@ -323,9 +323,14 @@ export function driftOf(files, current, catalogue) {
   if (!files.externalValues && files.stylesheet && existsSync(files.stylesheet)) {
     const actual = stylesheetTokens(readFileSync(files.stylesheet, "utf8"))
     const expected = expectedDeclarations(current, catalogue)
-    for (const selector of /** @type {const} */ ([":root", ".dark"])) {
-      for (const [name, value] of Object.entries(expected[selector])) {
-        const found = actual[selector][name]
+    for (const [selector, values] of Object.entries(expected)) {
+      const block = actual[selector]
+      if (!block) {
+        out.push(`${selector}: missing -> written`)
+        continue
+      }
+      for (const [name, value] of Object.entries(values)) {
+        const found = block[name]
         if (found === undefined) out.push(`${selector} ${name}: missing -> ${value}`)
         else if (sameValue(found) !== sameValue(value)) {
           out.push(`${selector} ${name}: ${found} -> ${value}`)
@@ -377,6 +382,9 @@ export function formatPlan(changes, { adopted, drift, hints }) {
   const preset = changes.find((change) => change.kind === "preset")
   const defaults = changes.filter((change) => change.kind === "default")
   const tokens = changes.filter((change) => change.kind === "token")
+  const themes = changes.filter(
+    (change) => change.kind === "theme" || change.kind === "theme-token",
+  )
   if (changes.length) {
     lines.push(
       `${adopted ? "\n" : ""}${changes.length} change${changes.length === 1 ? "" : "s"} to hokusai.json:`,
@@ -416,6 +424,8 @@ export function formatPlan(changes, { adopted, drift, hints }) {
       lines.push(...placeList(impact.shadowed, (place) => `  ${place.className}`))
     }
   }
+  if (themes.length) lines.push("", "  Themes")
+  for (const change of themes) lines.push(`    ${change.description}`)
   if (drift.length) {
     lines.push(
       "",

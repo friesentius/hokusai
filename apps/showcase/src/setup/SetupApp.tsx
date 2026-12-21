@@ -554,6 +554,8 @@ export function SetupApp() {
   const [refreshing] = useState(() => new URLSearchParams(window.location.search).has("refresh"))
   // The project's hokusai.json, once one is open: what a refresh changes.
   const [project, setProject] = useState<SetupValues>()
+  // The named themes the setup ends with: the project's, with any change the proposal makes.
+  const [themes, setThemes] = useState<SetupValues["themes"]>()
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const [finished, setFinished] = useState(false)
   // The component the preview last went to, which the phone's Preview link goes to.
@@ -584,9 +586,11 @@ export function SetupApp() {
       builder.load(values.base, values.tokens, proposal)
       setup.load(values.defaults, proposal?.defaults)
       setProject(values)
+      setThemes(proposal?.themes ?? values.themes)
     } else {
       builder.open(values.base, values.tokens)
       setup.open(values.base, values.defaults)
+      setThemes(values.themes)
     }
   }
 
@@ -616,6 +620,7 @@ export function SetupApp() {
     base: builder.base,
     tokens: builder.draft,
     defaults: setup.defaults,
+    themes,
   }
   const title = refreshing ? "Refresh" : "Project setup"
 
@@ -768,6 +773,8 @@ export function SetupApp() {
                 builder={builder}
                 setup={setup}
                 project={project}
+                themes={themes}
+                onThemes={setThemes}
                 cli={cli}
                 adopted={session?.mode === "refresh" && session.adopted}
                 onApply={() => setFinished(true)}

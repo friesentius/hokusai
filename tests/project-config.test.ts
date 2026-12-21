@@ -245,6 +245,119 @@ export const Day = () => <Button size="sm" />
   })
 })
 
+describe("hokusai check on a project with named themes", () => {
+  const perMode = [...catalogue.tokens.color, ...catalogue.tokens.elevation] as const
+  /** A theme's block as the stylesheet holds it: its mode's values, written from the preset. */
+  const themeBlock = (
+    selector: string,
+    values: Record<string, string>,
+    own: Record<string, string> = {},
+  ) =>
+    `\n${selector} {\n${perMode
+      .map((name) => `  --${name}: ${own[name] ?? values[name]};`)
+      .join("\n")}\n}\n`
+  const nord = { primary: "#3b5b84", "primary-foreground": "#ffffff", ring: "#3b5b84" }
+  const config = {
+    $schema: schemaUrl(registry),
+    ...recommendedConfig(catalogue, "sumi"),
+    themes: {
+      "nord-light": { mode: "light", tokens: nord },
+      midnight: { mode: "dark", tokens: {} },
+    },
+  }
+  const themed = (
+    stylesheet: (css: string) => string = (css) => css,
+    nordSelector = `[data-theme="nord-light"]`,
+  ) =>
+    setUp(sumi, {
+      "hokusai.json": JSON.stringify(config),
+      "src/index.css": stylesheet(
+        presetStylesheet(sumi) +
+          themeBlock(nordSelector, sumi.light, nord) +
+          themeBlock(`[data-theme="midnight"]`, sumi.dark),
+      ),
+    })
+
+  it("passes when each theme's block holds what hokusai.json gives it", () => {
+    expect(checkProject(themed(), componentsJson, registry, catalogue)).toEqual({
+      errors: [],
+      warnings: [],
+    })
+  })
+
+  it("fails on a theme's value that drifted, and once on a theme's block that is missing", () => {
+    const dir = themed((css) =>
+      css
+        .replace("--primary: #3b5b84;", "--primary: #000000;")
+        .replace(/\n\[data-theme="midnight"\] \{[^}]*\}\n/, ""),
+    )
+    expect(
+      checkProject(dir, componentsJson, registry, catalogue).errors.map((each) => each.message),
+    ).toEqual([
+      '[data-theme="nord-light"] --primary is #000000, but hokusai.json gives it #3b5b84.',
+      'There is no [data-theme="midnight"] block; hokusai.json names the theme midnight. Run init --force to write it from hokusai.json.',
+    ])
+  })
+
+  it("takes a theme's block only as refresh writes it, so a block quoted otherwise is missing", () => {
+    for (const nordSelector of [`[data-theme='nord-light']`, `[data-theme=nord-light]`]) {
+      expect(
+        checkProject(
+          themed(undefined, nordSelector),
+          componentsJson,
+          registry,
+          catalogue,
+        ).errors.map((each) => each.message),
+      ).toEqual([
+        'There is no [data-theme="nord-light"] block; hokusai.json names the theme nord-light. Run init --force to write it from hokusai.json.',
+      ])
+    }
+  })
+
+  it("warns where a theme's text or controls fall short of the contrast presets are tested on", () => {
+    const pale = { ...nord, primary: "#88c0d0", ring: "#88c0d0" }
+    const dir = setUp(sumi, {
+      "hokusai.json": JSON.stringify({
+        ...config,
+        themes: {
+          "nord-light": { mode: "light", tokens: pale },
+          // A var() is not a colour check can read, so it is not measured.
+          bridged: { mode: "light", tokens: { primary: "var(--color-indigo-600)" } },
+        },
+      }),
+      "src/index.css":
+        presetStylesheet(sumi) +
+        themeBlock(`[data-theme="nord-light"]`, sumi.light, pale) +
+        themeBlock(`[data-theme="bridged"]`, sumi.light, { primary: "var(--color-indigo-600)" }),
+    })
+    const { errors, warnings } = checkProject(dir, componentsJson, registry, catalogue)
+    expect(errors).toEqual([])
+    expect(warnings.map((each) => `${each.file} ${each.message.split(":1")[0]}`)).toEqual([
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --primary-foreground on --primary is 2.00',
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --ring on --background is 1.94',
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --ring on --card is 2.00',
+      'hokusai.json Theme nord-light (data-theme="nord-light"): --ring on --popover is 2.00',
+    ])
+    expect(warnings[0]?.message).toContain(
+      "under the 4.5:1 text needs. Change the theme with refresh.",
+    )
+    expect(warnings[1]?.message).toContain(
+      "under the 3:1 a focus ring, control outline or chart series needs.",
+    )
+  })
+
+  it("fails on themes in a structure-only project's hokusai.json", () => {
+    const dir = setUpStructureOnly(sumi, {
+      "hokusai.json": JSON.stringify({ ...config, themes: { midnight: { mode: "dark" } } }),
+    })
+    expect(
+      checkProject(dir, structureOnlyJson, registry, catalogue).errors.map((each) => each.message),
+    ).toEqual([
+      'hokusai.json sets themes ("themes"), whose values a structure-only install never writes. Set them in your own CSS, and take "themes" out of hokusai.json.',
+    ])
+  })
+})
+
 /** A person typing `answers` in turn. */
 const typing = (answers: string[]) => {
   const asked: string[] = []

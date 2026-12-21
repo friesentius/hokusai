@@ -980,6 +980,27 @@
       ]
     },
     {
+      "name": "pagination-bar",
+      "type": "ui",
+      "title": "Pagination bar",
+      "description": "Previous and next buttons, the range showing and a rows-per-page Select, for the foot of a data table. Controlled.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "requires": [
+        "utils",
+        "button",
+        "select"
+      ],
+      "files": [
+        {
+          "root": "ui",
+          "path": "pagination-bar.tsx",
+          "sha": "dcf281e8e828c0f0"
+        }
+      ]
+    },
+    {
       "name": "collapsible",
       "type": "ui",
       "title": "Collapsible",
@@ -1666,7 +1687,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "9a8e01ec02fd6391"
+          "sha": "ee3c7dbe786cc2f3"
         },
         {
           "root": "project",

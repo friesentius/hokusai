@@ -47,6 +47,7 @@ import {
   NavigationMenuBlock,
   NumberTickerBlock,
   OneTimeCodeInputBlock,
+  PaginationBarBlock,
   PaginationBlock,
   PopoverBlock,
   ProgressBlock,
@@ -428,6 +429,14 @@ export const catalogue: readonly Entry[] = [
     group: "Navigation",
     batch: 5,
     Demo: PaginationBlock,
+  },
+  {
+    slug: "pagination-bar",
+    title: "Pagination bar",
+    summary: "Previous and next, the range showing and the rows per page, for a data table.",
+    group: "Navigation",
+    batch: 7,
+    Demo: PaginationBarBlock,
   },
   {
     slug: "collapsible",

@@ -146,6 +146,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination"
+import { PaginationBar } from "@/components/ui/pagination-bar"
 import {
   Combobox,
   ComboboxChip,
@@ -2391,6 +2392,38 @@ export function PaginationBlock() {
           </PaginationItem>
         </PaginationContent>
       </Pagination>
+    </Block>
+  )
+}
+
+export function PaginationBarBlock() {
+  const container = usePortalContainer()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
+  return (
+    <Block
+      id="component-pagination-bar"
+      title="Pagination bar"
+      note="Previous and next, the range showing and the rows per page, for the foot of a data table. The buttons stop at each end; on a narrow screen the picker and the range take a line each."
+    >
+      <div className="flex flex-col gap-8">
+        <Example label="132 vendors">
+          <PaginationBar
+            page={page}
+            pageSize={pageSize}
+            total={132}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size)
+              setPage(1)
+            }}
+            container={container}
+          />
+        </Example>
+        <Example label="Without a rows-per-page picker">
+          <PaginationBar page={1} pageSize={10} total={8} onPageChange={() => {}} />
+        </Example>
+      </div>
     </Block>
   )
 }

@@ -482,6 +482,16 @@ export const sourceItems: SourceItem[] = [
     files: [{ path: "registry/hokusai/ui/pagination.tsx", type: "registry:ui" }],
   },
   {
+    name: "pagination-bar",
+    type: "registry:ui",
+    title: "Pagination bar",
+    description:
+      "Previous and next buttons, the range showing and a rows-per-page Select, for the foot of a data table. Controlled.",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["utils", "button", "select"],
+    files: [{ path: "registry/hokusai/ui/pagination-bar.tsx", type: "registry:ui" }],
+  },
+  {
     name: "collapsible",
     type: "registry:ui",
     title: "Collapsible",

@@ -830,7 +830,7 @@ export const sourceItems: SourceItem[] = [
     type: "registry:ui",
     title: "Chart",
     description:
-      "A small chart that wears the preset: line, area or bar on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
+      "A small chart that wears the preset: line, area, bar, pie or donut on Recharts, with series in the chart colours, a token tooltip and a data table for assistive tech.",
     dependencies: ["@base-ui/react", "recharts", "react-is"],
     registryDependencies: ["utils"],
     files: [{ path: "registry/hokusai/ui/chart.tsx", type: "registry:ui" }],

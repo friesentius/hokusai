@@ -47,7 +47,7 @@ import { presets } from "../tokens/presets/index.ts"
 import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
 import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
-const classesOf = (element: HTMLElement) => [...element.classList].sort()
+const classesOf = (element: HTMLElement) => [...element.classList].toSorted()
 
 /** The second top-level argument of a function value such as translate(x, y). */
 function secondArgument(value: string | undefined): string | undefined {

@@ -1,7 +1,7 @@
 {
   "name": "hokusai",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A token-driven React + Tailwind design system with its own install CLI, built for coding agents.",
   "license": "MIT",
   "type": "module",

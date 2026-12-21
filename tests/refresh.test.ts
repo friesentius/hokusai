@@ -18,7 +18,7 @@ import {
   type HokusaiConfig,
 } from "../packages/cli/lib/config.js"
 import { VERSION } from "../packages/cli/lib/hokusai.js"
-import { projectFiles } from "../packages/cli/lib/project.js"
+import { projectFiles, stylesheetTokens } from "../packages/cli/lib/project.js"
 import {
   adoptProject,
   driftOf,
@@ -663,6 +663,157 @@ describe("hokusai refresh", () => {
     expect(await main(["refresh", "--preset", "preset-ember", "--yes", "--cwd", dir])).toBe(1)
     expect(output()).toContain("refresh --preset ember.")
     expect(readFileSync(path.join(dir, "hokusai.json"), "utf8")).toBe(before)
+  })
+
+  it("adds a named theme, writing its block after the modes' and leaving them as they were", async () => {
+    const dir = setUp(sumi)
+    const before = stylesheetTokens(read(dir, "src/index.css"))
+    expect(
+      await main([
+        "refresh",
+        "--set",
+        "themes.midnight.mode=dark",
+        "--set",
+        "themes.midnight.primary=oklch(0.7 0.15 250)",
+        "--yes",
+        "--cwd",
+        dir,
+      ]),
+    ).toBe(0)
+    expect(output()).toContain("  Themes\n    theme midnight: added, starting from dark")
+    expect(output()).toContain("--primary (theme midnight): unset -> oklch(0.7 0.15 250)")
+    expect(JSON.parse(read(dir, "hokusai.json")).themes).toEqual({
+      midnight: { mode: "dark", tokens: { primary: "oklch(0.7 0.15 250)" } },
+    })
+    const css = read(dir, "src/index.css")
+    const after = stylesheetTokens(css)
+    expect(after[":root"]).toEqual(before[":root"])
+    expect(after[".dark"]).toEqual(before[".dark"])
+    expect(css.indexOf('[data-theme="midnight"]')).toBeGreaterThan(css.indexOf(".dark {"))
+    const block = after['[data-theme="midnight"]']
+    expect(block?.["--primary"]).toBe("oklch(0.7 0.15 250)")
+    expect(block?.["--background"]).toBe(sumi.dark.background)
+    expect(block?.["--elevation-modal"]).toBe(sumi.dark["elevation-modal"])
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+    expect(output()).toContain("The project matches hokusai.json.")
+  })
+
+  it("keeps a project's themes through a change of preset, on the new preset's modes", async () => {
+    const dir = setUp(sumi)
+    const proposal = path.join(dir, "proposal.json")
+    writeFileSync(
+      proposal,
+      JSON.stringify({
+        themes: {
+          "nord-light": { mode: "light", tokens: { primary: "#3b5b84", ring: "#3b5b84" } },
+          midnight: { mode: "dark" },
+        },
+      }),
+    )
+    expect(await main(["refresh", "--config", proposal, "--yes", "--cwd", dir])).toBe(0)
+    expect(await main(["refresh", "--preset", "ember", "--yes", "--cwd", dir])).toBe(0)
+    const config = JSON.parse(read(dir, "hokusai.json"))
+    expect(config.preset).toBe("ember")
+    expect(Object.keys(config.themes)).toEqual(["nord-light", "midnight"])
+    const blocks = stylesheetTokens(read(dir, "src/index.css"))
+    expect(blocks['[data-theme="nord-light"]']?.["--primary"]).toBe("#3b5b84")
+    expect(blocks['[data-theme="nord-light"]']?.["--background"]).toBe(ember.light.background)
+    expect(blocks['[data-theme="midnight"]']?.["--background"]).toBe(ember.dark.background)
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+
+    expect(await main(["config", "--json", "--cwd", dir])).toBe(0)
+    const shown = JSON.parse(output().slice(output().lastIndexOf('{\n  "release"')))
+    expect(shown.tokens.themes.midnight.mode).toBe("dark")
+    expect(shown.tokens.themes.midnight.tokens.primary).toBe(ember.dark.primary)
+    expect(shown.tokens.themes["nord-light"].tokens.primary).toBe("#3b5b84")
+    printed = []
+    expect(await main(["config", "--cwd", dir])).toBe(0)
+    expect(output()).toContain('Themes, switched with data-theme="<name>":')
+    expect(output()).toContain("  nord-light  starts from light, with 2 values of its own")
+  })
+
+  it("writes a theme's block back when it was taken out of the stylesheet by hand", async () => {
+    const dir = setUp(sumi)
+    expect(
+      await main(["refresh", "--set", "themes.midnight.mode=dark", "--yes", "--cwd", dir]),
+    ).toBe(0)
+    const css = read(dir, "src/index.css")
+    writeFileSync(
+      path.join(dir, "src/index.css"),
+      css.replace(/\n*\[data-theme="midnight"\] \{[^}]*\}\n?/, "\n"),
+    )
+    expect(await main(["check", "--cwd", dir])).toBe(1)
+    printed = []
+    expect(await main(["refresh", "--yes", "--cwd", dir])).toBe(0)
+    expect(output()).toContain('[data-theme="midnight"]: missing -> written')
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+  })
+
+  it("takes a theme out with its block, keeping what the project wrote into it", async () => {
+    const dir = setUp(sumi)
+    expect(
+      await main([
+        "refresh",
+        "--set",
+        "themes.midnight.mode=dark",
+        "--set",
+        "themes.paper.mode=light",
+        "--yes",
+        "--cwd",
+        dir,
+      ]),
+    ).toBe(0)
+    const file = path.join(dir, "src/index.css")
+    // A declaration of the project's own, beside the tokens Hokusai writes.
+    writeFileSync(
+      file,
+      read(dir, "src/index.css").replace(
+        '[data-theme="paper"] {',
+        '[data-theme="paper"] {\n  --brand-glow: oklch(0.9 0.1 90);',
+      ),
+    )
+    expect(
+      await main([
+        "refresh",
+        "--set",
+        "themes.midnight=null",
+        "--set",
+        "themes.paper=",
+        "--yes",
+        "--cwd",
+        dir,
+      ]),
+    ).toBe(0)
+    expect(output()).toContain("theme midnight: removed")
+    expect(JSON.parse(read(dir, "hokusai.json"))).not.toHaveProperty("themes")
+    const css = read(dir, "src/index.css")
+    expect(css).not.toContain('[data-theme="midnight"]')
+    expect(stylesheetTokens(css)['[data-theme="paper"]']).toEqual({
+      "--brand-glow": "oklch(0.9 0.1 90)",
+    })
+    expect(await main(["check", "--cwd", dir])).toBe(0)
+  })
+
+  it("leaves the stylesheet as it was after adding a theme and taking it out", async () => {
+    const dir = setUp(sumi)
+    expect(await main(["refresh", "--set", "themes.paper.mode=light", "--yes", "--cwd", dir])).toBe(
+      0,
+    )
+    const before = generated(dir)
+    for (const assignment of ["themes.midnight.mode=dark", "themes.midnight=null"]) {
+      expect(await main(["refresh", "--set", assignment, "--yes", "--cwd", dir])).toBe(0)
+    }
+    expect(generated(dir)).toEqual(before)
+  })
+
+  it("refuses a theme in a structure-only project, as it does a token value", async () => {
+    const dir = setUpStructureOnly(sumi)
+    const before = generated(dir)
+    expect(
+      await main(["refresh", "--set", "themes.midnight.mode=dark", "--yes", "--cwd", dir]),
+    ).toBe(1)
+    expect(output()).toContain("so refresh changes its defaults only")
+    expect(generated(dir)).toEqual(before)
   })
 
   it("opens the browser only on this release's project, and never with --yes or --json", async () => {

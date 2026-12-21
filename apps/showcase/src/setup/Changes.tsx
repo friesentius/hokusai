@@ -49,6 +49,8 @@ function Value({ value, colour }: { value: string; colour: boolean }) {
 function keyOf(change: Change): string {
   if (change.kind === "token") return `token.${change.group}.${change.name}`
   if (change.kind === "default") return `default.${change.component}.${change.prop}`
+  if (change.kind === "theme") return `theme.${change.theme}`
+  if (change.kind === "theme-token") return `theme.${change.theme}.${change.name}`
   return "preset"
 }
 
@@ -112,6 +114,18 @@ function ChangeRow({
     detail = `defaults.${change.component}.${change.prop}`
     from = formatDefault(key, change.from)
     to = formatDefault(key, change.to)
+  } else if (change.kind === "theme") {
+    // The setup edits no theme: hokusai.json's themes pass through it as they are.
+    label = `Theme ${change.theme}`
+    detail = `data-theme="${change.theme}"`
+    from = change.from ?? "none"
+    to = change.to ?? "removed"
+  } else if (change.kind === "theme-token") {
+    label = `--${change.name}`
+    detail = `Theme ${change.theme}`
+    from = change.from ?? "unset"
+    to = change.to ?? "unset"
+    colour = tokenByName.get(change.name as never)?.kind === "color"
   } else {
     label = `--${change.name}`
     detail =
@@ -207,7 +221,9 @@ export function Changes({
         { component: change.component as DefaultsComponent, prop: change.prop },
         change.from,
       )
-    } else builder.setTokenIn(change.group, change.name as TokenName, change.from)
+    } else if (change.kind === "token") {
+      builder.setTokenIn(change.group, change.name as TokenName, change.from)
+    }
   }
   const groups = all.filter((group) => group.rows.length > 0)
 

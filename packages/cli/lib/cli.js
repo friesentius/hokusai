@@ -7,6 +7,8 @@ import path from "node:path"
 import { createInterface } from "node:readline/promises"
 import { parseArgs } from "node:util"
 
+import { parse } from "postcss"
+
 import { checkProject, formatReport } from "./check.js"
 import {
   CONFIG_FILE,
@@ -21,6 +23,9 @@ import {
   schemaUrl,
   themeItem,
   themeItemDeclarations,
+  themeOfSelector,
+  themeSelector,
+  themeTokens,
 } from "./config.js"
 
 import {
@@ -44,7 +49,7 @@ import {
   readJsonFile,
   writeConfigFile,
 } from "./project.js"
-import { installCss, policyFor } from "./engine/css.js"
+import { applyLeaves, installCss, leaves, policyFor } from "./engine/css.js"
 import {
   addItems as installItems,
   describeInstall,
@@ -93,8 +98,9 @@ Options:
                        refresh, update: apply without asking.
       --config <file>  init: set the project up from this hokusai.json.
                        refresh: propose this hokusai.json, whole or in part.
-      --set <a=b>      refresh: propose one value, such as button.size=sm or
-                       light.primary=oklch(0.55 0.2 260). Repeat it for more.
+      --set <a=b>      refresh: propose one value, such as button.size=sm,
+                       light.primary=oklch(0.55 0.2 260) or themes.midnight.mode=dark (a
+                       named theme, switched with data-theme). Repeat it for more.
       --open           init: set the project up in your browser, with a live preview.
                        refresh: review and change the proposal in your browser, beside how
                        the components look now; applying there writes it.
@@ -242,13 +248,32 @@ function writeTheme(cwd, item) {
 
 /**
  * Writes the project's tokens into its stylesheet: a theme made from hokusai.json, the way an
- * exported preset installs.
+ * exported preset installs, with a block for each named theme. The blocks of themes hokusai.json
+ * no longer names (`removed`) lose the tokens Hokusai wrote into them, and go when nothing else
+ * is left in them.
  * @param {string} cwd
  * @param {HokusaiConfig} config
  * @param {Catalogue} catalogue
+ * @param {string[]} [removed] The themes a refresh took out.
  */
-async function applyTokens(cwd, config, catalogue) {
+async function applyTokens(cwd, config, catalogue, removed = []) {
   writeTheme(cwd, themeItem(resolveConfig(config, catalogue), catalogue))
+  if (!removed.length) return
+  const stylesheet = path.resolve(cwd, requireSetup(cwd).componentsJson.tailwind?.css ?? "")
+  const before = readFileSync(stylesheet, "utf8")
+  const owned = new Set(
+    [...catalogue.tokens.color, ...catalogue.tokens.elevation].map((name) => `--${name}`),
+  )
+  const gone = [...leaves(parse(before)).values()]
+    .filter(
+      (leaf) =>
+        leaf.path.length === 1 &&
+        removed.includes(themeOfSelector(leaf.path[0] ?? "") ?? "") &&
+        owned.has(leaf.key),
+    )
+    .map((leaf) => ({ id: [...leaf.path, leaf.key].join(" > ") }))
+  const after = gone.length ? applyLeaves(before, gone) : before
+  if (after !== before) writeFileSync(stylesheet, after)
 }
 
 /**
@@ -268,14 +293,17 @@ function writeDefaultsModule(cwd, config, catalogue) {
 }
 
 /**
- * Whether a configuration sets any token away from its preset, so the stylesheet needs more
- * than the preset's own values.
+ * Whether a configuration sets any token away from its preset, or names a theme, so the
+ * stylesheet needs more than the preset's own values.
  * @param {HokusaiConfig} config
  * @param {Catalogue} catalogue
  */
 function overridesTokens(config, catalogue) {
-  const { tokens } = normalizeConfig(config, catalogue)
-  return Object.values(tokens ?? {}).some((group) => Object.keys(group ?? {}).length > 0)
+  const { tokens, themes } = normalizeConfig(config, catalogue)
+  return (
+    Object.values(tokens ?? {}).some((group) => Object.keys(group ?? {}).length > 0) ||
+    Object.keys(themes ?? {}).length > 0
+  )
 }
 
 /**
@@ -476,7 +504,7 @@ async function init(options) {
   if (!item) throw new UsageError(`Unknown preset in ${CONFIG_FILE}: ${project.preset}.`)
   if (external && overridesTokens(project, catalogue)) {
     throw new UsageError(
-      `${options.config ?? CONFIG_FILE} sets token values ("tokens"), and a structure-only install leaves every value to your own CSS. Nothing changed. Set those values in your CSS, and take "tokens" out of ${options.config ?? CONFIG_FILE}.`,
+      `${options.config ?? CONFIG_FILE} sets token values ("tokens" or "themes"), and a structure-only install leaves every value to your own CSS. Nothing changed. Set those values in your CSS, and take them out of ${options.config ?? CONFIG_FILE}.`,
     )
   }
 
@@ -1074,11 +1102,14 @@ async function refresh(options) {
     return 0
   }
 
+  // Themes the proposal takes out leave the stylesheet with them.
+  const removed = Object.keys(current.themes ?? {}).filter((name) => !next.themes?.[name])
   if (
     !external &&
-    driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module"))
+    (removed.length ||
+      driftOf(files, to, catalogue).some((each) => !each.startsWith("the defaults module")))
   ) {
-    await applyTokens(cwd, next, catalogue)
+    await applyTokens(cwd, next, catalogue, removed)
   }
   const module = defaultsModuleText(to, catalogue, files.typescript)
   if (!existsSync(files.defaultsModule) || readFileSync(files.defaultsModule, "utf8") !== module) {
@@ -1112,10 +1143,18 @@ async function showConfig(options) {
   }
   const catalogue = await fetchCatalogue(registry, cwd)
   const config = checkedConfig(existing, catalogue, path.join(cwd, CONFIG_FILE))
-  const { defaults, ...tokens } = resolveConfig(config, catalogue)
+  const resolved = resolveConfig(config, catalogue)
+  const { defaults, themes, ...tokens } = resolved
   if (options.json) {
-    // A structure-only project's token values are its own CSS's, not the preset's.
-    const values = external ? { values: EXTERNAL } : { tokens }
+    // A structure-only project's token values are its own CSS's, not the preset's. Each theme
+    // shows every colour and shadow it resolves to.
+    const named = Object.entries(themes).map(([name, theme]) => [
+      name,
+      { mode: theme.mode, tokens: themeTokens(resolved, name, catalogue) },
+    ])
+    const values = external
+      ? { values: EXTERNAL }
+      : { tokens: { ...tokens, ...(named.length ? { themes: Object.fromEntries(named) } : {}) } }
     console.log(
       JSON.stringify(
         { release: releaseOf(registry) ?? registry, config, ...values, defaults },
@@ -1134,8 +1173,18 @@ async function showConfig(options) {
       ? `Hokusai v${releaseOf(registry) ?? "?"}, structure only: the project's own CSS sets every token value.`
       : `Hokusai v${releaseOf(registry) ?? "?"}, the ${config.preset} preset with ${overrides} token value${overrides === 1 ? "" : "s"} of its own.`,
     "",
-    "Defaults:",
   ]
+  if (!external && Object.keys(themes).length) {
+    lines.push(`Themes, switched with ${themeSelector("<name>").slice(1, -1)}:`)
+    for (const [name, theme] of Object.entries(themes)) {
+      const count = Object.keys(theme.tokens).length
+      lines.push(
+        `  ${name}  starts from ${theme.mode}, with ${count} value${count === 1 ? "" : "s"} of its own`,
+      )
+    }
+    lines.push("")
+  }
+  lines.push("Defaults:")
   for (const [component, entry] of Object.entries(catalogue.components)) {
     for (const [prop, spec] of Object.entries(entry.props)) {
       const value = defaults[component]?.[prop]

@@ -415,6 +415,7 @@ try {
     "package/lib/check.js",
     "package/lib/cli.js",
     "package/lib/config.js",
+    "package/lib/contrast.js",
     "package/lib/engine/css.js",
     "package/lib/engine/diff.js",
     "package/lib/engine/install.js",
@@ -652,6 +653,35 @@ try {
   const same = await hokusai(fresh, ["refresh", "--preset", "ember", "--yes"], env)
   assert(same.code === 0 && same.output.includes("Nothing changed."), "a no-op refresh succeeds")
   assertUnchanged(fresh, "a no-op refresh")
+
+  step("refresh adds a named theme with its own block, the app builds, and refresh takes it out")
+  const themed = await hokusai(
+    fresh,
+    [
+      "refresh",
+      "--set",
+      "themes.midnight.mode=dark",
+      "--set",
+      "themes.midnight.primary=#7aa2f7",
+      "--yes",
+    ],
+    env,
+  )
+  assert(themed.code === 0, "refresh --set themes... succeeds")
+  assert(themed.output.includes("theme midnight: added, starting from dark"), "it shows the theme")
+  assert(
+    changedFiles(fresh).join(" ") === "hokusai.json src/index.css",
+    `a theme writes hokusai.json and the stylesheet only, not ${changedFiles(fresh).join(", ")}`,
+  )
+  assert(
+    /\[data-theme="midnight"\] \{[^}]*--primary: #7aa2f7;/.test(read(stylesheet)),
+    "the stylesheet has the theme's block with its own primary",
+  )
+  assert((await hokusai(fresh, ["check"], env)).code === 0, "check passes with a theme")
+  await run("npm", ["run", "build"], fresh)
+  const unthemed = await hokusai(fresh, ["refresh", "--set", "themes.midnight=null", "--yes"], env)
+  assert(unthemed.code === 0, "refresh takes the theme out")
+  assertUnchanged(fresh, "adding a theme and taking it out")
 
   step("refresh --open: the person changes the system in the browser, sees where it lands, applies")
   const reviewed = await inBrowser(fresh, ["refresh", "--open"], env, async (page) => {

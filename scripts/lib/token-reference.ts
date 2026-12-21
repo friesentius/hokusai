@@ -7,13 +7,13 @@ const groups: Array<{ group: TokenGroup; title: string; intro: string }> = [
     group: "color",
     title: "Colour",
     intro:
-      "Set per mode in `:root` and `.dark`. Use them through Tailwind colour utilities (`bg-card`, `text-muted-foreground`, `border-input`, `bg-primary/90`). Never use Tailwind's palette (`bg-zinc-900`) or literal colours in components.",
+      "Set per mode in `:root` and `.dark`, and per named theme in its `[data-theme]` block. Use them through Tailwind colour utilities (`bg-card`, `text-muted-foreground`, `border-input`, `bg-primary/90`). Never use Tailwind's palette (`bg-zinc-900`) or literal colours in components.",
   },
   {
     group: "elevation",
     title: "Elevation",
     intro:
-      "Shadows by role, set per mode. Pick by what the surface is, not by how big the shadow looks.",
+      "Shadows by role, set per mode and per named theme. Pick by what the surface is, not by how big the shadow looks.",
   },
   { group: "radius", title: "Radius", intro: "One base radius; the scale derives from it." },
   {

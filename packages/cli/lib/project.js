@@ -16,6 +16,8 @@ import {
   configBaseUrl,
   generateDefaultsModule,
   normalizeConfig,
+  themeOfSelector,
+  themeSelector,
 } from "./config.js"
 import { releaseOf, UsageError } from "./hokusai.js"
 import { walkFiles } from "./walk.js"
@@ -240,17 +242,21 @@ export function defaultsModuleText(resolved, catalogue, typescript) {
 }
 
 /**
- * The custom properties of the stylesheet's top-level `:root` and `.dark` rules, the last
+ * The custom properties of the stylesheet's top-level `:root` and `.dark` rules, and of each
+ * named theme's `[data-theme="<name>"]` rule (by that selector, however it is quoted), the last
  * declaration of each winning, as the browser reads them.
  * @param {string} css
+ * @returns {Record<string, Record<string, string>> & { ":root": Record<string, string>, ".dark": Record<string, string> }}
  */
 export function stylesheetTokens(css) {
-  /** @type {{ ":root": Record<string, string>, ".dark": Record<string, string> }} */
+  /** @type {Record<string, Record<string, string>> & { ":root": Record<string, string>, ".dark": Record<string, string> }} */
   const found = { ":root": {}, ".dark": {} }
   parse(css).walkRules((rule) => {
     if (rule.parent?.type !== "root") return
-    if (rule.selector !== ":root" && rule.selector !== ".dark") return
-    const block = found[/** @type {":root" | ".dark"} */ (rule.selector)]
+    const theme = themeOfSelector(rule.selector)
+    const selector = theme === undefined ? rule.selector : themeSelector(theme)
+    if (selector !== ":root" && selector !== ".dark" && theme === undefined) return
+    const block = (found[selector] ??= {})
     rule.walkDecls((decl) => {
       if (decl.prop.startsWith("--")) block[decl.prop] = decl.value
     })

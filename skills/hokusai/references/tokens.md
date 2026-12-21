@@ -114,7 +114,7 @@ Optional per-component overrides. Unset (or `initial`), each falls back to the g
 | --- | --- | --- | --- |
 | `--button-radius` | `rounded-button` | `calc(var(--radius) * 0.8)` | Corner radius of buttons, and of a table's sort buttons. |
 | `--button-shadow` | `shadow-button` | `var(--elevation-control)` | Resting shadow of filled and outline buttons. |
-| `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive). |
+| `--button-border` | `border-button-border` | `transparent` | Border colour of filled buttons (primary, secondary, destructive, success, warning). |
 | `--input-radius` | `rounded-input` `rounded-combobox-inset` | `calc(var(--radius) * 0.8)` | Corner radius of text fields and select triggers: inputs, textareas, selects and comboboxes. A combobox's chips and buttons sit one spacing unit inside, with corners that much tighter. |
 | `--input-background` | `bg-input-background` | `transparent` | Fill of form fields: inputs, textareas, native selects, comboboxes, unticked checkboxes and radios, and switches that are off. |
 | `--input-shadow` | `shadow-input` | `var(--elevation-control)` | Resting shadow of form fields: inputs, textareas, native selects, comboboxes, checkboxes, radios and switches. |

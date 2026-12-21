@@ -68,7 +68,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { BorderBeam } from "@/components/ui/border-beam"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { RainbowButton } from "@/components/ui/rainbow-button"
 import { AuroraText } from "@/components/ui/aurora-text"
@@ -471,6 +471,22 @@ export function ButtonsBlock() {
               <DownloadIcon aria-hidden />
               Export
             </Button>
+          </Example>
+          <Example label="Link styled as a button: still a link">
+            <a
+              href="#scorecards-new"
+              onClick={(event) => event.preventDefault()}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              New scorecard
+            </a>
+            <a
+              href="#docs"
+              onClick={(event) => event.preventDefault()}
+              className={buttonVariants({ variant: "link" })}
+            >
+              Docs
+            </a>
           </Example>
         </div>
       </div>
@@ -3375,6 +3391,37 @@ function JobTicketSheet({
   )
 }
 
+/** A sheet of navigation: its items stay links, and following one closes the sheet. */
+function StudioSheet() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger render={<Button variant="outline" />}>From the start</SheetTrigger>
+      <PreviewSheetContent side="inline-start" className="max-w-xs">
+        <SheetHeader>
+          <SheetTitle>Tidewater Press</SheetTitle>
+          <SheetDescription>Studio, 4 members</SheetDescription>
+        </SheetHeader>
+        <SheetBody render={<nav aria-label="Studio" />} className="gap-1 px-3">
+          {studioLinks.map((link) => (
+            <a
+              key={link}
+              href={`#studio-${link.toLowerCase().replace(/ /g, "-")}`}
+              onClick={(event) => {
+                event.preventDefault()
+                setOpen(false)
+              }}
+              className="rounded-md px-3 py-2 text-sm font-medium focus-ring transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-accent hover:text-accent-foreground"
+            >
+              {link}
+            </a>
+          ))}
+        </SheetBody>
+      </PreviewSheetContent>
+    </Sheet>
+  )
+}
+
 export function SheetBlock() {
   return (
     <Block
@@ -3385,33 +3432,7 @@ export function SheetBlock() {
       <div className="flex flex-col gap-7">
         <Example label="From each edge">
           <JobTicketSheet />
-          <Sheet>
-            <SheetTrigger render={<Button variant="outline" />}>From the start</SheetTrigger>
-            <PreviewSheetContent side="inline-start" className="max-w-xs">
-              <SheetHeader>
-                <SheetTitle>Tidewater Press</SheetTitle>
-                <SheetDescription>Studio, 4 members</SheetDescription>
-              </SheetHeader>
-              <SheetBody render={<nav aria-label="Studio" />} className="gap-1 px-3">
-                {studioLinks.map((link) => (
-                  <SheetClose
-                    key={link}
-                    nativeButton={false}
-                    render={
-                      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- SheetClose supplies the text.
-                      <a
-                        href={`#studio-${link.toLowerCase().replace(/ /g, "-")}`}
-                        onClick={(event) => event.preventDefault()}
-                      />
-                    }
-                    className="rounded-md px-3 py-2 text-sm font-medium focus-ring transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-accent hover:text-accent-foreground"
-                  >
-                    {link}
-                  </SheetClose>
-                ))}
-              </SheetBody>
-            </PreviewSheetContent>
-          </Sheet>
+          <StudioSheet />
           <Sheet>
             <SheetTrigger render={<Button variant="outline" />}>From the top</SheetTrigger>
             <PreviewSheetContent side="top">
@@ -4400,15 +4421,10 @@ export function BentoGridBlock() {
           title="Layouts"
           description="A tile spans more of the grid through its own className."
           cta={
-            <Button
-              variant="link"
-              size="sm"
-              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
-              render={<a href="#bento-layouts" />}
-            >
+            <a href="#bento-layouts" className={buttonVariants({ variant: "link", size: "sm" })}>
               Learn more
               <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
-            </Button>
+            </a>
           }
         />
         <BentoCard
@@ -4417,15 +4433,10 @@ export function BentoGridBlock() {
           title="Sharing"
           description="Tab to this tile: the cta reveals on focus-within too."
           cta={
-            <Button
-              variant="link"
-              size="sm"
-              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button's own children supply the text.
-              render={<a href="#bento-sharing" />}
-            >
+            <a href="#bento-sharing" className={buttonVariants({ variant: "link", size: "sm" })}>
               Learn more
               <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
-            </Button>
+            </a>
           }
         />
         <BentoCard

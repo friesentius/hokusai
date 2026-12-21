@@ -2,7 +2,7 @@
 
 import { MailCheckIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
@@ -27,15 +27,9 @@ export function ResetPasswordPage({ state = "request" }: { state?: "request" | "
         footer={<BackToSignIn />}
       >
         <div className="flex flex-col gap-3">
-          <Button
-            size="lg"
-            className="w-full"
-            nativeButton={false}
-            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The button's children supply the text.
-            render={<a href="mailto:" />}
-          >
+          <a href="mailto:" className={buttonVariants({ size: "lg", className: "w-full" })}>
             Open email app
-          </Button>
+          </a>
           <p className="text-center text-sm text-muted-foreground">
             No email after a minute? Check spam, or{" "}
             <Button variant="link" className="h-auto p-0 text-sm">

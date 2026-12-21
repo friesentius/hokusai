@@ -477,6 +477,7 @@ try {
     "src/components/ui/card-variants.ts",
     "src/components/ui/card.tsx",
     "src/components/ui/dialog.tsx",
+    "src/components/ui/spinner.tsx",
     "src/index.css",
     "src/lib/hokusai-defaults.ts",
     "src/lib/utils.ts",

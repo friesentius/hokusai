@@ -13,34 +13,7 @@ import {
 } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
-/** The rows a page shows, from the first to the last, of the whole run. */
-interface PaginationBarRange {
-  first: number
-  last: number
-  total: number
-}
-
-/** The words the bar says, for another language or another noun than rows. */
-interface PaginationBarLabels {
-  /** The accessible name of the previous-page button. */
-  previous: string
-  /** The accessible name of the next-page button. */
-  next: string
-  /** The rows-per-page picker's visible label. */
-  pageSize: string
-  /** The range text, such as "1–25 of 132". */
-  range: (range: PaginationBarRange) => string
-}
-
 const count = (value: number) => value.toLocaleString()
-
-const defaultLabels: PaginationBarLabels = {
-  previous: "Previous page",
-  next: "Next page",
-  pageSize: "Rows per page",
-  range: ({ first, last, total }) =>
-    total === 0 ? "0 of 0" : `${count(first)}–${count(last)} of ${count(total)}`,
-}
 
 type PaginationBarProps = Omit<ComponentProps<"nav">, "className" | "children"> & {
   className?: string
@@ -58,8 +31,6 @@ type PaginationBarProps = Omit<ComponentProps<"nav">, "className" | "children"> 
   pageSizeOptions?: readonly number[]
   /** Element the picker's list is portalled into. Defaults to document.body. */
   container?: SelectContentProps["container"]
-  /** Replaces any of the bar's words. */
-  labels?: Partial<PaginationBarLabels>
 }
 
 /**
@@ -76,19 +47,15 @@ function PaginationBar({
   onPageSizeChange,
   pageSizeOptions = [10, 25, 50, 100],
   container,
-  labels,
   ...props
 }: PaginationBarProps) {
-  const words = { ...defaultLabels, ...labels }
   const size = Math.max(1, Math.floor(pageSize))
   const rows = Math.max(0, Math.floor(total))
   const pageCount = Math.max(1, Math.ceil(rows / size))
   const current = Math.min(Math.max(1, Math.floor(page)), pageCount)
-  const range = {
-    first: rows === 0 ? 0 : (current - 1) * size + 1,
-    last: Math.min(current * size, rows),
-    total: rows,
-  }
+  const first = (current - 1) * size + 1
+  const last = Math.min(current * size, rows)
+  const range = rows === 0 ? "0 of 0" : `${count(first)}–${count(last)} of ${count(rows)}`
   const sizes = [...new Set([...pageSizeOptions, size])].toSorted((a, b) => a - b)
   const items = sizes.map((value) => ({ value, label: count(value) }))
 
@@ -112,7 +79,7 @@ function PaginationBar({
         >
           <div data-slot="pagination-bar-page-size" className="flex items-center gap-2">
             <SelectLabel className="text-[0.8125rem] font-normal whitespace-nowrap text-muted-foreground">
-              {words.pageSize}
+              Rows per page
             </SelectLabel>
             <SelectTrigger size="sm" className="w-auto tabular-nums">
               <SelectValue />
@@ -134,13 +101,13 @@ function PaginationBar({
           aria-atomic="true"
           className="whitespace-nowrap tabular-nums"
         >
-          {words.range(range)}
+          {range}
         </p>
         <div className="flex items-center gap-1">
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label={words.previous}
+            aria-label="Previous page"
             disabled={current <= 1}
             focusableWhenDisabled
             onClick={() => onPageChange(current - 1)}
@@ -150,7 +117,7 @@ function PaginationBar({
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label={words.next}
+            aria-label="Next page"
             disabled={current >= pageCount}
             focusableWhenDisabled
             onClick={() => onPageChange(current + 1)}
@@ -163,4 +130,4 @@ function PaginationBar({
   )
 }
 
-export { PaginationBar, type PaginationBarLabels, type PaginationBarProps, type PaginationBarRange }
+export { PaginationBar, type PaginationBarProps }

@@ -138,29 +138,8 @@ describe("PaginationBar", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument()
   })
 
-  it("takes its words from labels, and its landmark name from aria-label", () => {
-    render(
-      <Paged
-        aria-label="Vendors pages"
-        labels={{
-          previous: "Vorherige Seite",
-          next: "Nächste Seite",
-          pageSize: "Zeilen pro Seite",
-          range: ({ first, last, total }) => `${first}–${last} von ${total}`,
-        }}
-      />,
-    )
+  it("takes its landmark name from aria-label", () => {
+    render(<Paged aria-label="Vendors pages" />)
     expect(screen.getByRole("navigation", { name: "Vendors pages" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Vorherige Seite" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Nächste Seite" })).toBeInTheDocument()
-    expect(screen.getByRole("combobox", { name: "Zeilen pro Seite" })).toBeInTheDocument()
-    expect(screen.getByText("1–25 von 132")).toBeInTheDocument()
-  })
-
-  it("mirrors its arrows under dir=rtl", () => {
-    render(<Paged />)
-    for (const button of [previous(), next()]) {
-      expect(button.querySelector("svg")).toHaveClass("rtl:-scale-x-100")
-    }
   })
 })

@@ -47,6 +47,8 @@ import { presets } from "../tokens/presets/index.ts"
 import { appliedFor, pressedFor, styleFor } from "./support/applied.ts"
 import { compileFor, contextOf, parseCss, utilityDeclarations } from "./support/tailwind.ts"
 
+const classesOf = (element: HTMLElement) => [...element.classList].sort()
+
 /** The second top-level argument of a function value such as translate(x, y). */
 function secondArgument(value: string | undefined): string | undefined {
   if (value === undefined) return undefined
@@ -141,15 +143,18 @@ describe("Button", () => {
 
   it("keeps a link a link when it is styled as a button, as the skill documents", () => {
     render(
-      <a href="/docs" className={buttonVariants({ variant: "link" })}>
-        Docs
-      </a>,
+      <>
+        <Button variant="link">Save</Button>
+        <a href="/docs" className={buttonVariants({ variant: "link" })}>
+          Docs
+        </a>
+      </>,
     )
     const link = screen.getByRole("link", { name: "Docs" })
     expect(link).toHaveAttribute("href", "/docs")
     expect(link).not.toHaveAttribute("role")
-    expect(screen.queryByRole("button")).not.toBeInTheDocument()
-    expect(link).toHaveClass("rounded-button", "underline")
+    expect(screen.getAllByRole("button")).toHaveLength(1)
+    expect(classesOf(link)).toEqual(classesOf(screen.getByRole("button", { name: "Save" })))
   })
 
   it.each([
@@ -164,12 +169,17 @@ describe("Button", () => {
 
   it("gives a link the same variant classes through buttonVariants", () => {
     render(
-      <a href="/scorecards/new" className={buttonVariants({ variant: "success", size: "sm" })}>
-        New scorecard
-      </a>,
+      <>
+        <Button variant="success" size="sm">
+          Approve
+        </Button>
+        <a href="/scorecards/new" className={buttonVariants({ variant: "success", size: "sm" })}>
+          New scorecard
+        </a>
+      </>,
     )
     const link = screen.getByRole("link", { name: "New scorecard" })
-    expect(link).toHaveClass("bg-success", "text-success-foreground", "h-8", "rounded-button")
+    expect(classesOf(link)).toEqual(classesOf(screen.getByRole("button", { name: "Approve" })))
   })
 
   it("is busy, disabled and spinning while loading, and keeps its label as its name", async () => {

@@ -1371,7 +1371,7 @@
         {
           "root": "ui",
           "path": "bento-grid.tsx",
-          "sha": "f0810c30c225ca32"
+          "sha": "908b1886785b635f"
         }
       ]
     },
@@ -1687,7 +1687,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "5e83a1528b59f590"
+          "sha": "7b537302f2126380"
         },
         {
           "root": "project",
@@ -2019,7 +2019,7 @@
         {
           "root": "components",
           "path": "blocks/reset-password.tsx",
-          "sha": "661a62aa268bd656"
+          "sha": "e6ee784eb36abbe2"
         }
       ]
     },

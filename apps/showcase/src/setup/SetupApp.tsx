@@ -12,7 +12,7 @@ import {
   XIcon,
 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -733,26 +733,19 @@ export function SetupApp() {
               </Button>
             ) : null}
             {setup.step === "review" ? null : (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="md:hidden"
-                render={
-                  <a
-                    href="#setup-preview"
-                    aria-label="Show the preview"
-                    onClick={(event) => {
-                      const element = followed ? previewOf(followed) : null
-                      if (!element) return
-                      event.preventDefault()
-                      reveal(element, smooth)
-                    }}
-                  />
-                }
-                nativeButton={false}
+              <a
+                href="#setup-preview"
+                aria-label="Show the preview"
+                className={buttonVariants({ variant: "ghost", size: "sm", className: "md:hidden" })}
+                onClick={(event) => {
+                  const element = followed ? previewOf(followed) : null
+                  if (!element) return
+                  event.preventDefault()
+                  reveal(element, smooth)
+                }}
               >
                 Preview
-              </Button>
+              </a>
             )}
             {next ? (
               <Button size="sm" className="ml-auto" onClick={() => setup.setStep(next.id)}>

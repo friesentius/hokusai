@@ -139,16 +139,17 @@ describe("Button", () => {
     expect(clicks).toBe(0)
   })
 
-  it("renders as a link while keeping button styling", () => {
+  it("keeps a link a link when it is styled as a button, as the skill documents", () => {
     render(
-      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Button supplies the text.
-      <Button nativeButton={false} render={<a href="/docs" />} variant="link">
+      <a href="/docs" className={buttonVariants({ variant: "link" })}>
         Docs
-      </Button>,
+      </a>,
     )
-    const link = screen.getByRole("button", { name: "Docs" })
-    expect(link.tagName).toBe("A")
-    expect(link).toHaveAttribute("data-variant", "link")
+    const link = screen.getByRole("link", { name: "Docs" })
+    expect(link).toHaveAttribute("href", "/docs")
+    expect(link).not.toHaveAttribute("role")
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(link).toHaveClass("rounded-button", "underline")
   })
 
   it.each([

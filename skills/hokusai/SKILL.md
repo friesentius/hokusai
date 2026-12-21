@@ -166,10 +166,10 @@ Before you compose a screen or a section, look for a pattern: a page or section 
 
 ## Components
 
-- **Button** (`@/components/ui/button`): `variant` is `default | secondary | outline | ghost | destructive | success | warning | link`; `size` is `sm | default | lg | icon | icon-sm | icon-lg`. For a link that looks like a button: `<Button nativeButton={false} render={<a href="/docs" />}>Docs</Button>`.
+- **Button** (`@/components/ui/button`): `variant` is `default | secondary | outline | ghost | destructive | success | warning | link`; `size` is `sm | default | lg | icon | icon-sm | icon-lg`.
   - `success` and `warning` are filled actions that carry status, such as approving a scorecard or submitting with open issues; still one primary action per region, and the label says what it does.
   - `loading` covers the label with a Spinner while work it started runs: the button is `aria-busy` and disabled but stays focusable, and keeps its width, so the label never changes to "Saving…". `<Button loading={saving} onClick={save}>Save changes</Button>`.
-  - `buttonVariants({ variant, size })` gives the same classes to an element that is not a Button, such as a router link: `<Link to="/new" className={buttonVariants({ variant: "outline" })}>New scorecard</Link>`.
+  - A link that looks like a button stays a link: give a plain `<a>` or a router `Link` the Button's classes with `buttonVariants({ variant, size })`, such as `<Link to="/new" className={buttonVariants({ variant: "outline" })}>New scorecard</Link>` or `<a href="/docs" className={buttonVariants({ variant: "link" })}>Docs</a>`. It keeps the link role, so assistive tech and `getByRole("link")` find it. Never render a Button as an anchor (`nativeButton={false} render={<a />}`): the anchor becomes `role="button"`.
 - **Field** (`@/components/ui/field`): `Field` (`orientation`: `vertical` for text fields and selects, `horizontal` for a checkbox, radio or switch beside its label), `FieldLabel`, `FieldDescription`, `FieldError`, `FieldContent` (stacks a label and description beside a control), `FieldItem` (one option of a group), `Fieldset`, `FieldsetLegend`.
   - Errors from your app or server: `<Field invalid>` plus `<FieldError>Enter at least 250 copies.</FieldError>`.
   - Native constraints (`required`, `type="email"`, `minLength`): one `<FieldError match="valueMissing">` per message; `validationMode="onBlur"` checks when focus leaves, the default checks on submit. Base UI waits for a changed value before reporting `required`.

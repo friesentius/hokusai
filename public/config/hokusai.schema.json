@@ -1290,7 +1290,7 @@
           "additionalProperties": false,
           "properties": {
             "size": {
-              "description": "The height of text fields.",
+              "description": "The height of text fields and native selects.",
               "enum": [
                 "sm",
                 "default",

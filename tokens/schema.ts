@@ -397,7 +397,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "color",
     perMode: false,
     description:
-      "Fill of form fields: inputs, textareas, comboboxes, unticked checkboxes and radios, and switches that are off.",
+      "Fill of form fields: inputs, textareas, native selects, comboboxes, unticked checkboxes and radios, and switches that are off.",
     fallback: "transparent",
   },
   {
@@ -406,7 +406,7 @@ export const tokens: readonly TokenDefinition[] = [
     kind: "shadow",
     perMode: false,
     description:
-      "Resting shadow of form fields: inputs, textareas, comboboxes, checkboxes, radios and switches.",
+      "Resting shadow of form fields: inputs, textareas, native selects, comboboxes, checkboxes, radios and switches.",
     fallback: "var(--elevation-control)",
   },
   {

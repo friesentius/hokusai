@@ -229,6 +229,11 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+} from "@/components/ui/native-select"
+import {
   Sheet,
   SheetBody,
   SheetClose,
@@ -920,6 +925,101 @@ export function SelectBlock() {
           </Select>
           <FieldDescription>Small, and opening below the trigger.</FieldDescription>
         </Field>
+      </div>
+    </Block>
+  )
+}
+
+export function NativeSelectBlock() {
+  return (
+    <Block
+      id="component-native-select"
+      title="Native select"
+      note="The browser's own picker in the Input's box: the phone's wheel or sheet on touch, letters to jump, option groups. Sizes match the Input beside it."
+    >
+      <div className="flex flex-col gap-8">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>Trim size</FieldLabel>
+            <NativeSelect defaultValue="a5">
+              {trimSizes.map((group) => (
+                <NativeSelectOptGroup key={group.label} label={group.label}>
+                  {group.items.map((item) => (
+                    <NativeSelectOption key={item.value} value={item.value}>
+                      {item.label}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelectOptGroup>
+              ))}
+            </NativeSelect>
+            <FieldDescription>The page size after trimming.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Ship to</FieldLabel>
+            <NativeSelect defaultValue="">
+              <NativeSelectOption value="" disabled>
+                Choose a country
+              </NativeSelectOption>
+              {destinations.map((item) => (
+                <NativeSelectOption key={item.value} value={item.value}>
+                  {item.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field disabled>
+            <FieldLabel>Print shop</FieldLabel>
+            <NativeSelect defaultValue="hokuto">
+              <NativeSelectOption value="hokuto">Hokuto Offset</NativeSelectOption>
+            </NativeSelect>
+            <FieldDescription>Set by your studio owner.</FieldDescription>
+          </Field>
+          <Field invalid>
+            <FieldLabel>Binding</FieldLabel>
+            <NativeSelect defaultValue="">
+              <NativeSelectOption value="" disabled>
+                Choose a binding
+              </NativeSelectOption>
+              {bindings.map((item) => (
+                <NativeSelectOption
+                  key={item.value}
+                  value={item.value}
+                  disabled={item.value === "spiral"}
+                >
+                  {item.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <FieldError>Choose a binding before you order a proof.</FieldError>
+          </Field>
+        </div>
+        <div className="flex flex-col gap-3 border-t pt-6">
+          <span className="text-xs text-muted-foreground">Sizes</span>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
+            {sizes.map((size) => (
+              <div key={size} className="contents">
+                <span className="pe-3 text-[0.8125rem] text-muted-foreground">{size}</span>
+                <NativeSelect
+                  size={size}
+                  aria-label={`Sort proofs by, ${size}`}
+                  defaultValue="newest"
+                >
+                  {sortOrders.map((item) => (
+                    <NativeSelectOption key={item.value} value={item.value}>
+                      {item.label}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <Input
+                  size={size}
+                  aria-label={`Job name, ${size}`}
+                  placeholder="Job name"
+                  autoComplete="off"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </Block>
   )

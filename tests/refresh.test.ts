@@ -58,6 +58,39 @@ vi.mock("node:child_process", async (importOriginal) => {
   return { ...actual, spawnSync }
 })
 
+/**
+ * When set, stands in for the person at the visual review: the page plans and then applies what
+ * `send` returns, the whole hokusai.json the setup page builds from the session it is given.
+ */
+const browser = vi.hoisted(() => ({
+  send: undefined as undefined | ((session: any) => unknown),
+  planned: undefined as unknown,
+}))
+vi.mock("../packages/cli/lib/serve.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../packages/cli/lib/serve.js")>()
+  return {
+    ...actual,
+    readBundle: (...args: Parameters<typeof actual.readBundle>) =>
+      browser.send ? new Map() : actual.readBundle(...args),
+    openBrowser: (url: string) => (browser.send ? undefined : actual.openBrowser(url)),
+    serveSetup: async (...args: Parameters<typeof actual.serveSetup>) => {
+      const send = browser.send
+      if (!send) return actual.serveSetup(...args)
+      const [, handlers] = args
+      const body = send(handlers.session)
+      browser.planned = await handlers.plan(body)
+      const value = await handlers.accept(body)
+      return {
+        url: "http://127.0.0.1:0/",
+        port: 0,
+        token: "",
+        outcome: Promise.resolve({ action: "finish" as const, value }),
+        close: () => {},
+      }
+    },
+  }
+})
+
 /** The defaults module every registry:base item installs: what a legacy project holds. */
 const stockModule = readFileSync(
   path.resolve(import.meta.dirname, "../registry/hokusai/lib/hokusai-defaults.ts"),
@@ -804,6 +837,46 @@ describe("hokusai refresh", () => {
       expect(await main(["refresh", "--set", assignment, "--yes", "--cwd", dir])).toBe(0)
     }
     expect(generated(dir)).toEqual(before)
+  })
+
+  it("keeps the themes --set proposes through refresh --open, which sends hokusai.json without them", async () => {
+    const dir = setUp(sumi)
+    expect(await main(["refresh", "--set", "themes.paper.mode=light", "--yes", "--cwd", dir])).toBe(
+      0,
+    )
+    // The setup page edits the preset, tokens and defaults only: what it sends has no themes.
+    browser.send = (session) => {
+      const { themes: _themes, ...rest } = session.proposal
+      return { ...rest, preset: "ember" }
+    }
+    try {
+      expect(
+        await main([
+          "refresh",
+          "--open",
+          "--set",
+          "themes.midnight.mode=dark",
+          "--set",
+          "themes.paper=null",
+          "--cwd",
+          dir,
+        ]),
+      ).toBe(0)
+    } finally {
+      browser.send = undefined
+    }
+    const planned = (browser.planned as { changes: { kind: string; description: string }[] })
+      .changes
+    expect(
+      planned.filter((change) => change.kind === "theme").map((change) => change.description),
+    ).toEqual(["theme paper: removed", "theme midnight: added, starting from dark"])
+    const config = JSON.parse(read(dir, "hokusai.json"))
+    expect(config.preset).toBe("ember")
+    expect(config.themes).toEqual({ midnight: { mode: "dark", tokens: {} } })
+    const blocks = stylesheetTokens(read(dir, "src/index.css"))
+    expect(blocks['[data-theme="midnight"]']?.["--background"]).toBe(ember.dark.background)
+    expect(blocks).not.toHaveProperty('[data-theme="paper"]')
+    expect(await main(["check", "--cwd", dir])).toBe(0)
   })
 
   it("refuses a theme in a structure-only project, as it does a token value", async () => {

@@ -265,13 +265,15 @@ describe("hokusai check on a project with named themes", () => {
       midnight: { mode: "dark", tokens: {} },
     },
   }
-  const themed = (stylesheet: (css: string) => string = (css) => css) =>
+  const themed = (
+    stylesheet: (css: string) => string = (css) => css,
+    nordSelector = `[data-theme="nord-light"]`,
+  ) =>
     setUp(sumi, {
       "hokusai.json": JSON.stringify(config),
       "src/index.css": stylesheet(
         presetStylesheet(sumi) +
-          // Quoted either way, as a formatter may leave it.
-          themeBlock(`[data-theme='nord-light']`, sumi.light, nord) +
+          themeBlock(nordSelector, sumi.light, nord) +
           themeBlock(`[data-theme="midnight"]`, sumi.dark),
       ),
     })
@@ -295,6 +297,21 @@ describe("hokusai check on a project with named themes", () => {
       '[data-theme="nord-light"] --primary is #000000, but hokusai.json gives it #3b5b84.',
       'There is no [data-theme="midnight"] block; hokusai.json names the theme midnight. Run init --force to write it from hokusai.json.',
     ])
+  })
+
+  it("takes a theme's block only as refresh writes it, so a block quoted otherwise is missing", () => {
+    for (const nordSelector of [`[data-theme='nord-light']`, `[data-theme=nord-light]`]) {
+      expect(
+        checkProject(
+          themed(undefined, nordSelector),
+          componentsJson,
+          registry,
+          catalogue,
+        ).errors.map((each) => each.message),
+      ).toEqual([
+        'There is no [data-theme="nord-light"] block; hokusai.json names the theme nord-light. Run init --force to write it from hokusai.json.',
+      ])
+    }
   })
 
   it("warns where a theme's text or controls fall short of the contrast presets are tested on", () => {

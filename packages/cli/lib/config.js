@@ -138,13 +138,12 @@ export function themeSelector(name) {
 }
 
 /**
- * The theme a stylesheet selector is the token block of, written in any of the ways CSS allows
- * (quoted either way or not at all), or undefined.
+ * The theme a stylesheet selector is the token block of, written as themeSelector writes it, or
+ * undefined.
  * @param {string} selector
  */
 export function themeOfSelector(selector) {
-  const match = /^\[\s*data-theme\s*=\s*(["']?)([a-z][a-z0-9-]*)\1\s*\]$/.exec(selector.trim())
-  return match?.[2]
+  return /^\[data-theme="([a-z][a-z0-9-]*)"\]$/.exec(selector.trim())?.[1]
 }
 
 /**

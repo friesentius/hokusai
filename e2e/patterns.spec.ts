@@ -93,6 +93,7 @@ for (const [id, name] of [
   ["error-states", "Try again"],
 ] as const) {
   test(`${id}: "${name}" keeps its size while loading`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(frameHref({ id }).replace(/^\.\//, "/"))
     const button = page.getByRole("button", { name, exact: true })
     const before = await button.boundingBox()

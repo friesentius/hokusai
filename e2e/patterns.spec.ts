@@ -96,6 +96,8 @@ for (const [id, name] of [
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(frameHref({ id }).replace(/^\.\//, "/"))
     const button = page.getByRole("button", { name, exact: true })
+    await expect(button).toBeVisible()
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
     const before = await button.boundingBox()
     await button.click()
     await expect(button).toHaveAttribute("aria-busy", "true")

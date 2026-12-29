@@ -22,13 +22,9 @@ export function LoadingSkeleton({ state = "page" }: { state?: "page" | "inline" 
           </CardContent>
         </Card>
         <div className="flex flex-wrap gap-2">
-          <Button disabled>
-            <Spinner label="Sending" />
-            Sending to press
-          </Button>
-          <Button variant="outline" disabled>
-            <Spinner label="Exporting" />
-            Exporting
+          <Button loading>Send to press</Button>
+          <Button variant="outline" loading>
+            Export
           </Button>
         </div>
       </div>

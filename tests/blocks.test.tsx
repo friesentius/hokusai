@@ -10,12 +10,15 @@ import { CheckoutPage } from "@/components/blocks/checkout"
 import { ConfirmFlows } from "@/components/blocks/confirm-flows"
 import { DataTablePage } from "@/components/blocks/data-table"
 import { EmptyStates } from "@/components/blocks/empty-states"
+import { ErrorStates } from "@/components/blocks/error-states"
 import { FiltersPanel } from "@/components/blocks/filters-panel"
 import { KanbanBoard } from "@/components/blocks/kanban"
+import { LoadingSkeleton } from "@/components/blocks/loading"
 import { NoPermission } from "@/components/blocks/no-permission"
 import { NotificationsExample } from "@/components/blocks/notifications"
 import { PlanPickerExample } from "@/components/blocks/plan-picker"
 import { ResetPasswordPage } from "@/components/blocks/reset-password"
+import { SaveBar } from "@/components/blocks/save-bar"
 import { SectionedFormPage } from "@/components/blocks/sectioned-form"
 import { SettingsPage } from "@/components/blocks/settings"
 import { SignInPage } from "@/components/blocks/sign-in"
@@ -127,6 +130,45 @@ describe("the sectioned form block, saved with bad values", () => {
     await user.click(screen.getByRole("button", { name: "Save run" }))
     expect(screen.getByRole("alert")).toHaveTextContent("1 field needs a look")
     expect(screen.getByRole("alert")).toHaveTextContent("Fix the delivery address")
+  })
+})
+
+/** The button is busy under its own name: its label and icon stay, and nothing else names it. */
+function expectLoading(name: string) {
+  const button = screen.getByRole("button", { name })
+  expect(button).toHaveAttribute("aria-busy", "true")
+  expect(button).toHaveAttribute("aria-disabled", "true")
+  expect(button).toHaveTextContent(name)
+  return button
+}
+
+describe("the blocks with a button at work", () => {
+  it("keeps the names of the loading block's buttons", () => {
+    renderBlock(<LoadingSkeleton state="inline" />)
+    expectLoading("Send to press")
+    expectLoading("Export")
+  })
+
+  it("keeps the save bar's label while it saves, and holds Discard", () => {
+    const bar = { open: true, saveLabel: "Save run", onDiscard: () => {}, onSave: () => {} }
+    const { rerender } = render(<SaveBar {...bar} />)
+    expect(screen.getByRole("button", { name: "Save run" })).not.toHaveAttribute("aria-busy")
+    rerender(<SaveBar {...bar} saving />)
+    expectLoading("Save run")
+    expect(screen.getByRole("button", { name: "Discard" })).toBeDisabled()
+  })
+
+  it("keeps the retry's name and focus while it tries again, then ends", async () => {
+    // Only the retry's own wait: an animation frame left on a faked clock would hang Base UI's
+    // shared frame queue for the tests after this one.
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["setTimeout", "clearTimeout"] })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderBlock(<ErrorStates />)
+    await user.click(screen.getByRole("button", { name: "Try again" }))
+    expect(expectLoading("Try again")).toHaveFocus()
+    await act(() => vi.runAllTimersAsync())
+    expect(screen.getByRole("button", { name: "Try again" })).not.toHaveAttribute("aria-busy")
+    vi.useRealTimers()
   })
 })
 

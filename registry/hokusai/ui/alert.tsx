@@ -22,7 +22,7 @@ const markIcons: Record<AlertVariant, React.ComponentType<{ className?: string }
  * takes a destructive border as well.
  */
 const markFills: Record<AlertVariant, string> = {
-  info: "bg-primary text-primary-foreground",
+  info: "bg-info text-info-foreground",
   success: "bg-success text-success-foreground",
   warning: "bg-warning text-warning-foreground",
   destructive: "bg-destructive text-destructive-foreground",

@@ -86,3 +86,20 @@ for (const [deviceId, device] of Object.entries(devices)) {
     await expect(bar.locator("..")).not.toHaveAttribute("data-open")
   })
 }
+
+/** The blocks whose button does work when pressed: it keeps its size and name while it loads. */
+for (const [id, name] of [
+  ["sectioned-form", "Save run"],
+  ["error-states", "Try again"],
+] as const) {
+  test(`${id}: "${name}" keeps its size while loading`, async ({ page }) => {
+    await page.goto(frameHref({ id }).replace(/^\.\//, "/"))
+    const button = page.getByRole("button", { name, exact: true })
+    const before = await button.boundingBox()
+    await button.click()
+    await expect(button).toHaveAttribute("aria-busy", "true")
+    const during = await button.boundingBox()
+    expect(during?.width).toBe(before?.width)
+    expect(during?.height).toBe(before?.height)
+  })
+}

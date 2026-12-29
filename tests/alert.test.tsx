@@ -53,6 +53,23 @@ describe("Alert", () => {
     expect(mark.querySelector("svg")).not.toBeNull()
   })
 
+  it.each([
+    ["info", "var(--info)", "var(--info-foreground)"],
+    ["success", "var(--success)", "var(--success-foreground)"],
+    ["warning", "var(--warning)", "var(--warning-foreground)"],
+    ["destructive", "var(--destructive)", "var(--destructive-foreground)"],
+  ] as const)("fills the %s disc from its own tone", async (variant, fill, text) => {
+    const style = await styleFor(sources)
+    const { container } = render(
+      <Alert variant={variant}>
+        <AlertTitle>Proof 4</AlertTitle>
+      </Alert>,
+    )
+    const mark = style(container.querySelector("[data-slot=alert-mark]")!)
+    expect(mark["background-color"]).toBe(fill)
+    expect(mark.color).toBe(text)
+  })
+
   it("takes its own icon, or none", () => {
     const { rerender } = render(
       <Alert icon={<span data-testid="own" />}>

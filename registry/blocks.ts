@@ -139,7 +139,7 @@ export const blockItems: SourceItem[] = [
     title: "Save bar",
     description:
       "A bar that sticks to the foot of a form while it has unsaved changes, with discard and save.",
-    registryDependencies: ["button", "spinner", "utils"],
+    registryDependencies: ["button", "utils"],
     files: [
       {
         path: "registry/hokusai/blocks/save-bar.tsx",
@@ -1197,7 +1197,7 @@ export const blockItems: SourceItem[] = [
     description:
       "A failed save and a warning above a form, and a section that could not load with what is safe and a retry.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["alert", "button", "card", "empty-state", "spinner"],
+    registryDependencies: ["alert", "button", "card", "empty-state"],
     categories: ["states"],
     files: [
       {

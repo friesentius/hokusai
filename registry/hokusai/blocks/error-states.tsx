@@ -14,7 +14,6 @@ import {
   EmptyStateMedia,
   EmptyStateTitle,
 } from "@/components/ui/empty-state"
-import { Spinner } from "@/components/ui/spinner"
 
 /**
  * When something failed: inline above a form for a failed save, and in place of a section that
@@ -62,14 +61,14 @@ export function ErrorStates() {
             <EmptyStateContent>
               <Button
                 variant="outline"
-                disabled={retrying}
+                loading={retrying}
                 onClick={() => {
                   setRetrying(true)
                   window.setTimeout(() => setRetrying(false), 1500)
                 }}
               >
-                {retrying ? <Spinner label="Retrying" /> : <RotateCwIcon aria-hidden />}
-                {retrying ? "Trying again" : "Try again"}
+                <RotateCwIcon aria-hidden />
+                Try again
               </Button>
             </EmptyStateContent>
           </EmptyState>

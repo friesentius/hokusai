@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 export interface SaveBarProps {
@@ -64,9 +63,8 @@ export function SaveBar({
           <Button type="button" variant="ghost" onClick={onDiscard} disabled={saving}>
             Discard
           </Button>
-          <Button type="button" onClick={onSave} disabled={saving}>
-            {saving ? <Spinner label="Saving" /> : null}
-            {saving ? "Saving" : saveLabel}
+          <Button type="button" onClick={onSave} loading={saving}>
+            {saveLabel}
           </Button>
         </div>
       </div>

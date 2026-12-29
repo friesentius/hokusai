@@ -1497,7 +1497,7 @@
         {
           "root": "ui",
           "path": "alert.tsx",
-          "sha": "b66f05130c4c3e94"
+          "sha": "a339eaccc2db16a7"
         }
       ],
       "css": "cf0bd47c969d77ea"
@@ -1687,7 +1687,7 @@
         {
           "root": "project",
           "path": ".claude/skills/hokusai/SKILL.md",
-          "sha": "1836edf897e5b013"
+          "sha": "0cd0c7b087e649b9"
         },
         {
           "root": "project",
@@ -1793,14 +1793,13 @@
       "description": "A bar that sticks to the foot of a form while it has unsaved changes, with discard and save.",
       "requires": [
         "button",
-        "spinner",
         "utils"
       ],
       "files": [
         {
           "root": "components",
           "path": "blocks/save-bar.tsx",
-          "sha": "0f05b682fc41ec36"
+          "sha": "fc89773b84df89e0"
         }
       ]
     },
@@ -3116,7 +3115,7 @@
         {
           "root": "components",
           "path": "blocks/loading.tsx",
-          "sha": "2b14c96906ec4cf1"
+          "sha": "44d2ed3c8087fdca"
         }
       ]
     },
@@ -3132,8 +3131,7 @@
         "alert",
         "button",
         "card",
-        "empty-state",
-        "spinner"
+        "empty-state"
       ],
       "categories": [
         "states"
@@ -3142,7 +3140,7 @@
         {
           "root": "components",
           "path": "blocks/error-states.tsx",
-          "sha": "03196620fffb4894"
+          "sha": "cdd9c00e49f9d5d7"
         }
       ]
     },
